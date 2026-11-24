@@ -422,6 +422,25 @@ final class RemediaPairingScreenTests: XCTestCase {
         XCTAssertNil(offer.focus)
     }
 
+    func test_afterTheCardWasTakenAway_aWriteToTheSettings_asksForNoFocusUpdate() async throws {
+        let bench = PairingBench()
+        offered { bench.session() }
+        let page = FocusCountingPage()
+        let (_, row) = try onAPage(page)
+        let card = phoneCard()
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
+        try await signedIn()
+        await eventually { card.superview == nil }
+        XCTAssertNil(card.superview, "premise: the sign-in took the card away")
+        let asked = page.focusUpdates
+        let scratch = "remediaPairingOfferTests.scratch"
+        addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: scratch) }
+        UserDefaults.standard.set(1, forKey: scratch)
+        await aMoment()
+        XCTAssertEqual(page.focusUpdates, asked)
+        withExtendedLifetime(offer) {}
+    }
+
     func test_aCardPutInFront_leavesThePhonesCardLast() throws {
         let bench = PairingBench()
         offered { bench.session() }
@@ -489,7 +508,9 @@ final class RemediaPairingScreenTests: XCTestCase {
     func test_aSignInAnotherWay_madeWhileTheScreenIsUp_isSettledWhenItCloses() async throws {
         let bench = PairingBench()
         try await codeKeptInTheKeychain(bench)
-        offered { RemediaPairingSession(service: bench.desk.service, store: .keychain) }
+        // Never looks by itself: a sleep that returns only when it is cancelled.
+        offered { RemediaPairingSession(service: bench.desk.service, store: .keychain,
+                                        sleep: { _ in try await Task.sleep(for: .seconds(86_400)) }) }
         let (page, row) = try onAPage()
         let card = phoneCard()
         let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
@@ -556,12 +577,11 @@ final class RemediaPairingScreenTests: XCTestCase {
     }
 
     /// A plain page with an empty row of cards, the root of a window of the test's own, torn down after the test.
-    private func onAPage() throws -> (UIViewController, UIStackView) {
+    private func onAPage(_ page: UIViewController = UIViewController()) throws -> (UIViewController, UIStackView) {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let wasKey = scene.windows.first(where: \.isKeyWindow)
         let window = UIWindow(windowScene: scene)
         window.frame = scene.screen.bounds
-        let page = UIViewController()
         let row = UIStackView()
         page.view.addSubview(row)
         window.rootViewController = page
@@ -724,4 +744,14 @@ final class RemediaPairingScreenTests: XCTestCase {
 
     /// A moment, before a test says that nothing happened.
     private func aMoment() async { try? await Task.sleep(for: .milliseconds(200)) }
+}
+
+/// A page that counts how often it is asked for a focus update.
+private final class FocusCountingPage: UIViewController {
+    private(set) var focusUpdates = 0
+
+    override func setNeedsFocusUpdate() {
+        focusUpdates += 1
+        super.setNeedsFocusUpdate()
+    }
 }

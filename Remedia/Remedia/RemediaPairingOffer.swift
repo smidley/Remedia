@@ -98,10 +98,10 @@ final class RemediaPairingOffer {
             return
         }
         if JellyfinSession.account != nil {
-            if card.superview != nil {
-                cards?.removeArrangedSubview(card)
-                card.removeFromSuperview()
-            }
+            // Once: the notice comes for every write to the settings, and each focus request would move focus back.
+            guard card.superview != nil else { return }
+            cards?.removeArrangedSubview(card)
+            card.removeFromSuperview()
             ready = false
             RemediaPairingSession.forget()
             landing.setNeedsFocusUpdate()
