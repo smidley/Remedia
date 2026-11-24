@@ -239,14 +239,16 @@ final class RemediaPairingSession {
     static func tidy(signedIn: Bool, now: Date = Date()) {
         guard !keptNothing else { return }
         guard let kept = Store.keychain.load() else { keptNothing = true; return }
-        if signedIn { forget() } else if now >= kept.deadline { _ = Store.keychain.save(nil) }
+        if signedIn { forget(now: now) } else if now >= kept.deadline { _ = Store.keychain.save(nil) }
     }
 
     /// Somebody is signed in: closes the code that still waits at the service, without waiting for it, and
-    /// deletes the Keychain's item. Where setting up from a phone is not offered the item is deleted and
-    /// nothing is asked.
-    static func forget() {
-        if isOffered(), let code = Store.keychain.load()?.code { close(code, at: liveService()) }
+    /// deletes the Keychain's item. A code whose deadline has passed is not closed: the service no longer
+    /// knows it. Where setting up from a phone is not offered the item is deleted and nothing is asked.
+    static func forget(now: Date = Date()) {
+        if isOffered(), let kept = Store.keychain.load(), now < kept.deadline, let code = kept.code {
+            close(code, at: liveService())
+        }
         _ = Store.keychain.save(nil)
     }
 
@@ -287,8 +289,9 @@ final class RemediaPairingSession {
     }
 
     /// Closes the kept code at the service, without waiting for it, and deletes what is kept.
+    /// A code whose deadline has passed is not closed: the service no longer knows it.
     private func dropEverything() {
-        if let code = store.load()?.code { close(code) }
+        if let kept = store.load(), now() < kept.deadline, let code = kept.code { close(code) }
         _ = store.save(nil)
         failedNote = nil
     }

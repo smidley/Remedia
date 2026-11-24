@@ -1069,6 +1069,27 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertEqual(desk.asked.count, before, "\(desk.asked.map(\.name))")
     }
 
+    func test_aSignIn_afterTheDeadline_deletesWhatIsKept_andTheServiceIsAskedNothing() async throws {
+        let desk = PairingDesk()
+        pairingWithNoSession(closesAt: desk)
+        try await keptInTheKeychain(at: desk, deadline: Date() - 1)
+        let before = desk.asked.count
+        Session.tidy(signedIn: true)
+        XCTAssertNil(Session.Store.keychain.load())
+        await aMoment()
+        XCTAssertEqual(desk.asked.count, before, "\(desk.asked.map(\.name))")
+    }
+
+    func test_aSessionThatFindsSomebodySignedIn_afterTheDeadline_asksTheServiceNothing() async throws {
+        let bench = PairingBench()
+        bench.kept = Session.Kept(code: RemediaPairing.Code(), opened: bench.clock - 86_400, deadline: bench.clock)
+        bench.signedIn = true
+        XCTAssertEqual(bench.session().standing, .nothing)
+        XCTAssertNil(bench.kept)
+        await aMoment()
+        XCTAssertTrue(bench.desk.asked.isEmpty, "\(bench.desk.asked.map(\.name))")
+    }
+
     func test_theAppsOwnSignIn_whichClosesTheCodeBeforeItReturns_leavesItClosedOnce() async throws {
         let desk = PairingDesk()
         pairingWithNoSession(closesAt: desk)

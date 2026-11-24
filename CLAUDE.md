@@ -880,16 +880,17 @@ anything, and Connect signs in with the app's own sign-in.
   every read of the servers).
 - A code that still waits when somebody signs in is closed at the service as it is deleted,
   once, so the page stops promising that the Apple TV will pick a setup up. Every deletion
-  made for a sign-in goes through `RemediaPairingSession.forget()`, or through the session's
-  own `tidy()`, and the sign-in the question starts closes only what is still kept when it
-  returns. `forget()` asks nothing where setting up from a phone is not offered: an item an
+  made for a sign-in goes through `RemediaPairingSession.forget()` or the session's own
+  `dropEverything()`, and the sign-in the question starts closes only what is still kept when
+  it returns. Neither closes a code whose deadline has passed: the service no longer knows
+  it. `forget()` asks nothing where setting up from a phone is not offered: an item an
   earlier build left is deleted with no request.
-- The card leaves the first screen when its own sign-in lands with nothing, or its own
-  screen, presented. With another screen over the first screen it has the first screen draw
-  its cards again (`refresh`, on the marked line that makes the card) and stays until Start
-  Watching. Do not move that call to where the card is taken away: an ordinary sign-in
-  through the Jellyfin card passes there before `flowFinished()`, which then no longer moves
-  focus to Start Watching.
+- When the card's own sign-in lands with nothing, or the card's own screen, presented, the
+  first screen is left. With another screen over it, the card has the first screen draw its
+  cards again (`refresh`, on the marked line that makes the card), and the first screen stays
+  until Start Watching. Do not move that call to where the card is taken away: an ordinary
+  sign-in through the Jellyfin card passes there before `flowFinished()`, which then no
+  longer moves focus to Start Watching.
 - A log line of pairing is a fixed sentence with at most an error's domain and code. A
   password that arrives is taught to `RemediaLogSecrets` before its line is written, and
   again before every sign-in.
