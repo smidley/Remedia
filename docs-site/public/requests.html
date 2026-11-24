@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Requesting a title · Remedia Docs</title>
+<meta name="description" content="Connect Remedia to your own Seerr server to see titles your library does not have, and request them from the Apple TV.">
+<link rel="canonical" href="https://docs.remediatv.com/requests">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests" aria-current="page">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Browsing</p>
+<h1>Requesting a title</h1>
+<p class="lead">With your own Seerr server connected, Remedia also shows titles your library does not have, and lets you ask for them.</p>
+
+<h2>What you need</h2>
+<p>Seerr is a request manager that you, or whoever runs your server, set up beside Jellyfin. Remedia connects to your own Seerr server and to no other. Without one, nothing on this page appears in the app.</p>
+<p>Your Seerr server has to be linked to the same Jellyfin server Remedia is signed in to, with Jellyfin sign-in switched on in Seerr's settings.</p>
+
+<h2>Connect</h2>
+<ol>
+  <li>Open <span class="on-tv">Settings</span> and select <span class="on-tv">Seerr</span>. The row is there while a Jellyfin server is signed in, and says <span class="on-tv">Add</span> until a Seerr server is connected.</li>
+  <li>Select <span class="on-tv">Server Address</span> and type your Seerr server's address with its port, for example <strong>http://192.168.1.100:5055</strong>. For a server at home you can leave the port off: Remedia then also tries Seerr's own port, 5055.</li>
+  <li>Select <span class="on-tv">Connect</span>.</li>
+</ol>
+<p>Remedia signs you in to Seerr with the Jellyfin sign-in it already holds. Nothing more is typed. The page then shows <span class="on-tv">Server</span>, <span class="on-tv">User</span> and <span class="on-tv">Sign Out</span>, and the Seerr row in Settings says <span class="on-tv">Connected</span>.</p>
+<div class="note"><p>Signing in this way signs the Seerr server in to your Jellyfin server as you. Connect only a Seerr server you trust.</p></div>
+
+<h3>When it asks for your Jellyfin password</h3>
+<p>In two cases Seerr cannot sign you in that way: Quick Connect is switched off on your Jellyfin server, or your Seerr is older than version 3.4. Remedia then shows <span class="on-tv">Jellyfin Password Needed</span> and adds a <span class="on-tv">Jellyfin Password</span> row. Enter it and select <span class="on-tv">Connect</span> again. The password is sent to your Seerr server once and is not kept.</p>
+
+<h2>What changes in the app</h2>
+<ul>
+  <li><a href="/discover">Discover</a> gains five rows of trending, popular and upcoming titles.</li>
+  <li><a href="/discover">Search</a> gains an <span class="on-tv">Available to Request</span> row.</li>
+  <li>A <a href="/networks">network's page</a> lists everything on that network, in its rows and in All Titles.</li>
+  <li>A title you do not have carries a <strong>plus</strong> on its poster. One that has already been requested carries a <strong>clock</strong> instead.</li>
+  <li>When a film you asked for arrives on your server while Remedia is open, a small card at the top right says <span class="on-tv">You asked for it</span>. A show you asked for gets a card for its new episodes, though you have watched none of it yet. See <a href="/home#new">When a title is added</a>.</li>
+</ul>
+
+<h2>Request a title</h2>
+<ol>
+  <li>Select a poster with a plus. Its page tells you about the title and shows its cast. There is no Play button, because there is nothing to play yet.</li>
+  <li>Select <span class="on-tv">Request</span>.</li>
+  <li>Remedia asks first: <span class="on-tv">Request (title)?</span> The card opens with <span class="on-tv">Cancel</span> in focus, so a stray press requests nothing. Move to <span class="on-tv">Request</span> and select it.</li>
+</ol>
+<p>For a film, Seerr looks for the film. For a series, it looks for every season that has an episode, without the specials.</p>
+<p>The button then reads <span class="on-tv">Requested</span> and its plus becomes a clock, as the plus on the title's poster does. The button also reads that way, with the clock, when someone has already asked for the title.</p>
+<div class="note"><p>A request cannot be taken back from Remedia. To cancel one, use Seerr itself.</p></div>
+<p>A series with no season out yet reads <span class="on-tv">No Seasons Yet</span>, and nothing is sent.</p>
+
+<h2>What the messages mean</h2>
+<div class="table"><table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td>No server answered at that address.</td><td>Check the address and port, and that the Apple TV can reach the server. Seerr's port is usually 5055.</td></tr>
+<tr><td>That address didn't answer as a Seerr server.</td><td>Something else is at that address. Check the port.</td></tr>
+<tr><td>This Seerr server isn't set up yet.</td><td>Finish Seerr's setup in a browser, then connect.</td></tr>
+<tr><td>This Seerr server isn't linked to a Jellyfin server.</td><td>Seerr has to use Jellyfin as its media server for your sign-in to work.</td></tr>
+<tr><td>This Seerr server is linked to a different Jellyfin server.</td><td>Sign Remedia in to the Jellyfin server Seerr uses, or connect to the right Seerr.</td></tr>
+<tr><td>Jellyfin sign-in is switched off on this Seerr server.</td><td>Seerr's admin can switch it on in Seerr's settings, under Users.</td></tr>
+<tr><td>Seerr turned the sign-in down.</td><td>Seerr's admin may need to add your account first.</td></tr>
+<tr><td>Seerr did not take the request.</td><td>Your Seerr account may not be allowed to request, or has used up its quota.</td></tr>
+</table></div>
+
+<h2>Good to know</h2>
+<ul>
+  <li><strong>Pictures.</strong> Posters and artwork of titles you do not have come through your Seerr server when its image caching is on. Otherwise they are loaded from TMDB's picture site. See <a href="/privacy">Privacy</a>.</li>
+  <li><strong>A slow or stopped Seerr.</strong> After a failure, or a wait that ran out, Remedia leaves Seerr out for five minutes and shows only your library. Then it tries again.</li>
+  <li><strong>Signing out of Jellyfin</strong> also forgets the Seerr connection.</li>
+</ul>
+
+<h2 id="users">More than one user</h2>
+<p>The Apple TV keeps one Seerr address. Each <a href="/profiles">profile</a> is signed in there as itself, and what it requests is asked in its own name. A user with limits sees only titles inside them: see <a href="/profiles#limits">Limits for a child</a>.</p>
+<p>Whether a profile is signed in by itself, with nothing typed, depends on who connected Seerr:</p>
+<div class="table"><table>
+<tr><th>Who selected Connect</th><th>Who is signed in by itself</th></tr>
+<tr><td>An administrator of your Jellyfin server</td><td>Every profile.</td></tr>
+<tr><td>The first user of the Apple TV, the one who set the app up</td><td>Every profile that is not an administrator.</td></tr>
+<tr><td>Anyone else</td><td>Nobody. The connection is that profile's alone.</td></tr>
+</table></div>
+<p>A profile that is not signed in by itself finds the Seerr page empty. It types the address and selects <span class="on-tv">Connect</span>, as the first one did. A Seerr server connected before build 21 keeps signing every profile in.</p>
+<p>A Seerr server is signed in to Jellyfin as each user it signs in. So Remedia does that by itself only where an administrator, or the person who set the Apple TV up, chose the address.</p>
+
+<h2>Disconnect</h2>
+<p>Open <span class="on-tv">Settings</span>, <span class="on-tv">Seerr</span>, <span class="on-tv">Sign Out</span>. Every user of the Apple TV is signed out of Seerr, and the Apple TV forgets the Seerr server. What has been requested stays in Seerr.</p>
+<p class="next">Next: <a href="/player">The player</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

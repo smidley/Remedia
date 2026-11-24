@@ -1,0 +1,21 @@
+{
+  "images": [
+    {
+      "filename": "credentials.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "credentials@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "template-rendering-intent": "original"
+  }
+}

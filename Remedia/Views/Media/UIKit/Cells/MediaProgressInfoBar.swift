@@ -1,0 +1,250 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (C) 2025-2026 Bain Gurley
+
+// Bottom bar shared by `ContinueWatchingCell` and in-progress `PosterCell` tiles:
+// play glyph, 34 x 6 progress pill, "S1, E2 · 35m". Sizes and colours are the Apple TV app's
+// Up Next row: white at half alpha, full white on focus. Glyph and pill show only while
+// 0 < progress < 1.
+
+import UIKit
+
+@MainActor
+final class MediaProgressInfoBar: UIView {
+
+    private let playIcon = UIImageView()
+    private let progressContainer = UIView()
+    private let progressBackground = UIView()
+    private let progressFill = UIView()
+    private let infoLabel = UILabel()
+    private let stack = UIStackView()
+
+    private var progressFillWidthConstraint: NSLayoutConstraint!
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+
+        playIcon.translatesAutoresizingMaskIntoConstraints = false
+        // Apple's Up Next row: label colours resolved dark, whatever the app's style.
+        overrideUserInterfaceStyle = .dark
+        playIcon.image = UIImage(systemName: "play.fill")?
+            .withConfiguration(UIImage.SymbolConfiguration(pointSize: 20, weight: .regular, scale: .small))
+        playIcon.contentMode = .center
+        playIcon.setContentHuggingPriority(.required, for: .horizontal)
+
+        progressContainer.translatesAutoresizingMaskIntoConstraints = false
+        progressBackground.translatesAutoresizingMaskIntoConstraints = false
+        progressBackground.backgroundColor = .quaternaryLabel
+        progressBackground.layer.cornerRadius = Self.barSize.height / 2
+        progressBackground.layer.cornerCurve = .continuous
+        progressBackground.clipsToBounds = true
+        progressContainer.addSubview(progressBackground)
+
+        progressFill.translatesAutoresizingMaskIntoConstraints = false
+        // Square trailing end: only the track's clip rounds the fill.
+        progressBackground.addSubview(progressFill)
+
+        infoLabel.translatesAutoresizingMaskIntoConstraints = false
+        infoLabel.font = .systemFont(ofSize: 20, weight: .medium)
+        infoLabel.numberOfLines = 1
+        // Remedia: a line too long for its card is the one to give way, cut at its end, so the glyph and the track
+        // before it keep their sizes.
+        infoLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        setFocused(false)
+
+        stack.axis = .horizontal
+        stack.spacing = 9
+        stack.alignment = .center
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.addArrangedSubview(playIcon)
+        stack.addArrangedSubview(progressContainer)
+        stack.addArrangedSubview(infoLabel)
+        addSubview(stack)
+
+        progressFillWidthConstraint = progressFill.widthAnchor.constraint(equalToConstant: 0)
+
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            // Width at 999: TVCardView lays its content host out at width 0
+            // on the first pass; a required width there spams constraint breaks.
+            progressContainer.widthAnchor.constraint(equalToConstant: Self.barSize.width).withPriority(999),
+            progressContainer.heightAnchor.constraint(equalToConstant: Self.barSize.height),
+            progressBackground.topAnchor.constraint(equalTo: progressContainer.topAnchor),
+            progressBackground.bottomAnchor.constraint(equalTo: progressContainer.bottomAnchor),
+            progressBackground.leadingAnchor.constraint(equalTo: progressContainer.leadingAnchor),
+            progressBackground.trailingAnchor.constraint(equalTo: progressContainer.trailingAnchor),
+
+            progressFill.leadingAnchor.constraint(equalTo: progressBackground.leadingAnchor),
+            progressFill.topAnchor.constraint(equalTo: progressBackground.topAnchor),
+            progressFill.bottomAnchor.constraint(equalTo: progressBackground.bottomAnchor),
+            progressFillWidthConstraint
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    private static let barSize = CGSize(width: 34, height: 6)
+
+    /// Where the row sits on a card (measured on device, tvOS 27): inset from the leading
+    /// edge, and its mid-line above the bottom edge.
+    static let leadingInset: CGFloat = 16
+    static let centerFromBottom: CGFloat = 27.5
+
+    /// Glyph, label and bar fill go full white on the focused card. Call it
+    /// inside the focus animation coordinator.
+    func setFocused(_ focused: Bool) {
+        let text = UIColor.white.withAlphaComponent(focused ? 1 : 0.5)
+        playIcon.tintColor = text
+        infoLabel.textColor = text
+        progressFill.backgroundColor = focused ? .white : .tertiaryLabel
+    }
+
+    // Remedia: what the line says is `RemediaProgressLine`'s, for both shapes the bar is handed a title in, so the
+    // two say one thing of one title. Only a Continue Watching card passes `inContinueWatching`.
+    func configure(item: TitleMetadata, inContinueWatching: Bool = false) {
+        // Show progress capsule only when 0 < watchProgress < 1.
+        let p = item.watchProgress ?? 0
+        let isEpisode = item.type == "episode"
+        apply(progressFraction: p > 0 && p < 1 ? p : nil,
+              infoText: RemediaProgressLine.text(season: isEpisode ? item.parentIndex : nil, episode: isEpisode ? item.index : nil,
+                                                 runtime: item.duration.map { TimeInterval($0) / 1000 },
+                                                 position: TimeInterval(item.viewOffset ?? 0) / 1000,
+                                                 inContinueWatching: inContinueWatching))
+    }
+
+    /// MediaItem path. `runtime` and `viewOffset` are both in seconds.
+    func configure(item: MediaItem, inContinueWatching: Bool = false) {
+        let offset = item.userState.viewOffset          // seconds
+        let runtime = item.runtime                      // seconds; nil for shows
+        let fraction: Double
+        if let rt = runtime, rt > 0 {
+            fraction = offset / rt
+        } else {
+            fraction = 0
+        }
+        // Remedia: the line is `RemediaProgressLine`'s, as above.
+        apply(progressFraction: fraction > 0 && fraction < 1 ? fraction : nil,
+              infoText: RemediaProgressLine.text(season: item.seasonNumber, episode: item.episodeNumber, runtime: runtime,
+                                                 position: offset, inContinueWatching: inContinueWatching))
+    }
+
+    func reset() {
+        playIcon.isHidden = true
+        progressContainer.isHidden = true
+        RemediaMotion.recycle(progressFillWidthConstraint)
+        infoLabel.text = nil
+        setFocused(false)
+    }
+
+    // MARK: - Shared renderer
+
+    /// Single sink for both configure paths. Keeps the two callers identical
+    /// in visual output. The play icon follows the progress capsule: an
+    /// item with no real play progress ("up next" episodes etc.) shows
+    /// neither — just the info text.
+    private func apply(progressFraction: Double?, infoText: String) {
+        if let p = progressFraction {
+            playIcon.isHidden = false
+            progressContainer.isHidden = false
+            // Apple draws any progress as at least 2 percent.
+            RemediaMotion.fill(progressFillWidthConstraint, to: Self.barSize.width * CGFloat(max(p, 0.02)), in: progressContainer)
+        } else {
+            playIcon.isHidden = true
+            progressContainer.isHidden = true
+            RemediaMotion.fill(progressFillWidthConstraint, to: 0, in: progressContainer)
+        }
+        infoLabel.text = infoText
+    }
+}
+
+// MARK: - Bottom info blur
+
+/// Apple TV app legibility band: a real blur over the card's bottom quarter with a soft top edge.
+/// ContinueWatchingCell shows it always, PosterCell only while in progress.
+@MainActor
+final class BottomInfoBlurView: UIView {
+
+    private let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .regular))
+    private let fadeMask = CAGradientLayer()
+
+    /// Blur band opacity; the sharp artwork shows through by (1 - this). Plain alpha, because a
+    /// paused animator's `fractionComplete` resets to full blur on window attach.
+    private let blurStrength: CGFloat = 0.85
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+
+        // Clip within our OWN bounds — the supported clipping boundary for a
+        // UIVisualEffectView is its superview — and round the bottom corners
+        // to hug the card's 16pt shape. Without this the backdrop rendered
+        // past the poster's rounded edge on PosterCell.
+        clipsToBounds = true
+        layer.cornerRadius = 16
+        layer.cornerCurve = .continuous
+        layer.maskedCorners = [.layerMinXMaxYCorner, .layerMaxXMaxYCorner]
+
+        blurView.alpha = blurStrength
+        blurView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(blurView)
+        NSLayoutConstraint.activate([
+            blurView.topAnchor.constraint(equalTo: topAnchor),
+            blurView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            blurView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            blurView.trailingAnchor.constraint(equalTo: trailingAnchor)
+        ])
+
+        // Soft top edge: the band fades in over its top ~45%. The mask lives on
+        // the CONTAINER (masking a UIVisualEffectView directly is unsupported;
+        // masking its superview is the standard pattern).
+        fadeMask.colors = [
+            UIColor.clear.cgColor,
+            UIColor.black.cgColor,
+            UIColor.black.cgColor
+        ]
+        fadeMask.locations = [0, 0.45, 1]
+        fadeMask.startPoint = CGPoint(x: 0.5, y: 0)
+        fadeMask.endPoint = CGPoint(x: 0.5, y: 1)
+        layer.mask = fadeMask
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        fadeMask.frame = bounds
+        CATransaction.commit()
+    }
+}
+
+/// Apple-style watched glyph (`arrow.trianglehead.counterclockwise`), bottom-left in the progress
+/// bar's slot; the two never show together. A soft shadow keeps it legible without a scrim.
+@MainActor
+final class WatchedGlyphView: UIImageView {
+
+    init() {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        isUserInteractionEnabled = false
+        contentMode = .scaleAspectFit
+        tintColor = .white
+        // `arrow.trianglehead.counterclockwise` is SF Symbols 6 (present on this
+        // tvOS version — see SettingsDescriptors). Fall back defensively.
+        let symbol = UIImage(systemName: "arrow.trianglehead.counterclockwise")
+            ?? UIImage(systemName: "arrow.counterclockwise")
+        image = symbol?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold))
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.5
+        layer.shadowRadius = 3
+        layer.shadowOffset = CGSize(width: 0, height: 1)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+}

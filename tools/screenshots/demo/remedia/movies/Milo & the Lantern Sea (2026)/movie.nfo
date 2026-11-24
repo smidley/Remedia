@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<movie>
+  <title>Milo &amp; the Lantern Sea</title>
+  <originaltitle>Milo &amp; the Lantern Sea</originaltitle>
+  <year>2026</year>
+  <plot>When the moon's lantern falls into the sea, a young otter and a stubborn little seabird set sail in a leaf boat to return it. Their only map is a trail of glowing creatures that appears after everyone else falls asleep.</plot>
+  <tagline>Small paws. A very big ocean.</tagline>
+  <mpaa>PG</mpaa>
+  <runtime>94</runtime>
+  <tag>Remedia Demo — Fictional</tag>
+  <lockdata>true</lockdata>
+  <genre>Family</genre>
+  <genre>Animation</genre>
+  <genre>Adventure</genre>
+</movie>

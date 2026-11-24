@@ -1,0 +1,33 @@
+/* pair.remediatv.com: the docs' type and colours, one calm column. */
+@font-face{font-family:Manrope;src:url('/assets/manrope.ttf') format('truetype');font-style:normal;font-weight:200 800;font-display:swap}
+:root{--bg:#0b0c14;--surface:#131522;--raised:#1c1e30;--text:#f3f3fa;--muted:#b3b4c9;--soft:#9b9eb5;--accent:#b7b4ff;--on-light:#11121b;--line:rgb(243 243 250/.1);--fast:160ms;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/28px Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:32px 20px 40px}
+.mark{border-radius:12px;margin-bottom:24px}
+h1{font-size:28px;line-height:36px;font-weight:700;margin:0 0 12px}
+p{margin:0 0 16px}
+p:empty{margin:0}
+.quiet,.hint{color:var(--muted)}
+.hint{font-size:14px;line-height:24px;margin:-4px 0 8px}
+label{display:block;font-weight:600;margin:20px 0 8px}
+label.check{display:flex;align-items:center;gap:12px;font-weight:400;margin:12px 0 20px;min-height:44px}
+input[type=text],input[type=password]{display:block;width:100%;font:16px/24px Manrope,Arial,sans-serif;color:var(--text);
+  background:var(--surface);border:1px solid rgb(243 243 250/.24);border-radius:10px;padding:11px 14px;min-height:48px}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+input[aria-invalid=true]{border-color:#ff9b9b}
+#problem{color:#ffb4b4;font-weight:600}
+#result{font-weight:600}
+button{font:600 16px/24px Manrope,Arial,sans-serif;border-radius:10px;min-height:48px;padding:12px 20px;cursor:pointer;
+  border:1px solid transparent;width:100%;margin:4px 0 16px;transition:background-color var(--fast)}
+#send{background:var(--accent);color:var(--on-light)}
+#send:disabled{background:var(--raised);color:var(--muted);cursor:default}
+.quiet-button{background:transparent;color:var(--text);border-color:rgb(243 243 250/.24)}
+.quiet-button:hover{background:var(--raised)}
+.pass-on{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:24px}
+#link{margin-bottom:16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+footer{margin-top:32px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--accent);display:inline-block;min-height:44px;line-height:44px}
+@media (prefers-reduced-motion:reduce){button{transition:none}}

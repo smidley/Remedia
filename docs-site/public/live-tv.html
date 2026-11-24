@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Live TV · Remedia Docs</title>
+<meta name="description" content="Watching Live TV in Remedia from your Jellyfin server or a source of your own: the guide, multiview, favourites and recording.">
+<link rel="canonical" href="https://docs.remediatv.com/live-tv">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv" aria-current="page">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Watching</p>
+<h1>Live TV</h1>
+<p class="lead">If your Jellyfin server has Live TV, it arrives when you sign in. You can also add a source of your own.</p>
+
+<h2>Where the channels come from</h2>
+<ul>
+  <li><strong>Your Jellyfin server's Live TV</strong> needs nothing more. A <span class="on-tv">Live TV</span> row appears in the sidebar.</li>
+  <li><strong>A source of your own</strong> is added in <span class="on-tv">Settings</span>, <span class="on-tv">Live TV</span>, <span class="on-tv">Live TV Sources</span>, <span class="on-tv">Add Live TV Source</span>.</li>
+</ul>
+<p>Remedia provides no channels of its own.</p>
+
+<h3>Adding a source</h3>
+<div class="table"><table>
+<tr><th>Kind</th><th>What it asks for</th></tr>
+<tr><td>Dispatcharr</td><td>Server address. A username and password, and a channel profile, are optional.</td></tr>
+<tr><td>Tvheadend</td><td>Server address. A username and password are optional.</td></tr>
+<tr><td>Threadfin</td><td>Server address.</td></tr>
+<tr><td>Xtream Codes</td><td>The server address, username and password from your provider.</td></tr>
+<tr><td>Playlist URL</td><td>An M3U playlist link, and optionally a guide link.</td></tr>
+</table></div>
+<p><span class="on-tv">Add Source</span> checks the connection first, and tells you why if it does not work.</p>
+<p>A Dispatcharr server away from home is often reached through a proxy that lets only its Xtream Codes login through. Add it with the Dispatcharr form all the same, with a Dispatcharr user's XC username and password and no channel profile: when the address has no Dispatcharr playlist, Remedia signs in with that login and saves the source as <span class="on-tv">Xtream Codes</span>. Such a source watches and does not record.</p>
+
+<h3 id="change">Changing or removing a source</h3>
+<p><span class="on-tv">Live TV Sources</span> lists your sources. As you move through them, the panel on the left says what each one is: a source you added, or your server's own Live TV. Select a source to open its page.</p>
+<figure class="shot"><img src="/shots/live-source.webp" width="1600" height="900" loading="lazy" alt="A source's page, titled Source Details. Its rows: Status, which says Connected; Channels, which says 14; Refresh Channels; Edit Source, in focus; and Remove Source in red. The panel on the left says what Edit Source does."><figcaption>The page of a source you added, with Edit Source in focus</figcaption></figure>
+<ul>
+  <li><span class="on-tv">Edit Source</span> opens the form you added the source with, filled in. Change what you need and select <span class="on-tv">Save</span>. Save checks the connection as Add Source does. If the check fails, a card says <span class="on-tv">Couldn't Save Source</span> with the reason, and the source stays as it was. A Threadfin source opens the Playlist URL form, because Remedia saves it as its playlist.</li>
+  <li><span class="on-tv">Remove Source</span> asks first. The source and its channels then leave Live TV at once. For a source that iCloud Sync shares with your other Apple TVs, it asks whether to remove it from <span class="on-tv">This Device Only</span> or from <span class="on-tv">All Devices</span>.</li>
+  <li><span class="on-tv">Refresh Channels</span> loads the source's channels and guide again.</li>
+</ul>
+<p>A source saved under a new link keeps its name and its favourite channels.</p>
+<p>The form of an Xtream Codes or Tvheadend source opens with its saved password shown as dots. Remedia sends that password only to the server it was saved for. Change the address to another server or another port, or between http and https, and the first Save stops with <span class="on-tv">The address has changed. Enter the password again.</span> The Password row is then empty: type the password and save again.</p>
+<p>A Dispatcharr source's form opens with its username and password empty, because Remedia keeps a key in their place. Leave both empty to keep that key. Type them again if you change the server's address.</p>
+<p>Your Jellyfin server's own Live TV has no Edit Source and no Remove Source. Its page has <span class="on-tv">Show in Live TV</span>, which shows or hides its channels. While they are shown, the page ends with the line <span class="on-tv">Change or Remove</span>, <span class="on-tv">In Jellyfin</span>. You set up its tuners and guide in Jellyfin, and it leaves Remedia when you sign out of the server.</p>
+
+<h2>The guide</h2>
+<p>Live TV opens on the guide, which lists every channel against the time.</p>
+<figure class="shot"><img src="/shots/live-guide.webp" width="1600" height="900" loading="lazy" alt="The guide. At the top, the programme in focus: its channel, its time and a line about it. Under that a row of buttons: All Channels, News, Entertainment, Sports, Movies and Kids. Then a grid with a channel on each line, its logo and number at the left, and its programmes along the time, some marked NEW or LIVE. The box over the channel column says TODAY, and on the time ruler the half hour at 12:00 AM says MON beside its time."><figcaption>The guide: a channel on each line, and its programmes along the time</figcaption></figure>
+<ul>
+  <li>The top of the guide tells you about the programme in focus: its channel, when it is on and what it is about.</li>
+  <li>The row of buttons under it starts with <span class="on-tv">All Channels</span>. After it come <span class="on-tv">Favorites</span>, once you have favourite channels, each of your sources by name when you have more than one, and the groups a source sorts its channels into. Each narrows the guide to its own channels.</li>
+  <li>Move right to see what is on later, and press <span class="key">Play/Pause</span> to come back to what is on now on that channel. A programme your guide data marks as new or live says <span class="on-tv">NEW</span> or <span class="on-tv">LIVE</span>.</li>
+  <li>The box over the channel column says which day the grid is showing: <span class="on-tv">TODAY</span>, or the weekday once you have moved past midnight. Each day's first half hour says its weekday beside its time.</li>
+  <li>As you move up or down between channels, a small white tick at the foot of the time ruler marks the time you are moving along, whether the programmes on the way are short or long. It goes when you move along a row, and fades about a second after you stop.</li>
+  <li>A channel's logo stands on a small tile, light or dark, whichever its colours show on. A logo that fills its own background has no tile, and a channel with no logo shows its name.</li>
+</ul>
+<figure class="shot"><img src="/shots/live-guide-day.webp" width="1600" height="900" loading="lazy" alt="The guide moved right past midnight: the box over the channel column says MON in place of TODAY, and the first half hour on the time ruler says 12:00 AM with MON beside it. Focus has just moved down to the second channel, and a small white tick stands at the foot of the time ruler, at 3:00 AM."><figcaption>Past midnight the box names the day. The small tick under the ruler marks the time you are moving along.</figcaption></figure>
+<p>Select a channel to watch it full screen.</p>
+
+<h3 id="trouble">When a source does not answer</h3>
+<ul>
+  <li>A source that stops answering keeps its channels, and they stay in the guide. If another source still answers, the rows of the one that stopped can say <span class="on-tv">No guide data available.</span> until it is back. <span class="on-tv">Live TV Sources</span> says <span class="on-tv">Offline</span> beside it, and its page says <span class="on-tv">Disconnected</span>.</li>
+  <li>If Live TV cannot load the first time, the guide says <span class="on-tv">Unable to Load</span>, with <span class="on-tv">Try Again</span> in focus. Select it once your sources can be reached.</li>
+  <li>If a source's guide link stops working, a small note under the programme's description at the top of the guide says <span class="on-tv">Guide data unavailable</span>, with the source's name and the reason. The note goes by itself once that source's guide is back. Remedia reads the guide again about every half hour while Live TV is on screen, and when you come back to Live TV after longer than that. With <span class="on-tv">Combine Sources</span> off, the note shows on that source's own guide only.</li>
+  <li>A source with no guide link gets no note. Its channels say <span class="on-tv">No guide data available.</span></li>
+</ul>
+<figure class="shot"><img src="/shots/live-guide-note.webp" width="1600" height="900" loading="lazy" alt="The guide with a note under the programme's description: a yellow warning mark, the words Guide data unavailable, and under them Loft Box: EPG server returned HTTP 404. The row of buttons under it reads All Channels, Den TV, Loft Box, News, Entertainment, Sports, Movies and Kids."><figcaption>The note names the source whose guide link stopped working, and the reason</figcaption></figure>
+
+<h2>While watching</h2>
+<div class="table"><table>
+<tr><th>Press</th><th>What happens</th></tr>
+<tr><td><span class="key">Play/Pause</span></td><td>Pauses live TV. Playing again picks up where you paused, behind live.</td></tr>
+<tr><td><span class="key">Left</span> or <span class="key">Right</span></td><td>Skips back, or ahead again, within what has been kept since you tuned in.</td></tr>
+<tr><td><span class="key">Select</span> or <span class="key">Up</span></td><td>Shows the controls.</td></tr>
+<tr><td><span class="key">Back</span></td><td>Closes one thing at a time, then leaves the channel.</td></tr>
+</table></div>
+<p>To change channel, open the <span class="on-tv">Channels</span> pane under the progress bar. It opens on the channel you are watching. A remote with channel buttons steps through channels directly.</p>
+<p>The round buttons are <span class="on-tv">Multiview</span>, <span class="on-tv">Record</span> when your source can record, <span class="on-tv">Go to Live</span> when you are behind, <span class="on-tv">Subtitles</span> and <span class="on-tv">Audio</span>.</p>
+<figure class="shot"><img src="/shots/live-player.webp" width="1600" height="900" loading="lazy" alt="A channel playing with its controls up: the channel's number and name over the programme's name, a bar from the programme's start to its end with the time now marked on it, the round buttons Multiview, Subtitles and Audio with a LIVE mark under them, and under the bar the buttons Info, Channels and Details."><figcaption>The controls while a channel plays. The bar runs from the programme's start to its end.</figcaption></figure>
+<p>When you go back from a channel it keeps playing in a corner of the guide. This is <span class="on-tv">Keep Playing in Guide</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Live TV</span>.</p>
+<p>The guide marks the channel that is playing: its whole row is a little brighter, its box and its programme that is on now have a white outline, and the programme says <span class="on-tv">WATCHING</span>, or shows a play mark alone where its box has no room for the word. Select that programme, or the picture in the corner, to return to full screen. To reach the picture, press <span class="key">Up</span> from the row that starts with <span class="on-tv">All Channels</span>.</p>
+<figure class="shot"><img src="/shots/live-guide-watching.webp" width="1600" height="900" loading="lazy" alt="The guide with a channel playing in a picture at its top right, outlined in white because it is in focus. In the grid that channel's row is brighter than the others, its box and its programme that is on now have a white outline, and the programme says WATCHING beside a play mark."><figcaption>Back in the guide. The channel plays on in the corner, and its row is marked.</figcaption></figure>
+
+<h2>Multiview</h2>
+<p>Watch up to four channels at once. Start it from the player's <span class="on-tv">Multiview</span> button, or hold <span class="key">Select</span> on a channel and choose <span class="on-tv">Watch in Multiview</span>. The sound follows the channel in focus.</p>
+<p>Leaving multiview asks first, so one press cannot end every stream. That is <span class="on-tv">Confirm Exit Multiview</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Live TV</span>.</p>
+
+<h2>Favourites</h2>
+<p>Hold <span class="key">Select</span> on a channel and choose <span class="on-tv">Add to Favorites</span>. Set their order in <span class="on-tv">Settings</span>, <span class="on-tv">Live TV</span>, <span class="on-tv">Favorites</span>.</p>
+
+<h2>Recording</h2>
+<p>With a source that can record, hold <span class="key">Select</span> on a programme that has not ended to <span class="on-tv">Record</span> it. A series also offers <span class="on-tv">Record Series</span> and <span class="on-tv">Record New Episodes</span>. A scheduled recording can be cancelled the same way.</p>
+<p>On a Jellyfin server, recording is offered to accounts allowed to manage Live TV.</p>
+<p class="next">Next: <a href="/top-shelf">Top Shelf</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

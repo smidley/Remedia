@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Profiles · Remedia Docs</title>
+<meta name="description" content="Give each person a profile on the Apple TV: Who's Watching, a PIN, a picture, opening as one person, and how Jellyfin's parental limits are kept.">
+<link rel="canonical" href="https://docs.remediatv.com/profiles">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles" aria-current="page">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Start here</p>
+<h1>Profiles</h1>
+<p class="lead">Each person in the house can have a Home of their own on the Apple TV. A profile is a user of your Jellyfin server, and Remedia shows each one only what Jellyfin lets that user see.</p>
+
+<figure class="shot"><img src="/shots/whos-watching.webp" width="1600" height="900" loading="lazy" alt="Who's Watching: three round faces in a row, each with a name under it. The first shows the user's initial, since no picture was chosen for it, and the other two show chosen pictures. The second is in focus: it is larger, with a white ring, and the screen behind it has a soft light in its picture's orange. The third has a small lock on it."><figcaption>Who's Watching? The profile with a lock opens with a PIN.</figcaption></figure>
+
+<h2>What a profile is</h2>
+<p>A profile is one user of your Jellyfin server, saved on this Apple TV. Users are made in Jellyfin's Dashboard, not in Remedia, and every profile is a user of the one server Remedia is signed in to.</p>
+<p>Each profile has its own:</p>
+<ul>
+  <li>Home, Continue Watching, watched marks, favourites and playlists, as your server keeps them for that user.</li>
+  <li>Libraries. A user sees the libraries Jellyfin gives it, and hides its own from the sidebar.</li>
+  <li>Home's rows and their order.</li>
+  <li>Recent searches.</li>
+  <li>Sign-in to Seerr and requests, when a <a href="/requests">Seerr server</a> is connected.</li>
+</ul>
+<p>The rest belongs to the Apple TV and is the same for everyone: playback, languages, subtitles, quality, appearance, Content Filtering, the Top Shelf style, how each library is sorted, and Live TV favourites.</p>
+
+<h2>Add a user</h2>
+<p>A user is added by signing in as that user. Remedia does not list the users of your server.</p>
+<ol>
+  <li>Open <span class="on-tv">Settings</span>, then <span class="on-tv">Jellyfin Server</span>. Under <span class="on-tv">Users</span> the page lists who is on this Apple TV.</li>
+  <li>Select <span class="on-tv">Add User</span>. A card shows a six-digit code.</li>
+  <li>Whoever is being added signs in to Jellyfin on a phone or computer, opens <strong>Settings</strong>, then <strong>Quick Connect</strong>, and enters the code. The card closes by itself, and that user is added.</li>
+  <li><span class="on-tv">Choose a Picture</span> opens. Select one, or press <span class="key">Back</span> to keep the user's Jellyfin picture. A picture chosen here is also set as the user's picture on your Jellyfin server: see <a href="#picture-server">The same picture on your Jellyfin server</a>.</li>
+</ol>
+<figure class="shot"><img src="/shots/settings-users.webp" width="1600" height="900" loading="lazy" alt="The Jellyfin Server page of Settings: under Users, a user named alex marked Watching Now and Add User in focus; under Server, the server's name, Refresh and Sign Out."><figcaption>Settings, Jellyfin Server. Users are added here.</figcaption></figure>
+<figure class="shot"><img src="/shots/profile-add-user.webp" width="1600" height="900" loading="lazy" alt="The Add User card over the Jellyfin Server page: a six-digit code, a line saying that whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters the code, and two buttons, Cancel in focus and Use Password."><figcaption>The Add User card. The user being added enters its code in Jellyfin.</figcaption></figure>
+<p>The code adds whoever enters it, so it is entered in Jellyfin signed in as the user to add. Nobody can add a user for somebody else, an administrator neither.</p>
+<h3>With a name and password</h3>
+<p>On the card, select <span class="on-tv">Use Password</span>, then type the user's Jellyfin name and its password. Where your server has Quick Connect switched off, <span class="on-tv">Add User</span> asks for the name and password at once.</p>
+<p>The password is sent to your Jellyfin server once and is not kept.</p>
+<div class="table"><table>
+<tr><th>Message</th><th>What it means</th></tr>
+<tr><td>(name) Is Already on This Apple TV</td><td>The sign-in was as a user who is here already, so nobody was added. Enter the code in Jellyfin signed in as the user to add, or use that user's name and password.</td></tr>
+<tr><td>Couldn't Add a User. That code expired. Try again.</td><td>The code was not entered in time. Select Add User again for a new one.</td></tr>
+<tr><td>Couldn't Add (name). That name or password was not accepted.</td><td>Type the user's name as Jellyfin has it, and that user's own password.</td></tr>
+<tr><td>Your Jellyfin server did not answer. Try again in a moment.</td><td>The Apple TV could not reach the server.</td></tr>
+</table></div>
+
+<h2>Who's Watching?</h2>
+<p>With two or more users, Remedia asks who is watching each time it opens, and again when it comes back after half a minute or more away. Select a face. Whoever watched last is in focus. Stay on a face for a moment, and the screen behind it takes a soft light in the colour of that face's picture.</p>
+<p>Nothing of anyone's shows until someone is picked. A <a href="/top-shelf">Top Shelf</a> card that opened the app waits too, and opens once you have picked.</p>
+<p>A PIN screen, a menu or <span class="on-tv">Choose a Picture</span> left open on Who's Watching is closed when Remedia comes back after half a minute away.</p>
+<p>With one user, Remedia never asks.</p>
+
+<h3>Switch while the app is open</h3>
+<p>Closed, the sidebar shows the picture of whoever is watching at the top left of the page, so you can see whose Home it is at a glance.</p>
+<p>Open the sidebar and select its top row, which shows whoever is watching. <span class="on-tv">Who's Watching?</span> opens. <span class="key">Back</span> closes it without switching. A switch stops what is playing and starts the new person at Home.</p>
+<p>Or hold <span class="key">Play/Pause</span> on the remote for a moment, on any page. <span class="on-tv">Who's Watching?</span> opens the same way, and a short press still plays what is in focus. In the player, where a film, a show or a channel fills the screen, the button stays the player's: it pauses and plays, and a hold opens nothing. A hold opens nothing while you type on a keyboard or a PIN screen either. On the Search page it works, on its keys too.</p>
+
+<h2>Open as one person</h2>
+<p>If the Apple TV is mostly one person's, it can open as that person without asking. Open <span class="on-tv">Settings</span>, <span class="on-tv">Jellyfin Server</span>, and select <span class="on-tv">When the App Opens</span>. Each press moves to the next choice: <span class="on-tv">Ask Who's Watching</span>, then each user that has no PIN.</p>
+<p>With a user chosen, Remedia opens as that user, and goes back to that user when it has been away for half a minute. Everyone else switches from the sidebar's top row.</p>
+<figure class="shot"><img src="/shots/profile-opens.webp" width="1600" height="900" loading="lazy" alt="The Jellyfin Server page of Settings with three users: alex marked Watching Now, mia, and sam marked PIN. Under them Add User, and When the App Opens in focus, set to Ask Who's Watching."><figcaption>When the App Opens, under the users. A user with a PIN is marked PIN.</figcaption></figure>
+
+<h2>A PIN</h2>
+<p>A PIN keeps a profile to its owner on this Apple TV. It is four digits.</p>
+<ol>
+  <li>Open <span class="on-tv">Settings</span>, <span class="on-tv">Jellyfin Server</span>, and select a user.</li>
+  <li>Select <span class="on-tv">Set PIN</span>, and enter the PIN twice.</li>
+</ol>
+<p>The digits are entered on the Apple TV's own number keys, with the remote.</p>
+<p>The user's row then reads <span class="on-tv">PIN</span>, and its face has a lock. Selecting it asks for the PIN. The same menu has <span class="on-tv">Change PIN</span> and <span class="on-tv">Remove PIN</span>, and both ask for the current PIN first.</p>
+<figure class="shot"><img src="/shots/profile-pin.webp" width="1600" height="900" loading="lazy" alt="The PIN screen: the profile's picture and name, the words Enter your PIN, four boxes with a dot in the first two, a row of the digits 1 to 0 with a delete key, and Forgot PIN under it."><figcaption>A locked profile asks for its PIN</figcaption></figure>
+<ul>
+  <li><strong>Wrong PIN.</strong> The screen says <span class="on-tv">Wrong PIN. Try again</span>. After five wrong tries in a row it waits half a minute, and again after each wrong try that follows.</li>
+  <li><strong>Forgot PIN.</strong> Select <span class="on-tv">Forgot PIN</span> and type that user's Jellyfin password. The profile opens and its PIN is taken off. Set a new one in Settings.</li>
+  <li>The user the app opens as cannot have a PIN.</li>
+</ul>
+<div class="note"><p>A PIN locks a profile in Remedia on this Apple TV. It is not a Jellyfin password, and it does not stop someone signing in to your server from another app or device.</p>
+<p>Forgot PIN opens a profile for anyone who knows that user's Jellyfin password. Give a user a Jellyfin password before you give its profile a PIN: with no password, anyone can take the PIN off.</p></div>
+
+<h2 id="picture">A picture</h2>
+<p>Remedia has 57 pictures to choose from: 32 characters first, then scenes and things with nobody in them.</p>
+<ol>
+  <li>On <span class="on-tv">Who's Watching?</span>, hold <span class="key">Select</span> on a face, then select <span class="on-tv">Change Picture</span>. A profile with a PIN asks for it first.</li>
+  <li>Select a picture. The first place is the user's Jellyfin picture, or its initial when it has none. Three rows are on screen and the rest are below: move down to reach them. The list opens with the picture in use on screen.</li>
+</ol>
+<figure class="shot"><img src="/shots/profile-picture.webp" width="1600" height="900" loading="lazy" alt="Choose a Picture: the user's name under the title, and rows of round pictures, nine across, of animal and robot characters. The first place shows the user's initial with a tick. The one in focus is larger, with a white ring. The top of a fourth row shows at the foot of the screen."><figcaption>Choose a Picture. The tick marks the one in use.</figcaption></figure>
+<p>The picture shows on Who's Watching, on the PIN screen, in the sidebar's top row, and at the top left of a page while the sidebar is closed. A user with no picture shows its initial there.</p>
+
+<h3 id="picture-server">The same picture on your Jellyfin server</h3>
+<p>A picture you choose is always kept on this Apple TV. It is also set as that user's picture on your Jellyfin server, so other Jellyfin apps show it, when it is chosen:</p>
+<ul>
+  <li>right after the user is added, on the <span class="on-tv">Choose a Picture</span> screen that opens then, or</li>
+  <li>from Who's Watching after the profile's PIN was typed. <span class="on-tv">Forgot PIN</span> with the user's Jellyfin password counts.</li>
+</ul>
+<p>For a profile with no PIN, a picture chosen from Who's Watching stays on this Apple TV, because anyone holding the remote can choose it. To have such a profile's picture on your server, give the profile a PIN first.</p>
+<p>If the user already has a picture on the server that was not chosen on this Apple TV, a card asks first: <span class="on-tv">Replace (name)'s Picture on Jellyfin?</span> It opens on <span class="on-tv">Replace on Jellyfin</span>, which changes the picture everywhere that user signs in. The old one cannot be brought back: the server keeps no copy of it. <span class="on-tv">This Apple TV Only</span>, or <span class="key">Back</span>, leaves the server's picture as it is.</p>
+<figure class="shot"><img src="/shots/profile-picture-replace.webp" width="1600" height="900" loading="lazy" alt="A card over Choose a Picture: Replace sam's Picture on Jellyfin? Under it, that sam already has a picture on the Jellyfin server, that replacing it changes it everywhere sam signs in, and that the old one cannot be brought back. Two buttons: This Apple TV Only, and Replace on Jellyfin, which is in focus."><figcaption>Remedia asks before it replaces a picture that was not chosen on this Apple TV</figcaption></figure>
+<ul>
+  <li>Your server has to run Jellyfin 10.11.9 or newer. With an older server, or one that refuses the change for that user, the picture stays on this Apple TV.</li>
+  <li>Selecting the first place, the user's own Jellyfin picture or initial, changes nothing on the server. Remedia never takes a picture off it.</li>
+  <li>If the server does not answer, the picture is the user's here at once, and is sent when Remedia next reaches the server.</li>
+</ul>
+
+<h2 id="limits">Limits for a child</h2>
+<p>Limits are set in Jellyfin, not in Remedia: in Jellyfin's Dashboard, open <strong>Users</strong>, the user, then <strong>Parental Control</strong> and <strong>Access</strong>. Remedia asks your server as the user who is watching, so that user's Home, libraries, rows and search hold only what Jellyfin allows.</p>
+<p>A user has limits when Jellyfin gives it a highest rating, blocks titles with no rating, blocks or allows tags, or sets hours. For such a user Remedia also does this:</p>
+<ul>
+  <li><strong>Titles from Seerr.</strong> A title your library does not have is shown only when its United States rating is inside the user's limit. A title with no rating is left out. So is one with a blocked tag. On <a href="/discover">Discover</a> the Trending and Upcoming rows are left out. A <a href="/networks">network's</a> or a studio's All Titles lists the titles inside the limit, checked as you scroll, and has no letters at its edge. A title over the limit has no page and cannot be requested.</li>
+  <li><strong>No Settings.</strong> The sidebar has no Settings row, unless every user on this Apple TV has limits.</li>
+  <li><strong>Where such a user has Settings</strong>, there is no <span class="on-tv">iCloud Sync</span> row, and <span class="on-tv">Sign Out</span> signs out this Apple TV only: it does not offer <span class="on-tv">All Devices</span>.</li>
+  <li><strong>Content Filtering</strong> cannot be paused from the player.</li>
+  <li><strong>Live TV sources of your own</strong>, added in Settings, are not listed, and such a user is not offered <span class="on-tv">Add Live TV Source</span>. A source that arrives while that user is watching, as one from iCloud Sync can, is kept from it at once. Your server's own Live TV is listed, as far as Jellyfin lets that user watch it.</li>
+</ul>
+<p>Until your server has said what a user's limits are, Remedia holds that user back: nothing from Seerr is shown, Live TV sources of your own are not listed, Content Filtering cannot be paused, and Settings has no iCloud Sync row. That happens for a moment after a first sign-in, and once after an update from an earlier build for a user who has no limits and is not an administrator. If your server cannot be reached just then, it lasts until it can. Such a user keeps Settings, unless another user on this Apple TV is known to have no limits.</p>
+<p>Outside the hours Jellyfin sets for a user, selecting its face says <span class="on-tv">(name) Can't Watch Right Now</span>.</p>
+<div class="note"><p>Give a child's profile limits in Jellyfin, and give the other profiles a PIN. Without a PIN, anyone can select an adult's face.</p></div>
+<p>The check on Seerr's titles is Remedia's own, and it is only as good as the ratings The Movie Database holds. It reads United States ratings and places them by your server's own list of ratings, so on a server set to another country a user with limits may see nothing from Seerr. Seerr's own website does not apply the check.</p>
+
+<h2>Remove a user</h2>
+<p>Open <span class="on-tv">Settings</span>, <span class="on-tv">Jellyfin Server</span>, select the user, then <span class="on-tv">Remove from This Apple TV</span>. Remedia asks first. The user is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your server.</p>
+<p>The first user, the one who set the app up, and whoever is watching have no such row. To remove everyone, <a href="/connect">sign out</a>.</p>
+
+<h2>Good to know</h2>
+<ul>
+  <li><strong>Top Shelf</strong> shows the titles of whoever watched last.</li>
+  <li><strong>iCloud Sync</strong> keeps the first user's sign-in in iCloud, and no other user's. It signs no Apple TV in by itself, and users you add stay on the Apple TV you add them on.</li>
+  <li><strong>Seerr.</strong> The Seerr server is the Apple TV's, set once, and each user is signed in to it as itself. Whether that happens by itself the first time a user is entered, with nothing typed, depends on who connected Seerr: see <a href="/requests#users">More than one user</a>.</li>
+</ul>
+<p class="next">Next: <a href="/home">Home</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

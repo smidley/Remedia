@@ -1,0 +1,1544 @@
+{
+ "%@ Can’t Watch Right Now": {
+  "en": "%@ Can’t Watch Right Now",
+  "de": "%@ kann gerade nicht schauen"
+ },
+ "%@ Is Already on This Apple TV": {
+  "en": "%@ Is Already on This Apple TV",
+  "de": "%@ ist bereits auf diesem Apple TV"
+ },
+ "%@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %@ signs in. The old one cannot be brought back.": {
+  "en": "%1$@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %2$@ signs in. The old one cannot be brought back.",
+  "de": "%1$@ hat auf dem Jellyfin-Server bereits ein Bild. Wird es ersetzt, ändert es sich überall, wo sich %2$@ anmeldet. Das alte lässt sich nicht zurückholen."
+ },
+ "%@ and %@": {
+  "en": "%1$@ and %2$@",
+  "de": "%1$@ und %2$@"
+ },
+ "%@ directed and appeared in the film.": {
+  "en": "%@ directed and appeared in the film.",
+  "de": "%@ führte Regie und spielte im Film mit."
+ },
+ "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.": {
+  "en": "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.",
+  "de": "%@ wird auf diesem Apple TV abgemeldet, PIN und Bild werden hier vergessen. Der Benutzer bleibt auf deinem Jellyfin-Server."
+ },
+ "%@ left · Ends at %@": {
+  "en": "%1$@ left · Ends at %2$@",
+  "de": "Noch %1$@ · Endet um %2$@"
+ },
+ "%@ of your year": {
+  "en": "%@ of your year",
+  "de": "%@ deines Jahres"
+ },
+ "%@ wrote and directed the film.": {
+  "en": "%@ wrote and directed the film.",
+  "de": "%@ schrieb das Drehbuch und führte Regie."
+ },
+ "%@, locked": {
+  "en": "%@, locked",
+  "de": "%@, gesperrt"
+ },
+ "%@s": {
+  "en": "%@s",
+  "de": "%@er"
+ },
+ "%lld films": {
+  "en": "%lld films",
+  "de": "%lld Filme"
+ },
+ "%lld films, %@ to %@": {
+  "en": "%1$lld films, %2$@ to %3$@",
+  "de": "%1$lld Filme, %2$@ bis %3$@"
+ },
+ "%lld in your library, %lld in all": {
+  "en": "%1$lld in your library, %2$lld in all",
+  "de": "%1$lld in deiner Mediathek, %2$lld insgesamt"
+ },
+ "%lld new episodes": {
+  "en": "%lld new episodes",
+  "de": "%lld neue Folgen"
+ },
+ "%lld new movies": {
+  "en": "%lld new movies",
+  "de": "%lld neue Filme"
+ },
+ "%lld new titles": {
+  "en": "%lld new titles",
+  "de": "%lld neue Titel"
+ },
+ "%lld of %lld watched": {
+  "en": "%1$lld of %2$lld watched",
+  "de": "%1$lld von %2$lld gesehen"
+ },
+ "%lld seasons": {
+  "en": "%lld seasons",
+  "de": "%lld Staffeln"
+ },
+ "%lld series": {
+  "en": "%lld series",
+  "de": "%lld Serien"
+ },
+ "%lld titles": {
+  "en": "%lld titles",
+  "de": "%lld Titel"
+ },
+ "%lld titles in your library": {
+  "en": "%lld titles in your library",
+  "de": "%lld Titel in deiner Mediathek"
+ },
+ "1 film": {
+  "en": "1 film",
+  "de": "1 Film"
+ },
+ "1 season": {
+  "en": "1 season",
+  "de": "1 Staffel"
+ },
+ "1 series": {
+  "en": "1 series",
+  "de": "1 Serie"
+ },
+ "1 title": {
+  "en": "1 title",
+  "de": "1 Titel"
+ },
+ "1 title in your library": {
+  "en": "1 title in your library",
+  "de": "1 Titel in deiner Mediathek"
+ },
+ "A Good Cry": {
+  "en": "A Good Cry",
+  "de": "Zum Weinen schön"
+ },
+ "A few choices, then your picks.": {
+  "de": "Ein paar Entscheidungen, dann deine Tipps.",
+  "en": "A few choices, then your picks."
+ },
+ "A source you added. Select to change or remove it.": {
+  "en": "A source you added. Select to change or remove it.",
+  "de": "Eine Quelle, die du hinzugefügt hast. Wähle sie aus, um sie zu bearbeiten oder zu entfernen."
+ },
+ "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.": {
+  "en": "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.",
+  "de": "Ein Benutzer deines Jellyfin-Servers auf diesem Apple TV. Drücke die Auswahltaste, um eine PIN festzulegen oder den Benutzer von diesem Apple TV zu entfernen."
+ },
+ "Action & Adventure": {
+  "en": "Action & Adventure",
+  "de": "Action & Abenteuer"
+ },
+ "Add": {
+  "en": "Add",
+  "de": "Hinzufügen"
+ },
+ "Add User": {
+  "en": "Add User",
+  "de": "Benutzer hinzufügen"
+ },
+ "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.": {
+  "en": "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.",
+  "de": "Füge einen weiteren Benutzer deines Jellyfin-Servers hinzu, per Code aus Jellyfin oder mit Name und Passwort. Jeder hat seine eigene Startseite und seine Beschränkungen aus Jellyfin."
+ },
+ "After the End": {
+  "en": "After the End",
+  "de": "Nach dem Ende"
+ },
+ "Against the Odds": {
+  "en": "Against the Odds",
+  "de": "Gegen alle Widerstände"
+ },
+ "All Titles": {
+  "en": "All Titles",
+  "de": "Alle Titel"
+ },
+ "All titles": {
+  "en": "All titles",
+  "de": "Alle Titel"
+ },
+ "Animation": {
+  "en": "Animation",
+  "de": "Animation"
+ },
+ "Another source already uses this address.": {
+  "en": "Another source already uses this address.",
+  "de": "Eine andere Quelle verwendet diese Adresse bereits."
+ },
+ "Another three": {
+  "de": "Drei weitere",
+  "en": "Another three"
+ },
+ "Any length": {
+  "de": "Beliebige Länge",
+  "en": "Any length"
+ },
+ "Ask Who’s Watching": {
+  "en": "Ask Who’s Watching",
+  "de": "Fragen, wer zuschaut"
+ },
+ "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.": {
+  "en": "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.",
+  "de": "Jedes Mal fragen, wer zuschaut, oder als ein bestimmter Benutzer öffnen. Ein Benutzer mit PIN kann nicht dieser Benutzer sein."
+ },
+ "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.": {
+  "en": "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.",
+  "de": "Wird abgefragt, wenn Quick Connect auf deinem Jellyfin-Server deaktiviert ist oder Seerr älter als 3.4 ist. Es wird nur einmal verwendet und nicht gespeichert."
+ },
+ "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.": {
+  "en": "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.",
+  "de": "Zu Hause einmal verwendet, um deinen Dispatcharr-API-Schlüssel abzurufen: Remedia behält den Schlüssel, nicht das Passwort. Unterwegs das XC-Passwort dieses Benutzers."
+ },
+ "Available to Request": {
+  "en": "Available to Request",
+  "de": "Zum Anfragen verfügbar"
+ },
+ "Back": {
+  "de": "Zurück",
+  "en": "Back"
+ },
+ "Back from the Dead": {
+  "en": "Back from the Dead",
+  "de": "Zurück von den Toten"
+ },
+ "Backdrop": {
+  "en": "Backdrop",
+  "de": "Hintergrund"
+ },
+ "Behind Bars": {
+  "en": "Behind Bars",
+  "de": "Hinter Gittern"
+ },
+ "Best Friends": {
+  "en": "Best Friends",
+  "de": "Beste Freunde"
+ },
+ "Browse up or down. Select to open details.": {
+  "en": "Browse up or down. Select to open details.",
+  "de": "Blättere nach oben oder unten. Drücke die Auswahltaste, um Details zu öffnen."
+ },
+ "Capes and Cowls": {
+  "en": "Capes and Cowls",
+  "de": "Umhang und Maske"
+ },
+ "Change PIN": {
+  "en": "Change PIN",
+  "de": "PIN ändern"
+ },
+ "Change Picture": {
+  "en": "Change Picture",
+  "de": "Bild ändern"
+ },
+ "Change choices": {
+  "de": "Auswahl ändern",
+  "en": "Change choices"
+ },
+ "Change or Remove": {
+  "en": "Change or Remove",
+  "de": "Bearbeiten oder entfernen"
+ },
+ "Change this source's name, its address or its login. The connection is checked before anything is saved.": {
+  "en": "Change this source's name, its address or its login. The connection is checked before anything is saved.",
+  "de": "Ändere Name, Adresse oder Anmeldung dieser Quelle. Die Verbindung wird geprüft, bevor etwas gespeichert wird."
+ },
+ "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.": {
+  "en": "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.",
+  "de": "Prüft die Verbindung und speichert deine Änderungen, wenn sie funktioniert. Wenn nicht, erfährst du den Grund, und die Quelle bleibt, wie sie war."
+ },
+ "Choose a PIN": {
+  "en": "Choose a PIN",
+  "de": "Wähle eine PIN"
+ },
+ "Choose a Picture": {
+  "en": "Choose a Picture",
+  "de": "Wähle ein Bild"
+ },
+ "Choose your local server": {
+  "en": "Choose your local server",
+  "de": "Wähle deinen lokalen Server"
+ },
+ "Christmas": {
+  "en": "Christmas",
+  "de": "Weihnachten"
+ },
+ "Cloak and Dagger": {
+  "en": "Cloak and Dagger",
+  "de": "Im Verborgenen"
+ },
+ "Comedy": {
+  "en": "Comedy",
+  "de": "Komödie"
+ },
+ "Connect": {
+  "en": "Connect",
+  "de": "Verbinden"
+ },
+ "Connect Your Jellyfin Server": {
+  "en": "Connect Your Jellyfin Server",
+  "de": "Verbinde deinen Jellyfin-Server"
+ },
+ "Connect your Seerr server to see titles you don't have yet, and to request them.": {
+  "en": "Connect your Seerr server to see titles you don't have yet, and to request them.",
+  "de": "Verbinde deinen Seerr-Server, um Titel zu sehen, die du noch nicht hast, und sie anzufragen."
+ },
+ "Connecting…": {
+  "en": "Connecting…",
+  "de": "Verbinden …"
+ },
+ "Continue Watching from %@": {
+  "en": "Continue Watching from %@",
+  "de": "Weiter ansehen von %@"
+ },
+ "Continue Watching on %@": {
+  "en": "Continue Watching on %@",
+  "de": "Weiter ansehen bei %@"
+ },
+ "Continue with %@": {
+  "en": "Continue with %@",
+  "de": "Weiter mit %@"
+ },
+ "Couldn't Connect": {
+  "en": "Couldn't Connect",
+  "de": "Verbindung fehlgeschlagen"
+ },
+ "Couldn't Load This Title": {
+  "en": "Couldn't Load This Title",
+  "de": "Titel konnte nicht geladen werden"
+ },
+ "Couldn't Save Source": {
+  "en": "Couldn't Save Source",
+  "de": "Quelle konnte nicht gespeichert werden"
+ },
+ "Couldn't Send Log": {
+  "en": "Couldn't Send Log",
+  "de": "Protokoll konnte nicht gesendet werden"
+ },
+ "Couldn't load related titles.": {
+  "en": "Couldn't load related titles.",
+  "de": "Ähnliche Titel konnten nicht geladen werden."
+ },
+ "Couldn't load your picks. Try again.": {
+  "de": "Deine Tipps konnten nicht geladen werden. Versuche es erneut.",
+  "en": "Couldn't load your picks. Try again."
+ },
+ "Couldn't reach your Jellyfin server.": {
+  "en": "Couldn't reach your Jellyfin server.",
+  "de": "Dein Jellyfin-Server ist nicht erreichbar."
+ },
+ "Couldn’t Add %@": {
+  "en": "Couldn’t Add %@",
+  "de": "%@ konnte nicht hinzugefügt werden"
+ },
+ "Couldn’t Add a User": {
+  "en": "Couldn’t Add a User",
+  "de": "Benutzer konnte nicht hinzugefügt werden"
+ },
+ "Couldn’t Sign In": {
+  "en": "Couldn’t Sign In",
+  "de": "Anmeldung fehlgeschlagen"
+ },
+ "Couldn’t load titles from Jellyfin.": {
+  "en": "Couldn’t load titles from Jellyfin.",
+  "de": "Titel konnten nicht von Jellyfin geladen werden."
+ },
+ "Couldn’t search your network. Try again or enter an address manually.": {
+  "en": "Couldn’t search your network. Try again or enter an address manually.",
+  "de": "Dein Netzwerk konnte nicht durchsucht werden. Versuche es erneut oder gib eine Adresse manuell ein."
+ },
+ "Crime & Mystery": {
+  "en": "Crime & Mystery",
+  "de": "Krimi & Mystery"
+ },
+ "Dark & Gritty": {
+  "en": "Dark & Gritty",
+  "de": "Düster & rau"
+ },
+ "Directed by %@": {
+  "en": "Directed by %@",
+  "de": "Regie: %@"
+ },
+ "Directed by %@.": {
+  "en": "Directed by %@.",
+  "de": "Regie führte %@."
+ },
+ "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "de": "Nur Dispatcharr. Zu Hause nötig, um aus dem Programmführer aufzunehmen. Unterwegs der XC-Benutzername eines Benutzers. Leer lassen, um zu Hause nur zu schauen."
+ },
+ "Documentary": {
+  "en": "Documentary",
+  "de": "Dokumentation"
+ },
+ "Drama": {
+  "en": "Drama",
+  "de": "Drama"
+ },
+ "Edge of Your Seat": {
+  "en": "Edge of Your Seat",
+  "de": "Nervenkitzel"
+ },
+ "Edit Source": {
+  "en": "Edit Source",
+  "de": "Quelle bearbeiten"
+ },
+ "Enough time for the first episode.": {
+  "de": "Genug Zeit für die erste Folge.",
+  "en": "Enough time for the first episode."
+ },
+ "Enter Server Address Manually": {
+  "en": "Enter Server Address Manually",
+  "de": "Serveradresse manuell eingeben"
+ },
+ "Enter it again": {
+  "en": "Enter it again",
+  "de": "Gib sie erneut ein"
+ },
+ "Enter the current PIN": {
+  "en": "Enter the current PIN",
+  "de": "Gib die aktuelle PIN ein"
+ },
+ "Enter the password of your Jellyfin user. It is used once and not kept.": {
+  "en": "Enter the password of your Jellyfin user. It is used once and not kept.",
+  "de": "Gib das Passwort deines Jellyfin-Benutzers ein. Es wird nur einmal verwendet und nicht gespeichert."
+ },
+ "Enter year": {
+  "en": "Enter year",
+  "de": "Jahr eingeben"
+ },
+ "Enter your PIN": {
+  "en": "Enter your PIN",
+  "de": "Gib deine PIN ein"
+ },
+ "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.": {
+  "en": "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.",
+  "de": "Gib die Adresse deines Seerr-Servers mit Port ein, zum Beispiel http://192.168.1.100:5055."
+ },
+ "Enter your Seerr server's address.": {
+  "en": "Enter your Seerr server's address.",
+  "de": "Gib die Adresse deines Seerr-Servers ein."
+ },
+ "Episode %lld · %@": {
+  "en": "Episode %1$lld · %2$@",
+  "de": "Folge %1$lld · %2$@"
+ },
+ "Every user is signed out on this Apple TV: %@.": {
+  "en": "Every user is signed out on this Apple TV: %@.",
+  "de": "Alle Benutzer werden auf diesem Apple TV abgemeldet: %@."
+ },
+ "Exit Time Machine": {
+  "en": "Exit Time Machine",
+  "de": "Zeitmaschine verlassen"
+ },
+ "Explore": {
+  "en": "Explore",
+  "de": "Entdecken"
+ },
+ "Explore Related": {
+  "en": "Explore Related",
+  "de": "Ähnliches entdecken"
+ },
+ "Family": {
+  "en": "Family",
+  "de": "Familie"
+ },
+ "Family Business": {
+  "en": "Family Business",
+  "de": "Familiengeschäfte"
+ },
+ "Family Night": {
+  "en": "Family Night",
+  "de": "Familienabend"
+ },
+ "Feel-Good": {
+  "en": "Feel-Good",
+  "de": "Zum Wohlfühlen"
+ },
+ "Find something to watch": {
+  "de": "Finde etwas zum Anschauen",
+  "en": "Find something to watch"
+ },
+ "Finding titles…": {
+  "en": "Finding titles…",
+  "de": "Titel werden gesucht …"
+ },
+ "Finding your picks…": {
+  "de": "Tipps werden gesucht …",
+  "en": "Finding your picks…"
+ },
+ "Forgot PIN": {
+  "en": "Forgot PIN",
+  "de": "PIN vergessen"
+ },
+ "Genre: %@": {
+  "en": "Genre: %@",
+  "de": "Genre: %@"
+ },
+ "Growing Up": {
+  "en": "Growing Up",
+  "de": "Erwachsen werden"
+ },
+ "Halloween": {
+  "en": "Halloween",
+  "de": "Halloween"
+ },
+ "Heavy Is the Crown": {
+  "en": "Heavy Is the Crown",
+  "de": "Schwer wiegt die Krone"
+ },
+ "Here Be Monsters": {
+  "en": "Here Be Monsters",
+  "de": "Hier sind Ungeheuer"
+ },
+ "Hero Rotation": {
+  "en": "Hero Rotation",
+  "de": "Hero-Rotation"
+ },
+ "Horror": {
+  "en": "Horror",
+  "de": "Horror"
+ },
+ "How much time do you have?": {
+  "de": "Wie viel Zeit hast du?",
+  "en": "How much time do you have?"
+ },
+ "In Recently Added": {
+  "en": "In Recently Added",
+  "de": "In „Zuletzt hinzugefügt“"
+ },
+ "In This Collection": {
+  "en": "In This Collection",
+  "de": "In dieser Sammlung"
+ },
+ "Inspiring": {
+  "en": "Inspiring",
+  "de": "Inspirierend"
+ },
+ "Item %lld of %lld": {
+  "en": "Item %1$lld of %2$lld",
+  "de": "Titel %1$lld von %2$lld"
+ },
+ "Jacked In": {
+  "en": "Jacked In",
+  "de": "Eingeloggt"
+ },
+ "Jellyfin Password": {
+  "en": "Jellyfin Password",
+  "de": "Jellyfin-Passwort"
+ },
+ "Jellyfin Password Needed": {
+  "en": "Jellyfin Password Needed",
+  "de": "Jellyfin-Passwort erforderlich"
+ },
+ "Jellyfin Password for %@": {
+  "en": "Jellyfin Password for %@",
+  "de": "Jellyfin-Passwort für %@"
+ },
+ "Jellyfin Picture": {
+  "en": "Jellyfin Picture",
+  "de": "Jellyfin-Bild"
+ },
+ "Jellyfin User Name": {
+  "en": "Jellyfin User Name",
+  "de": "Jellyfin-Benutzername"
+ },
+ "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.": {
+  "en": "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.",
+  "de": "Die Jellyfin-Anmeldung ist auf diesem Seerr-Server deaktiviert. Der Admin kann sie in den Seerr-Einstellungen unter „Benutzer“ aktivieren."
+ },
+ "Journey": {
+  "en": "Journey",
+  "de": "Reise"
+ },
+ "Journeys": {
+  "en": "Journeys",
+  "de": "Reisen"
+ },
+ "Journeys in Sidebar": {
+  "en": "Journeys in Sidebar",
+  "de": "Reisen in der Seitenleiste"
+ },
+ "Laugh Out Loud": {
+  "en": "Laugh Out Loud",
+  "de": "Zum Totlachen"
+ },
+ "Leaving Earth": {
+  "en": "Leaving Earth",
+  "de": "Abschied von der Erde"
+ },
+ "Log Sent": {
+  "en": "Log Sent",
+  "de": "Protokoll gesendet"
+ },
+ "Mind-Bending": {
+  "en": "Mind-Bending",
+  "de": "Gedankenspiele"
+ },
+ "Moods": {
+  "en": "Moods",
+  "de": "Stimmungen"
+ },
+ "More": {
+  "en": "More",
+  "de": "Mehr"
+ },
+ "More to Request": {
+  "en": "More to Request",
+  "de": "Mehr zum Anfragen"
+ },
+ "Most played first, then community rating.": {
+  "en": "Most played first, then community rating.",
+  "de": "Nach Wiedergabehäufigkeit, dann nach Community-Bewertung."
+ },
+ "NEW": {
+  "en": "NEW",
+  "de": "NEU"
+ },
+ "Networks": {
+  "en": "Networks",
+  "de": "Netzwerke"
+ },
+ "New Title Cards": {
+  "en": "New Title Cards",
+  "de": "Karten für neue Titel"
+ },
+ "New episode": {
+  "en": "New episode",
+  "de": "Neue Folge"
+ },
+ "New from %@": {
+  "en": "New from %@",
+  "de": "Neu von %@"
+ },
+ "New movies": {
+  "en": "New movies",
+  "de": "Neue Filme"
+ },
+ "New on %@": {
+  "en": "New on %@",
+  "de": "Neu bei %@"
+ },
+ "New titles": {
+  "en": "New titles",
+  "de": "Neue Titel"
+ },
+ "Next · S%lld, E%lld": {
+  "en": "Next · S%1$lld, E%2$lld",
+  "de": "Nächste · S%1$lld, F%2$lld"
+ },
+ "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.": {
+  "en": "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.",
+  "de": "Keine Dispatcharr-Playlist unter dieser Adresse oder für dieses Senderprofil. Unterwegs das Profil leer lassen."
+ },
+ "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.",
+  "de": "Unter dieser Adresse gibt es keine Dispatcharr-Playlist. Unterwegs als Xtream Codes hinzufügen."
+ },
+ "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.",
+  "de": "Unter dieser Adresse gibt es keine Dispatcharr-Playlist. Unterwegs XC-Benutzername und -Passwort eines Benutzers eingeben."
+ },
+ "No Picture": {
+  "en": "No Picture",
+  "de": "Kein Bild"
+ },
+ "No Seasons Yet": {
+  "en": "No Seasons Yet",
+  "de": "Noch keine Staffeln"
+ },
+ "No Titles": {
+  "en": "No Titles",
+  "de": "Keine Titel"
+ },
+ "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
+  "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
+  "de": "Noch keine Reisen. Eine Reise braucht vier Filme zu einem Thema, erkannt an ihren Tags auf dem Server."
+ },
+ "No local servers found. Check that Jellyfin is running on the same network.": {
+  "en": "No local servers found. Check that Jellyfin is running on the same network.",
+  "de": "Keine lokalen Server gefunden. Prüfe, ob Jellyfin im selben Netzwerk läuft."
+ },
+ "No more matches. Try a different mood or a longer time.": {
+  "de": "Keine weiteren Treffer. Versuche eine andere Stimmung oder mehr Zeit.",
+  "en": "No more matches. Try a different mood or a longer time."
+ },
+ "No movies in this decade.": {
+  "en": "No movies in this decade.",
+  "de": "Keine Filme in diesem Jahrzehnt."
+ },
+ "No movies with a release year.": {
+  "en": "No movies with a release year.",
+  "de": "Keine Filme mit Erscheinungsjahr."
+ },
+ "No seasons yet": {
+  "en": "No seasons yet",
+  "de": "Noch keine Staffeln"
+ },
+ "No server answered at that address. Check the address, and that this Apple TV can reach it.": {
+  "en": "No server answered at that address. Check the address, and that this Apple TV can reach it.",
+  "de": "Unter dieser Adresse hat kein Server geantwortet. Prüfe die Adresse und ob dieses Apple TV sie erreichen kann."
+ },
+ "No titles for that year.": {
+  "en": "No titles for that year.",
+  "de": "Keine Titel für dieses Jahr."
+ },
+ "No titles for that year. Enter another year.": {
+  "en": "No titles for that year. Enter another year.",
+  "de": "Keine Titel für dieses Jahr. Gib ein anderes Jahr ein."
+ },
+ "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.": {
+  "en": "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.",
+  "de": "Niemand wurde hinzugefügt. Um jemand anderen hinzuzufügen, gib den Code in Jellyfin ein, während du dort als dieser Benutzer angemeldet bist, oder verwende dessen Name und Passwort."
+ },
+ "Not in your library": {
+  "en": "Not in your library",
+  "de": "Nicht in deiner Mediathek"
+ },
+ "Nothing related yet.": {
+  "en": "Nothing related yet.",
+  "de": "Noch nichts Ähnliches."
+ },
+ "Nothing to discover yet.": {
+  "en": "Nothing to discover yet.",
+  "de": "Noch nichts zu entdecken."
+ },
+ "Nothing to request yet": {
+  "en": "Nothing to request yet",
+  "de": "Noch nichts zum Anfragen"
+ },
+ "On the High Seas": {
+  "en": "On the High Seas",
+  "de": "Auf hoher See"
+ },
+ "On the Trail of a Killer": {
+  "en": "On the Trail of a Killer",
+  "de": "Einem Mörder auf der Spur"
+ },
+ "On this day": {
+  "en": "On this day",
+  "de": "An diesem Tag"
+ },
+ "On, Settings Only": {
+  "en": "On, Settings Only",
+  "de": "Ein, teilweise"
+ },
+ "Order in the Court": {
+  "en": "Order in the Court",
+  "de": "Ruhe im Gerichtssaal"
+ },
+ "Out West": {
+  "en": "Out West",
+  "de": "Im Wilden Westen"
+ },
+ "Out of Time": {
+  "en": "Out of Time",
+  "de": "Aus der Zeit gefallen"
+ },
+ "PIN": {
+  "en": "PIN",
+  "de": "PIN"
+ },
+ "Play %@": {
+  "en": "Play %@",
+  "de": "%@ wiedergeben"
+ },
+ "Plays a title's trailer and theme video behind its own page.": {
+  "en": "Plays a title's trailer and theme video behind its own page.",
+  "de": "Spielt den Trailer und das Themenvideo eines Titels hinter seiner eigenen Seite ab."
+ },
+ "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.": {
+  "en": "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.",
+  "de": "Spielt den Trailer und das Themenvideo eines Titels im großen Bild oben auf einer Seite ab, sobald du drei Sekunden darauf verweilst."
+ },
+ "Popular Series": {
+  "en": "Popular Series",
+  "de": "Beliebte Serien"
+ },
+ "Popular from %@": {
+  "en": "Popular from %@",
+  "de": "Beliebt von %@"
+ },
+ "Popular on %@": {
+  "en": "Popular on %@",
+  "de": "Beliebt bei %@"
+ },
+ "Press Select to try again, or browse to another title.": {
+  "en": "Press Select to try again, or browse to another title.",
+  "de": "Drücke die Auswahltaste, um es erneut zu versuchen, oder blättere zu einem anderen Titel."
+ },
+ "Production studio · %@": {
+  "en": "Production studio · %@",
+  "de": "Produktionsstudio · %@"
+ },
+ "Remove %@?": {
+  "en": "Remove %@?",
+  "de": "%@ entfernen?"
+ },
+ "Remove PIN": {
+  "en": "Remove PIN",
+  "de": "PIN entfernen"
+ },
+ "Remove from This Apple TV": {
+  "en": "Remove from This Apple TV",
+  "de": "Von diesem Apple TV entfernen"
+ },
+ "Replace %@’s Picture on Jellyfin?": {
+  "en": "Replace %@’s Picture on Jellyfin?",
+  "de": "Bild von %@ auf Jellyfin ersetzen?"
+ },
+ "Replace on Jellyfin": {
+  "en": "Replace on Jellyfin",
+  "de": "Auf Jellyfin ersetzen"
+ },
+ "Request": {
+  "en": "Request",
+  "de": "Anfragen"
+ },
+ "Request %@?": {
+  "en": "Request %@?",
+  "de": "%@ anfragen?"
+ },
+ "Requested": {
+  "en": "Requested",
+  "de": "Angefragt"
+ },
+ "Resume %@": {
+  "en": "Resume %@",
+  "de": "%@ fortsetzen"
+ },
+ "Romance": {
+  "en": "Romance",
+  "de": "Romantik"
+ },
+ "Running time %lld min": {
+  "en": "Running time %lld min",
+  "de": "Laufzeit %lld Min."
+ },
+ "Same collection: %@": {
+  "en": "Same collection: %@",
+  "de": "Gleiche Sammlung: %@"
+ },
+ "Same director: %@": {
+  "en": "Same director: %@",
+  "de": "Gleiche Regie: %@"
+ },
+ "Same studio: %@": {
+  "en": "Same studio: %@",
+  "de": "Gleiches Studio: %@"
+ },
+ "Save": {
+  "en": "Save",
+  "de": "Speichern"
+ },
+ "Sci-Fi & Fantasy": {
+  "en": "Sci-Fi & Fantasy",
+  "de": "Sci-Fi & Fantasy"
+ },
+ "Search Again": {
+  "en": "Search Again",
+  "de": "Erneut suchen"
+ },
+ "Search paused": {
+  "en": "Search paused",
+  "de": "Suche pausiert"
+ },
+ "Searching for local Jellyfin servers": {
+  "en": "Searching for local Jellyfin servers",
+  "de": "Suche nach lokalen Jellyfin-Servern"
+ },
+ "Searching your network…": {
+  "en": "Searching your network…",
+  "de": "Dein Netzwerk wird durchsucht …"
+ },
+ "Season %lld · %@": {
+  "en": "Season %1$lld · %2$@",
+  "de": "Staffel %1$lld · %2$@"
+ },
+ "Season %lld, Episode %lld": {
+  "en": "Season %1$lld, Episode %2$lld",
+  "de": "Staffel %1$lld, Folge %2$lld"
+ },
+ "Season %lld, Episode %lld · %@": {
+  "en": "Season %1$lld, Episode %2$lld · %3$@",
+  "de": "Staffel %1$lld, Folge %2$lld · %3$@"
+ },
+ "Seerr answered with an error (%lld). Try again in a moment.": {
+  "en": "Seerr answered with an error (%lld). Try again in a moment.",
+  "de": "Seerr hat mit einem Fehler geantwortet (%lld). Versuche es gleich noch einmal."
+ },
+ "Seerr did not take the request": {
+  "en": "Seerr did not take the request",
+  "de": "Seerr hat die Anfrage nicht angenommen"
+ },
+ "Seerr didn't accept that password.": {
+  "en": "Seerr didn't accept that password.",
+  "de": "Seerr hat dieses Passwort nicht akzeptiert."
+ },
+ "Seerr has no season of %@ to look for yet.": {
+  "en": "Seerr has no season of %@ to look for yet.",
+  "de": "Seerr hat noch keine Staffel von %@, nach der es suchen kann."
+ },
+ "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.": {
+  "en": "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.",
+  "de": "Seerr benötigt dein Jellyfin-Passwort, um dich anzumelden. Gib es ein und wähle erneut „Verbinden“. Es wird nur einmal verwendet und nicht gespeichert."
+ },
+ "Seerr turned the sign-in down. Its admin may need to add your account first.": {
+  "en": "Seerr turned the sign-in down. Its admin may need to add your account first.",
+  "de": "Seerr hat die Anmeldung abgelehnt. Vielleicht muss der Admin deinen Account erst hinzufügen."
+ },
+ "Seerr will look for all %lld seasons.": {
+  "en": "Seerr will look for all %lld seasons.",
+  "de": "Seerr sucht nach allen %lld Staffeln."
+ },
+ "Seerr will look for every season.": {
+  "en": "Seerr will look for every season.",
+  "de": "Seerr sucht nach jeder Staffel."
+ },
+ "Seerr will look for its 1 season.": {
+  "en": "Seerr will look for its 1 season.",
+  "de": "Seerr sucht nach der einen Staffel."
+ },
+ "Seerr will look for the film.": {
+  "en": "Seerr will look for the film.",
+  "de": "Seerr sucht nach dem Film."
+ },
+ "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
+  "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",
+  "de": "Drücke die Auswahltaste, um die Reihe „Netzwerke“ auf der Startseite ein- oder auszublenden. „Entdecken“ listet deine Netzwerke und Studios in jedem Fall."
+ },
+ "Send Log": {
+  "en": "Send Log",
+  "de": "Protokoll senden"
+ },
+ "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.": {
+  "en": "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.",
+  "de": "Sendet die Einrichtung der App und das aktuelle Protokoll an deinen Jellyfin-Server, um zu untersuchen, was nicht richtig lief. Keine Passwörter oder Tokens."
+ },
+ "Set PIN": {
+  "en": "Set PIN",
+  "de": "PIN festlegen"
+ },
+ "Settle In": {
+  "en": "Settle In",
+  "de": "Für lange Abende"
+ },
+ "Settling the Score": {
+  "en": "Settling the Score",
+  "de": "Die offene Rechnung"
+ },
+ "Short & Sweet": {
+  "en": "Short & Sweet",
+  "de": "Kurz & gut"
+ },
+ "Show": {
+  "de": "Serie",
+  "en": "Show"
+ },
+ "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.": {
+  "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
+  "de": "Zeigt in der Ecke eine kleine Karte, wenn ein Film dazukommt, eine Serie, die du schaust, eine neue Folge hat oder etwas Angefragtes da ist. Sie bleibt ein paar Sekunden, ganz ohne Tastendruck."
+ },
+ "Sign In as %@": {
+  "en": "Sign In as %@",
+  "de": "Als %@ anmelden"
+ },
+ "Sign Out of %@?": {
+  "en": "Sign Out of %@?",
+  "de": "Von %@ abmelden?"
+ },
+ "Sign Out of Seerr?": {
+  "en": "Sign Out of Seerr?",
+  "de": "Von Seerr abmelden?"
+ },
+ "Sign in to your Jellyfin server again, then send the log.": {
+  "en": "Sign in to your Jellyfin server again, then send the log.",
+  "de": "Melde dich erneut bei deinem Jellyfin-Server an und sende dann das Protokoll."
+ },
+ "Signing in from iCloud turns on iCloud Sync for this Apple TV.": {
+  "en": "Signing in from iCloud turns on iCloud Sync for this Apple TV.",
+  "de": "Die Anmeldung aus iCloud schaltet die iCloud-Synchronisierung für dieses Apple TV ein."
+ },
+ "Signs every user of this Apple TV out of Seerr and forgets its address.": {
+  "en": "Signs every user of this Apple TV out of Seerr and forgets its address.",
+  "de": "Meldet alle Benutzer dieses Apple TV von Seerr ab und vergisst die Adresse."
+ },
+ "Signs you in to Seerr with your Jellyfin sign-in.": {
+  "en": "Signs you in to Seerr with your Jellyfin sign-in.",
+  "de": "Meldet dich mit deiner Jellyfin-Anmeldung bei Seerr an."
+ },
+ "Similar": {
+  "en": "Similar",
+  "de": "Ähnlich"
+ },
+ "Something went wrong. Try again in a moment.": {
+  "en": "Something went wrong. Try again in a moment.",
+  "de": "Etwas ist schiefgelaufen. Versuche es gleich noch einmal."
+ },
+ "Sound": {
+  "en": "Sound",
+  "de": "Ton"
+ },
+ "St. Patrick's Day": {
+  "en": "St. Patrick's Day",
+  "de": "St. Patrick's Day"
+ },
+ "Start Over": {
+  "en": "Start Over",
+  "de": "Von vorn beginnen"
+ },
+ "Start with %@": {
+  "en": "Start with %@",
+  "de": "Beginnen mit %@"
+ },
+ "Stop the Presses": {
+  "en": "Stop the Presses",
+  "de": "Stoppt die Presse"
+ },
+ "Studios": {
+  "en": "Studios",
+  "de": "Studios"
+ },
+ "Surprise me": {
+  "de": "Überrasch mich",
+  "en": "Surprise me"
+ },
+ "Swords and Sorcery": {
+  "en": "Swords and Sorcery",
+  "de": "Schwert und Magie"
+ },
+ "Teasers": {
+  "en": "Teasers",
+  "de": "Teaser"
+ },
+ "Thanksgiving": {
+  "en": "Thanksgiving",
+  "de": "Thanksgiving"
+ },
+ "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.": {
+  "en": "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.",
+  "de": "Unter dieser Adresse hat kein Seerr-Server geantwortet. Prüfe Adresse und Port. Seerr verwendet meist 5055."
+ },
+ "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.": {
+  "en": "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.",
+  "de": "Diese Adresse hat keine Dispatcharr-Playlist und hat das Login als Xtream Codes nicht angenommen. Adresse, Port und Login prüfen."
+ },
+ "That name or password was not accepted.": {
+  "en": "That name or password was not accepted.",
+  "de": "Name oder Passwort wurde nicht akzeptiert."
+ },
+ "That password was not accepted.": {
+  "en": "That password was not accepted.",
+  "de": "Das Passwort wurde nicht akzeptiert."
+ },
+ "That server's certificate isn't one this Apple TV trusts.": {
+  "en": "That server's certificate isn't one this Apple TV trusts.",
+  "de": "Dieses Apple TV vertraut dem Zertifikat dieses Servers nicht."
+ },
+ "That sign-in no longer works. Sign in to your Jellyfin server.": {
+  "en": "That sign-in no longer works. Sign in to your Jellyfin server.",
+  "de": "Diese Anmeldung funktioniert nicht mehr. Melde dich bei deinem Jellyfin-Server an."
+ },
+ "The Big Game": {
+  "en": "The Big Game",
+  "de": "Das große Spiel"
+ },
+ "The Big Score": {
+  "en": "The Big Score",
+  "de": "Der große Coup"
+ },
+ "The Big Stage": {
+  "en": "The Big Stage",
+  "de": "Die große Bühne"
+ },
+ "The Front Line": {
+  "en": "The Front Line",
+  "de": "An der Front"
+ },
+ "The Open Road": {
+  "en": "The Open Road",
+  "de": "Die offene Straße"
+ },
+ "The Way of the Warrior": {
+  "en": "The Way of the Warrior",
+  "de": "Der Weg des Kriegers"
+ },
+ "The address has changed. Enter the password again.": {
+  "en": "The address has changed. Enter the password again.",
+  "de": "Die Adresse hat sich geändert. Gib das Passwort noch einmal ein."
+ },
+ "The request did not go through": {
+  "en": "The request did not go through",
+  "de": "Die Anfrage ist fehlgeschlagen"
+ },
+ "The server is not letting this user in at the moment.": {
+  "en": "The server is not letting this user in at the moment.",
+  "de": "Der Server lässt diesen Benutzer im Moment nicht zu."
+ },
+ "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.": {
+  "en": "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.",
+  "de": "Das sind die eigenen Sender deines Servers. Bei „Aus“ verschwinden sie aus Live-TV. Die Mediatheken des Servers bleiben erhalten."
+ },
+ "Things That Go Bump": {
+  "en": "Things That Go Bump",
+  "de": "Es spukt"
+ },
+ "Thinking Machines": {
+  "en": "Thinking Machines",
+  "de": "Denkende Maschinen"
+ },
+ "This Apple TV Only": {
+  "en": "This Apple TV Only",
+  "de": "Nur dieses Apple TV"
+ },
+ "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
+  "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
+  "de": "Dieses Apple TV vergisst den Seerr-Server. Was du angefragt hast, bleibt in Seerr."
+ },
+ "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.": {
+  "en": "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.",
+  "de": "Dieser Seerr-Server ist mit einem anderen Jellyfin-Server verknüpft als dem, bei dem du hier angemeldet bist."
+ },
+ "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.": {
+  "en": "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.",
+  "de": "Dieser Seerr-Server ist mit keinem Jellyfin-Server verknüpft, daher kann deine Jellyfin-Anmeldung dort nicht verwendet werden."
+ },
+ "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.": {
+  "en": "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.",
+  "de": "Dieser Seerr-Server ist noch nicht eingerichtet. Schließe die Einrichtung in einem Browser ab und verbinde ihn dann hier."
+ },
+ "This source has changed or is no longer here. Go back to Live TV Sources and start again.": {
+  "en": "This source has changed or is no longer here. Go back to Live TV Sources and start again.",
+  "de": "Diese Quelle wurde geändert oder ist nicht mehr vorhanden. Geh zurück zu „Live-TV-Quellen“ und beginne von vorne."
+ },
+ "This source is still being saved. Try again in a moment.": {
+  "en": "This source is still being saved. Try again in a moment.",
+  "de": "Diese Quelle wird noch gespeichert. Versuche es gleich noch einmal."
+ },
+ "Those did not match. Choose a PIN": {
+  "en": "Those did not match. Choose a PIN",
+  "de": "Die PINs stimmen nicht überein. Wähle eine PIN"
+ },
+ "Thought-Provoking": {
+  "en": "Thought-Provoking",
+  "de": "Zum Nachdenken"
+ },
+ "Thriller": {
+  "en": "Thriller",
+  "de": "Thriller"
+ },
+ "Time Machine": {
+  "en": "Time Machine",
+  "de": "Zeitmaschine"
+ },
+ "Top Rated": {
+  "en": "Top Rated",
+  "de": "Bestbewertet"
+ },
+ "Top Rated from %@": {
+  "en": "Top Rated from %@",
+  "de": "Bestbewertet von %@"
+ },
+ "Top Rated on %@": {
+  "en": "Top Rated on %@",
+  "de": "Bestbewertet bei %@"
+ },
+ "Top Unwatched Movies": {
+  "en": "Top Unwatched Movies",
+  "de": "Beste ungesehene Filme"
+ },
+ "Top Unwatched Shows": {
+  "en": "Top Unwatched Shows",
+  "de": "Beste ungesehene Serien"
+ },
+ "True Stories": {
+  "en": "True Stories",
+  "de": "Wahre Geschichten"
+ },
+ "Try again in %lld seconds": {
+  "en": "Try again in %lld seconds",
+  "de": "Versuche es in %lld Sekunden erneut"
+ },
+ "Try again in 1 second": {
+  "en": "Try again in 1 second",
+  "de": "Versuche es in 1 Sekunde erneut"
+ },
+ "Try again in a moment.": {
+  "en": "Try again in a moment.",
+  "de": "Versuche es gleich noch einmal."
+ },
+ "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.": {
+  "en": "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.",
+  "de": "Drehe den Ring oder gehe nach links oder rechts. Drücke die Auswahltaste, um ein Jahr einzugeben. Gehe nach oben, um die Titel zu durchsuchen."
+ },
+ "Unwatched and ready to play.": {
+  "de": "Noch nicht gesehen und bereit zum Abspielen.",
+  "en": "Unwatched and ready to play."
+ },
+ "Up to %lld minutes": {
+  "de": "Bis zu %lld Minuten",
+  "en": "Up to %lld minutes"
+ },
+ "Upcoming Movies": {
+  "en": "Upcoming Movies",
+  "de": "Kommende Filme"
+ },
+ "Upcoming Series": {
+  "en": "Upcoming Series",
+  "de": "Kommende Serien"
+ },
+ "Use Password": {
+  "en": "Use Password",
+  "de": "Passwort verwenden"
+ },
+ "Users": {
+  "en": "Users",
+  "de": "Benutzer"
+ },
+ "Valentine's Day": {
+  "en": "Valentine's Day",
+  "de": "Valentinstag"
+ },
+ "War & History": {
+  "en": "War & History",
+  "de": "Krieg & Geschichte"
+ },
+ "Watching Now": {
+  "en": "Watching Now",
+  "de": "Schaut gerade"
+ },
+ "We Are Not Alone": {
+  "en": "We Are Not Alone",
+  "de": "Wir sind nicht allein"
+ },
+ "Western": {
+  "en": "Western",
+  "de": "Western"
+ },
+ "What are you in the mood for?": {
+  "de": "Worauf hast du Lust?",
+  "en": "What are you in the mood for?"
+ },
+ "What would you like to watch?": {
+  "de": "Was möchtest du anschauen?",
+  "en": "What would you like to watch?"
+ },
+ "When Nature Strikes": {
+  "en": "When Nature Strikes",
+  "de": "Wenn die Natur zuschlägt"
+ },
+ "When the App Opens": {
+  "en": "When the App Opens",
+  "de": "Beim Öffnen der App"
+ },
+ "Whodunit": {
+  "en": "Whodunit",
+  "de": "Wer war es?"
+ },
+ "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.": {
+  "en": "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.",
+  "de": "Wer hinzugefügt wird, meldet sich auf einem Smartphone oder Computer bei Jellyfin an, öffnet dort die Einstellungen, wählt „Quick Connect“ und gibt diesen Code ein."
+ },
+ "Who’s Watching?": {
+  "en": "Who’s Watching?",
+  "de": "Wer schaut zu?"
+ },
+ "With %@": {
+  "en": "With %@",
+  "de": "Mit %@"
+ },
+ "Writer": {
+  "en": "Writer",
+  "de": "Drehbuch"
+ },
+ "Wrong PIN. Try again": {
+  "en": "Wrong PIN. Try again",
+  "de": "Falsche PIN. Versuche es erneut"
+ },
+ "Yearly picks": {
+  "en": "Yearly picks",
+  "de": "Filme des Jahres"
+ },
+ "You May Also Like": {
+  "en": "You May Also Like",
+  "de": "Das könnte dir auch gefallen"
+ },
+ "You asked for it": {
+  "en": "You asked for it",
+  "de": "Von dir angefragt"
+ },
+ "You watched %@ in %@": {
+  "en": "You watched %1$@ in %2$@",
+  "de": "Du hast %1$@ in %2$@ gesehen"
+ },
+ "You watched mostly": {
+  "en": "You watched mostly",
+  "de": "Am meisten geschaut"
+ },
+ "You watched mostly %@, then %@ and %@.": {
+  "en": "You watched mostly %1$@, then %2$@ and %3$@.",
+  "de": "Du hast vor allem %1$@ geschaut, dann %2$@ und %3$@."
+ },
+ "You watched mostly %@, then %@.": {
+  "en": "You watched mostly %1$@, then %2$@.",
+  "de": "Du hast vor allem %1$@ geschaut, dann %2$@."
+ },
+ "You watched mostly %@.": {
+  "en": "You watched mostly %@.",
+  "de": "Du hast vor allem %@ geschaut."
+ },
+ "Your %@": {
+  "en": "Your %@",
+  "de": "Dein %@"
+ },
+ "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.",
+  "de": "Dein Dispatcharr-Passwort, nötig zum Aufnehmen. Unterwegs das XC-Passwort dieses Benutzers. Leer lassen, um zu Hause nur zu schauen."
+ },
+ "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.": {
+  "en": "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.",
+  "de": "Dein Dispatcharr-Server. Remedia lädt seine Sender und den Programmführer und nimmt darüber auf, wenn du dich anmeldest. Unterwegs mit dem XC-Login eines Benutzers anmelden."
+ },
+ "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "de": "Dein Dispatcharr-Benutzername, nötig zum Aufnehmen. Unterwegs der XC-Benutzername eines Benutzers. Leer lassen, um zu Hause nur zu schauen."
+ },
+ "Your Jellyfin server did not answer. Try again in a moment.": {
+  "en": "Your Jellyfin server did not answer. Try again in a moment.",
+  "de": "Dein Jellyfin-Server hat nicht geantwortet. Versuche es gleich noch einmal."
+ },
+ "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.": {
+  "en": "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.",
+  "de": "Dein Jellyfin-Server hat nicht geantwortet, und Seerr meldet dich darüber an. Versuche es gleich noch einmal."
+ },
+ "Your Jellyfin server didn't take the log (HTTP %lld).": {
+  "en": "Your Jellyfin server didn't take the log (HTTP %lld).",
+  "de": "Dein Jellyfin-Server hat das Protokoll nicht angenommen (HTTP %lld)."
+ },
+ "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.": {
+  "en": "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.",
+  "de": "Auf deinem Jellyfin-Server ist der Upload von Client-Protokollen deaktiviert. Die Einstellung heißt AllowClientLogUpload in der system.xml des Servers."
+ },
+ "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.": {
+  "en": "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.",
+  "de": "Dein Jellyfin-Server akzeptiert die Anmeldung dieses Apple TV nicht mehr. Melde dich dort erneut an und verbinde dann hier."
+ },
+ "Your Jellyfin server saved it as\n%@": {
+  "en": "Your Jellyfin server saved it as\n%@",
+  "de": "Dein Jellyfin-Server hat es gespeichert als\n%@"
+ },
+ "Your Seerr server's address with its port, like http://192.168.1.100:5055.": {
+  "en": "Your Seerr server's address with its port, like http://192.168.1.100:5055.",
+  "de": "Die Adresse deines Seerr-Servers mit Port, zum Beispiel http://192.168.1.100:5055."
+ },
+ "Your account there may not be allowed to request, or has used up its quota.": {
+  "en": "Your account there may not be allowed to request, or has used up its quota.",
+  "de": "Vielleicht darf dein Account dort nichts anfragen oder hat sein Kontingent aufgebraucht."
+ },
+ "Your best films about a crime and whoever works it out.": {
+  "en": "Your best films about a crime and whoever works it out.",
+  "de": "Deine besten Filme über ein Verbrechen und alle, die es aufklären."
+ },
+ "Your best films about coming of age.": {
+  "en": "Your best films about coming of age.",
+  "de": "Deine besten Filme über das Erwachsenwerden."
+ },
+ "Your best films about creatures that should not exist.": {
+  "en": "Your best films about creatures that should not exist.",
+  "de": "Deine besten Filme über Kreaturen, die es nicht geben dürfte."
+ },
+ "Your best films about disasters and surviving them.": {
+  "en": "Your best films about disasters and surviving them.",
+  "de": "Deine besten Filme über Katastrophen und das Überleben."
+ },
+ "Your best films about getting even.": {
+  "en": "Your best films about getting even.",
+  "de": "Deine besten Filme über Rache."
+ },
+ "Your best films about getting in the car and going.": {
+  "en": "Your best films about getting in the car and going.",
+  "de": "Deine besten Filme übers Einsteigen und Losfahren."
+ },
+ "Your best films about ghosts and haunted houses.": {
+  "en": "Your best films about ghosts and haunted houses.",
+  "de": "Deine besten Filme über Geister und Spukhäuser."
+ },
+ "Your best films about going out there.": {
+  "en": "Your best films about going out there.",
+  "de": "Deine besten Filme über den Weg dort hinaus."
+ },
+ "Your best films about hackers and worlds inside the machine.": {
+  "en": "Your best films about hackers and worlds inside the machine.",
+  "de": "Deine besten Filme über Hacker und Welten in der Maschine."
+ },
+ "Your best films about heroes with powers.": {
+  "en": "Your best films about heroes with powers.",
+  "de": "Deine besten Filme über Helden mit Superkräften."
+ },
+ "Your best films about hunting down a killer.": {
+  "en": "Your best films about hunting down a killer.",
+  "de": "Deine besten Filme über die Jagd nach einem Mörder."
+ },
+ "Your best films about kings, queens and their courts.": {
+  "en": "Your best films about kings, queens and their courts.",
+  "de": "Deine besten Filme über Könige, Königinnen und ihre Höfe."
+ },
+ "Your best films about machines that think for themselves.": {
+  "en": "Your best films about machines that think for themselves.",
+  "de": "Deine besten Filme über Maschinen, die selbst denken."
+ },
+ "Your best films about magic, quests and dragons.": {
+  "en": "Your best films about magic, quests and dragons.",
+  "de": "Deine besten Filme über Magie, Abenteuerfahrten und Drachen."
+ },
+ "Your best films about martial arts and those who master them.": {
+  "en": "Your best films about martial arts and those who master them.",
+  "de": "Deine besten Filme über Kampfkunst und ihre Meister."
+ },
+ "Your best films about musicians and the music they make.": {
+  "en": "Your best films about musicians and the music they make.",
+  "de": "Deine besten Filme über Musiker und ihre Musik."
+ },
+ "Your best films about one last job.": {
+  "en": "Your best films about one last job.",
+  "de": "Deine besten Filme über ein letztes großes Ding."
+ },
+ "Your best films about outlaws and the frontier.": {
+  "en": "Your best films about outlaws and the frontier.",
+  "de": "Deine besten Filme über Gesetzlose und die Grenze."
+ },
+ "Your best films about prison and getting out.": {
+  "en": "Your best films about prison and getting out.",
+  "de": "Deine besten Filme über das Gefängnis und den Weg hinaus."
+ },
+ "Your best films about reporters chasing a story.": {
+  "en": "Your best films about reporters chasing a story.",
+  "de": "Deine besten Filme über Reporter auf der Jagd nach einer Geschichte."
+ },
+ "Your best films about ships and the sea.": {
+  "en": "Your best films about ships and the sea.",
+  "de": "Deine besten Filme über Schiffe und das Meer."
+ },
+ "Your best films about spies and the secrets they keep.": {
+  "en": "Your best films about spies and the secrets they keep.",
+  "de": "Deine besten Filme über Spione und ihre Geheimnisse."
+ },
+ "Your best films about sport and playing to win.": {
+  "en": "Your best films about sport and playing to win.",
+  "de": "Deine besten Filme über Sport und den Willen zu siegen."
+ },
+ "Your best films about sports and playing to win.": {
+  "en": "Your best films about sports and playing to win.",
+  "de": "Deine besten Filme über Sport und den Willen zu siegen."
+ },
+ "Your best films about staying alive when nothing helps.": {
+  "en": "Your best films about staying alive when nothing helps.",
+  "de": "Deine besten Filme übers Überleben, wenn nichts mehr hilft."
+ },
+ "Your best films about the animals we love.": {
+  "en": "Your best films about the animals we love.",
+  "de": "Deine besten Filme über die Tiere, die wir lieben."
+ },
+ "Your best films about the mob and what it costs.": {
+  "en": "Your best films about the mob and what it costs.",
+  "de": "Deine besten Filme über die Mafia und ihren Preis."
+ },
+ "Your best films about the world after it went wrong.": {
+  "en": "Your best films about the world after it went wrong.",
+  "de": "Deine besten Filme über die Welt, nachdem alles schiefging."
+ },
+ "Your best films about time that will not stay put.": {
+  "en": "Your best films about time that will not stay put.",
+  "de": "Deine besten Filme über Zeit, die nicht stillhält."
+ },
+ "Your best films about trials and those who argue them.": {
+  "en": "Your best films about trials and those who argue them.",
+  "de": "Deine besten Filme über Prozesse und die, die sie führen."
+ },
+ "Your best films about visitors from other worlds.": {
+  "en": "Your best films about visitors from other worlds.",
+  "de": "Deine besten Filme über Besucher aus anderen Welten."
+ },
+ "Your best films about war and those sent to fight it.": {
+  "en": "Your best films about war and those sent to fight it.",
+  "de": "Deine besten Filme über den Krieg und alle, die ihn führen müssen."
+ },
+ "Your best films about zombies, vampires and the undead.": {
+  "en": "Your best films about zombies, vampires and the undead.",
+  "de": "Deine besten Filme über Zombies, Vampire und Untote."
+ },
+ "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.": {
+  "en": "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.",
+  "de": "Deine besten Filme zu einem Thema, in der Reihenfolge ihrer Entstehung. Ein: eine Zeile unter Filme. Aus: eine Reihe auf der Suchseite."
+ },
+ "Your picks": {
+  "de": "Deine Tipps",
+  "en": "Your picks"
+ },
+ "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.": {
+  "en": "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.",
+  "de": "Das eigene Live-TV deines Servers. Es steht hier, weil du bei diesem Server angemeldet bist. Wähle es aus, um es ein- oder auszublenden."
+ },
+ "Your sign-in to %@ is in iCloud.": {
+  "en": "Your sign-in to %@ is in iCloud.",
+  "de": "Deine Anmeldung bei %@ ist in iCloud."
+ },
+ "Your top mood": {
+  "en": "Your top mood",
+  "de": "Deine Top-Stimmung"
+ },
+ "about %lld hours": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hour"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hours"
+      }
+     }
+    }
+   }
+  },
+  "de": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "etwa %lld Stunde"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "etwa %lld Stunden"
+      }
+     }
+    }
+   }
+  }
+ },
+ "as %@": {
+  "en": "as %@",
+  "de": "als %@"
+ },
+ "discover.trending": {
+  "en": "Trending",
+  "de": "Angesagt"
+ },
+ "source.changedIn": {
+  "en": "In %@",
+  "de": "In %@"
+ },
+ "then %@": {
+  "en": "then %@",
+  "de": "dann %@"
+ },
+ "then %@ and %@": {
+  "en": "then %1$@ and %2$@",
+  "de": "dann %1$@ und %2$@"
+ }
+}

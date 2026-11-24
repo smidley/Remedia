@@ -1,0 +1,93 @@
+/* docs.remediatv.com. Colours, type and spacing are remediatv.com's: one ink ramp, three text
+   roles, and an accent that marks links. Spacing is on a 4px grid; text is 12/20, 14/24, 16/28 or 18/32. */
+@font-face{font-family:Manrope;src:url('/assets/manrope.ttf') format('truetype');font-style:normal;font-weight:200 800;font-display:swap}
+:root{--bg:#0b0c14;--surface:#131522;--raised:#1c1e30;--text:#f3f3fa;--muted:#b3b4c9;--soft:#9b9eb5;--accent:#b7b4ff;--on-light:#11121b;--line:rgb(243 243 250/.1);--ease:cubic-bezier(.22,1,.36,1);--fast:160ms;color-scheme:dark;scroll-padding-top:24px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/28px Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+::selection{background:var(--accent);color:var(--bg)}
+img{display:block;max-width:100%}
+
+.skip{position:fixed;z-index:5;left:20px;top:12px;padding:8px 16px;background:var(--text);color:var(--on-light);border-radius:8px;transform:translateY(-200%)}
+.skip:focus{transform:none}
+
+.top{height:76px;display:flex;align-items:center;gap:8px;padding:0 40px;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:20px;line-height:28px;font-weight:600}
+.brand img{width:36px;height:36px;border-radius:8px}
+.tag{font-size:20px;line-height:28px;font-weight:500;color:var(--soft)}
+.top .out,.top .pages-link{font-size:14px;line-height:24px;color:var(--muted);transition:color var(--fast) var(--ease)}
+.top .out{margin-left:auto}
+.top .out:hover{color:var(--text)}
+.top .pages-link{display:none}
+
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);align-items:start}
+.side{padding:24px 24px 40px 28px;border-right:1px solid var(--line);min-height:calc(100vh - 77px);position:sticky;top:0;max-height:100vh;overflow-y:auto}
+.side h2{margin:24px 0 8px;padding:0 12px;font-size:12px;line-height:20px;color:var(--soft);font-weight:500}
+.side h2:first-child{margin-top:0}
+.side a{display:block;margin-bottom:2px;padding:4px 12px;border-radius:8px;font-size:14px;line-height:24px;color:var(--muted);transition:background-color var(--fast) var(--ease),color var(--fast) var(--ease)}
+.side a:hover{color:var(--text);background:var(--surface)}
+/* Focus white: the page you are on is lit, as the row in focus is on Apple TV. */
+.side a[aria-current]{background:var(--text);color:var(--on-light);font-weight:500}
+
+main{padding:56px 72px 40px;max-width:940px}
+.kicker{margin:0;font-size:14px;line-height:24px;color:var(--soft);font-weight:500}
+h1{font-size:clamp(36px,4.4vw,52px);font-weight:500;letter-spacing:-.03em;line-height:1.1;margin:8px 0 16px;text-wrap:balance}
+.lead{font-size:18px;line-height:32px;color:var(--text);max-width:680px;margin:0 0 8px}
+main h2{font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.02em;margin:48px 0 12px;padding-top:28px;border-top:1px solid var(--line)}
+main h3{font-size:18px;line-height:28px;font-weight:600;margin:28px 0 8px}
+main p,main li{color:var(--muted);max-width:700px}
+main p{margin:0 0 16px}
+main ul,main ol{margin:0 0 16px;padding-left:24px}
+main li{margin-bottom:8px}
+main li::marker{color:var(--soft)}
+main strong{color:var(--text);font-weight:500}
+main p a,main li a,main td a{color:var(--accent);text-decoration:underline;text-underline-offset:4px;transition:color var(--fast) var(--ease)}
+main p a:hover,main li a:hover,main td a:hover{color:var(--text)}
+
+/* A button of the remote, or a word shown on the TV. */
+.key{display:inline-block;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--raised);font-size:14px;line-height:20px;font-weight:500;color:var(--text);white-space:nowrap}
+.on-tv{color:var(--text);font-weight:500}
+
+.note{margin:24px 0;padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:12px;max-width:700px}
+.note p{margin:0;font-size:14px;line-height:24px}
+.note p+p{margin-top:8px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px}
+.card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 24px;transition:background-color var(--fast) var(--ease)}
+.card:hover{background:var(--raised)}
+.card h2{margin:0 0 4px;padding:0;border:0;font-size:16px;line-height:28px;letter-spacing:0}
+.card p{margin:0;font-size:14px;line-height:24px}
+
+.table{overflow-x:auto;margin:8px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:24px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+th{font-size:12px;line-height:20px;color:var(--soft);font-weight:500}
+td:first-child{color:var(--text);font-weight:500;white-space:nowrap}
+
+/* A picture of the app. Every one is of a made-up library. */
+.shot{margin:24px 0 32px;max-width:860px}
+.shot img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.shot figcaption{margin-top:8px;font-size:14px;line-height:24px;color:var(--soft)}
+
+.next{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;line-height:24px}
+.foot{padding:24px 72px 44px;font-size:12px;line-height:20px;color:var(--soft);max-width:940px}
+.foot p{margin:0 0 8px}
+.foot a{text-decoration:underline;text-underline-offset:4px;transition:color var(--fast) var(--ease)}
+.foot a:hover{color:var(--text)}
+
+@media(max-width:900px){
+  .top{padding:0 20px;height:64px}
+  .top .out{display:none}
+  .top .pages-link{display:block;margin-left:auto}
+  .shell{display:flex;flex-direction:column}
+  .content{order:1;width:100%}
+  .side{order:2;position:static;max-height:none;min-height:0;width:100%;border-right:0;border-top:1px solid var(--line);padding:32px 8px 40px}
+  .side a{padding:8px 12px}
+  main{padding:32px 20px 24px}
+  .foot{padding:20px 20px 32px}
+  .grid{grid-template-columns:1fr}
+  main h2{margin-top:40px}
+  td:first-child{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,17 @@
+role,repo_asset,new_file,note
+cinema iOS app icon,RemediaiOS/Assets.xcassets/AppIcon.appiconset/,app-icons/cinema-1024.png,Opaque square icon export. Use the existing catalog entry filename.
+cinema settings icon-picker artwork,Remedia/Assets.xcassets/AppIconArt-standard.imageset/art@2x.png,tv-tiles/cinema-800x480.png,Matches the current 800×480 image dimensions.
+cinema Apple TV icon visual,Remedia/Assets.xcassets/*imagestack,tv-tiles/cinema-1280x768.png,Flattened design master; needs aligned foreground/background layers for parallax integration.
+color iOS app icon,RemediaiOS/Assets.xcassets/AppIconSimpleColor.appiconset/,app-icons/color-1024.png,Opaque square icon export. Use the existing catalog entry filename.
+color settings icon-picker artwork,Remedia/Assets.xcassets/AppIconArt-simpleColour.imageset/art@2x.png,tv-tiles/color-800x480.png,Matches the current 800×480 image dimensions.
+color Apple TV icon visual,Remedia/Assets.xcassets/*imagestack,tv-tiles/color-1280x768.png,Flattened design master; needs aligned foreground/background layers for parallax integration.
+white iOS app icon,RemediaiOS/Assets.xcassets/AppIconSimpleWhite.appiconset/,app-icons/white-1024.png,Opaque square icon export. Use the existing catalog entry filename.
+white settings icon-picker artwork,Remedia/Assets.xcassets/AppIconArt-simpleWhite.imageset/art@2x.png,tv-tiles/white-800x480.png,Matches the current 800×480 image dimensions.
+white Apple TV icon visual,Remedia/Assets.xcassets/*imagestack,tv-tiles/white-1280x768.png,Flattened design master; needs aligned foreground/background layers for parallax integration.
+pixel iOS app icon,RemediaiOS/Assets.xcassets/AppIconPixel.appiconset/,app-icons/pixel-1024.png,Opaque square icon export. Use the existing catalog entry filename.
+pixel settings icon-picker artwork,Remedia/Assets.xcassets/AppIconArt-pixel.imageset/art@2x.png,tv-tiles/pixel-800x480.png,Matches the current 800×480 image dimensions.
+pixel Apple TV icon visual,Remedia/Assets.xcassets/*imagestack,tv-tiles/pixel-1280x768.png,Flattened design master; needs aligned foreground/background layers for parallax integration.
+Top Shelf standard,Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Top Shelf Image.imageset/,top-shelf/standard-1920x720.png,Also includes 3840×1440 resampled export.
+Top Shelf wide,Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Top Shelf Image Wide.imageset/,top-shelf/wide-2320x720.png,Also includes 4640×1440 resampled export; center crop preserves symbol proportions.
+Welcome starfield,Remedia/Assets.xcassets/WelcomeStars.imageset/back.png,welcome/starfield-960x576.png,Dark supporting texture for the existing shader.
+Standalone brand symbol,Branding/logo_glow_transparent.png; Remedia/Assets.xcassets/LaunchRiver.imageset/river.png,brand/remedia-mark-transparent.png,New transparent master; its canvas differs from the old launch image and needs layout review.

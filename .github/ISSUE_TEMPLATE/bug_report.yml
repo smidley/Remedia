@@ -1,0 +1,76 @@
+name: Bug Report
+description: Report a bug
+labels: [bug]
+body:
+  - type: checkboxes
+    id: search-check
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched for existing issues
+          required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Where does the bug happen?
+      options:
+        - Apple TV
+        - iPhone or iPad
+        - Mac
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to replicate
+      placeholder: |
+        1. Go to...
+        2. Click on...
+        3. See error
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: App version and build number, from Settings, About (e.g. 0.1.0 21)
+      placeholder: "0.1.0 21"
+    validations:
+      required: true
+
+  - type: input
+    id: device-model
+    attributes:
+      label: Device
+      description: Apple TV model from Settings → General → About, or your iPhone / iPad model
+      placeholder: "Apple TV 4K (3rd generation)"
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: tvOS, iOS or macOS version
+      description: Found in Settings → General → About
+      placeholder: "26.1"
+    validations:
+      required: true
+
+  - type: input
+    id: server-version
+    attributes:
+      label: Jellyfin server version
+      description: From the Jellyfin dashboard. Enter "N/A" if the bug is unrelated to the server.
+      placeholder: "12.4.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-info
+    attributes:
+      label: Any additional info
+      placeholder: Any other context about the bug

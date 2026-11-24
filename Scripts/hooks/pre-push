@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stops a push that would publish a private conversation, or the maintainer's own address:
+# Scripts/public-check.py reads the commits about to be pushed, their messages and the files they change.
+# Switched on once in a clone:  git config core.hooksPath Scripts/hooks
+exec python3 "$(git rev-parse --show-toplevel)/Scripts/public-check.py" --push "$1"

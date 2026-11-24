@@ -1,0 +1,2134 @@
+{
+ "\"%@\" is shared through iCloud. Remove it from this device only, or from every device?": {
+  "en": "\"%@\" is shared through iCloud. Remove it from this device only, or from every device?",
+  "el": "Το «%@» είναι κοινόχρηστο μέσω iCloud. Να αφαιρεθεί μόνο από αυτή τη συσκευή ή από όλες τις συσκευές;"
+ },
+ "%@ Can’t Watch Right Now": {
+  "en": "%@ Can’t Watch Right Now",
+  "el": "Ο χρήστης %@ δεν μπορεί να παρακολουθήσει τώρα"
+ },
+ "%@ Is Already on This Apple TV": {
+  "en": "%@ Is Already on This Apple TV",
+  "el": "Ο χρήστης %@ υπάρχει ήδη σε αυτό το Apple TV"
+ },
+ "%@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %@ signs in. The old one cannot be brought back.": {
+  "en": "%1$@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %2$@ signs in. The old one cannot be brought back.",
+  "el": "Ο χρήστης %1$@ έχει ήδη μια εικόνα στον διακομιστή Jellyfin. Η αντικατάσταση την αλλάζει παντού όπου συνδέεται ο χρήστης %2$@. Η παλιά δεν μπορεί να ανακτηθεί."
+ },
+ "%@ and %@": {
+  "en": "%1$@ and %2$@",
+  "el": "%1$@ και %2$@"
+ },
+ "%@ directed and appeared in the film.": {
+  "en": "%@ directed and appeared in the film.",
+  "el": "%@ υπογράφει τη σκηνοθεσία και εμφανίζεται στην ταινία."
+ },
+ "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.": {
+  "en": "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.",
+  "el": "Ο χρήστης %@ αποσυνδέεται από αυτό το Apple TV και το PIN και η εικόνα του εδώ διαγράφονται. Ο χρήστης παραμένει στον διακομιστή Jellyfin."
+ },
+ "%@ left · Ends at %@": {
+  "en": "%1$@ left · Ends at %2$@",
+  "el": "Απομένουν %1$@ · Τελειώνει στις %2$@"
+ },
+ "%@ of your year": {
+  "en": "%@ of your year",
+  "el": "%@ της χρονιάς σου"
+ },
+ "%@ to %@": {
+  "en": "%1$@ to %2$@",
+  "el": "%1$@ έως %2$@"
+ },
+ "%@ wrote and directed the film.": {
+  "en": "%@ wrote and directed the film.",
+  "el": "%@ υπογράφει το σενάριο και τη σκηνοθεσία."
+ },
+ "%@ · Collection": {
+  "en": "%@ · Collection",
+  "el": "%@ · Συλλογή"
+ },
+ "%@ · Genre": {
+  "en": "%@ · Genre",
+  "el": "%@ · Είδος"
+ },
+ "%@, locked": {
+  "en": "%@, locked",
+  "el": "%@, κλειδωμένο"
+ },
+ "%@s": {
+  "en": "%@s",
+  "el": "Δεκαετία του %@"
+ },
+ "%lld More Episodes": {
+  "en": "%lld More Episodes",
+  "el": "%lld ακόμη επεισόδια"
+ },
+ "%lld films": {
+  "en": "%lld films",
+  "el": "%lld ταινίες"
+ },
+ "%lld films, %@ to %@": {
+  "en": "%1$lld films, %2$@ to %3$@",
+  "el": "%1$lld ταινίες, %2$@ έως %3$@"
+ },
+ "%lld hr %lld min left": {
+  "en": "%1$lld hr %2$lld min left",
+  "el": "Απομένουν %1$lld ώρ. %2$lld λεπ."
+ },
+ "%lld in your library, %lld in all": {
+  "en": "%1$lld in your library, %2$lld in all",
+  "el": "%1$lld στη βιβλιοθήκη σου, %2$lld συνολικά"
+ },
+ "%lld min left": {
+  "en": "%lld min left",
+  "el": "Απομένουν %lld λεπ."
+ },
+ "%lld new episodes": {
+  "en": "%lld new episodes",
+  "el": "%lld νέα επεισόδια"
+ },
+ "%lld new movies": {
+  "en": "%lld new movies",
+  "el": "%lld νέες ταινίες"
+ },
+ "%lld new titles": {
+  "en": "%lld new titles",
+  "el": "%lld νέοι τίτλοι"
+ },
+ "%lld of %lld watched": {
+  "en": "%1$lld of %2$lld watched",
+  "el": "Έχεις δει %1$lld από %2$lld"
+ },
+ "%lld percent watched": {
+  "en": "%lld percent watched",
+  "el": "Προβλήθηκε το %lld τοις εκατό"
+ },
+ "%lld photos": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld photo"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld photos"
+      }
+     }
+    }
+   }
+  },
+  "el": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld φωτογραφία"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld φωτογραφίες"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld s": {
+  "en": "%lld s",
+  "el": "%lld δευτ."
+ },
+ "%lld seasons": {
+  "en": "%lld seasons",
+  "el": "%lld κύκλοι"
+ },
+ "%lld series": {
+  "en": "%lld series",
+  "el": "%lld σειρές"
+ },
+ "%lld titles": {
+  "en": "%lld titles",
+  "el": "%lld τίτλοι"
+ },
+ "%lld titles in your library": {
+  "en": "%lld titles in your library",
+  "el": "%lld τίτλοι στη βιβλιοθήκη σου"
+ },
+ "1 More Episode": {
+  "en": "1 More Episode",
+  "el": "1 ακόμη επεισόδιο"
+ },
+ "1 film": {
+  "en": "1 film",
+  "el": "1 ταινία"
+ },
+ "1 season": {
+  "en": "1 season",
+  "el": "1 κύκλος"
+ },
+ "1 series": {
+  "en": "1 series",
+  "el": "1 σειρά"
+ },
+ "1 title": {
+  "en": "1 title",
+  "el": "1 τίτλος"
+ },
+ "1 title in your library": {
+  "en": "1 title in your library",
+  "el": "1 τίτλος στη βιβλιοθήκη σου"
+ },
+ "A Good Cry": {
+  "en": "A Good Cry",
+  "el": "Για συγκίνηση"
+ },
+ "A few choices, then your picks.": {
+  "el": "Λίγες επιλογές και μετά οι προτάσεις σας.",
+  "en": "A few choices, then your picks."
+ },
+ "A source you added. Select to change or remove it.": {
+  "en": "A source you added. Select to change or remove it.",
+  "el": "Μια πηγή που πρόσθεσες. Επίλεξε για επεξεργασία ή αφαίρεση."
+ },
+ "A to Z": {
+  "en": "A to Z",
+  "el": "Α έως Ω"
+ },
+ "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.": {
+  "en": "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.",
+  "el": "Χρήστης του διακομιστή Jellyfin σε αυτό το Apple TV. Επίλεξε για να ορίσεις PIN ή να αφαιρέσεις τον χρήστη από αυτό το Apple TV."
+ },
+ "Action & Adventure": {
+  "en": "Action & Adventure",
+  "el": "Δράση και περιπέτεια"
+ },
+ "Add": {
+  "en": "Add",
+  "el": "Προσθήκη"
+ },
+ "Add User": {
+  "en": "Add User",
+  "el": "Προσθήκη χρήστη"
+ },
+ "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.": {
+  "en": "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.",
+  "el": "Πρόσθεσε άλλον χρήστη του Jellyfin, με κωδικό από το Jellyfin ή με όνομα και κωδικό πρόσβασης. Καθένας έχει τη δική του Αρχική και τα όριά του από το Jellyfin."
+ },
+ "Adds a For You row to What's On, with channels picked from what you watch. It learns on this Apple TV only.": {
+  "en": "Adds a For You row where Multiview offers channels to add, picked from what you watch. It learns on this Apple TV only.",
+  "el": "Προσθέτει μια σειρά «Για εσάς» εκεί όπου η πολλαπλή προβολή προτείνει κανάλια για προσθήκη, με επιλογές από όσα βλέπεις. Μαθαίνει μόνο σε αυτό το Apple TV."
+ },
+ "After the End": {
+  "en": "After the End",
+  "el": "Μετά το τέλος"
+ },
+ "Against the Odds": {
+  "en": "Against the Odds",
+  "el": "Κόντρα σε όλα"
+ },
+ "All Devices": {
+  "en": "All Devices",
+  "el": "Όλες οι συσκευές"
+ },
+ "All Titles": {
+  "en": "All Titles",
+  "el": "Όλοι οι τίτλοι"
+ },
+ "All titles": {
+  "en": "All titles",
+  "el": "Όλοι οι τίτλοι"
+ },
+ "Animation": {
+  "en": "Animation",
+  "el": "Κινούμενα σχέδια"
+ },
+ "Another source already uses this address.": {
+  "en": "Another source already uses this address.",
+  "el": "Μια άλλη πηγή χρησιμοποιεί ήδη αυτή τη διεύθυνση."
+ },
+ "Another three": {
+  "el": "Άλλες τρεις",
+  "en": "Another three"
+ },
+ "Any length": {
+  "el": "Οποιαδήποτε διάρκεια",
+  "en": "Any length"
+ },
+ "Ask Who’s Watching": {
+  "en": "Ask Who’s Watching",
+  "el": "Ερώτηση ποιος παρακολουθεί"
+ },
+ "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.": {
+  "en": "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.",
+  "el": "Ρωτά κάθε φορά ποιος παρακολουθεί ή ανοίγει ως ένας χρήστης. Χρήστης με PIN δεν μπορεί να είναι αυτός ο χρήστης."
+ },
+ "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.": {
+  "en": "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.",
+  "el": "Ζητείται όταν η Γρήγορη σύνδεση είναι απενεργοποιημένη στον διακομιστή Jellyfin ή όταν το Seerr είναι παλαιότερο από την έκδοση 3.4. Χρησιμοποιείται μία φορά και δεν αποθηκεύεται."
+ },
+ "Asks before closing multiview, so one press can't end every stream.": {
+  "en": "Asks before closing multiview, so one press can't end every stream.",
+  "el": "Ρωτά πριν κλείσει την πολλαπλή προβολή, ώστε ένα πάτημα να μην τερματίζει όλες τις ροές."
+ },
+ "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.": {
+  "en": "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.",
+  "el": "Στο σπίτι, χρησιμοποιείται μία φορά για να ληφθεί το κλειδί API του Dispatcharr: το Remedia κρατά το κλειδί, όχι τον κωδικό. Εκτός σπιτιού, ο κωδικός XC αυτού του χρήστη."
+ },
+ "Available to Request": {
+  "en": "Available to Request",
+  "el": "Διαθέσιμα για αίτημα"
+ },
+ "Back": {
+  "el": "Πίσω",
+  "en": "Back"
+ },
+ "Back from the Dead": {
+  "en": "Back from the Dead",
+  "el": "Επιστροφή από τον θάνατο"
+ },
+ "Backdrop": {
+  "en": "Backdrop",
+  "el": "Φόντο"
+ },
+ "Before playing something you have started, asks whether to resume or start from the beginning, like the Apple TV app.": {
+  "en": "Before playing something you have started, asks whether to resume or start from the beginning, like the Apple TV app.",
+  "el": "Πριν παίξει κάτι που έχεις ξεκινήσει, ρωτά αν θέλεις συνέχεια ή αναπαραγωγή από την αρχή, όπως η εφαρμογή Apple TV."
+ },
+ "Behind Bars": {
+  "en": "Behind Bars",
+  "el": "Πίσω από τα κάγκελα"
+ },
+ "Best Friends": {
+  "en": "Best Friends",
+  "el": "Καλύτεροι φίλοι"
+ },
+ "Browse up or down. Select to open details.": {
+  "en": "Browse up or down. Select to open details.",
+  "el": "Περιηγήσου πάνω ή κάτω. Επίλεξε για άνοιγμα λεπτομερειών."
+ },
+ "Capes and Cowls": {
+  "en": "Capes and Cowls",
+  "el": "Κάπες και μάσκες"
+ },
+ "Change PIN": {
+  "en": "Change PIN",
+  "el": "Αλλαγή PIN"
+ },
+ "Change Picture": {
+  "en": "Change Picture",
+  "el": "Αλλαγή εικόνας"
+ },
+ "Change choices": {
+  "el": "Αλλαγή επιλογών",
+  "en": "Change choices"
+ },
+ "Change or Remove": {
+  "en": "Change or Remove",
+  "el": "Επεξεργασία ή αφαίρεση"
+ },
+ "Change this source's name, its address or its login. The connection is checked before anything is saved.": {
+  "en": "Change this source's name, its address or its login. The connection is checked before anything is saved.",
+  "el": "Άλλαξε το όνομα, τη διεύθυνση ή τα στοιχεία σύνδεσης αυτής της πηγής. Η σύνδεση ελέγχεται πριν αποθηκευτεί οτιδήποτε."
+ },
+ "Channel": {
+  "en": "Channel",
+  "el": "Κανάλι"
+ },
+ "Channels from an M3U playlist. Select to see details or remove it.": {
+  "en": "Channels from an M3U playlist. Select to see details or remove it.",
+  "el": "Κανάλια από λίστα M3U. Επίλεξε για λεπτομέρειες ή αφαίρεση."
+ },
+ "Channels from your Dispatcharr server. Select to see details or remove it.": {
+  "en": "Channels from your Dispatcharr server. Select to see details or remove it.",
+  "el": "Κανάλια από τον διακομιστή Dispatcharr. Επίλεξε για λεπτομέρειες ή αφαίρεση."
+ },
+ "Checking iCloud…": {
+  "en": "Checking iCloud…",
+  "el": "Έλεγχος iCloud…"
+ },
+ "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.": {
+  "en": "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.",
+  "el": "Ελέγχει τη σύνδεση και αποθηκεύει τις αλλαγές σου αν λειτουργεί. Αν όχι, μαθαίνεις τον λόγο και η πηγή μένει όπως ήταν."
+ },
+ "Choose a PIN": {
+  "en": "Choose a PIN",
+  "el": "Επίλεξε PIN"
+ },
+ "Choose a Picture": {
+  "en": "Choose a Picture",
+  "el": "Επίλεξε εικόνα"
+ },
+ "Choose how slideshows in your photo libraries play.": {
+  "en": "Choose how slideshows in your photo libraries play.",
+  "el": "Επίλεξε πώς παίζουν οι παρουσιάσεις στις βιβλιοθήκες φωτογραφιών σου."
+ },
+ "Choose what appears on Home and in what order.": {
+  "en": "Choose what appears on Home and in what order.",
+  "el": "Επίλεξε τι εμφανίζεται στην Αρχική και με ποια σειρά."
+ },
+ "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero.": {
+  "en": "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero.",
+  "el": "Επίλεξε τι δείχνει η κεντρική προβολή. Διάλεξε περισσότερα από ένα για συνδυασμό. Απενεργοποίησέ τα όλα για να την κρύψεις."
+ },
+ "Choose your local server": {
+  "en": "Choose your local server",
+  "el": "Επίλεξε τον τοπικό διακομιστή σου"
+ },
+ "Christmas": {
+  "en": "Christmas",
+  "el": "Χριστούγεννα"
+ },
+ "Cloak and Dagger": {
+  "en": "Cloak and Dagger",
+  "el": "Μυστικές αποστολές"
+ },
+ "Comedy": {
+  "en": "Comedy",
+  "el": "Κωμωδία"
+ },
+ "Commercial": {
+  "en": "Commercial",
+  "el": "Διαφήμιση"
+ },
+ "Connect": {
+  "en": "Connect",
+  "el": "Σύνδεση"
+ },
+ "Connect Your Jellyfin Server": {
+  "en": "Connect Your Jellyfin Server",
+  "el": "Σύνδεση διακομιστή Jellyfin"
+ },
+ "Connect your Seerr server to see titles you don't have yet, and to request them.": {
+  "en": "Connect your Seerr server to see titles you don't have yet, and to request them.",
+  "el": "Σύνδεσε τον διακομιστή Seerr για να βλέπεις τίτλους που δεν έχεις ακόμη και να τους ζητάς."
+ },
+ "Connecting…": {
+  "en": "Connecting…",
+  "el": "Σύνδεση…"
+ },
+ "Continue Watching from %@": {
+  "en": "Continue Watching from %@",
+  "el": "Συνέχεια παρακολούθησης από %@"
+ },
+ "Continue Watching on %@": {
+  "en": "Continue Watching on %@",
+  "el": "Συνέχεια παρακολούθησης στο %@"
+ },
+ "Continue with %@": {
+  "en": "Continue with %@",
+  "el": "Συνέχεια με %@"
+ },
+ "Couldn't Connect": {
+  "en": "Couldn't Connect",
+  "el": "Δεν ήταν δυνατή η σύνδεση"
+ },
+ "Couldn't Load This Title": {
+  "en": "Couldn't Load This Title",
+  "el": "Δεν ήταν δυνατή η φόρτωση του τίτλου"
+ },
+ "Couldn't Save Source": {
+  "en": "Couldn't Save Source",
+  "el": "Δεν ήταν δυνατή η αποθήκευση πηγής"
+ },
+ "Couldn't Send Log": {
+  "en": "Couldn't Send Log",
+  "el": "Δεν ήταν δυνατή η αποστολή του αρχείου καταγραφής"
+ },
+ "Couldn't load related titles.": {
+  "en": "Couldn't load related titles.",
+  "el": "Δεν ήταν δυνατή η φόρτωση των σχετικών τίτλων."
+ },
+ "Couldn't load your picks. Try again.": {
+  "el": "Δεν ήταν δυνατή η φόρτωση των προτάσεων. Δοκιμάστε ξανά.",
+  "en": "Couldn't load your picks. Try again."
+ },
+ "Couldn't reach your Jellyfin server.": {
+  "en": "Couldn't reach your Jellyfin server.",
+  "el": "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή Jellyfin."
+ },
+ "Couldn’t Add %@": {
+  "en": "Couldn’t Add %@",
+  "el": "Δεν ήταν δυνατή η προσθήκη του χρήστη %@"
+ },
+ "Couldn’t Add a User": {
+  "en": "Couldn’t Add a User",
+  "el": "Δεν ήταν δυνατή η προσθήκη χρήστη"
+ },
+ "Couldn’t Sign In": {
+  "en": "Couldn’t Sign In",
+  "el": "Δεν ήταν δυνατή η σύνδεση"
+ },
+ "Couldn’t load titles from Jellyfin.": {
+  "en": "Couldn’t load titles from Jellyfin.",
+  "el": "Δεν ήταν δυνατή η φόρτωση τίτλων από το Jellyfin."
+ },
+ "Couldn’t search your network. Try again or enter an address manually.": {
+  "en": "Couldn’t search your network. Try again or enter an address manually.",
+  "el": "Δεν ήταν δυνατή η αναζήτηση στο δίκτυό σου. Δοκίμασε ξανά ή πληκτρολόγησε μια διεύθυνση χειροκίνητα."
+ },
+ "Crime & Mystery": {
+  "en": "Crime & Mystery",
+  "el": "Έγκλημα και μυστήριο"
+ },
+ "Critic Reviews": {
+  "en": "Critic Reviews",
+  "el": "Κριτικές"
+ },
+ "Customize how Remedia looks: the sidebar, Top Shelf, hero banners, Home and library rows, and ratings.": {
+  "en": "Customize how Remedia looks: the sidebar, Top Shelf, hero banners, Home and library rows, and ratings.",
+  "el": "Προσάρμοσε την εμφάνιση του Remedia: πλαϊνή στήλη, Επάνω ράφι, κεντρική προβολή, σειρές Αρχικής και βιβλιοθηκών, και βαθμολογίες."
+ },
+ "Dark & Gritty": {
+  "en": "Dark & Gritty",
+  "el": "Σκοτεινά και σκληρά"
+ },
+ "Date Taken": {
+  "en": "Date Taken",
+  "el": "Ημερομηνία λήψης"
+ },
+ "Decade": {
+  "en": "Decade",
+  "el": "Δεκαετία"
+ },
+ "Directed by %@": {
+  "en": "Directed by %@",
+  "el": "Σκηνοθεσία: %@"
+ },
+ "Directed by %@.": {
+  "en": "Directed by %@.",
+  "el": "Σκηνοθεσία: %@."
+ },
+ "Dispatcharr only. A channel profile name, to load just those channels. Leave it empty for every channel.": {
+  "en": "Dispatcharr only. A channel profile name, to load just those channels. Leave it empty for every channel.",
+  "el": "Μόνο για Dispatcharr. Όνομα προφίλ καναλιών, για φόρτωση μόνο αυτών των καναλιών. Άφησέ το κενό για όλα τα κανάλια."
+ },
+ "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "el": "Μόνο Dispatcharr. Στο σπίτι, χρειάζεται για εγγραφή από τον οδηγό. Εκτός σπιτιού, το όνομα χρήστη XC ενός χρήστη. Αφήστε το κενό για απλή παρακολούθηση στο σπίτι."
+ },
+ "Dispatcharr only. Needed to record from the guide. Leave it empty to just watch.": {
+  "en": "Dispatcharr only. Needed to record from the guide. Leave it empty to just watch.",
+  "el": "Μόνο για Dispatcharr. Χρειάζεται για εγγραφή από τον οδηγό. Άφησέ το κενό για απλή παρακολούθηση."
+ },
+ "Dissolve": {
+  "en": "Dissolve",
+  "el": "Διάλυση"
+ },
+ "Dissolve fades from one photo to the next. Pan and Zoom also drifts slowly across each photo.": {
+  "en": "Dissolve fades from one photo to the next. Pan and Zoom also drifts slowly across each photo.",
+  "el": "Η «Διάλυση» περνά ομαλά από τη μία φωτογραφία στην επόμενη. Το «Μετατόπιση και ζουμ» κινείται επίσης αργά πάνω σε κάθε φωτογραφία."
+ },
+ "Documentary": {
+  "en": "Documentary",
+  "el": "Ντοκιμαντέρ"
+ },
+ "Drama": {
+  "en": "Drama",
+  "el": "Δράμα"
+ },
+ "Edge of Your Seat": {
+  "en": "Edge of Your Seat",
+  "el": "Κόβουν την ανάσα"
+ },
+ "Edit Source": {
+  "en": "Edit Source",
+  "el": "Επεξεργασία πηγής"
+ },
+ "Enhancement Layer": {
+  "en": "Enhancement Layer",
+  "el": "Επίπεδο βελτίωσης"
+ },
+ "Enough time for the first episode.": {
+  "el": "Αρκετός χρόνος για το πρώτο επεισόδιο.",
+  "en": "Enough time for the first episode."
+ },
+ "Enter Server Address Manually": {
+  "en": "Enter Server Address Manually",
+  "el": "Χειροκίνητη εισαγωγή διεύθυνσης διακομιστή"
+ },
+ "Enter it again": {
+  "en": "Enter it again",
+  "el": "Πληκτρολόγησέ το ξανά"
+ },
+ "Enter the current PIN": {
+  "en": "Enter the current PIN",
+  "el": "Πληκτρολόγησε το τρέχον PIN"
+ },
+ "Enter the password of your Jellyfin user. It is used once and not kept.": {
+  "en": "Enter the password of your Jellyfin user. It is used once and not kept.",
+  "el": "Πληκτρολόγησε τον κωδικό πρόσβασης του χρήστη σου στο Jellyfin. Χρησιμοποιείται μία φορά και δεν αποθηκεύεται."
+ },
+ "Enter year": {
+  "en": "Enter year",
+  "el": "Εισαγωγή έτους"
+ },
+ "Enter your PIN": {
+  "en": "Enter your PIN",
+  "el": "Πληκτρολόγησε το PIN σου"
+ },
+ "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.": {
+  "en": "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.",
+  "el": "Πληκτρολόγησε τη διεύθυνση και τη θύρα του διακομιστή Seerr, π.χ. http://192.168.1.100:5055."
+ },
+ "Enter your Seerr server's address.": {
+  "en": "Enter your Seerr server's address.",
+  "el": "Πληκτρολόγησε τη διεύθυνση του διακομιστή Seerr."
+ },
+ "Episode %lld · %@": {
+  "en": "Episode %1$lld · %2$@",
+  "el": "Επεισόδιο %1$lld · %2$@"
+ },
+ "Every row from your servers comes back in the original order. Favorites and playlists are turned off.": {
+  "en": "Every row from your servers comes back in the original order. Favorites and playlists are turned off.",
+  "el": "Όλες οι σειρές των διακομιστών σου επιστρέφουν στην αρχική τους σειρά. Τα αγαπημένα και οι λίστες αναπαραγωγής απενεργοποιούνται."
+ },
+ "Every user is signed out on this Apple TV: %@.": {
+  "en": "Every user is signed out on this Apple TV: %@.",
+  "el": "Όλοι οι χρήστες αποσυνδέονται από αυτό το Apple TV: %@."
+ },
+ "Exit Time Machine": {
+  "en": "Exit Time Machine",
+  "el": "Έξοδος από τη μηχανή του χρόνου"
+ },
+ "Explore": {
+  "en": "Explore",
+  "el": "Εξερεύνηση"
+ },
+ "Explore Related": {
+  "en": "Explore Related",
+  "el": "Εξερεύνηση σχετικών"
+ },
+ "Family": {
+  "en": "Family",
+  "el": "Οικογενειακά"
+ },
+ "Family Business": {
+  "en": "Family Business",
+  "el": "Οικογενειακή επιχείρηση"
+ },
+ "Family Night": {
+  "en": "Family Night",
+  "el": "Οικογενειακή βραδιά"
+ },
+ "Favorite Movies": {
+  "en": "Favorite Movies",
+  "el": "Αγαπημένες ταινίες"
+ },
+ "Favorite TV Shows": {
+  "en": "Favorite TV Shows",
+  "el": "Αγαπημένες σειρές"
+ },
+ "Feel-Good": {
+  "en": "Feel-Good",
+  "el": "Για καλή διάθεση"
+ },
+ "Find something to watch": {
+  "el": "Βρείτε κάτι να δείτε",
+  "en": "Find something to watch"
+ },
+ "Finding titles…": {
+  "en": "Finding titles…",
+  "el": "Αναζήτηση τίτλων…"
+ },
+ "Finding your picks…": {
+  "el": "Αναζήτηση προτάσεων…",
+  "en": "Finding your picks…"
+ },
+ "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything.": {
+  "en": "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything.",
+  "el": "Το «Ξενόγλωσσος ήχος» εμφανίζει υπότιτλους μόνο όταν ένας τίτλος δεν είναι στη γλώσσα σου. Το «Πάντα» τους εμφανίζει παντού."
+ },
+ "Forgot PIN": {
+  "en": "Forgot PIN",
+  "el": "Ξέχασα το PIN"
+ },
+ "Fresh": {
+  "en": "Fresh",
+  "el": "Φρέσκο"
+ },
+ "Full (FEL)": {
+  "en": "Full (FEL)",
+  "el": "Πλήρες (FEL)"
+ },
+ "Genre": {
+  "en": "Genre",
+  "el": "Είδος"
+ },
+ "Genre: %@": {
+  "en": "Genre: %@",
+  "el": "Είδος: %@"
+ },
+ "Growing Up": {
+  "en": "Growing Up",
+  "el": "Μεγαλώνοντας"
+ },
+ "Halloween": {
+  "en": "Halloween",
+  "el": "Halloween"
+ },
+ "Heavy Is the Crown": {
+  "en": "Heavy Is the Crown",
+  "el": "Βαρύ το στέμμα"
+ },
+ "Here Be Monsters": {
+  "en": "Here Be Monsters",
+  "el": "Εδώ ζουν τέρατα"
+ },
+ "Hero Rotation": {
+  "en": "Hero Rotation",
+  "el": "Εναλλαγή κεντρικής προβολής"
+ },
+ "Hidden from Home": {
+  "en": "Hidden from Home",
+  "el": "Κρυμμένα από την Αρχική"
+ },
+ "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.": {
+  "en": "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.",
+  "el": "Κράτησε πατημένο το Επιλογή για μετακίνηση της ζωντανής τηλεόρασης πάνω ή κάτω. Φεύγει από την πλαϊνή στήλη όταν αφαιρεθούν οι πηγές της."
+ },
+ "Hold Select to move this channel, then Select to drop it. Select on its own removes it. Favorites you set in Jellyfin come after these, in Jellyfin's order.": {
+  "en": "Hold Select to move this channel, then Select to drop it. Select on its own removes it. Favorites you set in Jellyfin come after these, in Jellyfin's order.",
+  "el": "Κράτησε πατημένο το Επιλογή για να μετακινήσεις το κανάλι και πάτησέ το για να το αφήσεις. Ένα απλό πάτημα το αφαιρεί. Ακολουθούν τα αγαπημένα του Jellyfin."
+ },
+ "Horror": {
+  "en": "Horror",
+  "el": "Τρόμος"
+ },
+ "How long each photo stays on screen during a slideshow.": {
+  "en": "How long each photo stays on screen during a slideshow.",
+  "el": "Πόση ώρα μένει κάθε φωτογραφία στην οθόνη σε μια παρουσίαση."
+ },
+ "How many more episodes play on their own after the one you picked.": {
+  "en": "How many more episodes play on their own after the one you picked.",
+  "el": "Πόσα ακόμη επεισόδια παίζουν αυτόματα μετά από αυτό που επέλεξες."
+ },
+ "How much time do you have?": {
+  "el": "Πόσο χρόνο έχετε;",
+  "en": "How much time do you have?"
+ },
+ "In Recently Added": {
+  "en": "In Recently Added",
+  "el": "Στα «Προστέθηκαν πρόσφατα»"
+ },
+ "In This Collection": {
+  "en": "In This Collection",
+  "el": "Σε αυτή τη συλλογή"
+ },
+ "Inspiring": {
+  "en": "Inspiring",
+  "el": "Εμπνέουν"
+ },
+ "Install YouTube from the App Store to watch this trailer.": {
+  "en": "Install YouTube from the App Store to watch this trailer.",
+  "el": "Εγκατάστησε το YouTube από το App Store για να δεις αυτό το τρέιλερ."
+ },
+ "Item %lld of %lld": {
+  "en": "Item %1$lld of %2$lld",
+  "el": "Στοιχείο %1$lld από %2$lld"
+ },
+ "Jacked In": {
+  "en": "Jacked In",
+  "el": "Συνδεδεμένοι"
+ },
+ "Jellyfin Password": {
+  "en": "Jellyfin Password",
+  "el": "Κωδικός πρόσβασης Jellyfin"
+ },
+ "Jellyfin Password Needed": {
+  "en": "Jellyfin Password Needed",
+  "el": "Απαιτείται κωδικός πρόσβασης Jellyfin"
+ },
+ "Jellyfin Password for %@": {
+  "en": "Jellyfin Password for %@",
+  "el": "Κωδικός πρόσβασης Jellyfin για %@"
+ },
+ "Jellyfin Picture": {
+  "en": "Jellyfin Picture",
+  "el": "Εικόνα Jellyfin"
+ },
+ "Jellyfin User Name": {
+  "en": "Jellyfin User Name",
+  "el": "Όνομα χρήστη Jellyfin"
+ },
+ "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.": {
+  "en": "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.",
+  "el": "Η σύνδεση μέσω Jellyfin είναι απενεργοποιημένη σε αυτόν τον διακομιστή Seerr. Ο διαχειριστής του μπορεί να την ενεργοποιήσει στις ρυθμίσεις του Seerr, στην ενότητα Χρήστες."
+ },
+ "Journey": {
+  "en": "Journey",
+  "el": "Ταξίδι"
+ },
+ "Journeys": {
+  "en": "Journeys",
+  "el": "Ταξίδια"
+ },
+ "Journeys in Sidebar": {
+  "en": "Journeys in Sidebar",
+  "el": "Ταξίδια στην πλαϊνή στήλη"
+ },
+ "Keeps your settings, servers and Live TV sources the same on every Apple TV, iPhone, iPad and Mac on your Apple Account. Sign-ins are encrypted in iCloud. Watch progress stays with your servers.": {
+  "en": "Keeps your settings, Seerr and Live TV sources the same on your Apple TVs that have this on, and your Jellyfin sign-in encrypted in iCloud for a new Apple TV. Users you add stay where you add them.",
+  "el": "Ίδιες ρυθμίσεις, Seerr και πηγές τηλεόρασης στα Apple TV σου με αυτό ενεργό. Σύνδεση Jellyfin κρυπτογραφημένη στο iCloud για νέο Apple TV. Οι άλλοι χρήστες μένουν στο Apple TV τους."
+ },
+ "Laugh Out Loud": {
+  "en": "Laugh Out Loud",
+  "el": "Ξεκαρδιστικά"
+ },
+ "Leaving Earth": {
+  "en": "Leaving Earth",
+  "el": "Αφήνοντας τη Γη"
+ },
+ "Log Sent": {
+  "en": "Log Sent",
+  "el": "Το αρχείο καταγραφής στάλθηκε"
+ },
+ "Manage your Jellyfin server connection.": {
+  "en": "Manage your Jellyfin server connection.",
+  "el": "Διαχειρίσου τη σύνδεση με τον διακομιστή Jellyfin."
+ },
+ "Map": {
+  "en": "Map",
+  "el": "Χάρτης"
+ },
+ "Mind-Bending": {
+  "en": "Mind-Bending",
+  "el": "Παιχνίδια του μυαλού"
+ },
+ "Minimal (MEL)": {
+  "en": "Minimal (MEL)",
+  "el": "Ελάχιστο (MEL)"
+ },
+ "Mixed": {
+  "en": "Mixed",
+  "el": "Μικτό"
+ },
+ "Moods": {
+  "en": "Moods",
+  "el": "Διαθέσεις"
+ },
+ "More": {
+  "en": "More",
+  "el": "Περισσότερα"
+ },
+ "More to Request": {
+  "en": "More to Request",
+  "el": "Περισσότερα για αίτημα"
+ },
+ "Most played first, then community rating.": {
+  "en": "Most played first, then community rating.",
+  "el": "Ταξινόμηση κατά αριθμό προβολών και έπειτα κατά βαθμολογία της κοινότητας."
+ },
+ "Mutes swearing at the strength you pick. Also applies to imported filter lists.": {
+  "en": "Mutes swearing at the strength you pick. Also applies to imported filter lists.",
+  "el": "Σιγάζει τις βωμολοχίες στην ένταση που επιλέγεις. Ισχύει και για εισαγόμενες λίστες φίλτρων."
+ },
+ "NEW": {
+  "en": "NEW",
+  "el": "ΝΕΟ"
+ },
+ "Networks": {
+  "en": "Networks",
+  "el": "Δίκτυα"
+ },
+ "New Title Cards": {
+  "en": "New Title Cards",
+  "el": "Κάρτες νέων τίτλων"
+ },
+ "New episode": {
+  "en": "New episode",
+  "el": "Νέο επεισόδιο"
+ },
+ "New from %@": {
+  "en": "New from %@",
+  "el": "Νέα από %@"
+ },
+ "New movies": {
+  "en": "New movies",
+  "el": "Νέες ταινίες"
+ },
+ "New on %@": {
+  "en": "New on %@",
+  "el": "Νέα στο %@"
+ },
+ "New titles": {
+  "en": "New titles",
+  "el": "Νέοι τίτλοι"
+ },
+ "Newest First": {
+  "en": "Newest First",
+  "el": "Νεότερα πρώτα"
+ },
+ "Next · S%lld, E%lld": {
+  "en": "Next · S%1$lld, E%2$lld",
+  "el": "Επόμενο · Κ%1$lld, Ε%2$lld"
+ },
+ "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.": {
+  "en": "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.",
+  "el": "Δεν υπάρχει λίστα Dispatcharr σε αυτή τη διεύθυνση ή για αυτό το προφίλ καναλιών. Εκτός σπιτιού, αφήστε το προφίλ κενό."
+ },
+ "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.",
+  "el": "Δεν υπάρχει λίστα Dispatcharr σε αυτή τη διεύθυνση. Εκτός σπιτιού, προσθέστε το ως Xtream Codes."
+ },
+ "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.",
+  "el": "Δεν υπάρχει λίστα Dispatcharr σε αυτή τη διεύθυνση. Εκτός σπιτιού, εισαγάγετε το όνομα χρήστη και τον κωδικό XC ενός χρήστη."
+ },
+ "No Picture": {
+  "en": "No Picture",
+  "el": "Χωρίς εικόνα"
+ },
+ "No Seasons Yet": {
+  "en": "No Seasons Yet",
+  "el": "Κανένας κύκλος ακόμη"
+ },
+ "No Titles": {
+  "en": "No Titles",
+  "el": "Κανένας τίτλος"
+ },
+ "No favorites yet. Hold Select on a movie or show to add one.": {
+  "en": "No favorites yet. Hold Select on a movie or show to add one.",
+  "el": "Δεν υπάρχουν ακόμη αγαπημένα. Κράτησε πατημένο το Επιλογή σε ταινία ή σειρά για να προσθέσεις."
+ },
+ "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
+  "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
+  "el": "Δεν υπάρχουν ταξίδια ακόμη. Ένα ταξίδι θέλει τέσσερις ταινίες ενός θέματος, που φαίνεται από τις ετικέτες τους στον διακομιστή."
+ },
+ "No local servers found. Check that Jellyfin is running on the same network.": {
+  "en": "No local servers found. Check that Jellyfin is running on the same network.",
+  "el": "Δεν βρέθηκαν τοπικοί διακομιστές. Έλεγξε ότι το Jellyfin λειτουργεί στο ίδιο δίκτυο."
+ },
+ "No more matches. Try a different mood or a longer time.": {
+  "el": "Δεν υπάρχουν άλλες προτάσεις. Δοκιμάστε άλλη διάθεση ή μεγαλύτερη διάρκεια.",
+  "en": "No more matches. Try a different mood or a longer time."
+ },
+ "No movies in this decade.": {
+  "en": "No movies in this decade.",
+  "el": "Δεν υπάρχουν ταινίες σε αυτή τη δεκαετία."
+ },
+ "No movies with a release year.": {
+  "en": "No movies with a release year.",
+  "el": "Δεν υπάρχουν ταινίες με έτος κυκλοφορίας."
+ },
+ "No seasons yet": {
+  "en": "No seasons yet",
+  "el": "Κανένας κύκλος ακόμη"
+ },
+ "No server answered at that address. Check the address, and that this Apple TV can reach it.": {
+  "en": "No server answered at that address. Check the address, and that this Apple TV can reach it.",
+  "el": "Κανένας διακομιστής δεν απάντησε σε αυτή τη διεύθυνση. Έλεγξε τη διεύθυνση και ότι αυτό το Apple TV έχει πρόσβαση σε αυτήν."
+ },
+ "No titles for that year.": {
+  "en": "No titles for that year.",
+  "el": "Δεν υπάρχουν τίτλοι για αυτό το έτος."
+ },
+ "No titles for that year. Enter another year.": {
+  "en": "No titles for that year. Enter another year.",
+  "el": "Δεν υπάρχουν τίτλοι για αυτό το έτος. Εισαγάγετε άλλο έτος."
+ },
+ "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.": {
+  "en": "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.",
+  "el": "Δεν προστέθηκε κανείς. Για να προσθέσεις κάποιον άλλον, πληκτρολόγησε τον κωδικό στο Jellyfin έχοντας συνδεθεί ως εκείνος ο χρήστης ή χρησιμοποίησε το όνομα και τον κωδικό πρόσβασής του."
+ },
+ "Not in your library": {
+  "en": "Not in your library",
+  "el": "Δεν υπάρχει στη βιβλιοθήκη σου"
+ },
+ "Nothing related yet.": {
+  "en": "Nothing related yet.",
+  "el": "Τίποτα σχετικό ακόμα."
+ },
+ "Nothing to discover yet.": {
+  "en": "Nothing to discover yet.",
+  "el": "Δεν υπάρχει ακόμη κάτι για ανακάλυψη."
+ },
+ "Nothing to request yet": {
+  "en": "Nothing to request yet",
+  "el": "Δεν υπάρχει ακόμη κάτι για αίτημα"
+ },
+ "Now Playing, %@": {
+  "en": "Now Playing, %@",
+  "el": "Αναπαραγωγή τώρα, %@"
+ },
+ "Now Playing, %@, %@": {
+  "en": "Now Playing, %@, %@",
+  "el": "Αναπαραγωγή τώρα, %1$@, %2$@"
+ },
+ "Off hides this server's channels from Live TV. Its libraries stay.": {
+  "en": "Off hides this server's channels from Live TV. Its libraries stay.",
+  "el": "Το «Ανενεργό» κρύβει τα κανάλια αυτού του διακομιστή από τη ζωντανή τηλεόραση. Οι βιβλιοθήκες του παραμένουν."
+ },
+ "Oldest First": {
+  "en": "Oldest First",
+  "el": "Παλαιότερα πρώτα"
+ },
+ "On This Day": {
+  "en": "On This Day",
+  "el": "Σαν σήμερα"
+ },
+ "On the High Seas": {
+  "en": "On the High Seas",
+  "el": "Στα ανοιχτά πελάγη"
+ },
+ "On the Trail of a Killer": {
+  "en": "On the Trail of a Killer",
+  "el": "Στα ίχνη ενός δολοφόνου"
+ },
+ "On this day": {
+  "en": "On this day",
+  "el": "Σαν σήμερα"
+ },
+ "On, Settings Only": {
+  "en": "On, Settings Only",
+  "el": "Μόνο ρυθμίσεις"
+ },
+ "Open in YouTube": {
+  "en": "Open in YouTube",
+  "el": "Άνοιγμα στο YouTube"
+ },
+ "Order in the Court": {
+  "en": "Order in the Court",
+  "el": "Ησυχία στο δικαστήριο"
+ },
+ "Original plays the file as is. Auto converts only when needed. A fixed rate converts anything above it, without HDR or Atmos.": {
+  "en": "Original plays the file as is. Auto converts only when needed. A fixed rate converts anything above it, without HDR or Atmos.",
+  "el": "Το «Πρωτότυπο» παίζει το αρχείο ως έχει. Το «Αυτόματο» μετατρέπει μόνο όταν χρειάζεται. Ένας σταθερός ρυθμός μετατρέπει ό,τι τον ξεπερνά, χωρίς HDR ή Atmos."
+ },
+ "Out West": {
+  "en": "Out West",
+  "el": "Στη Δύση"
+ },
+ "Out of Time": {
+  "en": "Out of Time",
+  "el": "Εκτός χρόνου"
+ },
+ "PIN": {
+  "en": "PIN",
+  "el": "PIN"
+ },
+ "Pan and Zoom": {
+  "en": "Pan and Zoom",
+  "el": "Μετατόπιση και ζουμ"
+ },
+ "People": {
+  "en": "People",
+  "el": "Άτομα"
+ },
+ "Photos": {
+  "en": "Photos",
+  "el": "Φωτογραφίες"
+ },
+ "Photos from %@": {
+  "en": "Photos from %@",
+  "el": "Φωτογραφίες από %@"
+ },
+ "Photos in View": {
+  "en": "Photos in View",
+  "el": "Φωτογραφίες σε αυτή την περιοχή"
+ },
+ "Play %@": {
+  "en": "Play %@",
+  "el": "Αναπαραγωγή: %@"
+ },
+ "Play Clips in Slideshow": {
+  "en": "Play Clips in Slideshow",
+  "el": "Αναπαραγωγή βίντεο στην παρουσίαση"
+ },
+ "Plays a title's trailer and theme video behind its own page.": {
+  "en": "Plays a title's trailer and theme video behind its own page.",
+  "el": "Παίζει το τρέιλερ και το βίντεο θέματος ενός τίτλου πίσω από τη σελίδα του."
+ },
+ "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.": {
+  "en": "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.",
+  "el": "Παίζει το τρέιλερ και το βίντεο θέματος ενός τίτλου στη μεγάλη εικόνα στο πάνω μέρος μιας σελίδας, μόλις μείνεις πάνω της για τρία δευτερόλεπτα."
+ },
+ "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.": {
+  "en": "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.",
+  "el": "Παίζει ολόκληρο κάθε βίντεο όταν η παρουσίαση φτάσει σε αυτό και συνεχίζει με την επόμενη φωτογραφία. Ανενεργό, οι παρουσιάσεις τα παραλείπουν."
+ },
+ "Popular Series": {
+  "en": "Popular Series",
+  "el": "Δημοφιλείς σειρές"
+ },
+ "Popular from %@": {
+  "en": "Popular from %@",
+  "el": "Δημοφιλή από %@"
+ },
+ "Popular on %@": {
+  "en": "Popular on %@",
+  "el": "Δημοφιλή στο %@"
+ },
+ "Press Select to try again, or browse to another title.": {
+  "en": "Press Select to try again, or browse to another title.",
+  "el": "Πάτησε Επιλογή για νέα προσπάθεια ή πήγαινε σε άλλον τίτλο."
+ },
+ "Production studio · %@": {
+  "en": "Production studio · %@",
+  "el": "Στούντιο παραγωγής · %@"
+ },
+ "Put every Home row back in its original order and show the ones you hid. Favorites and playlists are turned off; pinned collections stay.": {
+  "en": "Put every Home row back in its original order and show the ones you hid. Favorites and playlists are turned off; pinned collections stay.",
+  "el": "Επαναφέρει τις σειρές της Αρχικής στην αρχική τους σειρά και δείχνει όσες έκρυψες. Αγαπημένα και λίστες κλείνουν· οι καρφιτσωμένες συλλογές μένουν."
+ },
+ "Put the hero back to Trending only, with no playlists.": {
+  "en": "Put the hero back to Automatic, with no playlists.",
+  "el": "Επαναφέρει την κεντρική προβολή στο «Αυτόματο», χωρίς λίστες αναπαραγωγής."
+ },
+ "Quality away from home. Auto converts only when your connection needs it.": {
+  "en": "Quality away from home. Auto converts only when your connection needs it.",
+  "el": "Ποιότητα εκτός σπιτιού. Το «Αυτόματο» μετατρέπει μόνο όταν το απαιτεί η σύνδεσή σου."
+ },
+ "Quality on your home network. Original plays the file untouched.": {
+  "en": "Quality on your home network. Original plays the file untouched.",
+  "el": "Ποιότητα στο οικιακό σου δίκτυο. Το «Πρωτότυπο» παίζει το αρχείο χωρίς αλλαγές."
+ },
+ "Quality, audio, subtitles, skipping and autoplay.": {
+  "en": "Quality, audio, subtitles, skipping and autoplay.",
+  "el": "Ποιότητα, ήχος, υπότιτλοι, παράλειψη και αυτόματη αναπαραγωγή."
+ },
+ "Record…": {
+  "en": "Record…",
+  "el": "Εγγραφή…"
+ },
+ "Reloads this source's channels and guide.": {
+  "en": "Reloads this source's channels and guide.",
+  "el": "Φορτώνει ξανά τα κανάλια και τον οδηγό αυτής της πηγής."
+ },
+ "Reloads your libraries from all your servers. Cached images are kept.": {
+  "en": "Reloads your libraries from all your servers. Cached images are kept.",
+  "el": "Φορτώνει ξανά τις βιβλιοθήκες σου από όλους τους διακομιστές. Οι προσωρινά αποθηκευμένες εικόνες διατηρούνται."
+ },
+ "Remove %@?": {
+  "en": "Remove %@?",
+  "el": "Να αφαιρεθεί ο χρήστης %@;"
+ },
+ "Remove PIN": {
+  "en": "Remove PIN",
+  "el": "Αφαίρεση PIN"
+ },
+ "Remove from This Apple TV": {
+  "en": "Remove from This Apple TV",
+  "el": "Αφαίρεση από αυτό το Apple TV"
+ },
+ "Removes all cached images and metadata. They download again as needed.": {
+  "en": "Removes all cached images and metadata. They download again as needed.",
+  "el": "Αφαιρεί όλες τις προσωρινά αποθηκευμένες εικόνες και τα μεταδεδομένα. Κατεβαίνουν ξανά όταν χρειαστεί."
+ },
+ "Replace %@’s Picture on Jellyfin?": {
+  "en": "Replace %@’s Picture on Jellyfin?",
+  "el": "Αντικατάσταση της εικόνας του χρήστη %@ στο Jellyfin;"
+ },
+ "Replace on Jellyfin": {
+  "en": "Replace on Jellyfin",
+  "el": "Αντικατάσταση στο Jellyfin"
+ },
+ "Request": {
+  "en": "Request",
+  "el": "Αίτημα"
+ },
+ "Request %@?": {
+  "en": "Request %@?",
+  "el": "Αίτημα για %@;"
+ },
+ "Requested": {
+  "en": "Requested",
+  "el": "Ζητήθηκε"
+ },
+ "Reset Home Rows?": {
+  "en": "Reset Home Rows?",
+  "el": "Επαναφορά σειρών Αρχικής;"
+ },
+ "Reset the Hero?": {
+  "en": "Reset the Hero?",
+  "el": "Επαναφορά κεντρικής προβολής;"
+ },
+ "Resume %@": {
+  "en": "Resume %@",
+  "el": "Συνέχεια: %@"
+ },
+ "Romance": {
+  "en": "Romance",
+  "el": "Ρομαντικά"
+ },
+ "Rotten": {
+  "en": "Rotten",
+  "el": "Σάπιο"
+ },
+ "Route": {
+  "en": "Route",
+  "el": "Διαδρομή"
+ },
+ "Running time %lld min": {
+  "en": "Running time %lld min",
+  "el": "Διάρκεια %lld λεπ."
+ },
+ "S%lld, E%lld · %@:": {
+  "en": "S%1$lld, E%2$lld · %3$@:",
+  "el": "Κ%1$lld, Ε%2$lld · %3$@:"
+ },
+ "S%lld, E%lld:": {
+  "en": "S%1$lld, E%2$lld:",
+  "el": "Κ%1$lld, Ε%2$lld:"
+ },
+ "SOURCE": {
+  "en": "SOURCE",
+  "el": "ΠΗΓΗ"
+ },
+ "Same collection: %@": {
+  "en": "Same collection: %@",
+  "el": "Ίδια συλλογή: %@"
+ },
+ "Same director: %@": {
+  "en": "Same director: %@",
+  "el": "Ίδια σκηνοθεσία: %@"
+ },
+ "Same studio: %@": {
+  "en": "Same studio: %@",
+  "el": "Ίδιο στούντιο: %@"
+ },
+ "Save": {
+  "en": "Save",
+  "el": "Αποθήκευση"
+ },
+ "Sci-Fi & Fantasy": {
+  "en": "Sci-Fi & Fantasy",
+  "el": "Επιστημονική φαντασία και φαντασία"
+ },
+ "Search Again": {
+  "en": "Search Again",
+  "el": "Νέα αναζήτηση"
+ },
+ "Search paused": {
+  "en": "Search paused",
+  "el": "Η αναζήτηση τέθηκε σε παύση"
+ },
+ "Searching for local Jellyfin servers": {
+  "en": "Searching for local Jellyfin servers",
+  "el": "Αναζήτηση τοπικών διακομιστών Jellyfin"
+ },
+ "Searching your network…": {
+  "en": "Searching your network…",
+  "el": "Αναζήτηση στο δίκτυό σου…"
+ },
+ "Season %lld · %@": {
+  "en": "Season %1$lld · %2$@",
+  "el": "Κύκλος %1$lld · %2$@"
+ },
+ "Season %lld · Episode %lld": {
+  "en": "Season %1$lld · Episode %2$lld",
+  "el": "Κύκλος %1$lld · Επεισόδιο %2$lld"
+ },
+ "Season %lld, Episode %lld": {
+  "en": "Season %1$lld, Episode %2$lld",
+  "el": "Κύκλος %1$lld, επεισόδιο %2$lld"
+ },
+ "Season %lld, Episode %lld · %@": {
+  "en": "Season %1$lld, Episode %2$lld · %3$@",
+  "el": "Κύκλος %1$lld, επεισόδιο %2$lld · %3$@"
+ },
+ "See how much Remedia has cached, and clear it.": {
+  "en": "See how much Remedia has cached, and clear it.",
+  "el": "Δες πόσα έχει αποθηκεύσει προσωρινά το Remedia και εκκαθάρισέ τα."
+ },
+ "Seerr answered with an error (%lld). Try again in a moment.": {
+  "en": "Seerr answered with an error (%lld). Try again in a moment.",
+  "el": "Το Seerr απάντησε με σφάλμα (%lld). Δοκίμασε ξανά σε λίγο."
+ },
+ "Seerr did not take the request": {
+  "en": "Seerr did not take the request",
+  "el": "Το Seerr δεν δέχτηκε το αίτημα"
+ },
+ "Seerr didn't accept that password.": {
+  "en": "Seerr didn't accept that password.",
+  "el": "Το Seerr δεν δέχτηκε αυτόν τον κωδικό πρόσβασης."
+ },
+ "Seerr has no season of %@ to look for yet.": {
+  "en": "Seerr has no season of %@ to look for yet.",
+  "el": "Το Seerr δεν έχει ακόμη κύκλο του %@ για αναζήτηση."
+ },
+ "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.": {
+  "en": "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.",
+  "el": "Το Seerr χρειάζεται τον κωδικό πρόσβασης του Jellyfin για να σε συνδέσει. Πληκτρολόγησέ τον και επίλεξε ξανά «Σύνδεση». Χρησιμοποιείται μία φορά και δεν αποθηκεύεται."
+ },
+ "Seerr turned the sign-in down. Its admin may need to add your account first.": {
+  "en": "Seerr turned the sign-in down. Its admin may need to add your account first.",
+  "el": "Το Seerr απέρριψε τη σύνδεση. Ίσως ο διαχειριστής του πρέπει πρώτα να προσθέσει τον λογαριασμό σου."
+ },
+ "Seerr will look for all %lld seasons.": {
+  "en": "Seerr will look for all %lld seasons.",
+  "el": "Το Seerr θα αναζητήσει και τους %lld κύκλους."
+ },
+ "Seerr will look for every season.": {
+  "en": "Seerr will look for every season.",
+  "el": "Το Seerr θα αναζητήσει όλους τους κύκλους."
+ },
+ "Seerr will look for its 1 season.": {
+  "en": "Seerr will look for its 1 season.",
+  "el": "Το Seerr θα αναζητήσει τον 1 κύκλο της."
+ },
+ "Seerr will look for the film.": {
+  "en": "Seerr will look for the film.",
+  "el": "Το Seerr θα αναζητήσει την ταινία."
+ },
+ "Segment": {
+  "en": "Segment",
+  "el": "Τμήμα"
+ },
+ "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
+  "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη της σειράς «Δίκτυα» στην Αρχική. Η Ανακάλυψη εμφανίζει τα δίκτυα και τα στούντιό σου σε κάθε περίπτωση."
+ },
+ "Select to show or hide this library in the sidebar and on Home. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this library in the sidebar and on Home. Hold Select to move it up or down.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη αυτής της βιβλιοθήκης στην πλαϊνή στήλη και στην Αρχική. Κράτησε πατημένο το Επιλογή για μετακίνηση πάνω ή κάτω."
+ },
+ "Select to show or hide this playlist on Home. Once it is shown, hold Select to move it up or down.": {
+  "en": "Select to show or hide this playlist on Home. Once it is shown, hold Select to move it up or down.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη αυτής της λίστας αναπαραγωγής στην Αρχική. Όταν εμφανίζεται, κράτησε πατημένο το Επιλογή για μετακίνηση πάνω ή κάτω."
+ },
+ "Select to show or hide this row in the sidebar. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this row in the sidebar. Hold Select to move it up or down.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη αυτής της σειράς στην πλαϊνή στήλη. Κράτησε πατημένο το Επιλογή για μετακίνηση πάνω ή κάτω."
+ },
+ "Select to show or hide this row on Home. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this row on Home. Hold Select to move it up or down.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη αυτής της σειράς στην Αρχική. Κράτησε πατημένο το Επιλογή για μετακίνηση πάνω ή κάτω."
+ },
+ "Select to show or hide your favorite TV shows on Home. Once they are shown, hold Select to move them up or down.": {
+  "en": "Select to show or hide your favorite TV shows on Home. Once they are shown, hold Select to move them up or down.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη των αγαπημένων σου σειρών στην Αρχική. Όταν εμφανίζονται, κράτησε πατημένο το Επιλογή για μετακίνηση πάνω ή κάτω."
+ },
+ "Select to show or hide your favorite movies on Home. Once they are shown, hold Select to move them up or down.": {
+  "en": "Select to show or hide your favorite movies on Home. Once they are shown, hold Select to move them up or down.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη των αγαπημένων σου ταινιών στην Αρχική. Όταν εμφανίζονται, κράτησε πατημένο το Επιλογή για μετακίνηση πάνω ή κάτω."
+ },
+ "Send Log": {
+  "en": "Send Log",
+  "el": "Αποστολή αρχείου καταγραφής"
+ },
+ "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.": {
+  "en": "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.",
+  "el": "Στέλνει τις ρυθμίσεις της εφαρμογής και το πρόσφατο αρχείο καταγραφής στον διακομιστή Jellyfin, για να ερευνηθεί κάτι που δεν έπαιξε σωστά. Χωρίς κωδικούς ή token."
+ },
+ "Set PIN": {
+  "en": "Set PIN",
+  "el": "Ορισμός PIN"
+ },
+ "Set the order of your favorite channels. To add one, hold Select on a channel in What's On or the guide.": {
+  "en": "Set the order of your favorite channels. To add one, hold Select on a channel in the guide.",
+  "el": "Όρισε τη σειρά των αγαπημένων σου καναλιών. Για προσθήκη, κράτησε πατημένο το Επιλογή σε κανάλι του οδηγού."
+ },
+ "Settle In": {
+  "en": "Settle In",
+  "el": "Για μεγάλες βραδιές"
+ },
+ "Settling the Score": {
+  "en": "Settling the Score",
+  "el": "Ξεκαθάρισμα λογαριασμών"
+ },
+ "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed.": {
+  "en": "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed.",
+  "el": "Πιο ευκρινές βίντεο SD και 720p με μηχανική μάθηση της Apple. Θέλει περισσότερη ενέργεια και σταματά αν το Apple TV δεν προλαβαίνει. Όχι σε HDR, Dolby Vision, ζωντανή TV."
+ },
+ "Short & Sweet": {
+  "en": "Short & Sweet",
+  "el": "Σύντομα και ωραία"
+ },
+ "Show": {
+  "el": "Σειρά",
+  "en": "Show"
+ },
+ "Shows a banner of featured titles at the top of each library.": {
+  "en": "Shows a banner of featured titles at the top of each library.",
+  "el": "Εμφανίζει μια κεντρική προβολή με προτεινόμενους τίτλους στην κορυφή κάθε βιβλιοθήκης."
+ },
+ "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.": {
+  "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
+  "el": "Δείχνει μια μικρή κάρτα στη γωνία όταν προστίθεται ταινία, νέο επεισόδιο σειράς που παρακολουθείς ή κάτι που ζήτησες. Μένει λίγα δευτερόλεπτα, χωρίς να πατήσεις κάτι."
+ },
+ "Shows all Live TV sources together under one sidebar entry.": {
+  "en": "Shows all Live TV sources together under one sidebar entry.",
+  "el": "Εμφανίζει όλες τις πηγές ζωντανής τηλεόρασης μαζί, σε μία καταχώριση της πλαϊνής στήλης."
+ },
+ "Shows every remote press on screen, how long it was held and which remote sent it.": {
+  "en": "Shows every remote press on screen, how long it was held and which remote sent it.",
+  "el": "Εμφανίζει στην οθόνη κάθε πάτημα του τηλεχειριστηρίου, πόσο κράτησε και ποιο τηλεχειριστήριο το έστειλε."
+ },
+ "Sign In as %@": {
+  "en": "Sign In as %@",
+  "el": "Σύνδεση ως %@"
+ },
+ "Sign Out of %@?": {
+  "en": "Sign Out of %@?",
+  "el": "Αποσύνδεση από το %@;"
+ },
+ "Sign Out of Jellyfin?": {
+  "en": "Sign Out of Jellyfin?",
+  "el": "Αποσύνδεση από το Jellyfin;"
+ },
+ "Sign Out of Seerr?": {
+  "en": "Sign Out of Seerr?",
+  "el": "Αποσύνδεση από το Seerr;"
+ },
+ "Sign in to iCloud on this device": {
+  "en": "Sign in to iCloud on this device",
+  "el": "Συνδέσου στο iCloud σε αυτή τη συσκευή"
+ },
+ "Sign in to your Jellyfin server again, then send the log.": {
+  "en": "Sign in to your Jellyfin server again, then send the log.",
+  "el": "Συνδέσου ξανά στον διακομιστή Jellyfin και μετά στείλε το αρχείο καταγραφής."
+ },
+ "Signing in from iCloud turns on iCloud Sync for this Apple TV.": {
+  "en": "Signing in from iCloud turns on iCloud Sync for this Apple TV.",
+  "el": "Η σύνδεση από το iCloud ενεργοποιεί τον Συγχρονισμό iCloud σε αυτό το Apple TV."
+ },
+ "Signs every user of this Apple TV out of Seerr and forgets its address.": {
+  "en": "Signs every user of this Apple TV out of Seerr and forgets its address.",
+  "el": "Αποσυνδέει όλους τους χρήστες αυτού του Apple TV από το Seerr και διαγράφει τη διεύθυνσή του."
+ },
+ "Signs you in to Seerr with your Jellyfin sign-in.": {
+  "en": "Signs you in to Seerr with your Jellyfin sign-in.",
+  "el": "Σε συνδέει στο Seerr με τα στοιχεία σύνδεσης του Jellyfin."
+ },
+ "Similar": {
+  "en": "Similar",
+  "el": "Παρόμοιο"
+ },
+ "Skip Button": {
+  "en": "Skip Button",
+  "el": "Πλήκτρο παράλειψης"
+ },
+ "Skips frightening or intense scenes. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips frightening or intense scenes. Needs a filter list: set Filter List URL below.",
+  "el": "Παραλείπει τρομακτικές ή έντονες σκηνές. Απαιτεί λίστα φίλτρων: όρισε τη «Διεύθυνση λίστας φίλτρων» παρακάτω."
+ },
+ "Skips scenes with drug, alcohol or tobacco use. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips scenes with drug, alcohol or tobacco use. Needs a filter list: set Filter List URL below.",
+  "el": "Παραλείπει σκηνές με χρήση ναρκωτικών, αλκοόλ ή καπνού. Απαιτεί λίστα φίλτρων: όρισε τη «Διεύθυνση λίστας φίλτρων» παρακάτω."
+ },
+ "Skips scenes with sex or nudity. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips scenes with sex or nudity. Needs a filter list: set Filter List URL below.",
+  "el": "Παραλείπει σκηνές με σεξ ή γυμνό. Απαιτεί λίστα φίλτρων: όρισε τη «Διεύθυνση λίστας φίλτρων» παρακάτω."
+ },
+ "Skips violent and gory scenes. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips violent and gory scenes. Needs a filter list: set Filter List URL below.",
+  "el": "Παραλείπει βίαιες και αιματηρές σκηνές. Απαιτεί λίστα φίλτρων: όρισε τη «Διεύθυνση λίστας φίλτρων» παρακάτω."
+ },
+ "Slideshow": {
+  "en": "Slideshow",
+  "el": "Παρουσίαση"
+ },
+ "Slideshow Interval": {
+  "en": "Slideshow Interval",
+  "el": "Διάστημα παρουσίασης"
+ },
+ "Something went wrong. Try again in a moment.": {
+  "en": "Something went wrong. Try again in a moment.",
+  "el": "Παρουσιάστηκε σφάλμα. Δοκίμασε ξανά σε λίγο."
+ },
+ "Sound": {
+  "en": "Sound",
+  "el": "Ήχος"
+ },
+ "Specials · Episode %lld": {
+  "en": "Specials · Episode %lld",
+  "el": "Ειδικά επεισόδια · Επεισόδιο %lld"
+ },
+ "Speed": {
+  "en": "Speed",
+  "el": "Ταχύτητα"
+ },
+ "St. Patrick's Day": {
+  "en": "St. Patrick's Day",
+  "el": "Ημέρα του Αγίου Πατρικίου"
+ },
+ "Start Over": {
+  "en": "Start Over",
+  "el": "Από την αρχή"
+ },
+ "Start with %@": {
+  "en": "Start with %@",
+  "el": "Έναρξη με %@"
+ },
+ "Stop the Presses": {
+  "en": "Stop the Presses",
+  "el": "Σταματήστε τα πιεστήρια"
+ },
+ "Studios": {
+  "en": "Studios",
+  "el": "Στούντιο"
+ },
+ "Subtitle %@": {
+  "en": "Subtitle %@",
+  "el": "Υπότιτλος %@"
+ },
+ "Subtitles that also describe sounds and name who is speaking.": {
+  "en": "Subtitles that also describe sounds and name who is speaking.",
+  "el": "Υπότιτλοι που περιγράφουν και τους ήχους και αναφέρουν ποιος μιλά."
+ },
+ "Surprise me": {
+  "el": "Κάντε μου έκπληξη",
+  "en": "Surprise me"
+ },
+ "Swords and Sorcery": {
+  "en": "Swords and Sorcery",
+  "el": "Σπαθιά και μαγεία"
+ },
+ "Teasers": {
+  "en": "Teasers",
+  "el": "Τίζερ"
+ },
+ "Thanksgiving": {
+  "en": "Thanksgiving",
+  "el": "Ημέρα των Ευχαριστιών"
+ },
+ "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.": {
+  "en": "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.",
+  "el": "Αυτή η διεύθυνση δεν απάντησε ως διακομιστής Seerr. Έλεγξε τη διεύθυνση και τη θύρα. Η θύρα του Seerr είναι συνήθως η 5055."
+ },
+ "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.": {
+  "en": "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.",
+  "el": "Αυτή η διεύθυνση δεν έχει λίστα Dispatcharr και δεν δέχτηκε αυτά τα στοιχεία ως Xtream Codes. Ελέγξτε τη διεύθυνση, τη θύρα και τα στοιχεία."
+ },
+ "That address isn't a Jellyfin server. Check the port.": {
+  "en": "That address isn't a Jellyfin server. Check the port.",
+  "el": "Αυτή η διεύθυνση δεν αντιστοιχεί σε διακομιστή Jellyfin. Έλεγξε τη θύρα."
+ },
+ "That name or password was not accepted.": {
+  "en": "That name or password was not accepted.",
+  "el": "Το όνομα ή ο κωδικός πρόσβασης δεν έγινε δεκτός."
+ },
+ "That password was not accepted.": {
+  "en": "That password was not accepted.",
+  "el": "Ο κωδικός πρόσβασης δεν έγινε δεκτός."
+ },
+ "That server's certificate isn't one this Apple TV trusts.": {
+  "en": "That server's certificate isn't one this Apple TV trusts.",
+  "el": "Αυτό το Apple TV δεν εμπιστεύεται το πιστοποιητικό αυτού του διακομιστή."
+ },
+ "That sign-in no longer works. Sign in to your Jellyfin server.": {
+  "en": "That sign-in no longer works. Sign in to your Jellyfin server.",
+  "el": "Αυτή η σύνδεση δεν ισχύει πλέον. Συνδέσου στον διακομιστή Jellyfin σου."
+ },
+ "The Big Game": {
+  "en": "The Big Game",
+  "el": "Ο μεγάλος αγώνας"
+ },
+ "The Big Score": {
+  "en": "The Big Score",
+  "el": "Η μεγάλη δουλειά"
+ },
+ "The Big Stage": {
+  "en": "The Big Stage",
+  "el": "Η μεγάλη σκηνή"
+ },
+ "The Front Line": {
+  "en": "The Front Line",
+  "el": "Στην πρώτη γραμμή"
+ },
+ "The Guide lists every channel against the time. What's On shows rows of what is on now, with multiview, like the Apple TV app.": {
+  "en": "The Guide lists every channel against the time. What's On shows rows of what is on now, with multiview, like the Apple TV app.",
+  "el": "Ο «Οδηγός προγράμματος» δείχνει όλα τα κανάλια ανά ώρα. Το «Τι παίζει τώρα» δείχνει σειρές με όσα παίζουν τώρα, με πολλαπλή προβολή, όπως η εφαρμογή Apple TV."
+ },
+ "The Open Road": {
+  "en": "The Open Road",
+  "el": "Ο ανοιχτός δρόμος"
+ },
+ "The Way of the Warrior": {
+  "en": "The Way of the Warrior",
+  "el": "Ο δρόμος του πολεμιστή"
+ },
+ "The address has changed. Enter the password again.": {
+  "en": "The address has changed. Enter the password again.",
+  "el": "Η διεύθυνση άλλαξε. Πληκτρολόγησε ξανά τον κωδικό πρόσβασης."
+ },
+ "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.": {
+  "en": "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.",
+  "el": "Ο σύνδεσμος λίστας που σου έδωσε ο πάροχος IPTV, π.χ. http://provider.example/playlist.m3u."
+ },
+ "The report is saved and will be sent with your next attempt.": {
+  "en": "The report is saved and will be sent with your next attempt.",
+  "el": "Η αναφορά αποθηκεύτηκε και θα σταλεί με την επόμενη προσπάθειά σου."
+ },
+ "The request did not go through": {
+  "en": "The request did not go through",
+  "el": "Το αίτημα δεν ολοκληρώθηκε"
+ },
+ "The server didn't accept the sign-in.": {
+  "en": "The server didn't accept the sign-in.",
+  "el": "Ο διακομιστής δεν δέχτηκε τη σύνδεση."
+ },
+ "The server didn't accept the sign-in; sign in again, then retry": {
+  "en": "The server didn't accept the sign-in; sign in again, then retry",
+  "el": "Ο διακομιστής δεν δέχτηκε τη σύνδεση· συνδέσου ξανά και δοκίμασε πάλι"
+ },
+ "The server doesn't have that.": {
+  "en": "The server doesn't have that.",
+  "el": "Ο διακομιστής δεν το διαθέτει."
+ },
+ "The server is not letting this user in at the moment.": {
+  "en": "The server is not letting this user in at the moment.",
+  "el": "Ο διακομιστής δεν επιτρέπει την είσοδο σε αυτόν τον χρήστη αυτή τη στιγμή."
+ },
+ "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.": {
+  "en": "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.",
+  "el": "Αυτά είναι τα κανάλια του ίδιου του διακομιστή σου. Το «Ανενεργό» τα κρύβει από τη ζωντανή τηλεόραση. Οι βιβλιοθήκες του παραμένουν."
+ },
+ "Things That Go Bump": {
+  "en": "Things That Go Bump",
+  "el": "Κάτι κινείται στο σκοτάδι"
+ },
+ "Thinking Machines": {
+  "en": "Thinking Machines",
+  "el": "Μηχανές που σκέφτονται"
+ },
+ "This Apple TV Only": {
+  "en": "This Apple TV Only",
+  "el": "Μόνο αυτό το Apple TV"
+ },
+ "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
+  "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
+  "el": "Αυτό το Apple TV ξεχνά τον διακομιστή Seerr. Όσα έχεις ζητήσει παραμένουν στο Seerr."
+ },
+ "This Device Only": {
+  "en": "This Device Only",
+  "el": "Μόνο αυτή η συσκευή"
+ },
+ "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.": {
+  "en": "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.",
+  "el": "Αυτός ο διακομιστής Seerr είναι συνδεδεμένος με διαφορετικό διακομιστή Jellyfin από αυτόν στον οποίο έχεις συνδεθεί εδώ."
+ },
+ "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.": {
+  "en": "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.",
+  "el": "Αυτός ο διακομιστής Seerr δεν είναι συνδεδεμένος με διακομιστή Jellyfin, οπότε δεν μπορείς να συνδεθείς σε αυτόν με τα στοιχεία του Jellyfin."
+ },
+ "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.": {
+  "en": "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.",
+  "el": "Αυτός ο διακομιστής Seerr δεν έχει ρυθμιστεί ακόμη. Ολοκλήρωσε τη ρύθμισή του σε πρόγραμμα περιήγησης και μετά συνδέσου εδώ."
+ },
+ "This account isn't allowed to download from the server": {
+  "en": "This account isn't allowed to download from the server",
+  "el": "Αυτός ο λογαριασμός δεν επιτρέπεται να κατεβάζει από τον διακομιστή"
+ },
+ "This clears the metadata cache and reloads your libraries from all your servers.": {
+  "en": "This clears the metadata cache and reloads your libraries from all your servers.",
+  "el": "Εκκαθαρίζει την προσωρινή μνήμη μεταδεδομένων και φορτώνει ξανά τις βιβλιοθήκες σου από όλους τους διακομιστές."
+ },
+ "This server can't stream this title to this device.": {
+  "en": "This server can't stream this title to this device.",
+  "el": "Ο διακομιστής δεν μπορεί να μεταδώσει αυτόν τον τίτλο σε αυτή τη συσκευή."
+ },
+ "This source has changed or is no longer here. Go back to Live TV Sources and start again.": {
+  "en": "This source has changed or is no longer here. Go back to Live TV Sources and start again.",
+  "el": "Αυτή η πηγή άλλαξε ή δεν υπάρχει πλέον. Επίστρεψε στις «Πηγές ζωντανής τηλεόρασης» και ξεκίνα ξανά."
+ },
+ "This source is still being saved. Try again in a moment.": {
+  "en": "This source is still being saved. Try again in a moment.",
+  "el": "Αυτή η πηγή αποθηκεύεται ακόμη. Δοκίμασε ξανά σε λίγο."
+ },
+ "This trailer plays in the YouTube app.": {
+  "en": "This trailer plays in the YouTube app.",
+  "el": "Αυτό το τρέιλερ παίζει στην εφαρμογή YouTube."
+ },
+ "Those did not match. Choose a PIN": {
+  "en": "Those did not match. Choose a PIN",
+  "el": "Δεν ταίριαζαν. Επίλεξε PIN"
+ },
+ "Thought-Provoking": {
+  "en": "Thought-Provoking",
+  "el": "Βάζουν σε σκέψη"
+ },
+ "Thriller": {
+  "en": "Thriller",
+  "el": "Θρίλερ"
+ },
+ "Time Machine": {
+  "en": "Time Machine",
+  "el": "Μηχανή του χρόνου"
+ },
+ "Top Rated": {
+  "en": "Top Rated",
+  "el": "Κορυφαία βαθμολογία"
+ },
+ "Top Rated from %@": {
+  "en": "Top Rated from %@",
+  "el": "Κορυφαία βαθμολογία από %@"
+ },
+ "Top Rated on %@": {
+  "en": "Top Rated on %@",
+  "el": "Κορυφαία βαθμολογία στο %@"
+ },
+ "Top Unwatched Movies": {
+  "en": "Top Unwatched Movies",
+  "el": "Κορυφαίες μη προβεβλημένες ταινίες"
+ },
+ "Top Unwatched Shows": {
+  "en": "Top Unwatched Shows",
+  "el": "Κορυφαίες μη προβεβλημένες σειρές"
+ },
+ "Transition": {
+  "en": "Transition",
+  "el": "Μετάβαση"
+ },
+ "True Stories": {
+  "en": "True Stories",
+  "el": "Αληθινές ιστορίες"
+ },
+ "Try again in %lld seconds": {
+  "en": "Try again in %lld seconds",
+  "el": "Δοκίμασε ξανά σε %lld δευτερόλεπτα"
+ },
+ "Try again in 1 second": {
+  "en": "Try again in 1 second",
+  "el": "Δοκίμασε ξανά σε 1 δευτερόλεπτο"
+ },
+ "Try again in a moment.": {
+  "en": "Try again in a moment.",
+  "el": "Δοκίμασε ξανά σε λίγο."
+ },
+ "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.": {
+  "en": "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.",
+  "el": "Περιστρέψτε τον δακτύλιο ή κινηθείτε αριστερά ή δεξιά. Πατήστε επιλογή για να εισαγάγετε έτος. Κινηθείτε προς τα πάνω για να δείτε τους τίτλους."
+ },
+ "Unfavorite": {
+  "en": "Unfavorite",
+  "el": "Αφαίρεση από τα αγαπημένα"
+ },
+ "Unknown Place": {
+  "en": "Unknown Place",
+  "el": "Άγνωστη τοποθεσία"
+ },
+ "Untitled": {
+  "en": "Untitled",
+  "el": "Χωρίς τίτλο"
+ },
+ "Unwatched": {
+  "en": "Unwatched",
+  "el": "Μη προβεβλημένα"
+ },
+ "Unwatched Only": {
+  "en": "Unwatched Only",
+  "el": "Μόνο μη προβεβλημένα"
+ },
+ "Unwatched and ready to play.": {
+  "el": "Δεν τα έχετε δει και είναι έτοιμα για αναπαραγωγή.",
+  "en": "Unwatched and ready to play."
+ },
+ "Up to %lld minutes": {
+  "el": "Έως %lld λεπτά",
+  "en": "Up to %lld minutes"
+ },
+ "Upcoming Movies": {
+  "en": "Upcoming Movies",
+  "el": "Προσεχείς ταινίες"
+ },
+ "Upcoming Series": {
+  "en": "Upcoming Series",
+  "el": "Προσεχείς σειρές"
+ },
+ "Use Password": {
+  "en": "Use Password",
+  "el": "Χρήση κωδικού πρόσβασης"
+ },
+ "Users": {
+  "en": "Users",
+  "el": "Χρήστες"
+ },
+ "Valentine's Day": {
+  "en": "Valentine's Day",
+  "el": "Ημέρα του Αγίου Βαλεντίνου"
+ },
+ "Videos": {
+  "en": "Videos",
+  "el": "Βίντεο"
+ },
+ "War & History": {
+  "en": "War & History",
+  "el": "Πόλεμος και ιστορία"
+ },
+ "Watch": {
+  "en": "Watch",
+  "el": "Παρακολούθηση"
+ },
+ "Watching Now": {
+  "en": "Watching Now",
+  "el": "Παρακολουθεί τώρα"
+ },
+ "We Are Not Alone": {
+  "en": "We Are Not Alone",
+  "el": "Δεν είμαστε μόνοι"
+ },
+ "Western": {
+  "en": "Western",
+  "el": "Γουέστερν"
+ },
+ "What are you in the mood for?": {
+  "el": "Τι διάθεση έχετε;",
+  "en": "What are you in the mood for?"
+ },
+ "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button. Markers come from the community database below.": {
+  "en": "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button.",
+  "el": "Τι συμβαίνει στην αρχή ανακεφαλαίωσης. «Χειροκίνητο» εμφανίζει «Παράλειψη ανακεφαλαίωσης», «Αυτόματο» την παραλείπει και «Ανενεργό» δεν εμφανίζει ποτέ το πλήκτρο."
+ },
+ "What would you like to watch?": {
+  "el": "Τι θα θέλατε να δείτε;",
+  "en": "What would you like to watch?"
+ },
+ "When Nature Strikes": {
+  "en": "When Nature Strikes",
+  "el": "Όταν χτυπά η φύση"
+ },
+ "When the App Opens": {
+  "en": "When the App Opens",
+  "el": "Όταν ανοίγει η εφαρμογή"
+ },
+ "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
+  "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
+  "el": "Στους τίτλους τέλους, «Ακολουθούν» ανοίγει την κάρτα του επόμενου επεισοδίου, «Πλήκτρο παράλειψης» δείχνει μόνο την παράλειψη, «Ανενεργό» περιμένει το τέλος."
+ },
+ "Whodunit": {
+  "en": "Whodunit",
+  "el": "Ποιος το έκανε;"
+ },
+ "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.": {
+  "en": "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.",
+  "el": "Όποιος προστίθεται συνδέεται στο Jellyfin από κινητό ή υπολογιστή, ανοίγει εκεί Ρυθμίσεις, «Γρήγορη σύνδεση» και πληκτρολογεί αυτόν τον κωδικό."
+ },
+ "Who’s Watching?": {
+  "en": "Who’s Watching?",
+  "el": "Ποιος παρακολουθεί;"
+ },
+ "With %@": {
+  "en": "With %@",
+  "el": "Με %@"
+ },
+ "Writer": {
+  "en": "Writer",
+  "el": "Σεναριογράφος"
+ },
+ "Wrong PIN. Try again": {
+  "en": "Wrong PIN. Try again",
+  "el": "Λάθος PIN. Δοκίμασε ξανά"
+ },
+ "Yearly picks": {
+  "en": "Yearly picks",
+  "el": "Επιλογές ανά έτος"
+ },
+ "You May Also Like": {
+  "en": "You May Also Like",
+  "el": "Ίσως σου αρέσει επίσης"
+ },
+ "You asked for it": {
+  "en": "You asked for it",
+  "el": "Το ζήτησες"
+ },
+ "You watched %@ in %@": {
+  "en": "You watched %1$@ in %2$@",
+  "el": "Είδατε %1$@ στο %2$@"
+ },
+ "You watched mostly": {
+  "en": "You watched mostly",
+  "el": "Είδες κυρίως"
+ },
+ "You watched mostly %@, then %@ and %@.": {
+  "en": "You watched mostly %1$@, then %2$@ and %3$@.",
+  "el": "Είδες κυρίως %1$@, μετά %2$@ και %3$@."
+ },
+ "You watched mostly %@, then %@.": {
+  "en": "You watched mostly %1$@, then %2$@.",
+  "el": "Είδες κυρίως %1$@, μετά %2$@."
+ },
+ "You watched mostly %@.": {
+  "en": "You watched mostly %@.",
+  "el": "Είδες κυρίως %@."
+ },
+ "YouTube Isn't Installed": {
+  "en": "YouTube Isn't Installed",
+  "el": "Το YouTube δεν είναι εγκατεστημένο"
+ },
+ "Your %@": {
+  "en": "Your %@",
+  "el": "Το %@ σου"
+ },
+ "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.",
+  "el": "Ο κωδικός σας στο Dispatcharr, απαραίτητος για εγγραφή. Εκτός σπιτιού, ο κωδικός XC αυτού του χρήστη. Αφήστε το κενό για απλή παρακολούθηση στο σπίτι."
+ },
+ "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.": {
+  "en": "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.",
+  "el": "Ο διακομιστής σας Dispatcharr. Το Remedia φορτώνει τα κανάλια και τον οδηγό του και εγγράφει μέσω αυτού αν συνδεθείτε. Εκτός σπιτιού, συνδεθείτε με τα στοιχεία XC ενός χρήστη."
+ },
+ "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "el": "Το όνομα χρήστη σας στο Dispatcharr, απαραίτητο για εγγραφή. Εκτός σπιτιού, το όνομα χρήστη XC ενός χρήστη. Αφήστε το κενό για απλή παρακολούθηση στο σπίτι."
+ },
+ "Your Jellyfin server did not answer. Try again in a moment.": {
+  "en": "Your Jellyfin server did not answer. Try again in a moment.",
+  "el": "Ο διακομιστής Jellyfin δεν απάντησε. Δοκίμασε ξανά σε λίγο."
+ },
+ "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.": {
+  "en": "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.",
+  "el": "Ο διακομιστής Jellyfin δεν απάντησε και το Seerr σε συνδέει μέσω αυτού. Δοκίμασε ξανά σε λίγο."
+ },
+ "Your Jellyfin server didn't take the log (HTTP %lld).": {
+  "en": "Your Jellyfin server didn't take the log (HTTP %lld).",
+  "el": "Ο διακομιστής Jellyfin δεν δέχτηκε το αρχείο καταγραφής (HTTP %lld)."
+ },
+ "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.": {
+  "en": "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.",
+  "el": "Ο διακομιστής Jellyfin έχει απενεργοποιημένη την αποστολή αρχείων καταγραφής από εφαρμογές. Είναι η ρύθμιση AllowClientLogUpload στο system.xml του διακομιστή."
+ },
+ "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.": {
+  "en": "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.",
+  "el": "Ο διακομιστής Jellyfin δεν δέχεται πλέον τη σύνδεση αυτού του Apple TV. Συνδέσου ξανά σε αυτόν και μετά συνδέσου εδώ."
+ },
+ "Your Jellyfin server saved it as\n%@": {
+  "en": "Your Jellyfin server saved it as\n%@",
+  "el": "Ο διακομιστής Jellyfin το αποθήκευσε ως\n%@"
+ },
+ "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.": {
+  "en": "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.",
+  "el": "Η διεύθυνση και η θύρα του διακομιστή Jellyfin, π.χ. http://192.168.1.100:8096."
+ },
+ "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?": {
+  "en": "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?",
+  "el": "Η σύνδεσή σου στο Jellyfin είναι κοινόχρηστη μέσω iCloud. Αποσύνδεση μόνο από αυτή τη συσκευή ή από όλες τις συσκευές;"
+ },
+ "Your Seerr server's address with its port, like http://192.168.1.100:5055.": {
+  "en": "Your Seerr server's address with its port, like http://192.168.1.100:5055.",
+  "el": "Η διεύθυνση και η θύρα του διακομιστή Seerr, π.χ. http://192.168.1.100:5055."
+ },
+ "Your account there may not be allowed to request, or has used up its quota.": {
+  "en": "Your account there may not be allowed to request, or has used up its quota.",
+  "el": "Ίσως ο λογαριασμός σου εκεί δεν έχει δικαίωμα αιτημάτων ή έχει εξαντλήσει το όριό του."
+ },
+ "Your best films about a crime and whoever works it out.": {
+  "en": "Your best films about a crime and whoever works it out.",
+  "el": "Οι καλύτερες ταινίες σας για ένα έγκλημα και όποιον το εξιχνιάζει."
+ },
+ "Your best films about coming of age.": {
+  "en": "Your best films about coming of age.",
+  "el": "Οι καλύτερες ταινίες σας για την ενηλικίωση."
+ },
+ "Your best films about creatures that should not exist.": {
+  "en": "Your best films about creatures that should not exist.",
+  "el": "Οι καλύτερες ταινίες σας για πλάσματα που δεν θα έπρεπε να υπάρχουν."
+ },
+ "Your best films about disasters and surviving them.": {
+  "en": "Your best films about disasters and surviving them.",
+  "el": "Οι καλύτερες ταινίες σας για καταστροφές και την επιβίωση."
+ },
+ "Your best films about getting even.": {
+  "en": "Your best films about getting even.",
+  "el": "Οι καλύτερες ταινίες σας για την εκδίκηση."
+ },
+ "Your best films about getting in the car and going.": {
+  "en": "Your best films about getting in the car and going.",
+  "el": "Οι καλύτερες ταινίες σας για να μπεις στο αμάξι και να φύγεις."
+ },
+ "Your best films about ghosts and haunted houses.": {
+  "en": "Your best films about ghosts and haunted houses.",
+  "el": "Οι καλύτερες ταινίες σας για φαντάσματα και στοιχειωμένα σπίτια."
+ },
+ "Your best films about going out there.": {
+  "en": "Your best films about going out there.",
+  "el": "Οι καλύτερες ταινίες σας για το ταξίδι εκεί έξω."
+ },
+ "Your best films about hackers and worlds inside the machine.": {
+  "en": "Your best films about hackers and worlds inside the machine.",
+  "el": "Οι καλύτερες ταινίες σας για χάκερ και κόσμους μέσα στη μηχανή."
+ },
+ "Your best films about heroes with powers.": {
+  "en": "Your best films about heroes with powers.",
+  "el": "Οι καλύτερες ταινίες σας για ήρωες με υπερδυνάμεις."
+ },
+ "Your best films about hunting down a killer.": {
+  "en": "Your best films about hunting down a killer.",
+  "el": "Οι καλύτερες ταινίες σας για το κυνήγι ενός δολοφόνου."
+ },
+ "Your best films about kings, queens and their courts.": {
+  "en": "Your best films about kings, queens and their courts.",
+  "el": "Οι καλύτερες ταινίες σας για βασιλιάδες, βασίλισσες και τις αυλές τους."
+ },
+ "Your best films about machines that think for themselves.": {
+  "en": "Your best films about machines that think for themselves.",
+  "el": "Οι καλύτερες ταινίες σας για μηχανές που σκέφτονται μόνες τους."
+ },
+ "Your best films about magic, quests and dragons.": {
+  "en": "Your best films about magic, quests and dragons.",
+  "el": "Οι καλύτερες ταινίες σας με μαγεία, αποστολές και δράκους."
+ },
+ "Your best films about martial arts and those who master them.": {
+  "en": "Your best films about martial arts and those who master them.",
+  "el": "Οι καλύτερες ταινίες σας για τις πολεμικές τέχνες και τους δασκάλους τους."
+ },
+ "Your best films about musicians and the music they make.": {
+  "en": "Your best films about musicians and the music they make.",
+  "el": "Οι καλύτερες ταινίες σας για μουσικούς και τη μουσική τους."
+ },
+ "Your best films about one last job.": {
+  "en": "Your best films about one last job.",
+  "el": "Οι καλύτερες ταινίες σας για μια τελευταία δουλειά."
+ },
+ "Your best films about outlaws and the frontier.": {
+  "en": "Your best films about outlaws and the frontier.",
+  "el": "Οι καλύτερες ταινίες σας για παρανόμους και τα σύνορα της Άγριας Δύσης."
+ },
+ "Your best films about prison and getting out.": {
+  "en": "Your best films about prison and getting out.",
+  "el": "Οι καλύτερες ταινίες σας για τη φυλακή και την απόδραση."
+ },
+ "Your best films about reporters chasing a story.": {
+  "en": "Your best films about reporters chasing a story.",
+  "el": "Οι καλύτερες ταινίες σας για δημοσιογράφους στο κυνήγι μιας ιστορίας."
+ },
+ "Your best films about ships and the sea.": {
+  "en": "Your best films about ships and the sea.",
+  "el": "Οι καλύτερες ταινίες σας για τα πλοία και τη θάλασσα."
+ },
+ "Your best films about spies and the secrets they keep.": {
+  "en": "Your best films about spies and the secrets they keep.",
+  "el": "Οι καλύτερες ταινίες σας για κατασκόπους και τα μυστικά τους."
+ },
+ "Your best films about sport and playing to win.": {
+  "en": "Your best films about sport and playing to win.",
+  "el": "Οι καλύτερες ταινίες σας για τον αθλητισμό και τη νίκη."
+ },
+ "Your best films about sports and playing to win.": {
+  "en": "Your best films about sports and playing to win.",
+  "el": "Οι καλύτερες ταινίες σας για τον αθλητισμό και τη νίκη."
+ },
+ "Your best films about staying alive when nothing helps.": {
+  "en": "Your best films about staying alive when nothing helps.",
+  "el": "Οι καλύτερες ταινίες σας για την επιβίωση όταν τίποτα δεν βοηθά."
+ },
+ "Your best films about the animals we love.": {
+  "en": "Your best films about the animals we love.",
+  "el": "Οι καλύτερες ταινίες σας για τα ζώα που αγαπάμε."
+ },
+ "Your best films about the mob and what it costs.": {
+  "en": "Your best films about the mob and what it costs.",
+  "el": "Οι καλύτερες ταινίες σας για τη μαφία και το τίμημά της."
+ },
+ "Your best films about the world after it went wrong.": {
+  "en": "Your best films about the world after it went wrong.",
+  "el": "Οι καλύτερες ταινίες σας για τον κόσμο αφού όλα πήγαν στραβά."
+ },
+ "Your best films about time that will not stay put.": {
+  "en": "Your best films about time that will not stay put.",
+  "el": "Οι καλύτερες ταινίες σας για τον χρόνο που δεν κάθεται ήσυχος."
+ },
+ "Your best films about trials and those who argue them.": {
+  "en": "Your best films about trials and those who argue them.",
+  "el": "Οι καλύτερες ταινίες σας για δίκες και όσους τις υποστηρίζουν."
+ },
+ "Your best films about visitors from other worlds.": {
+  "en": "Your best films about visitors from other worlds.",
+  "el": "Οι καλύτερες ταινίες σας για επισκέπτες από άλλους κόσμους."
+ },
+ "Your best films about war and those sent to fight it.": {
+  "en": "Your best films about war and those sent to fight it.",
+  "el": "Οι καλύτερες ταινίες σας για τον πόλεμο και όσους στέλνονται να τον πολεμήσουν."
+ },
+ "Your best films about zombies, vampires and the undead.": {
+  "en": "Your best films about zombies, vampires and the undead.",
+  "el": "Οι καλύτερες ταινίες σας για ζόμπι, βρικόλακες και ζωντανούς νεκρούς."
+ },
+ "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.": {
+  "en": "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.",
+  "el": "Οι καλύτερες ταινίες σας σε ένα θέμα, με τη σειρά που γυρίστηκαν. Ναι: μια γραμμή κάτω από τις Ταινίες. Όχι: μια σειρά στη σελίδα Αναζήτησης."
+ },
+ "Your library appears to be empty.": {
+  "en": "Your library appears to be empty.",
+  "el": "Η βιβλιοθήκη σου φαίνεται να είναι κενή."
+ },
+ "Your picks": {
+  "el": "Οι προτάσεις σας",
+  "en": "Your picks"
+ },
+ "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.": {
+  "en": "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.",
+  "el": "Η ζωντανή τηλεόραση του ίδιου του διακομιστή σου. Βρίσκεται εδώ επειδή έχεις συνδεθεί σε αυτόν. Επίλεξε για εμφάνιση ή απόκρυψη."
+ },
+ "Your sign-in to %@ is in iCloud.": {
+  "en": "Your sign-in to %@ is in iCloud.",
+  "el": "Η σύνδεσή σου στο %@ βρίσκεται στο iCloud."
+ },
+ "Your top mood": {
+  "en": "Your top mood",
+  "el": "Η κορυφαία διάθεσή σου"
+ },
+ "Z to A": {
+  "en": "Z to A",
+  "el": "Ω έως Α"
+ },
+ "about %lld hours": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hour"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hours"
+      }
+     }
+    }
+   }
+  },
+  "el": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "περίπου %lld ώρα"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "περίπου %lld ώρες"
+      }
+     }
+    }
+   }
+  }
+ },
+ "as %@": {
+  "en": "as %@",
+  "el": "ως %@"
+ },
+ "discover.trending": {
+  "en": "Trending",
+  "el": "Τάσεις"
+ },
+ "iCloud Sync": {
+  "en": "iCloud Sync",
+  "el": "Συγχρονισμός iCloud"
+ },
+ "source.changedIn": {
+  "en": "In %@",
+  "el": "Στο %@"
+ },
+ "then %@": {
+  "en": "then %@",
+  "el": "μετά %@"
+ },
+ "then %@ and %@": {
+  "en": "then %1$@ and %2$@",
+  "el": "μετά %1$@ και %2$@"
+ }
+}

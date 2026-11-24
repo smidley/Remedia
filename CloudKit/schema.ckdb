@@ -1,0 +1,9 @@
+DEFINE SCHEMA
+
+    RECORD TYPE Accounts (
+        payload ENCRYPTED BYTES,
+        version INT64,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );

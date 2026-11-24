@@ -1,0 +1,5996 @@
+{
+ "\"%@\" is shared through iCloud. Remove it from this device only, or from every device?": {
+  "en": "\"%@\" is shared through iCloud. Remove it from this device only, or from every device?",
+  "pt-BR": "“%@” é compartilhado pelo iCloud. Remover só deste dispositivo ou de todos os dispositivos?"
+ },
+ "%@": {
+  "en": "%@",
+  "pt-BR": "%@"
+ },
+ "%@ Can’t Watch Right Now": {
+  "en": "%@ Can’t Watch Right Now",
+  "pt-BR": "%@ não pode assistir agora"
+ },
+ "%@ Is Already on This Apple TV": {
+  "en": "%@ Is Already on This Apple TV",
+  "pt-BR": "%@ já está nesta Apple TV"
+ },
+ "%@ Live TV": {
+  "en": "%@ Live TV",
+  "pt-BR": "TV ao vivo %@"
+ },
+ "%@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %@ signs in. The old one cannot be brought back.": {
+  "en": "%1$@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %2$@ signs in. The old one cannot be brought back.",
+  "pt-BR": "%1$@ já tem uma imagem no servidor Jellyfin. Substituir muda a imagem em todos os lugares onde %2$@ faz login. A antiga não pode ser recuperada."
+ },
+ "%@ and %@": {
+  "en": "%1$@ and %2$@",
+  "pt-BR": "%1$@ e %2$@"
+ },
+ "%@ directed and appeared in the film.": {
+  "en": "%@ directed and appeared in the film.",
+  "pt-BR": "%@ dirigiu o filme e também atuou nele."
+ },
+ "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.": {
+  "en": "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.",
+  "pt-BR": "A sessão de %@ foi encerrada nesta Apple TV, e o PIN e a imagem salvos aqui foram esquecidos. O usuário continua no seu servidor Jellyfin."
+ },
+ "%@ left": {
+  "en": "%@ left",
+  "pt-BR": "Restam %@"
+ },
+ "%@ left · Ends at %@": {
+  "en": "%1$@ left · Ends at %2$@",
+  "pt-BR": "Restam %1$@ · Termina às %2$@"
+ },
+ "%@ of your year": {
+  "en": "%@ of your year",
+  "pt-BR": "%@ do seu ano"
+ },
+ "%@ to %@": {
+  "en": "%1$@ to %2$@",
+  "pt-BR": "%1$@ a %2$@"
+ },
+ "%@ wrote and directed the film.": {
+  "en": "%@ wrote and directed the film.",
+  "pt-BR": "%@ escreveu e dirigiu o filme."
+ },
+ "%@ · %@": {
+  "en": "%1$@ · %2$@",
+  "pt-BR": "%1$@ · %2$@"
+ },
+ "%@ · Collection": {
+  "en": "%@ · Collection",
+  "pt-BR": "%@ · Coleção"
+ },
+ "%@ · Genre": {
+  "en": "%@ · Genre",
+  "pt-BR": "%@ · Gênero"
+ },
+ "%@ — coming soon": {
+  "en": "%@ — coming soon",
+  "pt-BR": "%@ — em breve"
+ },
+ "%@, Switch Profile": {
+  "en": "%@, Switch Profile",
+  "pt-BR": "%@, trocar perfil"
+ },
+ "%@, locked": {
+  "en": "%@, locked",
+  "pt-BR": "%@, bloqueado"
+ },
+ "%@: %@": {
+  "en": "%1$@: %2$@",
+  "pt-BR": "%1$@: %2$@"
+ },
+ "%@s": {
+  "en": "%@s",
+  "pt-BR": "Anos %@"
+ },
+ "%lld Episodes": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Episode"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Episodes"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episódio"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episódios"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld More Episodes": {
+  "en": "%lld More Episodes",
+  "pt-BR": "Mais %lld episódios"
+ },
+ "%lld Songs": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Song"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Songs"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld música"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld músicas"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld Sources": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Source"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Sources"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld fonte"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld fontes"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld albums": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld album"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld albums"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld álbum"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld álbuns"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld artists": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artist"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artists"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artista"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artistas"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld ch": {
+  "en": "%lld ch",
+  "pt-BR": "%lld canais"
+ },
+ "%lld collections": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld collection"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld collections"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld coleção"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld coleções"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld dropped": {
+  "en": "%lld dropped",
+  "pt-BR": "%lld descartados"
+ },
+ "%lld episodes": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episode"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episodes"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episódio"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episódios"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld films": {
+  "en": "%lld films",
+  "pt-BR": "%lld filmes"
+ },
+ "%lld films, %@ to %@": {
+  "en": "%1$lld films, %2$@ to %3$@",
+  "pt-BR": "%1$lld filmes, de %2$@ a %3$@"
+ },
+ "%lld hr": {
+  "en": "%lld hr",
+  "pt-BR": "%lld h"
+ },
+ "%lld hr %lld min": {
+  "en": "%1$lld hr %2$lld min",
+  "pt-BR": "%1$lld h %2$lld min"
+ },
+ "%lld hr %lld min left": {
+  "en": "%1$lld hr %2$lld min left",
+  "pt-BR": "Restam %1$lld h %2$lld min"
+ },
+ "%lld in your library, %lld in all": {
+  "en": "%1$lld in your library, %2$lld in all",
+  "pt-BR": "%1$lld na sua biblioteca, %2$lld no total"
+ },
+ "%lld items": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld item"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld items"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld item"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld itens"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld min": {
+  "en": "%lld min",
+  "pt-BR": "%lld min"
+ },
+ "%lld min left": {
+  "en": "%lld min left",
+  "pt-BR": "Restam %lld min"
+ },
+ "%lld movies": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld movie"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld movies"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld filme"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld filmes"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld new episodes": {
+  "en": "%lld new episodes",
+  "pt-BR": "%lld novos episódios"
+ },
+ "%lld new movies": {
+  "en": "%lld new movies",
+  "pt-BR": "%lld novos filmes"
+ },
+ "%lld new titles": {
+  "en": "%lld new titles",
+  "pt-BR": "%lld novos títulos"
+ },
+ "%lld of %lld": {
+  "en": "%1$lld of %2$lld",
+  "pt-BR": "%1$lld de %2$lld"
+ },
+ "%lld of %lld episodes watched.": {
+  "en": {
+   "stringUnit": {
+    "state": "translated",
+    "value": "%1$lld of %2$#@total@ watched."
+   },
+   "substitutions": {
+    "total": {
+     "argNum": 2,
+     "formatSpecifier": "lld",
+     "variations": {
+      "plural": {
+       "one": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg episode"
+        }
+       },
+       "other": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg episodes"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "stringUnit": {
+    "state": "translated",
+    "value": "%1$lld de %2$#@total@ assistidos."
+   },
+   "substitutions": {
+    "total": {
+     "argNum": 2,
+     "formatSpecifier": "lld",
+     "variations": {
+      "plural": {
+       "one": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg episódio"
+        }
+       },
+       "other": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg episódios"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld of %lld watched": {
+  "en": "%1$lld of %2$lld watched",
+  "pt-BR": "%1$lld de %2$lld assistidos"
+ },
+ "%lld percent watched": {
+  "en": "%lld percent watched",
+  "pt-BR": "%lld por cento assistido"
+ },
+ "%lld photos": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld photo"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld photos"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld foto"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld fotos"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld playlists": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld playlist"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld playlists"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld playlist"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld playlists"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld s": {
+  "en": "%lld s",
+  "pt-BR": "%lld s"
+ },
+ "%lld seasons": {
+  "en": "%lld seasons",
+  "pt-BR": "%lld temporadas"
+ },
+ "%lld seconds": {
+  "en": "%lld seconds",
+  "pt-BR": "%lld segundos"
+ },
+ "%lld series": {
+  "en": "%lld series",
+  "pt-BR": "%lld séries"
+ },
+ "%lld songs": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld song"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld songs"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld música"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld músicas"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld songs, %@": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld song, %@"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld songs, %@"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld música, %@"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld músicas, %@"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld titles": {
+  "en": "%lld titles",
+  "pt-BR": "%lld títulos"
+ },
+ "%lld titles in your library": {
+  "en": "%lld titles in your library",
+  "pt-BR": "%lld títulos na sua biblioteca"
+ },
+ "%lld unprompted presses also recorded": {
+  "en": "%lld unprompted presses also recorded",
+  "pt-BR": "%lld toques não solicitados também registrados"
+ },
+ "%lldh": {
+  "en": "%lldh",
+  "pt-BR": "%lld h"
+ },
+ "%lldh %lldm": {
+  "en": "%1$lldh %2$lldm",
+  "pt-BR": "%1$lld h %2$lld min"
+ },
+ "%lldm": {
+  "en": "%lldm",
+  "pt-BR": "%lld min"
+ },
+ "%lldm %llds": {
+  "en": "%1$lldm %2$llds",
+  "pt-BR": "%1$lld min %2$lld s"
+ },
+ "%llds": {
+  "en": "%llds",
+  "pt-BR": "%lld s"
+ },
+ "1 More Episode": {
+  "en": "1 More Episode",
+  "pt-BR": "Mais 1 episódio"
+ },
+ "1 film": {
+  "en": "1 film",
+  "pt-BR": "1 filme"
+ },
+ "1 season": {
+  "en": "1 season",
+  "pt-BR": "1 temporada"
+ },
+ "1 series": {
+  "en": "1 series",
+  "pt-BR": "1 série"
+ },
+ "1 title": {
+  "en": "1 title",
+  "pt-BR": "1 título"
+ },
+ "1 title in your library": {
+  "en": "1 title in your library",
+  "pt-BR": "1 título na sua biblioteca"
+ },
+ "10 seconds": {
+  "en": "10 seconds",
+  "pt-BR": "10 segundos"
+ },
+ "20 seconds": {
+  "en": "20 seconds",
+  "pt-BR": "20 segundos"
+ },
+ "4K First": {
+  "en": "4K First",
+  "pt-BR": "4K primeiro"
+ },
+ "5 seconds": {
+  "en": "5 seconds",
+  "pt-BR": "5 segundos"
+ },
+ "A Good Cry": {
+  "en": "A Good Cry",
+  "pt-BR": "Para chorar"
+ },
+ "A Tvheadend user. Needed if your server asks for a login, and to record. Leave it empty to watch without one.": {
+  "en": "A Tvheadend user. Needed if your server asks for a login, and to record. Leave it empty to watch without one.",
+  "pt-BR": "Um usuário do Tvheadend. Necessário se o servidor pedir login e para gravar. Deixe em branco para assistir sem usuário."
+ },
+ "A collection you pinned from its tile menu. Hold Select to reorder, or Select to unpin it.": {
+  "en": "A collection you pinned from its tile menu. Hold Select to reorder, or Select to unpin it.",
+  "pt-BR": "Uma coleção que você fixou pelo menu do bloco. Segure Selecionar para reordenar ou pressione Selecionar para desafixar."
+ },
+ "A few choices, then your picks.": {
+  "en": "A few choices, then your picks.",
+  "pt-BR": "Algumas escolhas e suas sugestões."
+ },
+ "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.": {
+  "en": "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.",
+  "pt-BR": "Uma pasta ou URL com arquivos MCF ou EDL por título. A pasta é pesquisada pelo nome do arquivo de vídeo, pelo ID do IMDb e depois pela chave do Jellyfin. Uma URL pode usar {file}, {imdb}, {tmdb}, {tvdb} ou {id}."
+ },
+ "A source you added. Select to change or remove it.": {
+  "en": "A source you added. Select to change or remove it.",
+  "pt-BR": "Uma fonte que você adicionou. Selecione para editar ou remover."
+ },
+ "A to Z": {
+  "en": "A to Z",
+  "pt-BR": "De A a Z"
+ },
+ "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.": {
+  "en": "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.",
+  "pt-BR": "Um usuário do seu servidor Jellyfin nesta Apple TV. Selecione para definir um PIN ou remover o usuário desta Apple TV."
+ },
+ "A-Z": {
+  "en": "A-Z",
+  "pt-BR": "A-Z"
+ },
+ "A/V Sync": {
+  "en": "A/V Sync",
+  "pt-BR": "Sincronia A/V"
+ },
+ "AUDIO": {
+  "en": "AUDIO",
+  "pt-BR": "ÁUDIO"
+ },
+ "About": {
+  "en": "About",
+  "pt-BR": "Sobre"
+ },
+ "Accessibility": {
+  "en": "Accessibility",
+  "pt-BR": "Acessibilidade"
+ },
+ "Account": {
+  "en": "Account",
+  "pt-BR": "Conta"
+ },
+ "Action & Adventure": {
+  "en": "Action & Adventure",
+  "pt-BR": "Ação e aventura"
+ },
+ "Adaptation": {
+  "en": "Adaptation",
+  "pt-BR": "Adaptação"
+ },
+ "Add": {
+  "en": "Add",
+  "pt-BR": "Adicionar"
+ },
+ "Add All": {
+  "en": "Add All",
+  "pt-BR": "Adicionar tudo"
+ },
+ "Add Live TV Source": {
+  "en": "Add Live TV Source",
+  "pt-BR": "Adicionar fonte de TV ao vivo"
+ },
+ "Add More": {
+  "en": "Add More",
+  "pt-BR": "Adicionar mais"
+ },
+ "Add Source": {
+  "en": "Add Source",
+  "pt-BR": "Adicionar fonte"
+ },
+ "Add User": {
+  "en": "Add User",
+  "pt-BR": "Adicionar usuário"
+ },
+ "Add Word": {
+  "en": "Add Word",
+  "pt-BR": "Adicionar palavra"
+ },
+ "Add a Source": {
+  "en": "Add a Source",
+  "pt-BR": "Adicionar uma fonte"
+ },
+ "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.": {
+  "en": "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.",
+  "pt-BR": "Adicione outro usuário do seu servidor Jellyfin, com um código que ele digita no Jellyfin ou com nome e senha. Cada um tem seu próprio Início e os limites definidos para ele no Jellyfin."
+ },
+ "Add to Favorites": {
+  "en": "Add to Favorites",
+  "pt-BR": "Adicionar aos favoritos"
+ },
+ "Add to Playlist": {
+  "en": "Add to Playlist",
+  "pt-BR": "Adicionar à playlist"
+ },
+ "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.": {
+  "en": "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.",
+  "pt-BR": "Adicione suas próprias fontes de TV ao vivo: a TV ao vivo do seu servidor Jellyfin ou uma playlist IPTV do seu provedor. O Remedia não oferece canais próprios."
+ },
+ "Adds a For You row to What's On, with channels picked from what you watch. It learns on this Apple TV only.": {
+  "en": "Adds a For You row where Multiview offers channels to add, picked from what you watch. It learns on this Apple TV only.",
+  "pt-BR": "Adiciona uma fileira Para você onde a Multivisão oferece canais para adicionar, escolhidos pelo que você assiste. O aprendizado fica só nesta Apple TV."
+ },
+ "Ads": {
+  "en": "Ads",
+  "pt-BR": "Anúncios"
+ },
+ "After the End": {
+  "en": "After the End",
+  "pt-BR": "Depois do fim"
+ },
+ "Against the Odds": {
+  "en": "Against the Odds",
+  "pt-BR": "Contra todas as chances"
+ },
+ "Airing Today": {
+  "en": "Airing Today",
+  "pt-BR": "No ar hoje"
+ },
+ "Album": {
+  "en": "Album",
+  "pt-BR": "Álbum"
+ },
+ "Albums": {
+  "en": "Albums",
+  "pt-BR": "Álbuns"
+ },
+ "All": {
+  "en": "All",
+  "pt-BR": "Tudo"
+ },
+ "All Channels": {
+  "en": "All Channels",
+  "pt-BR": "Todos os canais"
+ },
+ "All Devices": {
+  "en": "All Devices",
+  "pt-BR": "Todos os dispositivos"
+ },
+ "All Titles": {
+  "en": "All Titles",
+  "pt-BR": "Todos os títulos"
+ },
+ "All episodes": {
+  "en": "All episodes",
+  "pt-BR": "Todos os episódios"
+ },
+ "All titles": {
+  "en": "All titles",
+  "pt-BR": "Todos os títulos"
+ },
+ "All tuners are busy. Stop another stream and try again.": {
+  "en": "All tuners are busy. Stop another stream and try again.",
+  "pt-BR": "Todos os sintonizadores estão ocupados. Pare outra transmissão e tente de novo."
+ },
+ "Always": {
+  "en": "Always",
+  "pt-BR": "Sempre"
+ },
+ "An M3U playlist link from an IPTV provider you subscribe to, with an optional guide link. Remedia supplies no channels of its own.": {
+  "en": "An M3U playlist link from an IPTV provider you subscribe to, with an optional guide link. Remedia supplies no channels of its own.",
+  "pt-BR": "Um link de playlist M3U de um provedor de IPTV que você assina, com um link de guia opcional. O Remedia não oferece canais próprios."
+ },
+ "Animation": {
+  "en": "Animation",
+  "pt-BR": "Animação"
+ },
+ "Another source already uses this address.": {
+  "en": "Another source already uses this address.",
+  "pt-BR": "Outra fonte já usa este endereço."
+ },
+ "Another three": {
+  "en": "Another three",
+  "pt-BR": "Mais três"
+ },
+ "Any length": {
+  "en": "Any length",
+  "pt-BR": "Qualquer duração"
+ },
+ "App Icon": {
+  "en": "App Icon",
+  "pt-BR": "Ícone do app"
+ },
+ "App version and other information about Remedia.": {
+  "en": "App version and other information about Remedia.",
+  "pt-BR": "Versão do app e outras informações sobre o Remedia."
+ },
+ "Appearance": {
+  "en": "Appearance",
+  "pt-BR": "Aparência"
+ },
+ "Artist": {
+  "en": "Artist",
+  "pt-BR": "Artista"
+ },
+ "Artists": {
+  "en": "Artists",
+  "pt-BR": "Artistas"
+ },
+ "Ask Who’s Watching": {
+  "en": "Ask Who’s Watching",
+  "pt-BR": "Perguntar quem está assistindo"
+ },
+ "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.": {
+  "en": "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.",
+  "pt-BR": "Perguntar quem está assistindo toda vez ou abrir como um usuário. Um usuário com PIN não pode ser esse usuário."
+ },
+ "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.": {
+  "en": "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.",
+  "pt-BR": "Pedida quando o Quick Connect está desativado no seu servidor Jellyfin ou o Seerr é anterior à versão 3.4. É usada uma vez e não é guardada."
+ },
+ "Asks before closing multiview, so one press can't end every stream.": {
+  "en": "Asks before closing multiview, so one press can't end every stream.",
+  "pt-BR": "Pergunta antes de fechar a multivisão, para que um toque não encerre todas as transmissões."
+ },
+ "Asks you to press a few buttons and records what your remote sent, for Remedia's diagnostics. Nothing about what you watch is included.": {
+  "en": "Asks you to press a few buttons and records what your remote sent, for Remedia's diagnostics. Nothing about what you watch is included.",
+  "pt-BR": "Pede que você pressione alguns botões e registra o que o controle enviou, para os diagnósticos do Remedia. Nada sobre o que você assiste é incluído."
+ },
+ "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.": {
+  "en": "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.",
+  "pt-BR": "Em casa, usada uma vez para obter sua chave de API do Dispatcharr: o Remedia guarda a chave, não a senha. Fora de casa, a senha XC desse usuário."
+ },
+ "Audio": {
+  "en": "Audio",
+  "pt-BR": "Áudio"
+ },
+ "Audio & Subtitles": {
+  "en": "Audio & Subtitles",
+  "pt-BR": "Áudio e legendas"
+ },
+ "Audio Adjustments": {
+  "en": "Audio Adjustments",
+  "pt-BR": "Ajustes de áudio"
+ },
+ "Audio Bitrate": {
+  "en": "Audio Bitrate",
+  "pt-BR": "Taxa de bits do áudio"
+ },
+ "Audio Bridge": {
+  "en": "Audio Bridge",
+  "pt-BR": "Ponte de áudio"
+ },
+ "Audio Bridge Bytes": {
+  "en": "Audio Bridge Bytes",
+  "pt-BR": "Bytes da ponte de áudio"
+ },
+ "Audio Delivery": {
+  "en": "Audio Delivery",
+  "pt-BR": "Saída de áudio"
+ },
+ "Audio Description": {
+  "en": "Audio Description",
+  "pt-BR": "Audiodescrição"
+ },
+ "Audio Language": {
+  "en": "Audio Language",
+  "pt-BR": "Idioma do áudio"
+ },
+ "Audio Track": {
+  "en": "Audio Track",
+  "pt-BR": "Faixa de áudio"
+ },
+ "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.": {
+  "en": "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.",
+  "pt-BR": "A audiodescrição (AD) é uma faixa de narração que descreve o que acontece na tela, dando contexto a pessoas cegas ou com baixa visão."
+ },
+ "Audio descriptions are available.": {
+  "en": "Audio descriptions are available.",
+  "pt-BR": "Audiodescrição disponível."
+ },
+ "Authentication required": {
+  "en": "Authentication required",
+  "pt-BR": "Autenticação necessária"
+ },
+ "Auto": {
+  "en": "Auto",
+  "pt-BR": "Auto"
+ },
+ "Automatic": {
+  "en": "Automatic",
+  "pt-BR": "Automático"
+ },
+ "Autoplay": {
+  "en": "Autoplay",
+  "pt-BR": "Reprodução automática"
+ },
+ "Autoplay Countdown": {
+  "en": "Autoplay Countdown",
+  "pt-BR": "Contagem para reprodução automática"
+ },
+ "Autoplay Limit": {
+  "en": "Autoplay Limit",
+  "pt-BR": "Limite da reprodução automática"
+ },
+ "Available to Request": {
+  "en": "Available to Request",
+  "pt-BR": "Disponível para solicitar"
+ },
+ "Average rating": {
+  "en": "Average rating",
+  "pt-BR": "Avaliação média"
+ },
+ "Avg Bitrate": {
+  "en": "Avg Bitrate",
+  "pt-BR": "Taxa de bits méd."
+ },
+ "Away": {
+  "en": "Away",
+  "pt-BR": "Fora de casa"
+ },
+ "Away Streaming": {
+  "en": "Away Streaming",
+  "pt-BR": "Streaming fora de casa"
+ },
+ "BUFFER / NETWORK": {
+  "en": "BUFFER / NETWORK",
+  "pt-BR": "BUFFER / REDE"
+ },
+ "Back": {
+  "en": "Back",
+  "pt-BR": "Voltar"
+ },
+ "Back from the Dead": {
+  "en": "Back from the Dead",
+  "pt-BR": "De volta dos mortos"
+ },
+ "Backdrop": {
+  "en": "Backdrop",
+  "pt-BR": "Plano de fundo"
+ },
+ "Backend": {
+  "en": "Backend",
+  "pt-BR": "Backend"
+ },
+ "Before playing something you have started, asks whether to resume or start from the beginning, like the Apple TV app.": {
+  "en": "Before playing something you have started, asks whether to resume or start from the beginning, like the Apple TV app.",
+  "pt-BR": "Antes de reproduzir algo que você já começou, pergunta se quer retomar ou começar do início, como o app Apple TV."
+ },
+ "Behind Bars": {
+  "en": "Behind Bars",
+  "pt-BR": "Atrás das grades"
+ },
+ "Behind the Scenes": {
+  "en": "Behind the Scenes",
+  "pt-BR": "Bastidores"
+ },
+ "Best Friends": {
+  "en": "Best Friends",
+  "pt-BR": "Melhores amigos"
+ },
+ "Best Quality": {
+  "en": "Best Quality",
+  "pt-BR": "Melhor qualidade"
+ },
+ "Bitrate": {
+  "en": "Bitrate",
+  "pt-BR": "Taxa de bits"
+ },
+ "Blasphemy": {
+  "en": "Blasphemy",
+  "pt-BR": "Blasfêmia"
+ },
+ "Bridged": {
+  "en": "Bridged",
+  "pt-BR": "Via ponte"
+ },
+ "Browse up or down. Select to open details.": {
+  "en": "Browse up or down. Select to open details.",
+  "pt-BR": "Navegue para cima ou para baixo. Selecione para abrir os detalhes."
+ },
+ "Buffer": {
+  "en": "Buffer",
+  "pt-BR": "Buffer"
+ },
+ "CHAPTER %lld · %@": {
+  "en": "CHAPTER %1$lld · %2$@",
+  "pt-BR": "CAPÍTULO %1$lld · %2$@"
+ },
+ "Cache & Storage": {
+  "en": "Cache & Storage",
+  "pt-BR": "Cache e armazenamento"
+ },
+ "Cached": {
+  "en": "Cached",
+  "pt-BR": "Em cache"
+ },
+ "Can't Record": {
+  "en": "Can't Record",
+  "pt-BR": "Não é possível gravar"
+ },
+ "Cancel": {
+  "en": "Cancel",
+  "pt-BR": "Cancelar"
+ },
+ "Cancel Recording": {
+  "en": "Cancel Recording",
+  "pt-BR": "Cancelar gravação"
+ },
+ "Cancel Series": {
+  "en": "Cancel Series",
+  "pt-BR": "Cancelar gravação da série"
+ },
+ "Capes and Cowls": {
+  "en": "Capes and Cowls",
+  "pt-BR": "Capas e máscaras"
+ },
+ "Cast": {
+  "en": "Cast",
+  "pt-BR": "Elenco"
+ },
+ "Cast & Crew": {
+  "en": "Cast & Crew",
+  "pt-BR": "Elenco e equipe"
+ },
+ "Casting": {
+  "en": "Casting",
+  "pt-BR": "Seleção de elenco"
+ },
+ "Change PIN": {
+  "en": "Change PIN",
+  "pt-BR": "Alterar PIN"
+ },
+ "Change Picture": {
+  "en": "Change Picture",
+  "pt-BR": "Alterar imagem"
+ },
+ "Change choices": {
+  "en": "Change choices",
+  "pt-BR": "Alterar escolhas"
+ },
+ "Change or Remove": {
+  "en": "Change or Remove",
+  "pt-BR": "Editar ou remover"
+ },
+ "Change this source's name, its address or its login. The connection is checked before anything is saved.": {
+  "en": "Change this source's name, its address or its login. The connection is checked before anything is saved.",
+  "pt-BR": "Altere o nome, o endereço ou o login desta fonte. A conexão é verificada antes de salvar qualquer coisa."
+ },
+ "Channel": {
+  "en": "Channel",
+  "pt-BR": "Canal"
+ },
+ "Channel Profile": {
+  "en": "Channel Profile",
+  "pt-BR": "Perfil de canais"
+ },
+ "Channel Unavailable": {
+  "en": "Channel Unavailable",
+  "pt-BR": "Canal indisponível"
+ },
+ "Channel not found: %@": {
+  "en": "Channel not found: %@",
+  "pt-BR": "Canal não encontrado: %@"
+ },
+ "Channel unavailable": {
+  "en": "Channel unavailable",
+  "pt-BR": "Canal indisponível"
+ },
+ "Channels": {
+  "en": "Channels",
+  "pt-BR": "Canais"
+ },
+ "Channels from an M3U playlist. Select to see details or remove it.": {
+  "en": "Channels from an M3U playlist. Select to see details or remove it.",
+  "pt-BR": "Canais de uma playlist M3U. Selecione para ver detalhes ou remover."
+ },
+ "Channels from your Dispatcharr server. Select to see details or remove it.": {
+  "en": "Channels from your Dispatcharr server. Select to see details or remove it.",
+  "pt-BR": "Canais do seu servidor Dispatcharr. Selecione para ver detalhes ou remover."
+ },
+ "Chapter %lld": {
+  "en": "Chapter %lld",
+  "pt-BR": "Capítulo %lld"
+ },
+ "Chapters": {
+  "en": "Chapters",
+  "pt-BR": "Capítulos"
+ },
+ "Check the connection to your server and try again.": {
+  "en": "Check the connection to your server and try again.",
+  "pt-BR": "Verifique a conexão com o servidor e tente de novo."
+ },
+ "Check the server and sign in.": {
+  "en": "Check the server and sign in.",
+  "pt-BR": "Verifique o servidor e entre na conta."
+ },
+ "Checking iCloud…": {
+  "en": "Checking iCloud…",
+  "pt-BR": "Verificando o iCloud…"
+ },
+ "Checking…": {
+  "en": "Checking…",
+  "pt-BR": "Verificando…"
+ },
+ "Checks the connection and adds the source if it works. If it does not, Remedia tells you why.": {
+  "en": "Checks the connection and adds the source if it works. If it does not, Remedia tells you why.",
+  "pt-BR": "Verifica a conexão e adiciona a fonte se funcionar. Se não funcionar, o Remedia diz o motivo."
+ },
+ "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.": {
+  "en": "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.",
+  "pt-BR": "Verifica a conexão e salva suas alterações se ela funcionar. Se não, você fica sabendo o motivo e a fonte continua como estava."
+ },
+ "Choose a PIN": {
+  "en": "Choose a PIN",
+  "pt-BR": "Escolha um PIN"
+ },
+ "Choose a Picture": {
+  "en": "Choose a Picture",
+  "pt-BR": "Escolha uma imagem"
+ },
+ "Choose how slideshows in your photo libraries play.": {
+  "en": "Choose how slideshows in your photo libraries play.",
+  "pt-BR": "Escolha como as apresentações de slides das suas bibliotecas de fotos são reproduzidas."
+ },
+ "Choose the Remedia icon on the Apple TV Home Screen.": {
+  "en": "Choose the Remedia icon on the Apple TV Home Screen.",
+  "pt-BR": "Escolha o ícone do Remedia na Tela de Início da Apple TV."
+ },
+ "Choose the one rating shown at the top of a movie or show's details. If a title doesn't have the rating you choose, Rotten Tomatoes is shown instead.": {
+  "en": "Choose the one rating shown at the top of a movie or show's details. If a title doesn't have the rating you choose, Rotten Tomatoes is shown instead.",
+  "pt-BR": "Escolha a avaliação mostrada no topo dos detalhes de um filme ou série. Se um título não tiver a avaliação escolhida, a do Rotten Tomatoes é mostrada."
+ },
+ "Choose what appears in the sidebar and in what order. Home follows it: a library turned off here loses its Home rows.": {
+  "en": "Choose what appears in the sidebar and in what order. Home follows it: a library turned off here loses its Home rows.",
+  "pt-BR": "Escolha o que aparece na barra lateral e em que ordem. O Início acompanha: uma biblioteca desativada aqui perde suas fileiras no Início."
+ },
+ "Choose what appears on Home and in what order.": {
+  "en": "Choose what appears on Home and in what order.",
+  "pt-BR": "Escolha o que aparece no Início e em que ordem."
+ },
+ "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero.": {
+  "en": "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero.",
+  "pt-BR": "Escolha o que o destaque mostra. Escolha mais de um para misturar. Desative todos para ocultar o destaque."
+ },
+ "Choose your local server": {
+  "en": "Choose your local server",
+  "pt-BR": "Escolha seu servidor local"
+ },
+ "Christmas": {
+  "en": "Christmas",
+  "pt-BR": "Natal"
+ },
+ "Clear All Cache": {
+  "en": "Clear All Cache",
+  "pt-BR": "Limpar todo o cache"
+ },
+ "Clear All Cache?": {
+  "en": "Clear All Cache?",
+  "pt-BR": "Limpar todo o cache?"
+ },
+ "Clear Cache": {
+  "en": "Clear Cache",
+  "pt-BR": "Limpar cache"
+ },
+ "Cloak and Dagger": {
+  "en": "Cloak and Dagger",
+  "pt-BR": "Capa e espada"
+ },
+ "Codec": {
+  "en": "Codec",
+  "pt-BR": "Codec"
+ },
+ "Collection": {
+  "en": "Collection",
+  "pt-BR": "Coleção"
+ },
+ "Collections": {
+  "en": "Collections",
+  "pt-BR": "Coleções"
+ },
+ "College Football": {
+  "en": "College Football",
+  "pt-BR": "Futebol americano universitário"
+ },
+ "Color": {
+  "en": "Color",
+  "pt-BR": "Cor"
+ },
+ "Combine Sources": {
+  "en": "Combine Sources",
+  "pt-BR": "Combinar fontes"
+ },
+ "Comedy": {
+  "en": "Comedy",
+  "pt-BR": "Comédia"
+ },
+ "Commentary": {
+  "en": "Commentary",
+  "pt-BR": "Comentário"
+ },
+ "Commercial": {
+  "en": "Commercial",
+  "pt-BR": "Comercial"
+ },
+ "Confirm Exit Multiview": {
+  "en": "Confirm Exit Multiview",
+  "pt-BR": "Confirmar saída da multivisão"
+ },
+ "Connect": {
+  "en": "Connect",
+  "pt-BR": "Conectar"
+ },
+ "Connect Your Jellyfin Server": {
+  "en": "Connect Your Jellyfin Server",
+  "pt-BR": "Conecte seu servidor Jellyfin"
+ },
+ "Connect a Live TV source you already have access to: a login or playlist from an IPTV provider, or a server you run yourself.": {
+  "en": "Connect a Live TV source you already have access to: a login or playlist from an IPTV provider, or a server you run yourself.",
+  "pt-BR": "Conecte uma fonte de TV ao vivo a que você já tem acesso: um login ou uma playlist de um provedor de IPTV ou um servidor que você mesmo mantém."
+ },
+ "Connect a server to manage Home rows": {
+  "en": "Connect a server to manage Home rows",
+  "pt-BR": "Conecte um servidor para gerenciar as fileiras do Início"
+ },
+ "Connect a server to manage the sidebar": {
+  "en": "Connect a server to manage the sidebar",
+  "pt-BR": "Conecte um servidor para gerenciar a barra lateral"
+ },
+ "Connect to your Jellyfin server in Settings.": {
+  "en": "Connect to your Jellyfin server in Settings.",
+  "pt-BR": "Conecte-se ao seu servidor Jellyfin nos Ajustes."
+ },
+ "Connect your Seerr server to see titles you don't have yet, and to request them.": {
+  "en": "Connect your Seerr server to see titles you don't have yet, and to request them.",
+  "pt-BR": "Conecte seu servidor Seerr para ver títulos que você ainda não tem e solicitá-los."
+ },
+ "Connect your media and Live TV to get started.": {
+  "en": "Connect your Jellyfin server to get started.",
+  "pt-BR": "Conecte seu servidor Jellyfin para começar."
+ },
+ "Connected": {
+  "en": "Connected",
+  "pt-BR": "Conectado"
+ },
+ "Connected, but found no channels.": {
+  "en": "Connected, but found no channels.",
+  "pt-BR": "Conectado, mas nenhum canal foi encontrado."
+ },
+ "Connected, but that channel profile has no channels. Check the name.": {
+  "en": "Connected, but that channel profile has no channels. Check the name.",
+  "pt-BR": "Conectado, mas esse perfil de canais não tem canais. Confira o nome."
+ },
+ "Connecting…": {
+  "en": "Connecting…",
+  "pt-BR": "Conectando…"
+ },
+ "Connection Problem": {
+  "en": "Connection Problem",
+  "pt-BR": "Problema de conexão"
+ },
+ "Container": {
+  "en": "Container",
+  "pt-BR": "Contêiner"
+ },
+ "Content Filter": {
+  "en": "Content Filter",
+  "pt-BR": "Filtro de conteúdo"
+ },
+ "Content Filtering": {
+  "en": "Content Filtering",
+  "pt-BR": "Filtragem de conteúdo"
+ },
+ "Continue Watching": {
+  "en": "Continue Watching",
+  "pt-BR": "Continuar assistindo"
+ },
+ "Continue Watching from %@": {
+  "en": "Continue Watching from %@",
+  "pt-BR": "Continuar assistindo de %@"
+ },
+ "Continue Watching on %@": {
+  "en": "Continue Watching on %@",
+  "pt-BR": "Continuar assistindo em %@"
+ },
+ "Continue with %@": {
+  "en": "Continue with %@",
+  "pt-BR": "Continuar com %@"
+ },
+ "Continue with “%@”": {
+  "en": "Continue with “%@”",
+  "pt-BR": "Continuar com “%@”"
+ },
+ "Could not connect to EPG server": {
+  "en": "Could not connect to EPG server",
+  "pt-BR": "Não foi possível conectar ao servidor de EPG"
+ },
+ "Could not decode M3U content as UTF-8": {
+  "en": "Could not decode M3U content as UTF-8",
+  "pt-BR": "Não foi possível decodificar o conteúdo M3U como UTF-8"
+ },
+ "Couldn't Add Source": {
+  "en": "Couldn't Add Source",
+  "pt-BR": "Falha ao adicionar a fonte"
+ },
+ "Couldn't Cancel": {
+  "en": "Couldn't Cancel",
+  "pt-BR": "Falha ao cancelar"
+ },
+ "Couldn't Connect": {
+  "en": "Couldn't Connect",
+  "pt-BR": "Falha ao conectar"
+ },
+ "Couldn't Delete": {
+  "en": "Couldn't Delete",
+  "pt-BR": "Falha ao apagar"
+ },
+ "Couldn't Download Subtitles": {
+  "en": "Couldn't Download Subtitles",
+  "pt-BR": "Falha ao baixar as legendas"
+ },
+ "Couldn't Load": {
+  "en": "Couldn't Load",
+  "pt-BR": "Falha ao carregar"
+ },
+ "Couldn't Load This Title": {
+  "en": "Couldn't Load This Title",
+  "pt-BR": "Falha ao carregar este título"
+ },
+ "Couldn't Load Video": {
+  "en": "Couldn't Load Video",
+  "pt-BR": "Falha ao carregar o vídeo"
+ },
+ "Couldn't Play": {
+  "en": "Couldn't Play",
+  "pt-BR": "Falha ao reproduzir"
+ },
+ "Couldn't Record": {
+  "en": "Couldn't Record",
+  "pt-BR": "Falha ao gravar"
+ },
+ "Couldn't Save Source": {
+  "en": "Couldn't Save Source",
+  "pt-BR": "Falha ao salvar a fonte"
+ },
+ "Couldn't Send Diagnostics": {
+  "en": "Couldn't Send Diagnostics",
+  "pt-BR": "Falha ao enviar os diagnósticos"
+ },
+ "Couldn't Send Log": {
+  "en": "Couldn't Send Log",
+  "pt-BR": "Falha ao enviar o registro"
+ },
+ "Couldn't Sign In": {
+  "en": "Couldn't Sign In",
+  "pt-BR": "Falha ao entrar"
+ },
+ "Couldn't connect to the server. Please check your network connection.": {
+  "en": "Couldn't connect to the server. Please check your network connection.",
+  "pt-BR": "Não foi possível conectar ao servidor. Verifique sua conexão de rede."
+ },
+ "Couldn't load related titles.": {
+  "en": "Couldn't load related titles.",
+  "pt-BR": "Não foi possível carregar os títulos relacionados."
+ },
+ "Couldn't load the next episode.": {
+  "en": "Couldn't load the next episode.",
+  "pt-BR": "Não foi possível carregar o próximo episódio."
+ },
+ "Couldn't load the next item.": {
+  "en": "Couldn't load the next item.",
+  "pt-BR": "Não foi possível carregar o próximo item."
+ },
+ "Couldn't load this folder": {
+  "en": "Couldn't load this folder",
+  "pt-BR": "Não foi possível carregar esta pasta"
+ },
+ "Couldn't load your picks. Try again.": {
+  "en": "Couldn't load your picks. Try again.",
+  "pt-BR": "Não foi possível carregar suas sugestões. Tente novamente."
+ },
+ "Couldn't reach that server. Check the address and port.": {
+  "en": "Couldn't reach that server. Check the address and port.",
+  "pt-BR": "Não foi possível acessar esse servidor. Confira o endereço e a porta."
+ },
+ "Couldn't reach the server.": {
+  "en": "Couldn't reach the server.",
+  "pt-BR": "Não foi possível acessar o servidor."
+ },
+ "Couldn't reach your Jellyfin server": {
+  "en": "Couldn't reach your Jellyfin server",
+  "pt-BR": "Não foi possível acessar seu servidor Jellyfin"
+ },
+ "Couldn't reach your Jellyfin server.": {
+  "en": "Couldn't reach your Jellyfin server.",
+  "pt-BR": "Não foi possível acessar seu servidor Jellyfin."
+ },
+ "Couldn't sign in to Dispatcharr. Try again.": {
+  "en": "Couldn't sign in to Dispatcharr. Try again.",
+  "pt-BR": "Não foi possível entrar no Dispatcharr. Tente de novo."
+ },
+ "Couldn't switch streams.": {
+  "en": "Couldn't switch streams.",
+  "pt-BR": "Não foi possível trocar de transmissão."
+ },
+ "Couldn't tune this channel. All tuners may be busy.": {
+  "en": "Couldn't tune this channel. All tuners may be busy.",
+  "pt-BR": "Não foi possível sintonizar este canal. Todos os sintonizadores podem estar ocupados."
+ },
+ "Couldn't update the playlist.": {
+  "en": "Couldn't update the playlist.",
+  "pt-BR": "Não foi possível atualizar a playlist."
+ },
+ "Couldn’t Add %@": {
+  "en": "Couldn’t Add %@",
+  "pt-BR": "Falha ao adicionar %@"
+ },
+ "Couldn’t Add a User": {
+  "en": "Couldn’t Add a User",
+  "pt-BR": "Falha ao adicionar usuário"
+ },
+ "Couldn’t Sign In": {
+  "en": "Couldn’t Sign In",
+  "pt-BR": "Falha ao entrar"
+ },
+ "Couldn’t load titles from Jellyfin.": {
+  "en": "Couldn’t load titles from Jellyfin.",
+  "pt-BR": "Não foi possível carregar os títulos do Jellyfin."
+ },
+ "Couldn’t search your network. Try again or enter an address manually.": {
+  "en": "Couldn’t search your network. Try again or enter an address manually.",
+  "pt-BR": "Não foi possível buscar na sua rede. Tente de novo ou digite um endereço manualmente."
+ },
+ "Countdown": {
+  "en": "Countdown",
+  "pt-BR": "Contagem regressiva"
+ },
+ "Credits": {
+  "en": "Credits",
+  "pt-BR": "Créditos"
+ },
+ "Crime & Mystery": {
+  "en": "Crime & Mystery",
+  "pt-BR": "Crime e mistério"
+ },
+ "Critic Reviews": {
+  "en": "Critic Reviews",
+  "pt-BR": "Avaliações da crítica"
+ },
+ "Crude & Sexual Language": {
+  "en": "Crude & Sexual Language",
+  "pt-BR": "Linguagem grosseira e sexual"
+ },
+ "Custom Words": {
+  "en": "Custom Words",
+  "pt-BR": "Palavras personalizadas"
+ },
+ "Customize how Remedia looks: the sidebar, Top Shelf, hero banners, Home and library rows, and ratings.": {
+  "en": "Customize how Remedia looks: the sidebar, Top Shelf, hero banners, Home and library rows, and ratings.",
+  "pt-BR": "Personalize o visual do Remedia: a barra lateral, o Top Shelf, os banners de destaque, as fileiras do Início e das bibliotecas e as avaliações."
+ },
+ "DECODE / STREAM": {
+  "en": "DECODE / STREAM",
+  "pt-BR": "DECODIFICAÇÃO / TRANSMISSÃO"
+ },
+ "DNS lookup failed for EPG server": {
+  "en": "DNS lookup failed for EPG server",
+  "pt-BR": "Falha na consulta de DNS do servidor de EPG"
+ },
+ "Dark & Gritty": {
+  "en": "Dark & Gritty",
+  "pt-BR": "Sombrios e crus"
+ },
+ "Date Added": {
+  "en": "Date Added",
+  "pt-BR": "Data de adição"
+ },
+ "Date Added (Oldest)": {
+  "en": "Date Added (Oldest)",
+  "pt-BR": "Data de adição (mais antigos)"
+ },
+ "Date Taken": {
+  "en": "Date Taken",
+  "pt-BR": "Data da captura"
+ },
+ "Decade": {
+  "en": "Decade",
+  "pt-BR": "Década"
+ },
+ "Decoded": {
+  "en": "Decoded",
+  "pt-BR": "Decodificado"
+ },
+ "Default": {
+  "en": "Default",
+  "pt-BR": "Padrão"
+ },
+ "Default Layout": {
+  "en": "Default Layout",
+  "pt-BR": "Layout padrão"
+ },
+ "Delay": {
+  "en": "Delay",
+  "pt-BR": "Atraso"
+ },
+ "Delete": {
+  "en": "Delete",
+  "pt-BR": "Apagar"
+ },
+ "Delete Rule": {
+  "en": "Delete Rule",
+  "pt-BR": "Apagar regra"
+ },
+ "Delete “%@”?": {
+  "en": "Delete “%@”?",
+  "pt-BR": "Apagar “%@”?"
+ },
+ "Deleted Scene": {
+  "en": "Deleted Scene",
+  "pt-BR": "Cena excluída"
+ },
+ "Demuxer Fetched": {
+  "en": "Demuxer Fetched",
+  "pt-BR": "Obtido pelo demuxer"
+ },
+ "Details": {
+  "en": "Details",
+  "pt-BR": "Detalhes"
+ },
+ "Diagnostics Sent": {
+  "en": "Diagnostics Sent",
+  "pt-BR": "Diagnósticos enviados"
+ },
+ "Dimensions": {
+  "en": "Dimensions",
+  "pt-BR": "Dimensões"
+ },
+ "Direct Play": {
+  "en": "Direct Play",
+  "pt-BR": "Reprodução direta"
+ },
+ "Direct Stream": {
+  "en": "Direct Stream",
+  "pt-BR": "Transmissão direta"
+ },
+ "Directed by %@": {
+  "en": "Directed by %@",
+  "pt-BR": "Dirigido por %@"
+ },
+ "Directed by %@.": {
+  "en": "Directed by %@.",
+  "pt-BR": "Direção de %@."
+ },
+ "Director": {
+  "en": "Director",
+  "pt-BR": "Direção"
+ },
+ "Disc %lld": {
+  "en": "Disc %lld",
+  "pt-BR": "Disco %lld"
+ },
+ "Disconnected": {
+  "en": "Disconnected",
+  "pt-BR": "Desconectado"
+ },
+ "Discover": {
+  "en": "Discover",
+  "pt-BR": "Descobrir"
+ },
+ "Dismiss": {
+  "en": "Dismiss",
+  "pt-BR": "Fechar"
+ },
+ "Dispatcharr": {
+  "en": "Dispatcharr",
+  "pt-BR": "Dispatcharr"
+ },
+ "Dispatcharr didn't accept that username and password.": {
+  "en": "Dispatcharr didn't accept that username and password.",
+  "pt-BR": "O Dispatcharr não aceitou esse nome de usuário e senha."
+ },
+ "Dispatcharr doesn't list this channel, so it can't record it. Refresh the channel list and try again.": {
+  "en": "Dispatcharr doesn't list this channel, so it can't record it. Refresh the channel list and try again.",
+  "pt-BR": "O Dispatcharr não lista este canal, então não pode gravá-lo. Atualize a lista de canais e tente de novo."
+ },
+ "Dispatcharr endpoint not found - verify URL": {
+  "en": "Dispatcharr endpoint not found - verify URL",
+  "pt-BR": "Endpoint do Dispatcharr não encontrado - verifique a URL"
+ },
+ "Dispatcharr only. A channel profile name, to load just those channels. Leave it empty for every channel.": {
+  "en": "Dispatcharr only. A channel profile name, to load just those channels. Leave it empty for every channel.",
+  "pt-BR": "Só para Dispatcharr. O nome de um perfil de canais, para carregar só esses canais. Deixe em branco para todos os canais."
+ },
+ "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "pt-BR": "Só Dispatcharr. Em casa, necessário para gravar pelo guia. Fora de casa, o usuário XC de um usuário. Deixe vazio para só assistir em casa."
+ },
+ "Dispatcharr only. Needed to record from the guide. Leave it empty to just watch.": {
+  "en": "Dispatcharr only. Needed to record from the guide. Leave it empty to just watch.",
+  "pt-BR": "Só para Dispatcharr. Necessário para gravar pelo guia. Deixe em branco para só assistir."
+ },
+ "Dispatcharr server error (%lld)": {
+  "en": "Dispatcharr server error (%lld)",
+  "pt-BR": "Erro do servidor Dispatcharr (%lld)"
+ },
+ "Dissolve": {
+  "en": "Dissolve",
+  "pt-BR": "Dissolver"
+ },
+ "Dissolve fades from one photo to the next. Pan and Zoom also drifts slowly across each photo.": {
+  "en": "Dissolve fades from one photo to the next. Pan and Zoom also drifts slowly across each photo.",
+  "pt-BR": "Dissolver faz uma transição suave de uma foto para a outra. Panorâmica e zoom também desliza devagar por cada foto."
+ },
+ "Do you want to exit Multiview?": {
+  "en": "Do you want to exit Multiview?",
+  "pt-BR": "Quer sair da multivisão?"
+ },
+ "Documentaries": {
+  "en": "Documentaries",
+  "pt-BR": "Documentários"
+ },
+ "Documentary": {
+  "en": "Documentary",
+  "pt-BR": "Documentário"
+ },
+ "Dolby Vision, TV not confirmed": {
+  "en": "Dolby Vision, TV not confirmed",
+  "pt-BR": "Dolby Vision, TV não confirmada"
+ },
+ "Done": {
+  "en": "Done",
+  "pt-BR": "OK"
+ },
+ "Download failed, select to retry": {
+  "en": "Download failed, select to retry",
+  "pt-BR": "Falha no download, selecione para tentar de novo"
+ },
+ "Downloading %lld%%": {
+  "en": "Downloading %lld%%",
+  "pt-BR": "Baixando %lld%%"
+ },
+ "Downloading Subtitles…": {
+  "en": "Downloading Subtitles…",
+  "pt-BR": "Baixando legendas…"
+ },
+ "Drama": {
+  "en": "Drama",
+  "pt-BR": "Drama"
+ },
+ "Drugs, Alcohol & Smoking": {
+  "en": "Drugs, Alcohol & Smoking",
+  "pt-BR": "Drogas, álcool e fumo"
+ },
+ "Duration": {
+  "en": "Duration",
+  "pt-BR": "Duração"
+ },
+ "E%lld": {
+  "en": "E%lld",
+  "pt-BR": "E%lld"
+ },
+ "ENGINE": {
+  "en": "ENGINE",
+  "pt-BR": "MOTOR"
+ },
+ "EPG data could not be parsed": {
+  "en": "EPG data could not be parsed",
+  "pt-BR": "Não foi possível interpretar os dados do EPG"
+ },
+ "EPG data is not available": {
+  "en": "EPG data is not available",
+  "pt-BR": "Os dados do EPG não estão disponíveis"
+ },
+ "EPG data is too large": {
+  "en": "EPG data is too large",
+  "pt-BR": "Os dados do EPG são grandes demais"
+ },
+ "EPG request cancelled": {
+  "en": "EPG request cancelled",
+  "pt-BR": "Solicitação de EPG cancelada"
+ },
+ "EPG server TLS certificate issue": {
+  "en": "EPG server TLS certificate issue",
+  "pt-BR": "Problema no certificado TLS do servidor de EPG"
+ },
+ "EPG server didn't respond in time": {
+  "en": "EPG server didn't respond in time",
+  "pt-BR": "O servidor de EPG não respondeu a tempo"
+ },
+ "EPG server hostname could not be resolved": {
+  "en": "EPG server hostname could not be resolved",
+  "pt-BR": "Não foi possível resolver o nome do servidor de EPG"
+ },
+ "EPG server requires a client certificate": {
+  "en": "EPG server requires a client certificate",
+  "pt-BR": "O servidor de EPG exige um certificado de cliente"
+ },
+ "EPG server returned HTTP %lld": {
+  "en": "EPG server returned HTTP %lld",
+  "pt-BR": "O servidor de EPG retornou HTTP %lld"
+ },
+ "EPG server returned invalid data": {
+  "en": "EPG server returned invalid data",
+  "pt-BR": "O servidor de EPG retornou dados inválidos"
+ },
+ "Easter Eggs": {
+  "en": "Easter Eggs",
+  "pt-BR": "Easter eggs"
+ },
+ "Edge of Your Seat": {
+  "en": "Edge of Your Seat",
+  "pt-BR": "De tirar o fôlego"
+ },
+ "Edit Source": {
+  "en": "Edit Source",
+  "pt-BR": "Editar fonte"
+ },
+ "End of Series": {
+  "en": "End of Series",
+  "pt-BR": "Fim da série"
+ },
+ "English only for now. With Subtitles set to Always, a title with no subtitles in your language gets them written from its dialogue. Downloads 230 MB.": {
+  "en": "English only for now. With Subtitles set to Always, a title with no subtitles in your language gets them written from its dialogue. Downloads 230 MB.",
+  "pt-BR": "Só em inglês por enquanto. Com Legendas em Sempre, um título sem legendas no seu idioma recebe legendas escritas a partir dos diálogos. Baixa 230 MB."
+ },
+ "Enhance": {
+  "en": "Enhance",
+  "pt-BR": "Realçar"
+ },
+ "Enhance Dialogue": {
+  "en": "Enhance Dialogue",
+  "pt-BR": "Realçar diálogos"
+ },
+ "Enhance More": {
+  "en": "Enhance More",
+  "pt-BR": "Realçar mais"
+ },
+ "Enhancement Layer": {
+  "en": "Enhancement Layer",
+  "pt-BR": "Camada de aprimoramento"
+ },
+ "Enough time for the first episode.": {
+  "en": "Enough time for the first episode.",
+  "pt-BR": "Tempo suficiente para o primeiro episódio."
+ },
+ "Enter Server Address Manually": {
+  "en": "Enter Server Address Manually",
+  "pt-BR": "Digitar endereço do servidor manualmente"
+ },
+ "Enter both your username and password, or neither.": {
+  "en": "Enter both your username and password, or neither.",
+  "pt-BR": "Digite seu nome de usuário e sua senha, ou nenhum dos dois."
+ },
+ "Enter it again": {
+  "en": "Enter it again",
+  "pt-BR": "Digite de novo"
+ },
+ "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.": {
+  "en": "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.",
+  "pt-BR": "Digite o link da playlist M3U do seu provedor, por exemplo http://provider.example/playlist.m3u."
+ },
+ "Enter the current PIN": {
+  "en": "Enter the current PIN",
+  "pt-BR": "Digite o PIN atual"
+ },
+ "Enter the password for this Jellyfin user. Leave it empty if the user has none.": {
+  "en": "Enter the password for this Jellyfin user. Leave it empty if the user has none.",
+  "pt-BR": "Digite a senha deste usuário do Jellyfin. Deixe em branco se ele não tiver senha."
+ },
+ "Enter the password of your Jellyfin user. It is used once and not kept.": {
+  "en": "Enter the password of your Jellyfin user. It is used once and not kept.",
+  "pt-BR": "Digite a senha do seu usuário do Jellyfin. Ela é usada uma vez e não é guardada."
+ },
+ "Enter the password your provider gave you for this server.": {
+  "en": "Enter the password your provider gave you for this server.",
+  "pt-BR": "Digite a senha que seu provedor deu para este servidor."
+ },
+ "Enter the server address from your provider, with its port, for example http://provider.example:8080. You can also paste a link that includes your username and password.": {
+  "en": "Enter the server address from your provider, with its port, for example http://provider.example:8080. You can also paste a link that includes your username and password.",
+  "pt-BR": "Digite o endereço do servidor do seu provedor, com a porta, por exemplo http://provider.example:8080. Você também pode colar um link que inclua seu nome de usuário e sua senha."
+ },
+ "Enter the username and password from your provider.": {
+  "en": "Enter the username and password from your provider.",
+  "pt-BR": "Digite o nome de usuário e a senha do seu provedor."
+ },
+ "Enter the username your provider gave you for this server.": {
+  "en": "Enter the username your provider gave you for this server.",
+  "pt-BR": "Digite o nome de usuário que seu provedor deu para este servidor."
+ },
+ "Enter year": {
+  "en": "Enter year",
+  "pt-BR": "Digitar ano"
+ },
+ "Enter your Dispatcharr server's address, with its port.": {
+  "en": "Enter your Dispatcharr server's address, with its port.",
+  "pt-BR": "Digite o endereço do seu servidor Dispatcharr, com a porta."
+ },
+ "Enter your Jellyfin server's address, with its port, for example http://192.168.1.100:8096.": {
+  "en": "Enter your Jellyfin server's address, with its port, for example http://192.168.1.100:8096.",
+  "pt-BR": "Digite o endereço do seu servidor Jellyfin, com a porta, por exemplo http://192.168.1.100:8096."
+ },
+ "Enter your Jellyfin username.": {
+  "en": "Enter your Jellyfin username.",
+  "pt-BR": "Digite seu nome de usuário do Jellyfin."
+ },
+ "Enter your PIN": {
+  "en": "Enter your PIN",
+  "pt-BR": "Digite seu PIN"
+ },
+ "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.": {
+  "en": "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.",
+  "pt-BR": "Digite o endereço do seu servidor Seerr, com a porta, por exemplo http://192.168.1.100:5055."
+ },
+ "Enter your Seerr server's address.": {
+  "en": "Enter your Seerr server's address.",
+  "pt-BR": "Digite o endereço do seu servidor Seerr."
+ },
+ "Enter your Threadfin server's address, with its port.": {
+  "en": "Enter your Threadfin server's address, with its port.",
+  "pt-BR": "Digite o endereço do seu servidor Threadfin, com a porta."
+ },
+ "Enter your Tvheadend server's address, with its port.": {
+  "en": "Enter your Tvheadend server's address, with its port.",
+  "pt-BR": "Digite o endereço do seu servidor Tvheadend, com a porta."
+ },
+ "Enter your playlist URL first.": {
+  "en": "Enter your playlist URL first.",
+  "pt-BR": "Digite primeiro a URL da sua playlist."
+ },
+ "Enter your provider's server address first.": {
+  "en": "Enter your provider's server address first.",
+  "pt-BR": "Digite primeiro o endereço do servidor do seu provedor."
+ },
+ "Enter your server's address and your username.": {
+  "en": "Enter your server's address and your username.",
+  "pt-BR": "Digite o endereço do seu servidor e seu nome de usuário."
+ },
+ "Enter your server's address first.": {
+  "en": "Enter your server's address first.",
+  "pt-BR": "Digite primeiro o endereço do seu servidor."
+ },
+ "Enter your server's address.": {
+  "en": "Enter your server's address.",
+  "pt-BR": "Digite o endereço do seu servidor."
+ },
+ "Entertainment": {
+  "en": "Entertainment",
+  "pt-BR": "Entretenimento"
+ },
+ "Episode": {
+  "en": "Episode",
+  "pt-BR": "Episódio"
+ },
+ "Episode %lld": {
+  "en": "Episode %lld",
+  "pt-BR": "Episódio %lld"
+ },
+ "Episode %lld · %@": {
+  "en": "Episode %1$lld · %2$@",
+  "pt-BR": "Episódio %1$lld · %2$@"
+ },
+ "Episodes": {
+  "en": "Episodes",
+  "pt-BR": "Episódios"
+ },
+ "Episodes & Seasons": {
+  "en": "Episodes & Seasons",
+  "pt-BR": "Episódios e temporadas"
+ },
+ "Erase": {
+  "en": "Erase",
+  "pt-BR": "Limpar"
+ },
+ "Erase What For You Learned?": {
+  "en": "Erase What For You Learned?",
+  "pt-BR": "Limpar o que Para você aprendeu?"
+ },
+ "Error (%lld)": {
+  "en": "Error (%lld)",
+  "pt-BR": "Erro (%lld)"
+ },
+ "Every day": {
+  "en": "Every day",
+  "pt-BR": "Todos os dias"
+ },
+ "Every episode's files will be deleted from %@. This cannot be undone.": {
+  "en": "Every episode's files will be deleted from %@. This cannot be undone.",
+  "pt-BR": "Os arquivos de todos os episódios serão apagados de %@. Isso não pode ser desfeito."
+ },
+ "Every row comes back in the original order. Home follows the library order.": {
+  "en": "Every row comes back in the original order. Home follows the library order.",
+  "pt-BR": "Todas as fileiras voltam à ordem original. O Início segue a ordem das bibliotecas."
+ },
+ "Every row from your servers comes back in the original order. Favorites and playlists are turned off.": {
+  "en": "Every row from your servers comes back in the original order. Favorites and playlists are turned off.",
+  "pt-BR": "Todas as fileiras dos seus servidores voltam à ordem original. Favoritos e playlists são desativados."
+ },
+ "Every user is signed out on this Apple TV: %@.": {
+  "en": "Every user is signed out on this Apple TV: %@.",
+  "pt-BR": "A sessão de todos os usuários foi encerrada nesta Apple TV: %@."
+ },
+ "Exit": {
+  "en": "Exit",
+  "pt-BR": "Sair"
+ },
+ "Exit Time Machine": {
+  "en": "Exit Time Machine",
+  "pt-BR": "Sair da máquina do tempo"
+ },
+ "Explore": {
+  "en": "Explore",
+  "pt-BR": "Explorar"
+ },
+ "Explore Related": {
+  "en": "Explore Related",
+  "pt-BR": "Explorar relacionados"
+ },
+ "Extra": {
+  "en": "Extra",
+  "pt-BR": "Extra"
+ },
+ "Extras": {
+  "en": "Extras",
+  "pt-BR": "Extras"
+ },
+ "FILE": {
+  "en": "FILE",
+  "pt-BR": "ARQUIVO"
+ },
+ "Failed": {
+  "en": "Failed",
+  "pt-BR": "Falhou"
+ },
+ "Failed to parse XMLTV data": {
+  "en": "Failed to parse XMLTV data",
+  "pt-BR": "Falha ao interpretar os dados XMLTV"
+ },
+ "Failed to write credential to Keychain": {
+  "en": "Failed to write credential to Keychain",
+  "pt-BR": "Falha ao salvar a credencial nas Chaves"
+ },
+ "Family": {
+  "en": "Family",
+  "pt-BR": "Família"
+ },
+ "Family Business": {
+  "en": "Family Business",
+  "pt-BR": "Negócios de família"
+ },
+ "Family Night": {
+  "en": "Family Night",
+  "pt-BR": "Noite em família"
+ },
+ "Favorite": {
+  "en": "Favorite",
+  "pt-BR": "Favorito"
+ },
+ "Favorite Movies": {
+  "en": "Favorite Movies",
+  "pt-BR": "Filmes favoritos"
+ },
+ "Favorite TV Shows": {
+  "en": "Favorite TV Shows",
+  "pt-BR": "Séries favoritas"
+ },
+ "Favorites": {
+  "en": "Favorites",
+  "pt-BR": "Favoritos"
+ },
+ "Featurette": {
+  "en": "Featurette",
+  "pt-BR": "Featurette"
+ },
+ "Feel-Good": {
+  "en": "Feel-Good",
+  "pt-BR": "Alto-astral"
+ },
+ "File missing": {
+  "en": "File missing",
+  "pt-BR": "Arquivo ausente"
+ },
+ "Filter List URL": {
+  "en": "Filter List URL",
+  "pt-BR": "URL da lista de filtros"
+ },
+ "Filtering": {
+  "en": "Filtering",
+  "pt-BR": "Filtragem"
+ },
+ "Filtering On": {
+  "en": "Filtering On",
+  "pt-BR": "Filtragem ativada"
+ },
+ "Find something to watch": {
+  "en": "Find something to watch",
+  "pt-BR": "Encontre algo para assistir"
+ },
+ "Finding titles…": {
+  "en": "Finding titles…",
+  "pt-BR": "Buscando títulos…"
+ },
+ "Finding your picks…": {
+  "en": "Finding your picks…",
+  "pt-BR": "Buscando suas sugestões…"
+ },
+ "Focus Layout": {
+  "en": "Focus Layout",
+  "pt-BR": "Layout em foco"
+ },
+ "Folders": {
+  "en": "Folders",
+  "pt-BR": "Pastas"
+ },
+ "For You": {
+  "en": "For You",
+  "pt-BR": "Para você"
+ },
+ "Force Refresh Libraries": {
+  "en": "Force Refresh Libraries",
+  "pt-BR": "Forçar atualização das bibliotecas"
+ },
+ "Force Refresh Libraries?": {
+  "en": "Force Refresh Libraries?",
+  "pt-BR": "Forçar atualização das bibliotecas?"
+ },
+ "Forced": {
+  "en": "Forced",
+  "pt-BR": "Forçadas"
+ },
+ "Forced Only": {
+  "en": "Forced Only",
+  "pt-BR": "Só forçadas"
+ },
+ "Foreign Audio": {
+  "en": "Foreign Audio",
+  "pt-BR": "Áudio estrangeiro"
+ },
+ "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything.": {
+  "en": "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything.",
+  "pt-BR": "Áudio estrangeiro mostra legendas só quando um título não está no seu idioma. Sempre mostra legendas em tudo."
+ },
+ "Forgot PIN": {
+  "en": "Forgot PIN",
+  "pt-BR": "Esqueci o PIN"
+ },
+ "Format": {
+  "en": "Format",
+  "pt-BR": "Formato"
+ },
+ "Format Not Supported": {
+  "en": "Format Not Supported",
+  "pt-BR": "Formato não compatível"
+ },
+ "Found %lld results for \"%@\"": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Found %1$lld result for \"%2$@\""
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Found %1$lld results for \"%2$@\""
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%1$lld resultado encontrado para “%2$@”"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%1$lld resultados encontrados para “%2$@”"
+      }
+     }
+    }
+   }
+  }
+ },
+ "Frame Rate": {
+  "en": "Frame Rate",
+  "pt-BR": "Taxa de quadros"
+ },
+ "Frames": {
+  "en": "Frames",
+  "pt-BR": "Quadros"
+ },
+ "Fresh": {
+  "en": "Fresh",
+  "pt-BR": "Fresco"
+ },
+ "Frightening & Intense": {
+  "en": "Frightening & Intense",
+  "pt-BR": "Assustador e intenso"
+ },
+ "From Beginning": {
+  "en": "From Beginning",
+  "pt-BR": "Do início"
+ },
+ "Full (FEL)": {
+  "en": "Full (FEL)",
+  "pt-BR": "Completo (FEL)"
+ },
+ "Full Screen": {
+  "en": "Full Screen",
+  "pt-BR": "Tela cheia"
+ },
+ "Generated": {
+  "en": "Generated",
+  "pt-BR": "Geradas"
+ },
+ "Generated Subtitles (English)": {
+  "en": "Generated Subtitles (English)",
+  "pt-BR": "Legendas geradas (inglês)"
+ },
+ "Generated, downloads 230 MB": {
+  "en": "Generated, downloads 230 MB",
+  "pt-BR": "Geradas, baixa 230 MB"
+ },
+ "Genre": {
+  "en": "Genre",
+  "pt-BR": "Gênero"
+ },
+ "Genre: %@": {
+  "en": "Genre: %@",
+  "pt-BR": "Gênero: %@"
+ },
+ "Genres": {
+  "en": "Genres",
+  "pt-BR": "Gêneros"
+ },
+ "Go to Album": {
+  "en": "Go to Album",
+  "pt-BR": "Ir para o álbum"
+ },
+ "Go to Artist": {
+  "en": "Go to Artist",
+  "pt-BR": "Ir para o artista"
+ },
+ "Go to Episode": {
+  "en": "Go to Episode",
+  "pt-BR": "Ir para o episódio"
+ },
+ "Go to Live": {
+  "en": "Go to Live",
+  "pt-BR": "Ir para o ao vivo"
+ },
+ "Go to Show": {
+  "en": "Go to Show",
+  "pt-BR": "Ir para a série"
+ },
+ "Goof": {
+  "en": "Goof",
+  "pt-BR": "Erro de gravação"
+ },
+ "Grid Layout": {
+  "en": "Grid Layout",
+  "pt-BR": "Layout em grade"
+ },
+ "Growing Up": {
+  "en": "Growing Up",
+  "pt-BR": "Crescendo"
+ },
+ "Guide": {
+  "en": "Guide",
+  "pt-BR": "Guia"
+ },
+ "Guide URL": {
+  "en": "Guide URL",
+  "pt-BR": "URL do guia"
+ },
+ "Guide data unavailable": {
+  "en": "Guide data unavailable",
+  "pt-BR": "Dados do guia indisponíveis"
+ },
+ "Guide data unavailable (%lld sources)": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Guide data unavailable (%lld source)"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Guide data unavailable (%lld sources)"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Dados do guia indisponíveis (%lld fonte)"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Dados do guia indisponíveis (%lld fontes)"
+      }
+     }
+    }
+   }
+  }
+ },
+ "HDR10 Base Layer": {
+  "en": "HDR10 Base Layer",
+  "pt-BR": "Camada base HDR10"
+ },
+ "HTTP error %lld": {
+  "en": "HTTP error %lld",
+  "pt-BR": "Erro HTTP %lld"
+ },
+ "Halloween": {
+  "en": "Halloween",
+  "pt-BR": "Halloween"
+ },
+ "Heavy Is the Crown": {
+  "en": "Heavy Is the Crown",
+  "pt-BR": "O peso da coroa"
+ },
+ "Height": {
+  "en": "Height",
+  "pt-BR": "Altura"
+ },
+ "Here Be Monsters": {
+  "en": "Here Be Monsters",
+  "pt-BR": "Aqui há monstros"
+ },
+ "Hero": {
+  "en": "Hero",
+  "pt-BR": "Destaque"
+ },
+ "Hero Rotation": {
+  "en": "Hero Rotation",
+  "pt-BR": "Rotação do destaque"
+ },
+ "Hidden from Home": {
+  "en": "Hidden from Home",
+  "pt-BR": "Oculto do Início"
+ },
+ "Hide from Sidebar": {
+  "en": "Hide from Sidebar",
+  "pt-BR": "Ocultar da barra lateral"
+ },
+ "Highest Rated": {
+  "en": "Highest Rated",
+  "pt-BR": "Mais bem avaliados"
+ },
+ "Hold Down for 2 seconds": {
+  "en": "Hold Down for 2 seconds",
+  "pt-BR": "Segure Baixo por 2 segundos"
+ },
+ "Hold Left for 2 seconds": {
+  "en": "Hold Left for 2 seconds",
+  "pt-BR": "Segure Esquerda por 2 segundos"
+ },
+ "Hold Right for 2 seconds": {
+  "en": "Hold Right for 2 seconds",
+  "pt-BR": "Segure Direita por 2 segundos"
+ },
+ "Hold Select on a channel in What's On or the guide and choose Add to Favorites. Favorites from every source share one list.": {
+  "en": "Hold Select on a channel in the guide and choose Add to Favorites. Favorites from every source share one list.",
+  "pt-BR": "Segure Selecionar em um canal do guia e escolha Adicionar aos favoritos. Os favoritos de todas as fontes ficam em uma só lista."
+ },
+ "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.": {
+  "en": "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.",
+  "pt-BR": "Segure Selecionar para mover a TV ao vivo para cima ou para baixo. Ela sai da barra lateral quando as fontes são removidas."
+ },
+ "Hold Select to move this channel, then Select to drop it. Select on its own removes it. Favorites you set in Jellyfin come after these, in Jellyfin's order.": {
+  "en": "Hold Select to move this channel, then Select to drop it. Select on its own removes it. Favorites you set in Jellyfin come after these, in Jellyfin's order.",
+  "pt-BR": "Segure Selecionar para mover este canal e pressione Selecionar para soltar. Só Selecionar remove o canal. Os favoritos definidos no Jellyfin vêm depois destes, na ordem do Jellyfin."
+ },
+ "Hold Up for 2 seconds": {
+  "en": "Hold Up for 2 seconds",
+  "pt-BR": "Segure Cima por 2 segundos"
+ },
+ "Home": {
+  "en": "Home",
+  "pt-BR": "Início"
+ },
+ "Home Rows": {
+  "en": "Home Rows",
+  "pt-BR": "Fileiras do Início"
+ },
+ "Home Streaming": {
+  "en": "Home Streaming",
+  "pt-BR": "Streaming em casa"
+ },
+ "Home Theater": {
+  "en": "Home Theater",
+  "pt-BR": "Home theater"
+ },
+ "Horror": {
+  "en": "Horror",
+  "pt-BR": "Terror"
+ },
+ "How far a single Left press skips back during playback.": {
+  "en": "How far a single Left press skips back during playback.",
+  "pt-BR": "Quanto um toque em Esquerda volta durante a reprodução."
+ },
+ "How far a single Right press skips ahead during playback.": {
+  "en": "How far a single Right press skips ahead during playback.",
+  "pt-BR": "Quanto um toque em Direita avança durante a reprodução."
+ },
+ "How long each photo stays on screen during a slideshow.": {
+  "en": "How long each photo stays on screen during a slideshow.",
+  "pt-BR": "Quanto tempo cada foto fica na tela durante uma apresentação de slides."
+ },
+ "How long to wait before automatically playing the next episode. Set to Off to disable autoplay.": {
+  "en": "How long to wait before automatically playing the next episode. Set to Off to disable autoplay.",
+  "pt-BR": "Quanto tempo esperar antes de reproduzir o próximo episódio automaticamente. Defina como Desativado para desativar a reprodução automática."
+ },
+ "How many more episodes play on their own after the one you picked.": {
+  "en": "How many more episodes play on their own after the one you picked.",
+  "pt-BR": "Quantos episódios a mais são reproduzidos sozinhos depois do que você escolheu."
+ },
+ "How much time do you have?": {
+  "en": "How much time do you have?",
+  "pt-BR": "Quanto tempo você tem?"
+ },
+ "How this source appears in Live TV. Leave it empty to use “%@”.": {
+  "en": "How this source appears in Live TV. Leave it empty to use “%@”.",
+  "pt-BR": "Como esta fonte aparece na TV ao vivo. Deixe em branco para usar “%@”."
+ },
+ "IMDb users": {
+  "en": "IMDb users",
+  "pt-BR": "Usuários do IMDb"
+ },
+ "If your provider gave you a guide link (XMLTV), enter it. Otherwise leave this empty: Remedia uses the guide the playlist names, if it has one.": {
+  "en": "If your provider gave you a guide link (XMLTV), enter it. Otherwise leave this empty: Remedia uses the guide the playlist names, if it has one.",
+  "pt-BR": "Se o seu provedor deu um link de guia (XMLTV), digite-o. Senão, deixe em branco: o Remedia usa o guia indicado pela playlist, se houver."
+ },
+ "In Recently Added": {
+  "en": "In Recently Added",
+  "pt-BR": "Em Adicionados recentemente"
+ },
+ "In This Collection": {
+  "en": "In This Collection",
+  "pt-BR": "Nesta coleção"
+ },
+ "Info": {
+  "en": "Info",
+  "pt-BR": "Info"
+ },
+ "Info from %@": {
+  "en": "Info from %@",
+  "pt-BR": "Info de %@"
+ },
+ "Information": {
+  "en": "Information",
+  "pt-BR": "Informações"
+ },
+ "Input Diagnostics": {
+  "en": "Input Diagnostics",
+  "pt-BR": "Diagnóstico de entrada"
+ },
+ "Insights": {
+  "en": "Insights",
+  "pt-BR": "Insights"
+ },
+ "Inspiring": {
+  "en": "Inspiring",
+  "pt-BR": "Inspiradores"
+ },
+ "Install YouTube from the App Store to watch this trailer.": {
+  "en": "Install YouTube from the App Store to watch this trailer.",
+  "pt-BR": "Instale o YouTube pela App Store para assistir a este trailer."
+ },
+ "Instant Resume": {
+  "en": "Instant Resume",
+  "pt-BR": "Retomada instantânea"
+ },
+ "Interview": {
+  "en": "Interview",
+  "pt-BR": "Entrevista"
+ },
+ "Intro": {
+  "en": "Intro",
+  "pt-BR": "Abertura"
+ },
+ "Invalid M3U format: %@": {
+  "en": "Invalid M3U format: %@",
+  "pt-BR": "Formato M3U inválido: %@"
+ },
+ "Invalid Stream": {
+  "en": "Invalid Stream",
+  "pt-BR": "Transmissão inválida"
+ },
+ "Invalid response from Dispatcharr server": {
+  "en": "Invalid response from Dispatcharr server",
+  "pt-BR": "Resposta inválida do servidor Dispatcharr"
+ },
+ "Isolate": {
+  "en": "Isolate",
+  "pt-BR": "Isolar"
+ },
+ "Item %lld of %lld": {
+  "en": "Item %1$lld of %2$lld",
+  "pt-BR": "Item %1$lld de %2$lld"
+ },
+ "Jacked In": {
+  "en": "Jacked In",
+  "pt-BR": "Conectados"
+ },
+ "Jellyfin Account": {
+  "en": "Jellyfin Account",
+  "pt-BR": "Conta do Jellyfin"
+ },
+ "Jellyfin Password": {
+  "en": "Jellyfin Password",
+  "pt-BR": "Senha do Jellyfin"
+ },
+ "Jellyfin Password Needed": {
+  "en": "Jellyfin Password Needed",
+  "pt-BR": "Senha do Jellyfin necessária"
+ },
+ "Jellyfin Password for %@": {
+  "en": "Jellyfin Password for %@",
+  "pt-BR": "Senha do Jellyfin de %@"
+ },
+ "Jellyfin Picture": {
+  "en": "Jellyfin Picture",
+  "pt-BR": "Imagem do Jellyfin"
+ },
+ "Jellyfin Server": {
+  "en": "Jellyfin Server",
+  "pt-BR": "Servidor Jellyfin"
+ },
+ "Jellyfin User Name": {
+  "en": "Jellyfin User Name",
+  "pt-BR": "Nome de usuário do Jellyfin"
+ },
+ "Jellyfin didn't accept that username and password.": {
+  "en": "Jellyfin didn't accept that username and password.",
+  "pt-BR": "O Jellyfin não aceitou esse nome de usuário e senha."
+ },
+ "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.": {
+  "en": "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.",
+  "pt-BR": "O login com Jellyfin está desativado neste servidor Seerr. O administrador pode ativá-lo nos ajustes do Seerr, em Usuários."
+ },
+ "Journey": {
+  "en": "Journey",
+  "pt-BR": "Jornada"
+ },
+ "Journeys": {
+  "en": "Journeys",
+  "pt-BR": "Jornadas"
+ },
+ "Journeys in Sidebar": {
+  "en": "Journeys in Sidebar",
+  "pt-BR": "Jornadas na barra lateral"
+ },
+ "Jumped ahead %lld min. The pause ran past what the rewind buffer holds.": {
+  "en": "Jumped ahead %lld min. The pause ran past what the rewind buffer holds.",
+  "pt-BR": "Avançou %lld min. A pausa passou do que o buffer de retrocesso guarda."
+ },
+ "Jumped ahead %lld sec. The pause ran past what the rewind buffer holds.": {
+  "en": "Jumped ahead %lld sec. The pause ran past what the rewind buffer holds.",
+  "pt-BR": "Avançou %lld s. A pausa passou do que o buffer de retrocesso guarda."
+ },
+ "Keep": {
+  "en": "Keep",
+  "pt-BR": "Manter"
+ },
+ "Keep Playing in Guide": {
+  "en": "Keep Playing in Guide",
+  "pt-BR": "Continuar reproduzindo no guia"
+ },
+ "Keeps your settings, servers and Live TV sources the same on every Apple TV, iPhone, iPad and Mac on your Apple Account. Sign-ins are encrypted in iCloud. Watch progress stays with your servers.": {
+  "en": "Keeps your settings, Seerr and Live TV sources the same on your Apple TVs that have this on, and your Jellyfin sign-in encrypted in iCloud for a new Apple TV. Users you add stay where you add them.",
+  "pt-BR": "Mantém ajustes, Seerr e fontes de TV ao vivo iguais nas suas Apple TVs com isto ativado. Login do Jellyfin criptografado no iCloud para uma nova Apple TV. Usuários adicionados ficam na deles."
+ },
+ "Kids": {
+  "en": "Kids",
+  "pt-BR": "Infantil"
+ },
+ "Known For": {
+  "en": "Known For",
+  "pt-BR": "Conhecido por"
+ },
+ "LIVE": {
+  "en": "LIVE",
+  "pt-BR": "AO VIVO"
+ },
+ "Language": {
+  "en": "Language",
+  "pt-BR": "Idioma"
+ },
+ "Languages": {
+  "en": "Languages",
+  "pt-BR": "Idiomas"
+ },
+ "Last Synced": {
+  "en": "Last Synced",
+  "pt-BR": "Última sincronização"
+ },
+ "Laugh Out Loud": {
+  "en": "Laugh Out Loud",
+  "pt-BR": "Para gargalhar"
+ },
+ "Leaving Earth": {
+  "en": "Leaving Earth",
+  "pt-BR": "Deixando a Terra"
+ },
+ "Letterboxd members": {
+  "en": "Letterboxd members",
+  "pt-BR": "Membros do Letterboxd"
+ },
+ "Library": {
+  "en": "Library",
+  "pt-BR": "Biblioteca"
+ },
+ "Licenses & Legal": {
+  "en": "Licenses & Legal",
+  "pt-BR": "Licenças e avisos legais"
+ },
+ "Limit": {
+  "en": "Limit",
+  "pt-BR": "Limite"
+ },
+ "Live": {
+  "en": "Live",
+  "pt-BR": "Ao vivo"
+ },
+ "Live TV": {
+  "en": "Live TV",
+  "pt-BR": "TV ao vivo"
+ },
+ "Live TV Sources": {
+  "en": "Live TV Sources",
+  "pt-BR": "Fontes de TV ao vivo"
+ },
+ "Loading": {
+  "en": "Loading",
+  "pt-BR": "Carregando"
+ },
+ "Loading…": {
+  "en": "Loading…",
+  "pt-BR": "Carregando…"
+ },
+ "Log Sent": {
+  "en": "Log Sent",
+  "pt-BR": "Registro enviado"
+ },
+ "Long press to re-arrange items": {
+  "en": "Long press to re-arrange items",
+  "pt-BR": "Pressione e segure para reorganizar os itens"
+ },
+ "Lore": {
+  "en": "Lore",
+  "pt-BR": "Universo"
+ },
+ "Lost this channel's signal.": {
+  "en": "Lost this channel's signal.",
+  "pt-BR": "O sinal deste canal foi perdido."
+ },
+ "Lowest Quality": {
+  "en": "Lowest Quality",
+  "pt-BR": "Qualidade mais baixa"
+ },
+ "M3U link": {
+  "en": "M3U link",
+  "pt-BR": "Link M3U"
+ },
+ "Make Main": {
+  "en": "Make Main",
+  "pt-BR": "Tornar principal"
+ },
+ "Manage Live TV sources, layout preferences, multiview settings, and channel display options.": {
+  "en": "Manage Live TV sources, layout preferences, multiview settings, and channel display options.",
+  "pt-BR": "Gerencie fontes de TV ao vivo, preferências de layout, ajustes da multivisão e opções de exibição de canais."
+ },
+ "Manage your Jellyfin server connection.": {
+  "en": "Manage your Jellyfin server connection.",
+  "pt-BR": "Gerencie a conexão com seu servidor Jellyfin."
+ },
+ "Manual": {
+  "en": "Manual",
+  "pt-BR": "Manual"
+ },
+ "Map": {
+  "en": "Map",
+  "pt-BR": "Mapa"
+ },
+ "Mark All Unwatched": {
+  "en": "Mark All Unwatched",
+  "pt-BR": "Marcar tudo como não assistido"
+ },
+ "Mark All Watched": {
+  "en": "Mark All Watched",
+  "pt-BR": "Marcar tudo como assistido"
+ },
+ "Mark as Unwatched": {
+  "en": "Mark as Unwatched",
+  "pt-BR": "Marcar como não assistido"
+ },
+ "Mark as Watched": {
+  "en": "Mark as Watched",
+  "pt-BR": "Marcar como assistido"
+ },
+ "Marker": {
+  "en": "Marker",
+  "pt-BR": "Marcador"
+ },
+ "Media": {
+  "en": "Media",
+  "pt-BR": "Mídia"
+ },
+ "Memory": {
+  "en": "Memory",
+  "pt-BR": "Memória"
+ },
+ "Metascore, critics": {
+  "en": "Metascore, critics",
+  "pt-BR": "Metascore, críticos"
+ },
+ "Mild and up": {
+  "en": "Mild and up",
+  "pt-BR": "Leve ou acima"
+ },
+ "Mind-Bending": {
+  "en": "Mind-Bending",
+  "pt-BR": "De dar nó na cabeça"
+ },
+ "Minimal (MEL)": {
+  "en": "Minimal (MEL)",
+  "pt-BR": "Mínimo (MEL)"
+ },
+ "Mixed": {
+  "en": "Mixed",
+  "pt-BR": "Misto"
+ },
+ "Mode": {
+  "en": "Mode",
+  "pt-BR": "Modo"
+ },
+ "Moderate and up": {
+  "en": "Moderate and up",
+  "pt-BR": "Moderado ou acima"
+ },
+ "Mono": {
+  "en": "Mono",
+  "pt-BR": "Mono"
+ },
+ "Moods": {
+  "en": "Moods",
+  "pt-BR": "Climas"
+ },
+ "More": {
+  "en": "More",
+  "pt-BR": "Mais"
+ },
+ "More Info": {
+  "en": "More Info",
+  "pt-BR": "Mais informações"
+ },
+ "More info": {
+  "en": "More info",
+  "pt-BR": "Mais informações"
+ },
+ "More to Request": {
+  "en": "More to Request",
+  "pt-BR": "Mais para solicitar"
+ },
+ "Most played first, then community rating.": {
+  "en": "Most played first, then community rating.",
+  "pt-BR": "Por número de reproduções e depois pela avaliação da comunidade."
+ },
+ "Move": {
+  "en": "Move",
+  "pt-BR": "Mover"
+ },
+ "Movie": {
+  "en": "Movie",
+  "pt-BR": "Filme"
+ },
+ "Movies": {
+  "en": "Movies",
+  "pt-BR": "Filmes"
+ },
+ "Movies & TV": {
+  "en": "Movies & TV",
+  "pt-BR": "Filmes e séries"
+ },
+ "Multiview": {
+  "en": "Multiview",
+  "pt-BR": "Multivisão"
+ },
+ "Music": {
+  "en": "Music",
+  "pt-BR": "Música"
+ },
+ "Mute language and skip scenes during playback without changing the file. Language comes from English subtitles; skips from a filter list.": {
+  "en": "Mute language and skip scenes during playback without changing the file. Language comes from English subtitles; skips from a filter list.",
+  "pt-BR": "Silencia linguagem e pula cenas durante a reprodução sem alterar o arquivo. A linguagem vem das legendas em inglês; os pulos, de uma lista de filtros."
+ },
+ "Mutes crude and sexual language in the dialogue.": {
+  "en": "Mutes crude and sexual language in the dialogue.",
+  "pt-BR": "Silencia linguagem grosseira e sexual nos diálogos."
+ },
+ "Mutes racial, homophobic and other slurs in the dialogue.": {
+  "en": "Mutes racial, homophobic and other slurs in the dialogue.",
+  "pt-BR": "Silencia insultos raciais, homofóbicos e outros nos diálogos."
+ },
+ "Mutes religious names used as exclamations, such as \"oh my god\". The word god on its own is never muted.": {
+  "en": "Mutes religious names used as exclamations, such as \"oh my god\". The word god on its own is never muted.",
+  "pt-BR": "Silencia nomes religiosos usados como exclamação, como “meu Deus”. A palavra deus sozinha nunca é silenciada."
+ },
+ "Mutes swearing at the strength you pick. Also applies to imported filter lists.": {
+  "en": "Mutes swearing at the strength you pick. Also applies to imported filter lists.",
+  "pt-BR": "Silencia palavrões na intensidade que você escolher. Também vale para listas de filtros importadas."
+ },
+ "Muxed": {
+  "en": "Muxed",
+  "pt-BR": "Multiplexado"
+ },
+ "NEW": {
+  "en": "NEW",
+  "pt-BR": "NOVIDADE"
+ },
+ "NSLocalNetworkUsageDescription": {
+  "en": "Remedia connects to media servers on your local network, such as your Jellyfin server, to stream your library.",
+  "pt-BR": "O Remedia se conecta a servidores de mídia na sua rede local, como seu servidor Jellyfin, para transmitir sua biblioteca."
+ },
+ "Name": {
+  "en": "Name",
+  "pt-BR": "Nome"
+ },
+ "Network connection was lost": {
+  "en": "Network connection was lost",
+  "pt-BR": "A conexão de rede foi perdida"
+ },
+ "Network error: %@": {
+  "en": "Network error: %@",
+  "pt-BR": "Erro de rede: %@"
+ },
+ "Networks": {
+  "en": "Networks",
+  "pt-BR": "Emissoras"
+ },
+ "New Episodes": {
+  "en": "New Episodes",
+  "pt-BR": "Novos episódios"
+ },
+ "New Playlist": {
+  "en": "New Playlist",
+  "pt-BR": "Nova playlist"
+ },
+ "New Title Cards": {
+  "en": "New Title Cards",
+  "pt-BR": "Cartões de novidades"
+ },
+ "New episode": {
+  "en": "New episode",
+  "pt-BR": "Novo episódio"
+ },
+ "New episodes": {
+  "en": "New episodes",
+  "pt-BR": "Novos episódios"
+ },
+ "New from %@": {
+  "en": "New from %@",
+  "pt-BR": "Novidades de %@"
+ },
+ "New movies": {
+  "en": "New movies",
+  "pt-BR": "Novos filmes"
+ },
+ "New on %@": {
+  "en": "New on %@",
+  "pt-BR": "Novidades em %@"
+ },
+ "New titles": {
+  "en": "New titles",
+  "pt-BR": "Novos títulos"
+ },
+ "Newest": {
+  "en": "Newest",
+  "pt-BR": "Mais recentes"
+ },
+ "Newest First": {
+  "en": "Newest First",
+  "pt-BR": "Mais recentes primeiro"
+ },
+ "Newest Releases": {
+  "en": "Newest Releases",
+  "pt-BR": "Lançamentos mais recentes"
+ },
+ "News": {
+  "en": "News",
+  "pt-BR": "Notícias"
+ },
+ "Next featured item": {
+  "en": "Next featured item",
+  "pt-BR": "Próximo item em destaque"
+ },
+ "Next · S%lld, E%lld": {
+  "en": "Next · S%1$lld, E%2$lld",
+  "pt-BR": "Próximo · T%1$lld, E%2$lld"
+ },
+ "Next: %@ at %@": {
+  "en": "Next: %1$@ at %2$@",
+  "pt-BR": "A seguir: %1$@ às %2$@"
+ },
+ "No Content": {
+  "en": "No Content",
+  "pt-BR": "Sem conteúdo"
+ },
+ "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.": {
+  "en": "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.",
+  "pt-BR": "Nenhuma playlist do Dispatcharr nesse endereço ou para esse perfil de canais. Fora de casa, deixe o perfil vazio."
+ },
+ "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.",
+  "pt-BR": "Nenhuma playlist do Dispatcharr nesse endereço. Fora de casa, adicione-o como Xtream Codes."
+ },
+ "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.",
+  "pt-BR": "Nenhuma playlist do Dispatcharr nesse endereço. Fora de casa, digite o usuário e a senha XC de um usuário."
+ },
+ "No Favorites Yet": {
+  "en": "No Favorites Yet",
+  "pt-BR": "Ainda sem favoritos"
+ },
+ "No Picture": {
+  "en": "No Picture",
+  "pt-BR": "Sem imagem"
+ },
+ "No Readable Subtitles": {
+  "en": "No Readable Subtitles",
+  "pt-BR": "Sem legendas legíveis"
+ },
+ "No Results": {
+  "en": "No Results",
+  "pt-BR": "Nenhum resultado"
+ },
+ "No Seasons Yet": {
+  "en": "No Seasons Yet",
+  "pt-BR": "Ainda sem temporadas"
+ },
+ "No Subtitles Found": {
+  "en": "No Subtitles Found",
+  "pt-BR": "Nenhuma legenda encontrada"
+ },
+ "No Titles": {
+  "en": "No Titles",
+  "pt-BR": "Sem títulos"
+ },
+ "No accessibility features detected.": {
+  "en": "No accessibility features detected.",
+  "pt-BR": "Nenhum recurso de acessibilidade detectado."
+ },
+ "No audio in source": {
+  "en": "No audio in source",
+  "pt-BR": "Sem áudio na fonte"
+ },
+ "No biography available.": {
+  "en": "No biography available.",
+  "pt-BR": "Nenhuma biografia disponível."
+ },
+ "No channels found": {
+  "en": "No channels found",
+  "pt-BR": "Nenhum canal encontrado"
+ },
+ "No channels yet. Add a Live TV source in Settings.": {
+  "en": "No channels yet. Add a Live TV source in Settings.",
+  "pt-BR": "Ainda sem canais. Adicione uma fonte de TV ao vivo nos Ajustes."
+ },
+ "No details available.": {
+  "en": "No details available.",
+  "pt-BR": "Nenhum detalhe disponível."
+ },
+ "No favorites yet. Hold Select on a movie or show to add one.": {
+  "en": "No favorites yet. Hold Select on a movie or show to add one.",
+  "pt-BR": "Ainda sem favoritos. Segure Selecionar em um filme ou série para adicionar."
+ },
+ "No guide data": {
+  "en": "No guide data",
+  "pt-BR": "Sem dados do guia"
+ },
+ "No guide data available.": {
+  "en": "No guide data available.",
+  "pt-BR": "Nenhum dado do guia disponível."
+ },
+ "No information found on Jellyfin.": {
+  "en": "No information found on Jellyfin.",
+  "pt-BR": "Nenhuma informação encontrada no Jellyfin."
+ },
+ "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
+  "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
+  "pt-BR": "Ainda não há jornadas. Uma jornada precisa de quatro filmes de um tema, reconhecidos pelas tags no servidor."
+ },
+ "No local servers found. Check that Jellyfin is running on the same network.": {
+  "en": "No local servers found. Check that Jellyfin is running on the same network.",
+  "pt-BR": "Nenhum servidor local encontrado. Verifique se o Jellyfin está em execução na mesma rede."
+ },
+ "No more matches. Try a different mood or a longer time.": {
+  "en": "No more matches. Try a different mood or a longer time.",
+  "pt-BR": "Não há mais opções. Tente outro clima ou uma duração maior."
+ },
+ "No movies in this decade.": {
+  "en": "No movies in this decade.",
+  "pt-BR": "Nenhum filme desta década."
+ },
+ "No movies with a release year.": {
+  "en": "No movies with a release year.",
+  "pt-BR": "Nenhum filme com ano de lançamento."
+ },
+ "No photos here.": {
+  "en": "No photos here.",
+  "pt-BR": "Nenhuma foto aqui."
+ },
+ "No playlists yet.": {
+  "en": "No playlists yet.",
+  "pt-BR": "Ainda sem playlists."
+ },
+ "No presses were recorded.": {
+  "en": "No presses were recorded.",
+  "pt-BR": "Nenhum toque foi registrado."
+ },
+ "No results found for \"%@\"": {
+  "en": "No results found for \"%@\"",
+  "pt-BR": "Nenhum resultado para “%@”"
+ },
+ "No seasons yet": {
+  "en": "No seasons yet",
+  "pt-BR": "Ainda sem temporadas"
+ },
+ "No server answered at that address. Check the address, and that this Apple TV can reach it.": {
+  "en": "No server answered at that address. Check the address, and that this Apple TV can reach it.",
+  "pt-BR": "Nenhum servidor respondeu nesse endereço. Confira o endereço e se esta Apple TV consegue acessá-lo."
+ },
+ "No stream URL available": {
+  "en": "No stream URL available",
+  "pt-BR": "Nenhuma URL de transmissão disponível"
+ },
+ "No titles for that year.": {
+  "en": "No titles for that year.",
+  "pt-BR": "Nenhum título desse ano."
+ },
+ "No titles for that year. Enter another year.": {
+  "en": "No titles for that year. Enter another year.",
+  "pt-BR": "Nenhum título desse ano. Digite outro ano."
+ },
+ "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.": {
+  "en": "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.",
+  "pt-BR": "Ninguém foi adicionado. Para adicionar outra pessoa, digite o código no Jellyfin com a sessão desse usuário ou use o nome e a senha dele."
+ },
+ "None": {
+  "en": "None",
+  "pt-BR": "Nenhum"
+ },
+ "Not Connected": {
+  "en": "Not Connected",
+  "pt-BR": "Não conectado"
+ },
+ "Not connected to the internet": {
+  "en": "Not connected to the internet",
+  "pt-BR": "Sem conexão com a internet"
+ },
+ "Not enough free space on this device": {
+  "en": "Not enough free space on this device",
+  "pt-BR": "Espaço livre insuficiente neste dispositivo"
+ },
+ "Not in your library": {
+  "en": "Not in your library",
+  "pt-BR": "Não está na sua biblioteca"
+ },
+ "Not set": {
+  "en": "Not set",
+  "pt-BR": "Não definido"
+ },
+ "Nothing is scheduled. Long-press a programme in the guide to record it.": {
+  "en": "Nothing is scheduled. Long-press a programme in the guide to record it.",
+  "pt-BR": "Nada agendado. Pressione e segure um programa no guia para gravar."
+ },
+ "Nothing related yet.": {
+  "en": "Nothing related yet.",
+  "pt-BR": "Ainda não há nada relacionado."
+ },
+ "Nothing to discover yet.": {
+  "en": "Nothing to discover yet.",
+  "pt-BR": "Nada para descobrir ainda."
+ },
+ "Nothing to request yet": {
+  "en": "Nothing to request yet",
+  "pt-BR": "Nada para solicitar ainda"
+ },
+ "Now Playing": {
+  "en": "Now Playing",
+  "pt-BR": "Reproduzindo"
+ },
+ "Now Playing, %@": {
+  "en": "Now Playing, %@",
+  "pt-BR": "Reproduzindo, %@"
+ },
+ "Now Playing, %@, %@": {
+  "en": "Now Playing, %@, %@",
+  "pt-BR": "Reproduzindo, %@, %@"
+ },
+ "OK": {
+  "en": "OK",
+  "pt-BR": "OK"
+ },
+ "ON NOW": {
+  "en": "ON NOW",
+  "pt-BR": "NO AR AGORA"
+ },
+ "Off": {
+  "en": "Off",
+  "pt-BR": "Desativado"
+ },
+ "Off hides this server's channels from Live TV. Its libraries stay.": {
+  "en": "Off hides this server's channels from Live TV. Its libraries stay.",
+  "pt-BR": "Desativado oculta os canais deste servidor da TV ao vivo. As bibliotecas continuam."
+ },
+ "Offline": {
+  "en": "Offline",
+  "pt-BR": "Offline"
+ },
+ "Oldest": {
+  "en": "Oldest",
+  "pt-BR": "Mais antigos"
+ },
+ "Oldest Added": {
+  "en": "Oldest Added",
+  "pt-BR": "Adicionados há mais tempo"
+ },
+ "Oldest First": {
+  "en": "Oldest First",
+  "pt-BR": "Mais antigos primeiro"
+ },
+ "Oldest Releases": {
+  "en": "Oldest Releases",
+  "pt-BR": "Lançamentos mais antigos"
+ },
+ "On": {
+  "en": "On",
+  "pt-BR": "Ativado"
+ },
+ "On Now": {
+  "en": "On Now",
+  "pt-BR": "No ar agora"
+ },
+ "On The Air": {
+  "en": "On The Air",
+  "pt-BR": "Em exibição"
+ },
+ "On This Day": {
+  "en": "On This Day",
+  "pt-BR": "Neste dia"
+ },
+ "On a device signed in to Jellyfin, open Settings, choose Quick Connect and enter this code.": {
+  "en": "On a device signed in to Jellyfin, open Settings, choose Quick Connect and enter this code.",
+  "pt-BR": "Em um dispositivo com sessão iniciada no Jellyfin, abra Configurações, escolha Quick Connect e digite este código."
+ },
+ "On the High Seas": {
+  "en": "On the High Seas",
+  "pt-BR": "Em alto-mar"
+ },
+ "On the Trail of a Killer": {
+  "en": "On the Trail of a Killer",
+  "pt-BR": "Na pista de um assassino"
+ },
+ "On this day": {
+  "en": "On this day",
+  "pt-BR": "Neste dia"
+ },
+ "On, Settings Only": {
+  "en": "On, Settings Only",
+  "pt-BR": "Só ajustes"
+ },
+ "Only needed if your server asks for a login, and to record. Leave both empty to just watch.": {
+  "en": "Only needed if your server asks for a login, and to record. Leave both empty to just watch.",
+  "pt-BR": "Só é necessário se o servidor pedir login e para gravar. Deixe os dois em branco para só assistir."
+ },
+ "Open in YouTube": {
+  "en": "Open in YouTube",
+  "pt-BR": "Abrir no YouTube"
+ },
+ "Optional": {
+  "en": "Optional",
+  "pt-BR": "Opcional"
+ },
+ "Optional. A folder or address with per-title MCF or EDL filter files. From moviecontentfilter.com, download the EDL with your copy's times.": {
+  "en": "Optional. A folder or address with per-title MCF or EDL filter files. From moviecontentfilter.com, download the EDL with your copy's times.",
+  "pt-BR": "Opcional. Uma pasta ou endereço com arquivos de filtro MCF ou EDL por título. No moviecontentfilter.com, baixe o EDL com os tempos da sua cópia."
+ },
+ "Optional. An XMLTV guide link from the same provider, so channels show what is on. Leave it empty if the playlist names its own guide.": {
+  "en": "Optional. An XMLTV guide link from the same provider, so channels show what is on. Leave it empty if the playlist names its own guide.",
+  "pt-BR": "Opcional. Um link de guia XMLTV do mesmo provedor, para os canais mostrarem o que está passando. Deixe em branco se a playlist indicar o próprio guia."
+ },
+ "Order in the Court": {
+  "en": "Order in the Court",
+  "pt-BR": "Ordem no tribunal"
+ },
+ "Original": {
+  "en": "Original",
+  "pt-BR": "Original"
+ },
+ "Original Audio": {
+  "en": "Original Audio",
+  "pt-BR": "Áudio original"
+ },
+ "Original plays the file as is. Auto converts only when needed. A fixed rate converts anything above it, without HDR or Atmos.": {
+  "en": "Original plays the file as is. Auto converts only when needed. A fixed rate converts anything above it, without HDR or Atmos.",
+  "pt-BR": "Original reproduz o arquivo como está. Auto converte só quando necessário. Uma taxa fixa converte tudo o que estiver acima dela, sem HDR nem Atmos."
+ },
+ "Other": {
+  "en": "Other",
+  "pt-BR": "Outros"
+ },
+ "Out West": {
+  "en": "Out West",
+  "pt-BR": "No Oeste"
+ },
+ "Out of Time": {
+  "en": "Out of Time",
+  "pt-BR": "Fora do tempo"
+ },
+ "PIN": {
+  "en": "PIN",
+  "pt-BR": "PIN"
+ },
+ "Pan and Zoom": {
+  "en": "Pan and Zoom",
+  "pt-BR": "Panorâmica e zoom"
+ },
+ "Parse error: %@": {
+  "en": "Parse error: %@",
+  "pt-BR": "Erro de análise: %@"
+ },
+ "Password": {
+  "en": "Password",
+  "pt-BR": "Senha"
+ },
+ "Pause for This Title": {
+  "en": "Pause for This Title",
+  "pt-BR": "Pausar para este título"
+ },
+ "Paused": {
+  "en": "Paused",
+  "pt-BR": "Pausado"
+ },
+ "People": {
+  "en": "People",
+  "pt-BR": "Pessoas"
+ },
+ "Perform these steps in order. Pressing Back will close this screen.": {
+  "en": "Perform these steps in order. Pressing Back will close this screen.",
+  "pt-BR": "Siga estes passos na ordem. Pressionar Voltar fecha esta tela."
+ },
+ "Person": {
+  "en": "Person",
+  "pt-BR": "Pessoa"
+ },
+ "Photos": {
+  "en": "Photos",
+  "pt-BR": "Fotos"
+ },
+ "Photos from %@": {
+  "en": "Photos from %@",
+  "pt-BR": "Fotos de %@"
+ },
+ "Photos in View": {
+  "en": "Photos in View",
+  "pt-BR": "Fotos exibidas"
+ },
+ "Pixel": {
+  "en": "Pixel",
+  "pt-BR": "Pixel"
+ },
+ "Play": {
+  "en": "Play",
+  "pt-BR": "Reproduzir"
+ },
+ "Play %@": {
+  "en": "Play %@",
+  "pt-BR": "Reproduzir %@"
+ },
+ "Play After": {
+  "en": "Play After",
+  "pt-BR": "Reproduzir depois"
+ },
+ "Play Again": {
+  "en": "Play Again",
+  "pt-BR": "Reproduzir de novo"
+ },
+ "Play Clips in Slideshow": {
+  "en": "Play Clips in Slideshow",
+  "pt-BR": "Reproduzir clipes na apresentação"
+ },
+ "Play First Episode": {
+  "en": "Play First Episode",
+  "pt-BR": "Reproduzir primeiro episódio"
+ },
+ "Play Media": {
+  "en": "Play Media",
+  "pt-BR": "Reproduzir mídia"
+ },
+ "Play Next": {
+  "en": "Play Next",
+  "pt-BR": "Reproduzir a seguir"
+ },
+ "Play Now": {
+  "en": "Play Now",
+  "pt-BR": "Reproduzir agora"
+ },
+ "Play S%lld, E%lld": {
+  "en": "Play S%1$lld, E%2$lld",
+  "pt-BR": "Reproduzir T%1$lld, E%2$lld"
+ },
+ "Play Version": {
+  "en": "Play Version",
+  "pt-BR": "Reproduzir versão"
+ },
+ "Play a movie or TV show on Remedia": {
+  "en": "Play a movie or TV show on Remedia",
+  "pt-BR": "Reproduzir um filme ou série no Remedia"
+ },
+ "Play from Beginning": {
+  "en": "Play from Beginning",
+  "pt-BR": "Reproduzir do início"
+ },
+ "Play from Here": {
+  "en": "Play from Here",
+  "pt-BR": "Reproduzir daqui"
+ },
+ "Playback": {
+  "en": "Playback",
+  "pt-BR": "Reprodução"
+ },
+ "Playback Error": {
+  "en": "Playback Error",
+  "pt-BR": "Erro de reprodução"
+ },
+ "Playing %@": {
+  "en": "Playing %@",
+  "pt-BR": "Reproduzindo %@"
+ },
+ "Playing As": {
+  "en": "Playing As",
+  "pt-BR": "Reproduzindo como"
+ },
+ "Playlist": {
+  "en": "Playlist",
+  "pt-BR": "Playlist"
+ },
+ "Playlist Name": {
+  "en": "Playlist Name",
+  "pt-BR": "Nome da playlist"
+ },
+ "Playlist URL": {
+  "en": "Playlist URL",
+  "pt-BR": "URL da playlist"
+ },
+ "Playlists": {
+  "en": "Playlists",
+  "pt-BR": "Playlists"
+ },
+ "Plays a title's trailer and theme video behind its own page.": {
+  "en": "Plays a title's trailer and theme video behind its own page.",
+  "pt-BR": "Reproduz o trailer e o vídeo tema de um título atrás da própria página dele."
+ },
+ "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.": {
+  "en": "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.",
+  "pt-BR": "Reproduz o trailer e o vídeo tema de um título na imagem grande no topo de uma página, quando você fica nela por três segundos."
+ },
+ "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.": {
+  "en": "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.",
+  "pt-BR": "Reproduz cada videoclipe inteiro quando a apresentação chega nele e depois segue para a próxima foto. Quando desativado, as apresentações pulam os clipes."
+ },
+ "Please sign in to Remedia first": {
+  "en": "Please sign in to Remedia first",
+  "pt-BR": "Primeiro entre no Remedia"
+ },
+ "Popcornmeter, audience": {
+  "en": "Popcornmeter, audience",
+  "pt-BR": "Popcornmeter, público"
+ },
+ "Popular Movies": {
+  "en": "Popular Movies",
+  "pt-BR": "Filmes populares"
+ },
+ "Popular Series": {
+  "en": "Popular Series",
+  "pt-BR": "Séries populares"
+ },
+ "Popular TV": {
+  "en": "Popular TV",
+  "pt-BR": "Séries populares"
+ },
+ "Popular from %@": {
+  "en": "Popular from %@",
+  "pt-BR": "Populares de %@"
+ },
+ "Popular on %@": {
+  "en": "Popular on %@",
+  "pt-BR": "Populares em %@"
+ },
+ "Posters": {
+  "en": "Cards",
+  "pt-BR": "Cartões"
+ },
+ "Press Back to close this screen.": {
+  "en": "Press Back to close this screen.",
+  "pt-BR": "Pressione Voltar para fechar esta tela."
+ },
+ "Press Down": {
+  "en": "Press Down",
+  "pt-BR": "Pressione Baixo"
+ },
+ "Press Left": {
+  "en": "Press Left",
+  "pt-BR": "Pressione Esquerda"
+ },
+ "Press Play/Pause": {
+  "en": "Press Play/Pause",
+  "pt-BR": "Pressione Reproduzir/Pausar"
+ },
+ "Press Right": {
+  "en": "Press Right",
+  "pt-BR": "Pressione Direita"
+ },
+ "Press Select to try again, or browse to another title.": {
+  "en": "Press Select to try again, or browse to another title.",
+  "pt-BR": "Pressione Selecionar para tentar de novo ou navegue até outro título."
+ },
+ "Press Up": {
+  "en": "Press Up",
+  "pt-BR": "Pressione Cima"
+ },
+ "Producer Restarts": {
+  "en": "Producer Restarts",
+  "pt-BR": "Reinícios do produtor"
+ },
+ "Production": {
+  "en": "Production",
+  "pt-BR": "Produção"
+ },
+ "Production studio · %@": {
+  "en": "Production studio · %@",
+  "pt-BR": "Estúdio de produção · %@"
+ },
+ "Profanity": {
+  "en": "Profanity",
+  "pt-BR": "Palavrões"
+ },
+ "Profile %lld": {
+  "en": "Profile %lld",
+  "pt-BR": "Perfil %lld"
+ },
+ "Profile 8.1 (converted)": {
+  "en": "Profile 8.1 (converted)",
+  "pt-BR": "Perfil 8.1 (convertido)"
+ },
+ "Profile 8.1 (converted), TV not confirmed": {
+  "en": "Profile 8.1 (converted), TV not confirmed",
+  "pt-BR": "Perfil 8.1 (convertido), TV não confirmada"
+ },
+ "Provider": {
+  "en": "Provider",
+  "pt-BR": "Provedor"
+ },
+ "Provider login": {
+  "en": "Provider login",
+  "pt-BR": "Login do provedor"
+ },
+ "Put every Home row back in its original order and show the ones you hid. Favorites and playlists are turned off; pinned collections stay.": {
+  "en": "Put every Home row back in its original order and show the ones you hid. Favorites and playlists are turned off; pinned collections stay.",
+  "pt-BR": "Recoloca todas as fileiras do Início na ordem original e mostra as que você ocultou. Favoritos e playlists são desativados; as coleções fixadas continuam."
+ },
+ "Put every sidebar row back in its original order and show the ones you hid. Home's rows follow the library order.": {
+  "en": "Put every sidebar row back in its original order and show the ones you hid. Home's rows follow the library order.",
+  "pt-BR": "Recoloca todas as fileiras da barra lateral na ordem original e mostra as que você ocultou. As fileiras do Início seguem a ordem das bibliotecas."
+ },
+ "Put the hero back to Trending only, with no playlists.": {
+  "en": "Put the hero back to Automatic, with no playlists.",
+  "pt-BR": "Volta o destaque para Automático, sem playlists."
+ },
+ "Quality": {
+  "en": "Quality",
+  "pt-BR": "Qualidade"
+ },
+ "Quality away from home. Auto converts only when your connection needs it.": {
+  "en": "Quality away from home. Auto converts only when your connection needs it.",
+  "pt-BR": "Qualidade fora de casa. Auto converte só quando a conexão precisa."
+ },
+ "Quality on your home network. Original plays the file untouched.": {
+  "en": "Quality on your home network. Original plays the file untouched.",
+  "pt-BR": "Qualidade na sua rede doméstica. Original reproduz o arquivo sem alterações."
+ },
+ "Quality, audio, subtitles, skipping and autoplay.": {
+  "en": "Quality, audio, subtitles, skipping and autoplay.",
+  "pt-BR": "Qualidade, áudio, legendas, pulos e reprodução automática."
+ },
+ "Query": {
+  "en": "Query",
+  "pt-BR": "Consulta"
+ },
+ "Quick Connect": {
+  "en": "Quick Connect",
+  "pt-BR": "Quick Connect"
+ },
+ "Quick Connect is off on this server. Turn it on in the Jellyfin dashboard, under General.": {
+  "en": "Quick Connect is off on this server. Turn it on in the Jellyfin dashboard, under General.",
+  "pt-BR": "O Quick Connect está desativado neste servidor. Ative-o no painel do Jellyfin, em Geral."
+ },
+ "RECORDING": {
+  "en": "RECORDING",
+  "pt-BR": "GRAVANDO"
+ },
+ "RT Audience": {
+  "en": "RT Audience",
+  "pt-BR": "Público RT"
+ },
+ "Rated": {
+  "en": "Rated",
+  "pt-BR": "Classificação"
+ },
+ "Rating": {
+  "en": "Rating",
+  "pt-BR": "Avaliação"
+ },
+ "Ratings": {
+  "en": "Ratings",
+  "pt-BR": "Avaliações"
+ },
+ "Recap": {
+  "en": "Recap",
+  "pt-BR": "Recapitulação"
+ },
+ "Recent": {
+  "en": "Recent",
+  "pt-BR": "Recente"
+ },
+ "Recent Rows": {
+  "en": "Recent Rows",
+  "pt-BR": "Fileiras recentes"
+ },
+ "Recently Added": {
+  "en": "Recently Added",
+  "pt-BR": "Adicionados recentemente"
+ },
+ "Recently Added in %@": {
+  "en": "Recently Added in %@",
+  "pt-BR": "Adicionados recentemente em %@"
+ },
+ "Recently Searched": {
+  "en": "Recently Searched",
+  "pt-BR": "Buscas recentes"
+ },
+ "Recently Updated": {
+  "en": "Recently Updated",
+  "pt-BR": "Atualizados recentemente"
+ },
+ "Recently Watched": {
+  "en": "Recently Watched",
+  "pt-BR": "Assistidos recentemente"
+ },
+ "Recommended": {
+  "en": "Recommended",
+  "pt-BR": "Recomendado"
+ },
+ "Record": {
+  "en": "Record",
+  "pt-BR": "Gravar"
+ },
+ "Record New Episodes": {
+  "en": "Record New Episodes",
+  "pt-BR": "Gravar novos episódios"
+ },
+ "Record Series": {
+  "en": "Record Series",
+  "pt-BR": "Gravar série"
+ },
+ "Recording": {
+  "en": "Recording",
+  "pt-BR": "Gravação"
+ },
+ "Recording Didn't Change": {
+  "en": "Recording Didn't Change",
+  "pt-BR": "A gravação não mudou"
+ },
+ "Recordings": {
+  "en": "Recordings",
+  "pt-BR": "Gravações"
+ },
+ "Record…": {
+  "en": "Record…",
+  "pt-BR": "Gravar…"
+ },
+ "Reduce Loud Sounds": {
+  "en": "Reduce Loud Sounds",
+  "pt-BR": "Reduzir sons altos"
+ },
+ "Reference": {
+  "en": "Reference",
+  "pt-BR": "Referência"
+ },
+ "Refresh": {
+  "en": "Refresh",
+  "pt-BR": "Atualizar"
+ },
+ "Refresh Channels": {
+  "en": "Refresh Channels",
+  "pt-BR": "Atualizar canais"
+ },
+ "Refresh Metadata": {
+  "en": "Refresh Metadata",
+  "pt-BR": "Atualizar metadados"
+ },
+ "Refreshing Channels…": {
+  "en": "Refreshing Channels…",
+  "pt-BR": "Atualizando canais…"
+ },
+ "Region of Origin": {
+  "en": "Region of Origin",
+  "pt-BR": "Região de origem"
+ },
+ "Related": {
+  "en": "Related",
+  "pt-BR": "Relacionados"
+ },
+ "Release Date": {
+  "en": "Release Date",
+  "pt-BR": "Data de lançamento"
+ },
+ "Release Date (Oldest)": {
+  "en": "Release Date (Oldest)",
+  "pt-BR": "Data de lançamento (mais antiga)"
+ },
+ "Released": {
+  "en": "Released",
+  "pt-BR": "Lançamento"
+ },
+ "Reload this server's libraries and Home rows now.": {
+  "en": "Reload this server's libraries and Home rows now.",
+  "pt-BR": "Recarrega agora as bibliotecas e as fileiras do Início deste servidor."
+ },
+ "Reloads this source's channels and guide.": {
+  "en": "Reloads this source's channels and guide.",
+  "pt-BR": "Recarrega os canais e o guia desta fonte."
+ },
+ "Reloads your libraries from all your servers. Cached images are kept.": {
+  "en": "Reloads your libraries from all your servers. Cached images are kept.",
+  "pt-BR": "Recarrega suas bibliotecas de todos os servidores. As imagens em cache são mantidas."
+ },
+ "Remedia's license and the open-source software it uses, including FFmpeg (LGPL), libdovi, and Sentry.": {
+  "en": "Remedia's license and the open-source software it uses, including FFmpeg (LGPL), libdovi, and Sentry.",
+  "pt-BR": "A licença do Remedia e o software de código aberto que ele usa, incluindo FFmpeg (LGPL), libdovi e Sentry."
+ },
+ "Remote": {
+  "en": "Remote",
+  "pt-BR": "Controle remoto"
+ },
+ "Remote Input Test": {
+  "en": "Remote Input Test",
+  "pt-BR": "Teste do controle remoto"
+ },
+ "Remove": {
+  "en": "Remove",
+  "pt-BR": "Remover"
+ },
+ "Remove \"%@\"?": {
+  "en": "Remove \"%@\"?",
+  "pt-BR": "Remover “%@”?"
+ },
+ "Remove %@?": {
+  "en": "Remove %@?",
+  "pt-BR": "Remover %@?"
+ },
+ "Remove All": {
+  "en": "Remove All",
+  "pt-BR": "Remover tudo"
+ },
+ "Remove PIN": {
+  "en": "Remove PIN",
+  "pt-BR": "Remover PIN"
+ },
+ "Remove Source": {
+  "en": "Remove Source",
+  "pt-BR": "Remover fonte"
+ },
+ "Remove Source?": {
+  "en": "Remove Source?",
+  "pt-BR": "Remover fonte?"
+ },
+ "Remove from Continue Watching": {
+  "en": "Remove from Continue Watching",
+  "pt-BR": "Remover de Continuar assistindo"
+ },
+ "Remove from Favorites": {
+  "en": "Remove from Favorites",
+  "pt-BR": "Remover dos favoritos"
+ },
+ "Remove from Playlist": {
+  "en": "Remove from Playlist",
+  "pt-BR": "Remover da playlist"
+ },
+ "Remove from Recently Searched": {
+  "en": "Remove from Recently Searched",
+  "pt-BR": "Remover das buscas recentes"
+ },
+ "Remove from This Apple TV": {
+  "en": "Remove from This Apple TV",
+  "pt-BR": "Remover desta Apple TV"
+ },
+ "Remove this Live TV source and all its channels.": {
+  "en": "Remove this Live TV source and all its channels.",
+  "pt-BR": "Remove esta fonte de TV ao vivo e todos os canais dela."
+ },
+ "Removes all cached images and metadata. Content will be re-downloaded.": {
+  "en": "Removes all cached images and metadata. Content will be re-downloaded.",
+  "pt-BR": "Remove todas as imagens e metadados em cache. O conteúdo será baixado de novo."
+ },
+ "Removes all cached images and metadata. They download again as needed.": {
+  "en": "Removes all cached images and metadata. They download again as needed.",
+  "pt-BR": "Remove todas as imagens e metadados em cache. Eles são baixados de novo quando necessário."
+ },
+ "Rename": {
+  "en": "Rename",
+  "pt-BR": "Renomear"
+ },
+ "Rename Playlist": {
+  "en": "Rename Playlist",
+  "pt-BR": "Renomear playlist"
+ },
+ "Repeating Recording": {
+  "en": "Repeating Recording",
+  "pt-BR": "Gravação recorrente"
+ },
+ "Replace %@’s Picture on Jellyfin?": {
+  "en": "Replace %@’s Picture on Jellyfin?",
+  "pt-BR": "Substituir a imagem de %@ no Jellyfin?"
+ },
+ "Replace on Jellyfin": {
+  "en": "Replace on Jellyfin",
+  "pt-BR": "Substituir no Jellyfin"
+ },
+ "Request": {
+  "en": "Request",
+  "pt-BR": "Solicitar"
+ },
+ "Request %@?": {
+  "en": "Request %@?",
+  "pt-BR": "Solicitar %@?"
+ },
+ "Requested": {
+  "en": "Requested",
+  "pt-BR": "Solicitado"
+ },
+ "Required": {
+  "en": "Required",
+  "pt-BR": "Obrigatório"
+ },
+ "Reset": {
+  "en": "Reset",
+  "pt-BR": "Redefinir"
+ },
+ "Reset Home Rows?": {
+  "en": "Reset Home Rows?",
+  "pt-BR": "Redefinir as fileiras do Início?"
+ },
+ "Reset the Hero?": {
+  "en": "Reset the Hero?",
+  "pt-BR": "Redefinir o destaque?"
+ },
+ "Reset the Sidebar?": {
+  "en": "Reset the Sidebar?",
+  "pt-BR": "Redefinir a barra lateral?"
+ },
+ "Resolution": {
+  "en": "Resolution",
+  "pt-BR": "Resolução"
+ },
+ "Results sent to Remedia's diagnostics.": {
+  "en": "Results sent to Remedia's diagnostics.",
+  "pt-BR": "Resultados enviados aos diagnósticos do Remedia."
+ },
+ "Resume": {
+  "en": "Resume",
+  "pt-BR": "Retomar"
+ },
+ "Resume %@": {
+  "en": "Resume %@",
+  "pt-BR": "Retomar %@"
+ },
+ "Resume Playback?": {
+  "en": "Resume Playback?",
+  "pt-BR": "Retomar reprodução?"
+ },
+ "Resume S%lld, E%lld": {
+  "en": "Resume S%1$lld, E%2$lld",
+  "pt-BR": "Retomar T%1$lld, E%2$lld"
+ },
+ "Resume from %@": {
+  "en": "Resume from %@",
+  "pt-BR": "Retomar de %@"
+ },
+ "Resume or Restart Prompt": {
+  "en": "Resume or Restart Prompt",
+  "pt-BR": "Pergunta de retomar ou recomeçar"
+ },
+ "Romance": {
+  "en": "Romance",
+  "pt-BR": "Romance"
+ },
+ "Rotten": {
+  "en": "Rotten",
+  "pt-BR": "Podre"
+ },
+ "Route": {
+  "en": "Route",
+  "pt-BR": "Rota"
+ },
+ "Rows": {
+  "en": "Rows",
+  "pt-BR": "Fileiras"
+ },
+ "Run Input Test": {
+  "en": "Run Input Test",
+  "pt-BR": "Executar teste de entrada"
+ },
+ "Run Time": {
+  "en": "Run Time",
+  "pt-BR": "Duração"
+ },
+ "Running time %lld min": {
+  "en": "Running time %lld min",
+  "pt-BR": "Duração de %lld min"
+ },
+ "S%@E%@": {
+  "en": "S%1$@E%2$@",
+  "pt-BR": "T%1$@E%2$@"
+ },
+ "S%lld": {
+  "en": "S%lld",
+  "pt-BR": "T%lld"
+ },
+ "S%lld E%lld": {
+  "en": "S%1$lld E%2$lld",
+  "pt-BR": "T%1$lld E%2$lld"
+ },
+ "S%lld E%lld · %@": {
+  "en": "S%1$lld E%2$lld · %3$@",
+  "pt-BR": "T%1$lld E%2$lld · %3$@"
+ },
+ "S%lld, E%lld": {
+  "en": "S%1$lld, E%2$lld",
+  "pt-BR": "T%1$lld, E%2$lld"
+ },
+ "S%lld, E%lld · %@:": {
+  "en": "S%1$lld, E%2$lld · %3$@:",
+  "pt-BR": "T%1$lld, E%2$lld · %3$@:"
+ },
+ "S%lld, E%lld:": {
+  "en": "S%1$lld, E%2$lld:",
+  "pt-BR": "T%1$lld, E%2$lld:"
+ },
+ "S%lld, E%lld: ": {
+  "en": "S%1$lld, E%2$lld: ",
+  "pt-BR": "T%1$lld, E%2$lld: "
+ },
+ "SCHEDULED": {
+  "en": "SCHEDULED",
+  "pt-BR": "AGENDADO"
+ },
+ "SD First": {
+  "en": "SD First",
+  "pt-BR": "SD primeiro"
+ },
+ "SDH Subtitles": {
+  "en": "SDH Subtitles",
+  "pt-BR": "Legendas SDH"
+ },
+ "SOURCE": {
+  "en": "SOURCE",
+  "pt-BR": "FONTE"
+ },
+ "SP": {
+  "en": "SP",
+  "pt-BR": "SP"
+ },
+ "STARTS %@": {
+  "en": "STARTS %@",
+  "pt-BR": "INÍCIO %@"
+ },
+ "Same collection: %@": {
+  "en": "Same collection: %@",
+  "pt-BR": "Mesma coleção: %@"
+ },
+ "Same director: %@": {
+  "en": "Same director: %@",
+  "pt-BR": "Mesma direção: %@"
+ },
+ "Same studio: %@": {
+  "en": "Same studio: %@",
+  "pt-BR": "Mesmo estúdio: %@"
+ },
+ "Save": {
+  "en": "Save",
+  "pt-BR": "Salvar"
+ },
+ "Scene": {
+  "en": "Scene",
+  "pt-BR": "Cena"
+ },
+ "Sci-Fi & Fantasy": {
+  "en": "Sci-Fi & Fantasy",
+  "pt-BR": "Ficção científica e fantasia"
+ },
+ "Scores": {
+  "en": "Scores",
+  "pt-BR": "Placares"
+ },
+ "Scores Layout": {
+  "en": "Scores Layout",
+  "pt-BR": "Layout dos placares"
+ },
+ "Scores paused": {
+  "en": "Scores paused",
+  "pt-BR": "Placares em pausa"
+ },
+ "Search": {
+  "en": "Search",
+  "pt-BR": "Buscar"
+ },
+ "Search Again": {
+  "en": "Search Again",
+  "pt-BR": "Buscar de novo"
+ },
+ "Search Failed": {
+  "en": "Search Failed",
+  "pt-BR": "Falha na busca"
+ },
+ "Search Media": {
+  "en": "Search Media",
+  "pt-BR": "Buscar mídia"
+ },
+ "Search Not Available": {
+  "en": "Search Not Available",
+  "pt-BR": "Busca indisponível"
+ },
+ "Search Results": {
+  "en": "Search Results",
+  "pt-BR": "Resultados da busca"
+ },
+ "Search for Subtitles": {
+  "en": "Search for Subtitles",
+  "pt-BR": "Buscar legendas"
+ },
+ "Search for movies and TV shows on Remedia": {
+  "en": "Search for movies and TV shows on Remedia",
+  "pt-BR": "Buscar filmes e séries no Remedia"
+ },
+ "Search paused": {
+  "en": "Search paused",
+  "pt-BR": "Busca em pausa"
+ },
+ "Search your libraries": {
+  "en": "Find Media",
+  "pt-BR": "Encontrar mídia"
+ },
+ "Searching": {
+  "en": "Searching",
+  "pt-BR": "Buscando"
+ },
+ "Searching for local Jellyfin servers": {
+  "en": "Searching for local Jellyfin servers",
+  "pt-BR": "Buscando servidores Jellyfin locais"
+ },
+ "Searching your network…": {
+  "en": "Searching your network…",
+  "pt-BR": "Buscando na sua rede…"
+ },
+ "Searching…": {
+  "en": "Searching…",
+  "pt-BR": "Buscando…"
+ },
+ "Season": {
+  "en": "Season",
+  "pt-BR": "Temporada"
+ },
+ "Season %lld": {
+  "en": "Season %lld",
+  "pt-BR": "Temporada %lld"
+ },
+ "Season %lld · %@": {
+  "en": "Season %1$lld · %2$@",
+  "pt-BR": "Temporada %1$lld · %2$@"
+ },
+ "Season %lld · Episode %lld": {
+  "en": "Season %1$lld · Episode %2$lld",
+  "pt-BR": "Temporada %1$lld · Episódio %2$lld"
+ },
+ "Season %lld, Episode %lld": {
+  "en": "Season %1$lld, Episode %2$lld",
+  "pt-BR": "Temporada %1$lld, episódio %2$lld"
+ },
+ "Season %lld, Episode %lld · %@": {
+  "en": "Season %1$lld, Episode %2$lld · %3$@",
+  "pt-BR": "Temporada %1$lld, episódio %2$lld · %3$@"
+ },
+ "See how much Remedia has cached, and clear it.": {
+  "en": "See how much Remedia has cached, and clear it.",
+  "pt-BR": "Veja quanto o Remedia tem em cache e limpe."
+ },
+ "Seerr answered with an error (%lld). Try again in a moment.": {
+  "en": "Seerr answered with an error (%lld). Try again in a moment.",
+  "pt-BR": "O Seerr respondeu com um erro (%lld). Tente de novo em instantes."
+ },
+ "Seerr did not take the request": {
+  "en": "Seerr did not take the request",
+  "pt-BR": "O Seerr não aceitou a solicitação"
+ },
+ "Seerr didn't accept that password.": {
+  "en": "Seerr didn't accept that password.",
+  "pt-BR": "O Seerr não aceitou essa senha."
+ },
+ "Seerr has no season of %@ to look for yet.": {
+  "en": "Seerr has no season of %@ to look for yet.",
+  "pt-BR": "O Seerr ainda não tem nenhuma temporada de %@ para procurar."
+ },
+ "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.": {
+  "en": "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.",
+  "pt-BR": "O Seerr precisa da sua senha do Jellyfin para fazer seu login. Digite a senha e escolha Conectar de novo. Ela é usada uma vez e não é guardada."
+ },
+ "Seerr turned the sign-in down. Its admin may need to add your account first.": {
+  "en": "Seerr turned the sign-in down. Its admin may need to add your account first.",
+  "pt-BR": "O Seerr recusou o login. Talvez o administrador precise adicionar sua conta primeiro."
+ },
+ "Seerr will look for all %lld seasons.": {
+  "en": "Seerr will look for all %lld seasons.",
+  "pt-BR": "O Seerr vai procurar todas as %lld temporadas."
+ },
+ "Seerr will look for every season.": {
+  "en": "Seerr will look for every season.",
+  "pt-BR": "O Seerr vai procurar todas as temporadas."
+ },
+ "Seerr will look for its 1 season.": {
+  "en": "Seerr will look for its 1 season.",
+  "pt-BR": "O Seerr vai procurar a única temporada."
+ },
+ "Seerr will look for the film.": {
+  "en": "Seerr will look for the film.",
+  "pt-BR": "O Seerr vai procurar o filme."
+ },
+ "Segment": {
+  "en": "Segment",
+  "pt-BR": "Segmento"
+ },
+ "Select a programme": {
+  "en": "Select a programme",
+  "pt-BR": "Selecione um programa"
+ },
+ "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
+  "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",
+  "pt-BR": "Selecione para mostrar ou ocultar a fileira Emissoras no Início. Descobrir lista suas emissoras e estúdios de qualquer forma."
+ },
+ "Select to show or hide this library in the sidebar and on Home. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this library in the sidebar and on Home. Hold Select to move it up or down.",
+  "pt-BR": "Selecione para mostrar ou ocultar esta biblioteca na barra lateral e no Início. Segure Selecionar para mover para cima ou para baixo."
+ },
+ "Select to show or hide this playlist on Home. Once it is shown, hold Select to move it up or down.": {
+  "en": "Select to show or hide this playlist on Home. Once it is shown, hold Select to move it up or down.",
+  "pt-BR": "Selecione para mostrar ou ocultar esta playlist no Início. Quando ela estiver visível, segure Selecionar para mover para cima ou para baixo."
+ },
+ "Select to show or hide this row in the sidebar. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this row in the sidebar. Hold Select to move it up or down.",
+  "pt-BR": "Selecione para mostrar ou ocultar esta fileira na barra lateral. Segure Selecionar para mover para cima ou para baixo."
+ },
+ "Select to show or hide this row on Home. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this row on Home. Hold Select to move it up or down.",
+  "pt-BR": "Selecione para mostrar ou ocultar esta fileira no Início. Segure Selecionar para mover para cima ou para baixo."
+ },
+ "Select to show or hide your favorite TV shows on Home. Once they are shown, hold Select to move them up or down.": {
+  "en": "Select to show or hide your favorite TV shows on Home. Once they are shown, hold Select to move them up or down.",
+  "pt-BR": "Selecione para mostrar ou ocultar suas séries favoritas no Início. Quando estiverem visíveis, segure Selecionar para mover para cima ou para baixo."
+ },
+ "Select to show or hide your favorite movies on Home. Once they are shown, hold Select to move them up or down.": {
+  "en": "Select to show or hide your favorite movies on Home. Once they are shown, hold Select to move them up or down.",
+  "pt-BR": "Selecione para mostrar ou ocultar seus filmes favoritos no Início. Quando estiverem visíveis, segure Selecionar para mover para cima ou para baixo."
+ },
+ "Select to stop muting this word.": {
+  "en": "Select to stop muting this word.",
+  "pt-BR": "Selecione para parar de silenciar esta palavra."
+ },
+ "Selecting a Continue Watching tile resumes it at once. Off opens the preview instead and turns off the Resume or Restart Prompt.": {
+  "en": "Selecting a Continue Watching tile resumes it at once. Off opens the preview instead and turns off the Resume or Restart Prompt.",
+  "pt-BR": "Selecionar um bloco de Continuar assistindo retoma na hora. Desativado abre a prévia e desativa a Pergunta de retomar ou recomeçar."
+ },
+ "Selecting a movie or show opens its full details at once, skipping the preview card. Off keeps the preview, where you can browse the row.": {
+  "en": "Selecting a movie or show opens its full details at once, skipping the preview card. Off keeps the preview, where you can browse the row.",
+  "pt-BR": "Selecionar um filme ou série abre os detalhes completos na hora, pulando o cartão de prévia. Desativado mantém a prévia, onde você pode navegar pela fileira."
+ },
+ "Send Diagnostics": {
+  "en": "Send Diagnostics",
+  "pt-BR": "Enviar diagnósticos"
+ },
+ "Send Log": {
+  "en": "Send Log",
+  "pt-BR": "Enviar registro"
+ },
+ "Sends a snapshot of Remedia's setup and recent logs, and gives you a code to quote in a report. No titles, servers, addresses or passwords.": {
+  "en": "Sends a snapshot of Remedia's setup and recent logs, and gives you a code to quote in a report. No titles, servers, addresses or passwords.",
+  "pt-BR": "Envia um retrato da configuração do Remedia e dos registros recentes e dá um código para você citar em um relato. Sem títulos, servidores, endereços ou senhas."
+ },
+ "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.": {
+  "en": "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.",
+  "pt-BR": "Envia a configuração do app e o registro recente ao seu servidor Jellyfin, para investigar algo que não reproduziu direito. Sem senhas ou tokens."
+ },
+ "Series": {
+  "en": "Series",
+  "pt-BR": "Série"
+ },
+ "Series and Rules": {
+  "en": "Series and Rules",
+  "pt-BR": "Séries e regras"
+ },
+ "Server": {
+  "en": "Server",
+  "pt-BR": "Servidor"
+ },
+ "Server Address": {
+  "en": "Server Address",
+  "pt-BR": "Endereço do servidor"
+ },
+ "Server Requests": {
+  "en": "Server Requests",
+  "pt-BR": "Solicitações ao servidor"
+ },
+ "Server Sent": {
+  "en": "Server Sent",
+  "pt-BR": "Enviado pelo servidor"
+ },
+ "Servers": {
+  "en": "Servers",
+  "pt-BR": "Servidores"
+ },
+ "Set": {
+  "en": "Set",
+  "pt-BR": "Definido"
+ },
+ "Set PIN": {
+  "en": "Set PIN",
+  "pt-BR": "Definir PIN"
+ },
+ "Set the order of your favorite channels. To add one, hold Select on a channel in What's On or the guide.": {
+  "en": "Set the order of your favorite channels. To add one, hold Select on a channel in the guide.",
+  "pt-BR": "Defina a ordem dos seus canais favoritos. Para adicionar um, segure Selecionar em um canal do guia."
+ },
+ "Settings": {
+  "en": "Settings",
+  "pt-BR": "Ajustes"
+ },
+ "Settle In": {
+  "en": "Settle In",
+  "pt-BR": "Para ver sem pressa"
+ },
+ "Settling the Score": {
+  "en": "Settling the Score",
+  "pt-BR": "Acerto de contas"
+ },
+ "Sex & Nudity": {
+  "en": "Sex & Nudity",
+  "pt-BR": "Sexo e nudez"
+ },
+ "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed.": {
+  "en": "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed.",
+  "pt-BR": "Deixa vídeos SD e 720p mais nítidos com o aprendizado de máquina da Apple. Usa mais energia e para se a Apple TV não der conta. Não altera HDR, Dolby Vision nem TV ao vivo."
+ },
+ "Short": {
+  "en": "Short",
+  "pt-BR": "Curta-metragem"
+ },
+ "Short & Sweet": {
+  "en": "Short & Sweet",
+  "pt-BR": "Curtinhos"
+ },
+ "Show": {
+  "en": "Show",
+  "pt-BR": "Série"
+ },
+ "Show in Live TV": {
+  "en": "Show in Live TV",
+  "pt-BR": "Mostrar na TV ao vivo"
+ },
+ "Shows": {
+  "en": "Shows",
+  "pt-BR": "Séries"
+ },
+ "Shows Recently Added and Recently Released rows in each library.": {
+  "en": "Shows Recently Added and Recently Released rows in each library.",
+  "pt-BR": "Mostra as fileiras Adicionados recentemente e Lançados recentemente em cada biblioteca."
+ },
+ "Shows a banner of featured titles at the top of each library.": {
+  "en": "Shows a banner of featured titles at the top of each library.",
+  "pt-BR": "Mostra um banner de títulos em destaque no topo de cada biblioteca."
+ },
+ "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.": {
+  "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
+  "pt-BR": "Mostra um cartão pequeno no canto quando chega um filme, um episódio novo de uma série que você está assistindo ou algo que você pediu. Ele fica alguns segundos e não é preciso apertar nada."
+ },
+ "Shows all Live TV sources together under one sidebar entry.": {
+  "en": "Shows all Live TV sources together under one sidebar entry.",
+  "pt-BR": "Mostra todas as fontes de TV ao vivo juntas em um só item da barra lateral."
+ },
+ "Shows every remote press on screen, how long it was held and which remote sent it.": {
+  "en": "Shows every remote press on screen, how long it was held and which remote sent it.",
+  "pt-BR": "Mostra na tela cada toque do controle, por quanto tempo foi pressionado e qual controle enviou."
+ },
+ "Shuffle": {
+  "en": "Shuffle",
+  "pt-BR": "Aleatório"
+ },
+ "Sidebar": {
+  "en": "Sidebar",
+  "pt-BR": "Barra lateral"
+ },
+ "Sign In": {
+  "en": "Sign In",
+  "pt-BR": "Entrar"
+ },
+ "Sign In as %@": {
+  "en": "Sign In as %@",
+  "pt-BR": "Entrar como %@"
+ },
+ "Sign Out": {
+  "en": "Sign Out",
+  "pt-BR": "Sair"
+ },
+ "Sign Out of %@?": {
+  "en": "Sign Out of %@?",
+  "pt-BR": "Sair de %@?"
+ },
+ "Sign Out of Jellyfin?": {
+  "en": "Sign Out of Jellyfin?",
+  "pt-BR": "Sair do Jellyfin?"
+ },
+ "Sign Out of Seerr?": {
+  "en": "Sign Out of Seerr?",
+  "pt-BR": "Sair do Seerr?"
+ },
+ "Sign in to iCloud on this device": {
+  "en": "Sign in to iCloud on this device",
+  "pt-BR": "Entre no iCloud neste dispositivo"
+ },
+ "Sign in to your Jellyfin server again, then send the log.": {
+  "en": "Sign in to your Jellyfin server again, then send the log.",
+  "pt-BR": "Entre de novo no seu servidor Jellyfin e depois envie o registro."
+ },
+ "Sign in to your Jellyfin server.": {
+  "en": "Sign in to your Jellyfin server.",
+  "pt-BR": "Entre no seu servidor Jellyfin."
+ },
+ "Sign in with the server, username and password from your IPTV provider (an Xtream Codes login). Remedia loads the channels and guide.": {
+  "en": "Sign in with the server, username and password from your IPTV provider (an Xtream Codes login). Remedia loads the channels and guide.",
+  "pt-BR": "Entre com o servidor, o nome de usuário e a senha do seu provedor de IPTV (um login Xtream Codes). O Remedia carrega os canais e o guia."
+ },
+ "Sign in without typing a password: Remedia shows a code to approve from a device already signed in to Jellyfin. Quick Connect has to be on in the server's dashboard.": {
+  "en": "Sign in without typing a password: Remedia shows a code to approve from a device already signed in to Jellyfin. Quick Connect has to be on in the server's dashboard.",
+  "pt-BR": "Entre sem digitar senha: o Remedia mostra um código para aprovar em um dispositivo que já está conectado ao Jellyfin. O Quick Connect precisa estar ativado no painel do servidor."
+ },
+ "Sign out of this Jellyfin server and remove its saved credentials.": {
+  "en": "Sign out of this Jellyfin server and remove its saved credentials.",
+  "pt-BR": "Sai deste servidor Jellyfin e remove as credenciais salvas."
+ },
+ "Signed in, but this account has no live channels.": {
+  "en": "Signed in, but this account has no live channels.",
+  "pt-BR": "Login feito, mas esta conta não tem canais ao vivo."
+ },
+ "Signing In…": {
+  "en": "Signing In…",
+  "pt-BR": "Entrando…"
+ },
+ "Signing in from iCloud turns on iCloud Sync for this Apple TV.": {
+  "en": "Signing in from iCloud turns on iCloud Sync for this Apple TV.",
+  "pt-BR": "Entrar pelo iCloud ativa a sincronização do iCloud nesta Apple TV."
+ },
+ "Signs every user of this Apple TV out of Seerr and forgets its address.": {
+  "en": "Signs every user of this Apple TV out of Seerr and forgets its address.",
+  "pt-BR": "Encerra a sessão do Seerr de todos os usuários desta Apple TV e esquece o endereço."
+ },
+ "Signs you in to Seerr with your Jellyfin sign-in.": {
+  "en": "Signs you in to Seerr with your Jellyfin sign-in.",
+  "pt-BR": "Entra no Seerr com o seu login do Jellyfin."
+ },
+ "Similar": {
+  "en": "Similar",
+  "pt-BR": "Semelhante"
+ },
+ "Simple Colour": {
+  "en": "Simple Colour",
+  "pt-BR": "Cor simples"
+ },
+ "Simple White": {
+  "en": "Simple White",
+  "pt-BR": "Branco simples"
+ },
+ "Size": {
+  "en": "Size",
+  "pt-BR": "Tamanho"
+ },
+ "Skip": {
+  "en": "Skip",
+  "pt-BR": "Pular"
+ },
+ "Skip Ad": {
+  "en": "Skip Ad",
+  "pt-BR": "Pular anúncio"
+ },
+ "Skip Back": {
+  "en": "Skip Back",
+  "pt-BR": "Retroceder"
+ },
+ "Skip Back Length": {
+  "en": "Skip Back Length",
+  "pt-BR": "Tempo de retrocesso"
+ },
+ "Skip Button": {
+  "en": "Skip Button",
+  "pt-BR": "Botão Pular"
+ },
+ "Skip Buttons": {
+  "en": "Skip Buttons",
+  "pt-BR": "Botões Pular"
+ },
+ "Skip Credits": {
+  "en": "Skip Credits",
+  "pt-BR": "Pular créditos"
+ },
+ "Skip Forward": {
+  "en": "Skip Forward",
+  "pt-BR": "Avançar"
+ },
+ "Skip Forward Length": {
+  "en": "Skip Forward Length",
+  "pt-BR": "Tempo de avanço"
+ },
+ "Skip Intro": {
+  "en": "Skip Intro",
+  "pt-BR": "Pular abertura"
+ },
+ "Skip Preview": {
+  "en": "Skip Preview",
+  "pt-BR": "Pular prévia"
+ },
+ "Skip Recap": {
+  "en": "Skip Recap",
+  "pt-BR": "Pular recapitulação"
+ },
+ "Skips frightening or intense scenes. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips frightening or intense scenes. Needs a filter list: set Filter List URL below.",
+  "pt-BR": "Pula cenas assustadoras ou intensas. Precisa de uma lista de filtros: defina URL da lista de filtros abaixo."
+ },
+ "Skips scenes with drug, alcohol or tobacco use. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips scenes with drug, alcohol or tobacco use. Needs a filter list: set Filter List URL below.",
+  "pt-BR": "Pula cenas com uso de drogas, álcool ou tabaco. Precisa de uma lista de filtros: defina URL da lista de filtros abaixo."
+ },
+ "Skips scenes with sex or nudity. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips scenes with sex or nudity. Needs a filter list: set Filter List URL below.",
+  "pt-BR": "Pula cenas com sexo ou nudez. Precisa de uma lista de filtros: defina URL da lista de filtros abaixo."
+ },
+ "Skips violent and gory scenes. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips violent and gory scenes. Needs a filter list: set Filter List URL below.",
+  "pt-BR": "Pula cenas violentas e sangrentas. Precisa de uma lista de filtros: defina URL da lista de filtros abaixo."
+ },
+ "Slideshow": {
+  "en": "Slideshow",
+  "pt-BR": "Apresentação de slides"
+ },
+ "Slideshow Interval": {
+  "en": "Slideshow Interval",
+  "pt-BR": "Intervalo da apresentação"
+ },
+ "Slurs": {
+  "en": "Slurs",
+  "pt-BR": "Insultos"
+ },
+ "Smart Playlist": {
+  "en": "Smart Playlist",
+  "pt-BR": "Playlist inteligente"
+ },
+ "Something went wrong during playback. Please try again.": {
+  "en": "Something went wrong during playback. Please try again.",
+  "pt-BR": "Algo deu errado durante a reprodução. Tente de novo."
+ },
+ "Something went wrong starting playback.": {
+  "en": "Something went wrong starting playback.",
+  "pt-BR": "Algo deu errado ao iniciar a reprodução."
+ },
+ "Something went wrong. Try again in a moment.": {
+  "en": "Something went wrong. Try again in a moment.",
+  "pt-BR": "Algo deu errado. Tente de novo em instantes."
+ },
+ "Songs": {
+  "en": "Songs",
+  "pt-BR": "Músicas"
+ },
+ "Sound": {
+  "en": "Sound",
+  "pt-BR": "Som"
+ },
+ "Source Details": {
+  "en": "Source Details",
+  "pt-BR": "Detalhes da fonte"
+ },
+ "Source is not configured": {
+  "en": "Source is not configured",
+  "pt-BR": "A fonte não está configurada"
+ },
+ "Source is not connected": {
+  "en": "Source is not connected",
+  "pt-BR": "A fonte não está conectada"
+ },
+ "Specials": {
+  "en": "Specials",
+  "pt-BR": "Especiais"
+ },
+ "Specials · Episode %lld": {
+  "en": "Specials · Episode %lld",
+  "pt-BR": "Especiais · Episódio %lld"
+ },
+ "Speed": {
+  "en": "Speed",
+  "pt-BR": "Velocidade"
+ },
+ "Sports": {
+  "en": "Sports",
+  "pt-BR": "Esportes"
+ },
+ "St. Patrick's Day": {
+  "en": "St. Patrick's Day",
+  "pt-BR": "Dia de São Patrício"
+ },
+ "Starring ": {
+  "en": "Starring ",
+  "pt-BR": "Com "
+ },
+ "Start Over": {
+  "en": "Start Over",
+  "pt-BR": "Recomeçar"
+ },
+ "Start Watching": {
+  "en": "Start Watching",
+  "pt-BR": "Começar a assistir"
+ },
+ "Start from Beginning": {
+  "en": "Start from Beginning",
+  "pt-BR": "Começar do início"
+ },
+ "Start with %@": {
+  "en": "Start with %@",
+  "pt-BR": "Começar com %@"
+ },
+ "Starting Soon": {
+  "en": "Starting Soon",
+  "pt-BR": "Em breve"
+ },
+ "Status": {
+  "en": "Status",
+  "pt-BR": "Status"
+ },
+ "Step %lld of %lld   ·   %llds": {
+  "en": "Step %1$lld of %2$lld   ·   %3$llds",
+  "pt-BR": "Passo %1$lld de %2$lld   ·   %3$lld s"
+ },
+ "Stereo": {
+  "en": "Stereo",
+  "pt-BR": "Estéreo"
+ },
+ "Stop Recording": {
+  "en": "Stop Recording",
+  "pt-BR": "Parar gravação"
+ },
+ "Stop recording %@": {
+  "en": "Stop recording %@",
+  "pt-BR": "Parar gravação de %@"
+ },
+ "Stop the Presses": {
+  "en": "Stop the Presses",
+  "pt-BR": "Parem as máquinas"
+ },
+ "Stopped": {
+  "en": "Stopped",
+  "pt-BR": "Parado"
+ },
+ "Stream": {
+  "en": "Stream",
+  "pt-BR": "Transmissão"
+ },
+ "Stream copy": {
+  "en": "Stream copy",
+  "pt-BR": "Cópia da transmissão"
+ },
+ "Streaming Quality": {
+  "en": "Streaming Quality",
+  "pt-BR": "Qualidade do streaming"
+ },
+ "Strong only": {
+  "en": "Strong only",
+  "pt-BR": "Só fortes"
+ },
+ "Studio": {
+  "en": "Studio",
+  "pt-BR": "Estúdio"
+ },
+ "Studios": {
+  "en": "Studios",
+  "pt-BR": "Estúdios"
+ },
+ "Style": {
+  "en": "Style",
+  "pt-BR": "Estilo"
+ },
+ "Subtitle": {
+  "en": "Subtitle",
+  "pt-BR": "Legenda"
+ },
+ "Subtitle %@": {
+  "en": "Subtitle %@",
+  "pt-BR": "Legenda %@"
+ },
+ "Subtitle Language": {
+  "en": "Subtitle Language",
+  "pt-BR": "Idioma das legendas"
+ },
+ "Subtitles": {
+  "en": "Subtitles",
+  "pt-BR": "Legendas"
+ },
+ "Subtitles Didn't Arrive": {
+  "en": "Subtitles Didn't Arrive",
+  "pt-BR": "As legendas não chegaram"
+ },
+ "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.": {
+  "en": "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.",
+  "pt-BR": "As legendas para surdos e pessoas com deficiência auditiva (SDH) são legendas no idioma original com informações relevantes além dos diálogos."
+ },
+ "Subtitles for the deaf and hard of hearing are available.": {
+  "en": "Subtitles for the deaf and hard of hearing are available.",
+  "pt-BR": "Legendas para surdos e pessoas com deficiência auditiva disponíveis."
+ },
+ "Subtitles off": {
+  "en": "Subtitles off",
+  "pt-BR": "Legendas desativadas"
+ },
+ "Subtitles on": {
+  "en": "Subtitles on",
+  "pt-BR": "Legendas ativadas"
+ },
+ "Subtitles that also describe sounds and name who is speaking.": {
+  "en": "Subtitles that also describe sounds and name who is speaking.",
+  "pt-BR": "Legendas que também descrevem sons e indicam quem está falando."
+ },
+ "Suggestions": {
+  "en": "Suggestions",
+  "pt-BR": "Sugestões"
+ },
+ "Suggestions are off. Erase what Remedia learned from what you watch, or keep it for if you turn them back on.": {
+  "en": "Suggestions are off. Erase what Remedia learned from what you watch, or keep it for if you turn them back on.",
+  "pt-BR": "As sugestões estão desativadas. Limpe o que o Remedia aprendeu com o que você assiste ou mantenha para o caso de reativá-las."
+ },
+ "Surprise me": {
+  "en": "Surprise me",
+  "pt-BR": "Surpreenda-me"
+ },
+ "Swipe up to watch": {
+  "en": "Swipe up to watch",
+  "pt-BR": "Deslize para cima para assistir"
+ },
+ "Switch Profile": {
+  "en": "Switch Profile",
+  "pt-BR": "Trocar perfil"
+ },
+ "Switched to %@.": {
+  "en": "Switched to %@.",
+  "pt-BR": "Trocou para %@."
+ },
+ "Switching to %@…": {
+  "en": "Switching to %@…",
+  "pt-BR": "Trocando para %@…"
+ },
+ "Swords and Sorcery": {
+  "en": "Swords and Sorcery",
+  "pt-BR": "Espadas e feitiçaria"
+ },
+ "TMDB users": {
+  "en": "TMDB users",
+  "pt-BR": "Usuários do TMDB"
+ },
+ "TODAY": {
+  "en": "TODAY",
+  "pt-BR": "HOJE"
+ },
+ "TV Show": {
+  "en": "TV Show",
+  "pt-BR": "Série"
+ },
+ "Teasers": {
+  "en": "Teasers",
+  "pt-BR": "Teasers"
+ },
+ "Teletext Page": {
+  "en": "Teletext Page",
+  "pt-BR": "Página de teletexto"
+ },
+ "Thanksgiving": {
+  "en": "Thanksgiving",
+  "pt-BR": "Ação de Graças"
+ },
+ "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.": {
+  "en": "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.",
+  "pt-BR": "Esse endereço não respondeu como um servidor Seerr. Confira o endereço e a porta. A do Seerr costuma ser 5055."
+ },
+ "That address doesn't look right. Check it and try again.": {
+  "en": "That address doesn't look right. Check it and try again.",
+  "pt-BR": "Esse endereço não parece certo. Confira e tente de novo."
+ },
+ "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.": {
+  "en": "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.",
+  "pt-BR": "Esse endereço não tem playlist do Dispatcharr e não aceitou esse login como Xtream Codes. Confira o endereço, a porta e o login."
+ },
+ "That address isn't a Jellyfin server. Check the port.": {
+  "en": "That address isn't a Jellyfin server. Check the port.",
+  "pt-BR": "Esse endereço não é um servidor Jellyfin. Confira a porta."
+ },
+ "That address isn't a Tvheadend server. Check the address and port.": {
+  "en": "That address isn't a Tvheadend server. Check the address and port.",
+  "pt-BR": "Esse endereço não é um servidor Tvheadend. Confira o endereço e a porta."
+ },
+ "That address isn't an Xtream Codes server. Check the address and port.": {
+  "en": "That address isn't an Xtream Codes server. Check the address and port.",
+  "pt-BR": "Esse endereço não é um servidor Xtream Codes. Confira o endereço e a porta."
+ },
+ "That code expired. Try again.": {
+  "en": "That code expired. Try again.",
+  "pt-BR": "Esse código expirou. Tente de novo."
+ },
+ "That name or password was not accepted.": {
+  "en": "That name or password was not accepted.",
+  "pt-BR": "Esse nome ou essa senha não foi aceito."
+ },
+ "That password was not accepted.": {
+  "en": "That password was not accepted.",
+  "pt-BR": "Essa senha não foi aceita."
+ },
+ "That playlist URL doesn't look right. Check it and try again.": {
+  "en": "That playlist URL doesn't look right. Check it and try again.",
+  "pt-BR": "Essa URL de playlist não parece certa. Confira e tente de novo."
+ },
+ "That server has no Dispatcharr sign-in. Clear the username and password.": {
+  "en": "That server has no Dispatcharr sign-in. Clear the username and password.",
+  "pt-BR": "Esse servidor não tem login do Dispatcharr. Limpe o nome de usuário e a senha."
+ },
+ "That server refused Remedia.": {
+  "en": "That server refused Remedia.",
+  "pt-BR": "Esse servidor recusou o Remedia."
+ },
+ "That server's certificate isn't one this Apple TV trusts.": {
+  "en": "That server's certificate isn't one this Apple TV trusts.",
+  "pt-BR": "O certificado desse servidor não é confiável para esta Apple TV."
+ },
+ "That sign-in no longer works. Sign in to your Jellyfin server.": {
+  "en": "That sign-in no longer works. Sign in to your Jellyfin server.",
+  "pt-BR": "Esse login não funciona mais. Entre no seu servidor Jellyfin."
+ },
+ "That user's password. Remedia keeps it in the Keychain.": {
+  "en": "That user's password. Remedia keeps it in the Keychain.",
+  "pt-BR": "A senha desse usuário. O Remedia a guarda nas Chaves."
+ },
+ "The Big Game": {
+  "en": "The Big Game",
+  "pt-BR": "O grande jogo"
+ },
+ "The Big Score": {
+  "en": "The Big Score",
+  "pt-BR": "O grande golpe"
+ },
+ "The Big Stage": {
+  "en": "The Big Stage",
+  "pt-BR": "O grande palco"
+ },
+ "The Front Line": {
+  "en": "The Front Line",
+  "pt-BR": "Na linha de frente"
+ },
+ "The Guide lists every channel against the time. What's On shows rows of what is on now, with multiview, like the Apple TV app.": {
+  "en": "The Guide lists every channel against the time. What's On shows rows of what is on now, with multiview, like the Apple TV app.",
+  "pt-BR": "O Guia lista todos os canais ao longo do tempo. No ar mostra fileiras do que está passando agora, com multivisão, como o app Apple TV."
+ },
+ "The Open Road": {
+  "en": "The Open Road",
+  "pt-BR": "A estrada aberta"
+ },
+ "The Way of the Warrior": {
+  "en": "The Way of the Warrior",
+  "pt-BR": "O caminho do guerreiro"
+ },
+ "The address has changed. Enter the password again.": {
+  "en": "The address has changed. Enter the password again.",
+  "pt-BR": "O endereço mudou. Digite a senha novamente."
+ },
+ "The audio track to play when a title has several. Original keeps the file's main track. Picking a track in the player also changes this.": {
+  "en": "The audio track to play when a title has several. Original keeps the file's main track. Picking a track in the player also changes this.",
+  "pt-BR": "A faixa de áudio reproduzida quando um título tem várias. Original mantém a faixa principal do arquivo. Escolher uma faixa no player também muda isto."
+ },
+ "The download is too large.": {
+  "en": "The download is too large.",
+  "pt-BR": "O download é grande demais."
+ },
+ "The download was cut short": {
+  "en": "The download was cut short",
+  "pt-BR": "O download foi interrompido"
+ },
+ "The downloaded file didn't match the server's copy": {
+  "en": "The downloaded file didn't match the server's copy",
+  "pt-BR": "O arquivo baixado não corresponde à cópia do servidor"
+ },
+ "The file is no longer on the server": {
+  "en": "The file is no longer on the server",
+  "pt-BR": "O arquivo não está mais no servidor"
+ },
+ "The files will be deleted from %@. This cannot be undone.": {
+  "en": "The files will be deleted from %@. This cannot be undone.",
+  "pt-BR": "Os arquivos serão apagados de %@. Isso não pode ser desfeito."
+ },
+ "The filter will stop muting this word.": {
+  "en": "The filter will stop muting this word.",
+  "pt-BR": "O filtro vai parar de silenciar esta palavra."
+ },
+ "The guide doesn't identify this programme well enough to record it.": {
+  "en": "The guide doesn't identify this programme well enough to record it.",
+  "pt-BR": "O guia não identifica este programa bem o bastante para gravá-lo."
+ },
+ "The guide is too large": {
+  "en": "The guide is too large",
+  "pt-BR": "O guia é grande demais"
+ },
+ "The hero shows Trending only, with no playlists.": {
+  "en": "The hero goes back to Automatic, with no playlists.",
+  "pt-BR": "O destaque volta para Automático, sem playlists."
+ },
+ "The language subtitles are shown in.": {
+  "en": "The language subtitles are shown in.",
+  "pt-BR": "O idioma em que as legendas são mostradas."
+ },
+ "The name of a Dispatcharr channel profile, to show only its channels. Leave it empty for every channel.": {
+  "en": "The name of a Dispatcharr channel profile, to show only its channels. Leave it empty for every channel.",
+  "pt-BR": "O nome de um perfil de canais do Dispatcharr, para mostrar só os canais dele. Deixe em branco para todos os canais."
+ },
+ "The password your provider gave you. Remedia keeps it in the Keychain.": {
+  "en": "The password your provider gave you. Remedia keeps it in the Keychain.",
+  "pt-BR": "A senha que seu provedor deu. O Remedia a guarda nas Chaves."
+ },
+ "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.": {
+  "en": "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.",
+  "pt-BR": "O link da playlist que seu provedor de IPTV deu, como http://provider.example/playlist.m3u."
+ },
+ "The report is saved and will be sent with your next attempt.": {
+  "en": "The report is saved and will be sent with your next attempt.",
+  "pt-BR": "O relatório foi salvo e será enviado na sua próxima tentativa."
+ },
+ "The request did not go through": {
+  "en": "The request did not go through",
+  "pt-BR": "A solicitação não foi enviada"
+ },
+ "The server didn't accept that username and password.": {
+  "en": "The server didn't accept that username and password.",
+  "pt-BR": "O servidor não aceitou esse nome de usuário e senha."
+ },
+ "The server didn't accept the sign-in.": {
+  "en": "The server didn't accept the sign-in.",
+  "pt-BR": "O servidor não aceitou o login."
+ },
+ "The server didn't accept the sign-in; sign in again, then retry": {
+  "en": "The server didn't accept the sign-in; sign in again, then retry",
+  "pt-BR": "O servidor não aceitou o login; entre de novo e tente outra vez"
+ },
+ "The server didn't accept your sign-in.": {
+  "en": "The server didn't accept your sign-in.",
+  "pt-BR": "O servidor não aceitou seu login."
+ },
+ "The server didn't answer as expected.": {
+  "en": "The server didn't answer as expected.",
+  "pt-BR": "O servidor não respondeu como esperado."
+ },
+ "The server doesn't have that.": {
+  "en": "The server doesn't have that.",
+  "pt-BR": "O servidor não tem isso."
+ },
+ "The server is not letting this user in at the moment.": {
+  "en": "The server is not letting this user in at the moment.",
+  "pt-BR": "O servidor não está deixando este usuário entrar no momento."
+ },
+ "The server no longer has this item.": {
+  "en": "The server no longer has this item.",
+  "pt-BR": "O servidor não tem mais este item."
+ },
+ "The server no longer has this playlist.": {
+  "en": "The server no longer has this playlist.",
+  "pt-BR": "O servidor não tem mais esta playlist."
+ },
+ "The server offered no way to record this programme.": {
+  "en": "The server offered no way to record this programme.",
+  "pt-BR": "O servidor não ofereceu nenhuma forma de gravar este programa."
+ },
+ "The server refused the download (HTTP %lld)": {
+  "en": "The server refused the download (HTTP %lld)",
+  "pt-BR": "O servidor recusou o download (HTTP %lld)"
+ },
+ "The server said: %@": {
+  "en": "The server said: %@",
+  "pt-BR": "O servidor disse: %@"
+ },
+ "The stream couldn't be loaded. Check that your server is running and reachable.": {
+  "en": "The stream couldn't be loaded. Check that your server is running and reachable.",
+  "pt-BR": "Não foi possível carregar a transmissão. Verifique se o servidor está em execução e acessível."
+ },
+ "The stream from your server couldn't be played. The server may still be preparing the video.": {
+  "en": "The stream from your server couldn't be played. The server may still be preparing the video.",
+  "pt-BR": "Não foi possível reproduzir a transmissão do seu servidor. Talvez o servidor ainda esteja preparando o vídeo."
+ },
+ "The top row of the Apple TV Home Screen. Posters shows a row of posters. Full Screen fills it with artwork from what you are watching.": {
+  "en": "The top row of the Apple TV Home Screen. Cards shows what you are watching, then what is new, as large cards. Full Screen fills it with artwork from what you are watching.",
+  "pt-BR": "A fileira superior da Tela de Início da Apple TV. Cartões mostra o que você está assistindo e depois as novidades, em cartões grandes. Tela cheia a preenche com a arte do que você está assistindo."
+ },
+ "The username your provider gave you.": {
+  "en": "The username your provider gave you.",
+  "pt-BR": "O nome de usuário que seu provedor deu."
+ },
+ "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.": {
+  "en": "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.",
+  "pt-BR": "Estes são os canais próprios do seu servidor. Desativado oculta esses canais da TV ao vivo. As bibliotecas do servidor continuam."
+ },
+ "Things That Go Bump": {
+  "en": "Things That Go Bump",
+  "pt-BR": "Barulhos na noite"
+ },
+ "Thinking Machines": {
+  "en": "Thinking Machines",
+  "pt-BR": "Máquinas pensantes"
+ },
+ "This Apple TV Only": {
+  "en": "This Apple TV Only",
+  "pt-BR": "Só esta Apple TV"
+ },
+ "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
+  "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
+  "pt-BR": "Esta Apple TV esquece o servidor Seerr. O que você solicitou continua no Seerr."
+ },
+ "This Device Only": {
+  "en": "This Device Only",
+  "pt-BR": "Só este dispositivo"
+ },
+ "This Dolby Vision file has no fallback layer this Apple TV can decode.": {
+  "en": "This Dolby Vision file has no fallback layer this Apple TV can decode.",
+  "pt-BR": "Este arquivo Dolby Vision não tem uma camada alternativa que esta Apple TV consiga decodificar."
+ },
+ "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.": {
+  "en": "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.",
+  "pt-BR": "Este servidor Seerr está vinculado a um servidor Jellyfin diferente daquele em que você está conectado aqui."
+ },
+ "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.": {
+  "en": "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.",
+  "pt-BR": "Este servidor Seerr não está vinculado a um servidor Jellyfin, então seu login do Jellyfin não pode ser usado com ele."
+ },
+ "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.": {
+  "en": "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.",
+  "pt-BR": "Este servidor Seerr ainda não está configurado. Termine a configuração em um navegador e depois conecte aqui."
+ },
+ "This Tvheadend server needs a username and password.": {
+  "en": "This Tvheadend server needs a username and password.",
+  "pt-BR": "Este servidor Tvheadend precisa de nome de usuário e senha."
+ },
+ "This Tvheadend user can't record.": {
+  "en": "This Tvheadend user can't record.",
+  "pt-BR": "Este usuário do Tvheadend não pode gravar."
+ },
+ "This account has expired. Contact your provider to renew it.": {
+  "en": "This account has expired. Contact your provider to renew it.",
+  "pt-BR": "Esta conta expirou. Entre em contato com seu provedor para renovar."
+ },
+ "This account is turned off. Contact your provider.": {
+  "en": "This account is turned off. Contact your provider.",
+  "pt-BR": "Esta conta está desativada. Entre em contato com seu provedor."
+ },
+ "This account isn't allowed to download from the server": {
+  "en": "This account isn't allowed to download from the server",
+  "pt-BR": "Esta conta não tem permissão para baixar do servidor"
+ },
+ "This clears the metadata cache and reloads your libraries from all your servers.": {
+  "en": "This clears the metadata cache and reloads your libraries from all your servers.",
+  "pt-BR": "Isso limpa o cache de metadados e recarrega suas bibliotecas de todos os servidores."
+ },
+ "This collection is empty.": {
+  "en": "This collection is empty.",
+  "pt-BR": "Esta coleção está vazia."
+ },
+ "This folder is empty": {
+  "en": "This folder is empty",
+  "pt-BR": "Esta pasta está vazia"
+ },
+ "This item has no downloadable file": {
+  "en": "This item has no downloadable file",
+  "pt-BR": "Este item não tem arquivo para baixar"
+ },
+ "This library could not be loaded.": {
+  "en": "This library could not be loaded.",
+  "pt-BR": "Não foi possível carregar esta biblioteca."
+ },
+ "This library is empty.": {
+  "en": "This library is empty.",
+  "pt-BR": "Esta biblioteca está vazia."
+ },
+ "This playlist is empty.": {
+  "en": "This playlist is empty.",
+  "pt-BR": "Esta playlist está vazia."
+ },
+ "This programme has already ended.": {
+  "en": "This programme has already ended.",
+  "pt-BR": "Este programa já terminou."
+ },
+ "This removes the channel from your favorites. You can add it again by holding Select on it in What's On or the guide.": {
+  "en": "This removes the channel from your favorites. You can add it again by holding Select on it in the guide.",
+  "pt-BR": "Isso remove o canal dos seus favoritos. Você pode adicioná-lo de novo segurando Selecionar nele no guia."
+ },
+ "This removes the playlist from your server. The titles stay in your library.": {
+  "en": "This removes the playlist from your server. The titles stay in your library.",
+  "pt-BR": "Isso remove a playlist do seu servidor. Os títulos continuam na sua biblioteca."
+ },
+ "This request wasn’t completed. Wait a moment and try again.": {
+  "en": "This request wasn’t completed. Wait a moment and try again.",
+  "pt-BR": "Esta solicitação não foi concluída. Espere um instante e tente de novo."
+ },
+ "This server can't stream this title to Apple TV.": {
+  "en": "This server can't stream this title to Apple TV.",
+  "pt-BR": "Este servidor não consegue transmitir este título para a Apple TV."
+ },
+ "This server can't stream this title to this device.": {
+  "en": "This server can't stream this title to this device.",
+  "pt-BR": "Este servidor não consegue transmitir este título para este dispositivo."
+ },
+ "This server runs Jellyfin %@. Remedia needs %lld.%lld or newer.": {
+  "en": "This server runs Jellyfin %1$@. Remedia needs %2$lld.%3$lld or newer.",
+  "pt-BR": "Este servidor usa o Jellyfin %1$@. O Remedia precisa da versão %2$lld.%3$lld ou mais recente."
+ },
+ "This server's HTTPS certificate isn't trusted. Try its http:// address.": {
+  "en": "This server's HTTPS certificate isn't trusted. Use the address the certificate was made for, or the server's local address when you're at home.",
+  "pt-BR": "O certificado HTTPS deste servidor não é confiável. Use o endereço para o qual o certificado foi emitido ou o endereço local do servidor quando estiver em casa."
+ },
+ "This source can't record.": {
+  "en": "This source can't record.",
+  "pt-BR": "Esta fonte não pode gravar."
+ },
+ "This source has changed or is no longer here. Go back to Live TV Sources and start again.": {
+  "en": "This source has changed or is no longer here. Go back to Live TV Sources and start again.",
+  "pt-BR": "Esta fonte mudou ou não está mais aqui. Volte para Fontes de TV ao vivo e comece de novo."
+ },
+ "This source is still being saved. Try again in a moment.": {
+  "en": "This source is still being saved. Try again in a moment.",
+  "pt-BR": "Esta fonte ainda está sendo salva. Tente de novo em instantes."
+ },
+ "This trailer plays in the YouTube app.": {
+  "en": "This trailer plays in the YouTube app.",
+  "pt-BR": "Este trailer é reproduzido no app YouTube."
+ },
+ "This video couldn't be loaded. Please check your connection and try again.": {
+  "en": "This video couldn't be loaded. Please check your connection and try again.",
+  "pt-BR": "Não foi possível carregar este vídeo. Verifique sua conexão e tente de novo."
+ },
+ "This video couldn't be played. Please try again.": {
+  "en": "This video couldn't be played. Please try again.",
+  "pt-BR": "Não foi possível reproduzir este vídeo. Tente de novo."
+ },
+ "This video couldn't be played. The link may be invalid.": {
+  "en": "This video couldn't be played. The link may be invalid.",
+  "pt-BR": "Não foi possível reproduzir este vídeo. O link pode ser inválido."
+ },
+ "This video format isn't supported on this device.": {
+  "en": "This video format isn't supported on this device.",
+  "pt-BR": "Este formato de vídeo não é compatível com este dispositivo."
+ },
+ "This will remove \"%@\" and all its channels from Live TV.": {
+  "en": "This will remove \"%@\" and all its channels from Live TV.",
+  "pt-BR": "Isso vai remover “%@” e todos os canais dela da TV ao vivo."
+ },
+ "Those did not match. Choose a PIN": {
+  "en": "Those did not match. Choose a PIN",
+  "pt-BR": "Os PINs não coincidem. Escolha um PIN"
+ },
+ "Thought-Provoking": {
+  "en": "Thought-Provoking",
+  "pt-BR": "Para refletir"
+ },
+ "Threadfin": {
+  "en": "Threadfin",
+  "pt-BR": "Threadfin"
+ },
+ "Thriller": {
+  "en": "Thriller",
+  "pt-BR": "Suspense"
+ },
+ "Throughput": {
+  "en": "Throughput",
+  "pt-BR": "Taxa de transferência"
+ },
+ "Time Machine": {
+  "en": "Time Machine",
+  "pt-BR": "Máquina do tempo"
+ },
+ "Title": {
+  "en": "Title",
+  "pt-BR": "Título"
+ },
+ "Title A-Z": {
+  "en": "Title A-Z",
+  "pt-BR": "Título A-Z"
+ },
+ "Title Z-A": {
+  "en": "Title Z-A",
+  "pt-BR": "Título Z-A"
+ },
+ "Titles": {
+  "en": "Titles",
+  "pt-BR": "Títulos"
+ },
+ "Tomatometer, critics": {
+  "en": "Tomatometer, critics",
+  "pt-BR": "Tomatometer, críticos"
+ },
+ "Too many sign-in attempts. Wait a minute and try again.": {
+  "en": "Too many sign-in attempts. Wait a minute and try again.",
+  "pt-BR": "Muitas tentativas de login. Espere um minuto e tente de novo."
+ },
+ "Top 10": {
+  "en": "Top 10",
+  "pt-BR": "Top 10"
+ },
+ "Top Rated": {
+  "en": "Top Rated",
+  "pt-BR": "Mais bem avaliados"
+ },
+ "Top Rated Movies": {
+  "en": "Top Rated Movies",
+  "pt-BR": "Filmes mais bem avaliados"
+ },
+ "Top Rated TV": {
+  "en": "Top Rated TV",
+  "pt-BR": "Séries mais bem avaliadas"
+ },
+ "Top Rated from %@": {
+  "en": "Top Rated from %@",
+  "pt-BR": "Mais bem avaliados de %@"
+ },
+ "Top Rated on %@": {
+  "en": "Top Rated on %@",
+  "pt-BR": "Mais bem avaliados em %@"
+ },
+ "Top Shelf": {
+  "en": "Top Shelf",
+  "pt-BR": "Top Shelf"
+ },
+ "Top Unwatched Movies": {
+  "en": "Top Unwatched Movies",
+  "pt-BR": "Melhores filmes não assistidos"
+ },
+ "Top Unwatched Shows": {
+  "en": "Top Unwatched Shows",
+  "pt-BR": "Melhores séries não assistidas"
+ },
+ "Track %@": {
+  "en": "Track %@",
+  "pt-BR": "Faixa %@"
+ },
+ "Track %lld": {
+  "en": "Track %lld",
+  "pt-BR": "Faixa %lld"
+ },
+ "Trailer": {
+  "en": "Trailer",
+  "pt-BR": "Trailer"
+ },
+ "Trailers": {
+  "en": "Trailers",
+  "pt-BR": "Trailers"
+ },
+ "Transcode": {
+  "en": "Transcode",
+  "pt-BR": "Conversão"
+ },
+ "Transferred": {
+  "en": "Transferred",
+  "pt-BR": "Transferido"
+ },
+ "Transition": {
+  "en": "Transition",
+  "pt-BR": "Transição"
+ },
+ "Trending": {
+  "en": "Automatic",
+  "pt-BR": "Automático"
+ },
+ "Trending Movies": {
+  "en": "Trending Movies",
+  "pt-BR": "Filmes em alta"
+ },
+ "Trending TV": {
+  "en": "Trending TV",
+  "pt-BR": "Séries em alta"
+ },
+ "Trivia": {
+  "en": "Trivia",
+  "pt-BR": "Curiosidades"
+ },
+ "True Stories": {
+  "en": "True Stories",
+  "pt-BR": "Histórias reais"
+ },
+ "Try Again": {
+  "en": "Try Again",
+  "pt-BR": "Tentar de novo"
+ },
+ "Try a different title or check your spelling.": {
+  "en": "Try a different title or check your spelling.",
+  "pt-BR": "Tente outro título ou confira a ortografia."
+ },
+ "Try again in %lld seconds": {
+  "en": "Try again in %lld seconds",
+  "pt-BR": "Tente de novo em %lld segundos"
+ },
+ "Try again in 1 second": {
+  "en": "Try again in 1 second",
+  "pt-BR": "Tente de novo em 1 segundo"
+ },
+ "Try again in a moment.": {
+  "en": "Try again in a moment.",
+  "pt-BR": "Tente de novo em instantes."
+ },
+ "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.": {
+  "en": "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.",
+  "pt-BR": "Gire o anel ou vá para a esquerda ou direita. Pressione o botão de seleção para digitar um ano. Vá para cima para explorar os títulos."
+ },
+ "Turns the content filter on, muting and skipping by the categories below. A player button pauses it for the current title.": {
+  "en": "Turns the content filter on, muting and skipping by the categories below. A player button pauses it for the current title.",
+  "pt-BR": "Ativa o filtro de conteúdo, silenciando e pulando conforme as categorias abaixo. Um botão no player pausa o filtro para o título atual."
+ },
+ "Tvheadend": {
+  "en": "Tvheadend",
+  "pt-BR": "Tvheadend"
+ },
+ "Tvheadend didn't accept that username and password.": {
+  "en": "Tvheadend didn't accept that username and password.",
+  "pt-BR": "O Tvheadend não aceitou esse nome de usuário e senha."
+ },
+ "Tvheadend didn't give Remedia a stream for this user. Check its streaming rights, or update Tvheadend.": {
+  "en": "Tvheadend didn't give Remedia a stream for this user. Check its streaming rights, or update Tvheadend.",
+  "pt-BR": "O Tvheadend não deu ao Remedia uma transmissão para este usuário. Confira os direitos de streaming dele ou atualize o Tvheadend."
+ },
+ "Tvheadend refused this user. Check its password and rights in Tvheadend.": {
+  "en": "Tvheadend refused this user. Check its password and rights in Tvheadend.",
+  "pt-BR": "O Tvheadend recusou este usuário. Confira a senha e os direitos dele no Tvheadend."
+ },
+ "Type a word or a short phrase to mute. Capitals and punctuation don't matter.": {
+  "en": "Type a word or a short phrase to mute. Capitals and punctuation don't matter.",
+  "pt-BR": "Digite uma palavra ou frase curta para silenciar. Maiúsculas e pontuação não importam."
+ },
+ "Unable to Load": {
+  "en": "Unable to Load",
+  "pt-BR": "Falha ao carregar"
+ },
+ "Unauthorized - check Dispatcharr authentication": {
+  "en": "Unauthorized - check Dispatcharr authentication",
+  "pt-BR": "Não autorizado - verifique a autenticação do Dispatcharr"
+ },
+ "Undo Favorite": {
+  "en": "Undo Favorite",
+  "pt-BR": "Desfazer favorito"
+ },
+ "Unfavorite": {
+  "en": "Unfavorite",
+  "pt-BR": "Desfavoritar"
+ },
+ "Unknown": {
+  "en": "Unknown",
+  "pt-BR": "Desconhecido"
+ },
+ "Unknown Artist": {
+  "en": "Unknown Artist",
+  "pt-BR": "Artista desconhecido"
+ },
+ "Unknown Language": {
+  "en": "Unknown Language",
+  "pt-BR": "Idioma desconhecido"
+ },
+ "Unknown Place": {
+  "en": "Unknown Place",
+  "pt-BR": "Local desconhecido"
+ },
+ "Untitled": {
+  "en": "Untitled",
+  "pt-BR": "Sem título"
+ },
+ "Unwatched": {
+  "en": "Unwatched",
+  "pt-BR": "Não assistido"
+ },
+ "Unwatched Only": {
+  "en": "Unwatched Only",
+  "pt-BR": "Só não assistidos"
+ },
+ "Unwatched and ready to play.": {
+  "en": "Unwatched and ready to play.",
+  "pt-BR": "Não assistidos e prontos para reproduzir."
+ },
+ "Up Next": {
+  "en": "Up Next",
+  "pt-BR": "A seguir"
+ },
+ "Up to %lld minutes": {
+  "en": "Up to %lld minutes",
+  "pt-BR": "Até %lld minutos"
+ },
+ "Upcoming": {
+  "en": "Upcoming",
+  "pt-BR": "Em breve"
+ },
+ "Upcoming Movies": {
+  "en": "Upcoming Movies",
+  "pt-BR": "Filmes em breve"
+ },
+ "Upcoming Series": {
+  "en": "Upcoming Series",
+  "pt-BR": "Séries em breve"
+ },
+ "Updated %lld min ago": {
+  "en": "Updated %lld min ago",
+  "pt-BR": "Atualizado há %lld min"
+ },
+ "Upscale SD and 720p": {
+  "en": "Upscale SD and 720p",
+  "pt-BR": "Ampliar SD e 720p"
+ },
+ "Upscaling": {
+  "en": "Upscaling",
+  "pt-BR": "Upscaling"
+ },
+ "Use English Subtitles": {
+  "en": "Use English Subtitles",
+  "pt-BR": "Usar legendas em inglês"
+ },
+ "Use Password": {
+  "en": "Use Password",
+  "pt-BR": "Usar senha"
+ },
+ "Used once, to fetch your Dispatcharr API key. Remedia keeps the key, not the password.": {
+  "en": "Used once, to fetch your Dispatcharr API key. Remedia keeps the key, not the password.",
+  "pt-BR": "Usada uma vez, para obter sua chave de API do Dispatcharr. O Remedia guarda a chave, não a senha."
+ },
+ "Used once, to sign in. Remedia keeps the access token Jellyfin returns, not the password.": {
+  "en": "Used once, to sign in. Remedia keeps the access token Jellyfin returns, not the password.",
+  "pt-BR": "Usada uma vez, para entrar. O Remedia guarda o token de acesso que o Jellyfin retorna, não a senha."
+ },
+ "User": {
+  "en": "User",
+  "pt-BR": "Usuário"
+ },
+ "Username": {
+  "en": "Username",
+  "pt-BR": "Nome de usuário"
+ },
+ "Users": {
+  "en": "Users",
+  "pt-BR": "Usuários"
+ },
+ "VIDEO": {
+  "en": "VIDEO",
+  "pt-BR": "VÍDEO"
+ },
+ "Valentine's Day": {
+  "en": "Valentine's Day",
+  "pt-BR": "Dia de São Valentim"
+ },
+ "Version": {
+  "en": "Version",
+  "pt-BR": "Versão"
+ },
+ "Video only (audio dropped)": {
+  "en": "Video only (audio dropped)",
+  "pt-BR": "Só vídeo (áudio descartado)"
+ },
+ "Videos": {
+  "en": "Videos",
+  "pt-BR": "Vídeos"
+ },
+ "Violence & Gore": {
+  "en": "Violence & Gore",
+  "pt-BR": "Violência e sangue"
+ },
+ "Visual": {
+  "en": "Visual",
+  "pt-BR": "Visual"
+ },
+ "War & History": {
+  "en": "War & History",
+  "pt-BR": "Guerra e história"
+ },
+ "Watch": {
+  "en": "Watch",
+  "pt-BR": "Assistir"
+ },
+ "Watch %@": {
+  "en": "Watch %@",
+  "pt-BR": "Assistir %@"
+ },
+ "Watch Now": {
+  "en": "Watch Now",
+  "pt-BR": "Assistir agora"
+ },
+ "Watch from Beginning": {
+  "en": "Watch from Beginning",
+  "pt-BR": "Assistir do início"
+ },
+ "Watch in Multiview": {
+  "en": "Watch in Multiview",
+  "pt-BR": "Assistir em multivisão"
+ },
+ "Watch with Scores": {
+  "en": "Watch with Scores",
+  "pt-BR": "Assistir com placares"
+ },
+ "Watched": {
+  "en": "Watched",
+  "pt-BR": "Assistido"
+ },
+ "Watching": {
+  "en": "Watching",
+  "pt-BR": "Assistindo"
+ },
+ "Watching Now": {
+  "en": "Watching Now",
+  "pt-BR": "Assistindo agora"
+ },
+ "We Are Not Alone": {
+  "en": "We Are Not Alone",
+  "pt-BR": "Não estamos sozinhos"
+ },
+ "Weekdays": {
+  "en": "Weekdays",
+  "pt-BR": "Dias de semana"
+ },
+ "Weekends": {
+  "en": "Weekends",
+  "pt-BR": "Fins de semana"
+ },
+ "Welcome to Remedia": {
+  "en": "Welcome to Remedia",
+  "pt-BR": "Boas-vindas ao Remedia"
+ },
+ "Western": {
+  "en": "Western",
+  "pt-BR": "Faroeste"
+ },
+ "What are you in the mood for?": {
+  "en": "What are you in the mood for?",
+  "pt-BR": "Que clima você prefere?"
+ },
+ "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button. Markers come from the community database below.": {
+  "en": "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button.",
+  "pt-BR": "O que acontece quando uma recapitulação começa. Manual mostra Pular recapitulação, Automático pula e Desativado nunca mostra o botão."
+ },
+ "What happens when an ad break starts. Manual shows Skip Ad, Automatic skips it after a short countdown, and Off never shows the button.": {
+  "en": "What happens when an ad break starts. Manual shows Skip Ad, Automatic skips it after a short countdown, and Off never shows the button.",
+  "pt-BR": "O que acontece quando um intervalo comercial começa. Manual mostra Pular anúncio, Automático pula depois de uma contagem curta e Desativado nunca mostra o botão."
+ },
+ "What happens when an intro starts. Manual shows Skip Intro, Automatic skips it after a short countdown, and Off never shows the button.": {
+  "en": "What happens when an intro starts. Manual shows Skip Intro, Automatic skips it after a short countdown, and Off never shows the button.",
+  "pt-BR": "O que acontece quando uma abertura começa. Manual mostra Pular abertura, Automático pula depois de uma contagem curta e Desativado nunca mostra o botão."
+ },
+ "What this source is called in Live TV. Optional.": {
+  "en": "What this source is called in Live TV. Optional.",
+  "pt-BR": "Como esta fonte se chama na TV ao vivo. Opcional."
+ },
+ "What would you like to play?": {
+  "en": "What would you like to play?",
+  "pt-BR": "O que você quer reproduzir?"
+ },
+ "What would you like to watch?": {
+  "en": "What would you like to watch?",
+  "pt-BR": "O que você gostaria de assistir?"
+ },
+ "What's On": {
+  "en": "What's On",
+  "pt-BR": "No ar"
+ },
+ "When Nature Strikes": {
+  "en": "When Nature Strikes",
+  "pt-BR": "Quando a natureza ataca"
+ },
+ "When the App Opens": {
+  "en": "When the App Opens",
+  "pt-BR": "Ao abrir o app"
+ },
+ "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
+  "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
+  "pt-BR": "Nos créditos, A seguir abre o cartão do próximo episódio, Botão Pular mostra só Pular créditos e Desativado espera o fim. Contagem regressiva decide se o próximo começa sozinho."
+ },
+ "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide or What's On. Select it again to return to full screen.": {
+  "en": "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide. Select it again to return to full screen.",
+  "pt-BR": "Quando você volta de um canal ao vivo, ele continua tocando com som no canto do Guia. Selecione de novo para voltar à tela cheia."
+ },
+ "Whodunit": {
+  "en": "Whodunit",
+  "pt-BR": "Quem foi?"
+ },
+ "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.": {
+  "en": "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.",
+  "pt-BR": "Quem está sendo adicionado entra no Jellyfin em um celular ou computador, abre Configurações, Quick Connect e digita este código."
+ },
+ "Who’s Watching?": {
+  "en": "Who’s Watching?",
+  "pt-BR": "Quem está assistindo?"
+ },
+ "With %@": {
+  "en": "With %@",
+  "pt-BR": "Com %@"
+ },
+ "Word or Phrase": {
+  "en": "Word or Phrase",
+  "pt-BR": "Palavra ou frase"
+ },
+ "Writer": {
+  "en": "Writer",
+  "pt-BR": "Roteiro"
+ },
+ "Wrong PIN. Try again": {
+  "en": "Wrong PIN. Try again",
+  "pt-BR": "PIN errado. Tente de novo"
+ },
+ "Xtream Codes": {
+  "en": "Xtream Codes",
+  "pt-BR": "Xtream Codes"
+ },
+ "Year": {
+  "en": "Year",
+  "pt-BR": "Ano"
+ },
+ "Yearly picks": {
+  "en": "Yearly picks",
+  "pt-BR": "Destaques por ano"
+ },
+ "You May Also Like": {
+  "en": "You May Also Like",
+  "pt-BR": "Você também pode gostar"
+ },
+ "You asked for it": {
+  "en": "You asked for it",
+  "pt-BR": "Você pediu"
+ },
+ "You watched %@ in %@": {
+  "en": "You watched %1$@ in %2$@",
+  "pt-BR": "Você viu %1$@ em %2$@"
+ },
+ "You watched mostly": {
+  "en": "You watched mostly",
+  "pt-BR": "Você assistiu principalmente"
+ },
+ "You watched mostly %@, then %@ and %@.": {
+  "en": "You watched mostly %1$@, then %2$@ and %3$@.",
+  "pt-BR": "Você assistiu principalmente %1$@, depois %2$@ e %3$@."
+ },
+ "You watched mostly %@, then %@.": {
+  "en": "You watched mostly %1$@, then %2$@.",
+  "pt-BR": "Você assistiu principalmente %1$@, depois %2$@."
+ },
+ "You watched mostly %@.": {
+  "en": "You watched mostly %@.",
+  "pt-BR": "Você assistiu principalmente %@."
+ },
+ "You've watched all available episodes": {
+  "en": "You've watched all available episodes",
+  "pt-BR": "Você assistiu a todos os episódios disponíveis"
+ },
+ "YouTube Isn't Installed": {
+  "en": "YouTube Isn't Installed",
+  "pt-BR": "O YouTube não está instalado"
+ },
+ "Your %@": {
+  "en": "Your %@",
+  "pt-BR": "Seu %@"
+ },
+ "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.",
+  "pt-BR": "Sua senha do Dispatcharr, necessária para gravar. Fora de casa, a senha XC desse usuário. Deixe vazio para só assistir em casa."
+ },
+ "Your Dispatcharr password. Only needed to record; leave it empty to just watch.": {
+  "en": "Your Dispatcharr password. Only needed to record; leave it empty to just watch.",
+  "pt-BR": "Sua senha do Dispatcharr. Só é necessária para gravar; deixe em branco para só assistir."
+ },
+ "Your Dispatcharr server's address on your network, with its port. Dispatcharr uses 9191 unless you changed it.": {
+  "en": "Your Dispatcharr server's address on your network, with its port. Dispatcharr uses 9191 unless you changed it.",
+  "pt-BR": "O endereço do seu servidor Dispatcharr na sua rede, com a porta. O Dispatcharr usa 9191, a menos que você tenha mudado."
+ },
+ "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in.": {
+  "en": "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in.",
+  "pt-BR": "Seu servidor Dispatcharr. O Remedia carrega os canais e o guia dele e grava por ele se você entrar."
+ },
+ "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.": {
+  "en": "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.",
+  "pt-BR": "Seu servidor Dispatcharr. O Remedia carrega os canais e o guia dele e grava por meio dele se você entrar. Fora de casa, entre com o login XC de um usuário."
+ },
+ "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "pt-BR": "Seu usuário do Dispatcharr, necessário para gravar. Fora de casa, o usuário XC de um usuário. Deixe vazio para só assistir em casa."
+ },
+ "Your Dispatcharr username. Only needed to record; leave it empty to just watch.": {
+  "en": "Your Dispatcharr username. Only needed to record; leave it empty to just watch.",
+  "pt-BR": "Seu nome de usuário do Dispatcharr. Só é necessário para gravar; deixe em branco para só assistir."
+ },
+ "Your Jellyfin server did not answer. Try again in a moment.": {
+  "en": "Your Jellyfin server did not answer. Try again in a moment.",
+  "pt-BR": "Seu servidor Jellyfin não respondeu. Tente de novo em instantes."
+ },
+ "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.": {
+  "en": "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.",
+  "pt-BR": "Seu servidor Jellyfin não respondeu, e o Seerr faz seu login por ele. Tente de novo em instantes."
+ },
+ "Your Jellyfin server didn't take the log (HTTP %lld).": {
+  "en": "Your Jellyfin server didn't take the log (HTTP %lld).",
+  "pt-BR": "Seu servidor Jellyfin não aceitou o registro (HTTP %lld)."
+ },
+ "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.": {
+  "en": "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.",
+  "pt-BR": "O envio de registros de clientes está desativado no seu servidor Jellyfin. É a opção AllowClientLogUpload no system.xml do servidor."
+ },
+ "Your Jellyfin server is taking too long to prepare the video. Please try again.": {
+  "en": "Your Jellyfin server is taking too long to prepare the video. Please try again.",
+  "pt-BR": "Seu servidor Jellyfin está demorando demais para preparar o vídeo. Tente de novo."
+ },
+ "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.": {
+  "en": "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.",
+  "pt-BR": "Seu servidor Jellyfin não aceita mais o login desta Apple TV. Entre nele de novo e depois conecte aqui."
+ },
+ "Your Jellyfin server saved it as\n%@": {
+  "en": "Your Jellyfin server saved it as\n%@",
+  "pt-BR": "Seu servidor Jellyfin salvou como\n%@"
+ },
+ "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.": {
+  "en": "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.",
+  "pt-BR": "O endereço do seu servidor Jellyfin com a porta, como http://192.168.1.100:8096."
+ },
+ "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?": {
+  "en": "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?",
+  "pt-BR": "Seu login do Jellyfin é compartilhado pelo iCloud. Sair só deste dispositivo ou de todos os dispositivos?"
+ },
+ "Your Jellyfin username.": {
+  "en": "Your Jellyfin username.",
+  "pt-BR": "Seu nome de usuário do Jellyfin."
+ },
+ "Your Seerr server's address with its port, like http://192.168.1.100:5055.": {
+  "en": "Your Seerr server's address with its port, like http://192.168.1.100:5055.",
+  "pt-BR": "O endereço do seu servidor Seerr com a porta, como http://192.168.1.100:5055."
+ },
+ "Your Server": {
+  "en": "Your Server",
+  "pt-BR": "Seu servidor"
+ },
+ "Your Threadfin server's address on your network, with its port. Threadfin uses 34400 unless you changed it.": {
+  "en": "Your Threadfin server's address on your network, with its port. Threadfin uses 34400 unless you changed it.",
+  "pt-BR": "O endereço do seu servidor Threadfin na sua rede, com a porta. O Threadfin usa 34400, a menos que você tenha mudado."
+ },
+ "Your Threadfin server. Remedia loads its playlist and guide from the address.": {
+  "en": "Your Threadfin server. Remedia loads its playlist and guide from the address.",
+  "pt-BR": "Seu servidor Threadfin. O Remedia carrega a playlist e o guia dele a partir do endereço."
+ },
+ "Your Tvheadend server's address on your network, with its port. Tvheadend uses 9981 unless you changed it.": {
+  "en": "Your Tvheadend server's address on your network, with its port. Tvheadend uses 9981 unless you changed it.",
+  "pt-BR": "O endereço do seu servidor Tvheadend na sua rede, com a porta. O Tvheadend usa 9981, a menos que você tenha mudado."
+ },
+ "Your Tvheadend server. Remedia loads its channels and guide, and records through it if you sign in.": {
+  "en": "Your Tvheadend server. Remedia loads its channels and guide, and records through it if you sign in.",
+  "pt-BR": "Seu servidor Tvheadend. O Remedia carrega os canais e o guia dele e grava por ele se você entrar."
+ },
+ "Your account there may not be allowed to request, or has used up its quota.": {
+  "en": "Your account there may not be allowed to request, or has used up its quota.",
+  "pt-BR": "Talvez sua conta lá não tenha permissão para solicitar ou tenha esgotado a cota."
+ },
+ "Your best films about a crime and whoever works it out.": {
+  "en": "Your best films about a crime and whoever works it out.",
+  "pt-BR": "Seus melhores filmes sobre um crime e quem o desvenda."
+ },
+ "Your best films about coming of age.": {
+  "en": "Your best films about coming of age.",
+  "pt-BR": "Seus melhores filmes sobre amadurecer."
+ },
+ "Your best films about creatures that should not exist.": {
+  "en": "Your best films about creatures that should not exist.",
+  "pt-BR": "Seus melhores filmes sobre criaturas que não deveriam existir."
+ },
+ "Your best films about disasters and surviving them.": {
+  "en": "Your best films about disasters and surviving them.",
+  "pt-BR": "Seus melhores filmes sobre desastres e como sobreviver."
+ },
+ "Your best films about getting even.": {
+  "en": "Your best films about getting even.",
+  "pt-BR": "Seus melhores filmes sobre vingança."
+ },
+ "Your best films about getting in the car and going.": {
+  "en": "Your best films about getting in the car and going.",
+  "pt-BR": "Seus melhores filmes sobre entrar no carro e partir."
+ },
+ "Your best films about ghosts and haunted houses.": {
+  "en": "Your best films about ghosts and haunted houses.",
+  "pt-BR": "Seus melhores filmes sobre fantasmas e casas assombradas."
+ },
+ "Your best films about going out there.": {
+  "en": "Your best films about going out there.",
+  "pt-BR": "Seus melhores filmes sobre a viagem lá para fora."
+ },
+ "Your best films about hackers and worlds inside the machine.": {
+  "en": "Your best films about hackers and worlds inside the machine.",
+  "pt-BR": "Seus melhores filmes sobre hackers e mundos dentro da máquina."
+ },
+ "Your best films about heroes with powers.": {
+  "en": "Your best films about heroes with powers.",
+  "pt-BR": "Seus melhores filmes sobre heróis com poderes."
+ },
+ "Your best films about hunting down a killer.": {
+  "en": "Your best films about hunting down a killer.",
+  "pt-BR": "Seus melhores filmes sobre a caça a um assassino."
+ },
+ "Your best films about kings, queens and their courts.": {
+  "en": "Your best films about kings, queens and their courts.",
+  "pt-BR": "Seus melhores filmes sobre reis, rainhas e suas cortes."
+ },
+ "Your best films about machines that think for themselves.": {
+  "en": "Your best films about machines that think for themselves.",
+  "pt-BR": "Seus melhores filmes sobre máquinas que pensam por conta própria."
+ },
+ "Your best films about magic, quests and dragons.": {
+  "en": "Your best films about magic, quests and dragons.",
+  "pt-BR": "Seus melhores filmes de magia, missões e dragões."
+ },
+ "Your best films about martial arts and those who master them.": {
+  "en": "Your best films about martial arts and those who master them.",
+  "pt-BR": "Seus melhores filmes sobre artes marciais e seus mestres."
+ },
+ "Your best films about musicians and the music they make.": {
+  "en": "Your best films about musicians and the music they make.",
+  "pt-BR": "Seus melhores filmes sobre músicos e a música que fazem."
+ },
+ "Your best films about one last job.": {
+  "en": "Your best films about one last job.",
+  "pt-BR": "Seus melhores filmes sobre um último golpe."
+ },
+ "Your best films about outlaws and the frontier.": {
+  "en": "Your best films about outlaws and the frontier.",
+  "pt-BR": "Seus melhores filmes sobre foras da lei e a fronteira."
+ },
+ "Your best films about prison and getting out.": {
+  "en": "Your best films about prison and getting out.",
+  "pt-BR": "Seus melhores filmes sobre a prisão e como sair dela."
+ },
+ "Your best films about reporters chasing a story.": {
+  "en": "Your best films about reporters chasing a story.",
+  "pt-BR": "Seus melhores filmes sobre repórteres atrás de uma história."
+ },
+ "Your best films about ships and the sea.": {
+  "en": "Your best films about ships and the sea.",
+  "pt-BR": "Seus melhores filmes sobre navios e o mar."
+ },
+ "Your best films about spies and the secrets they keep.": {
+  "en": "Your best films about spies and the secrets they keep.",
+  "pt-BR": "Seus melhores filmes sobre espiões e seus segredos."
+ },
+ "Your best films about sport and playing to win.": {
+  "en": "Your best films about sport and playing to win.",
+  "pt-BR": "Seus melhores filmes sobre esporte e a vontade de vencer."
+ },
+ "Your best films about sports and playing to win.": {
+  "en": "Your best films about sports and playing to win.",
+  "pt-BR": "Seus melhores filmes sobre esporte e a vontade de vencer."
+ },
+ "Your best films about staying alive when nothing helps.": {
+  "en": "Your best films about staying alive when nothing helps.",
+  "pt-BR": "Seus melhores filmes sobre continuar vivo quando nada ajuda."
+ },
+ "Your best films about the animals we love.": {
+  "en": "Your best films about the animals we love.",
+  "pt-BR": "Seus melhores filmes sobre os animais que amamos."
+ },
+ "Your best films about the mob and what it costs.": {
+  "en": "Your best films about the mob and what it costs.",
+  "pt-BR": "Seus melhores filmes sobre a máfia e o que ela custa."
+ },
+ "Your best films about the world after it went wrong.": {
+  "en": "Your best films about the world after it went wrong.",
+  "pt-BR": "Seus melhores filmes sobre o mundo depois que tudo deu errado."
+ },
+ "Your best films about time that will not stay put.": {
+  "en": "Your best films about time that will not stay put.",
+  "pt-BR": "Seus melhores filmes sobre um tempo que não fica parado."
+ },
+ "Your best films about trials and those who argue them.": {
+  "en": "Your best films about trials and those who argue them.",
+  "pt-BR": "Seus melhores filmes sobre julgamentos e quem os defende."
+ },
+ "Your best films about visitors from other worlds.": {
+  "en": "Your best films about visitors from other worlds.",
+  "pt-BR": "Seus melhores filmes sobre visitantes de outros mundos."
+ },
+ "Your best films about war and those sent to fight it.": {
+  "en": "Your best films about war and those sent to fight it.",
+  "pt-BR": "Seus melhores filmes sobre a guerra e quem é mandado lutar."
+ },
+ "Your best films about zombies, vampires and the undead.": {
+  "en": "Your best films about zombies, vampires and the undead.",
+  "pt-BR": "Seus melhores filmes sobre zumbis, vampiros e mortos-vivos."
+ },
+ "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.": {
+  "en": "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.",
+  "pt-BR": "Seus melhores filmes de um tema, na ordem em que foram feitos. Sim: uma linha abaixo de Filmes. Não: uma fileira na página de busca."
+ },
+ "Your code is %@. Include it in your GitHub issue or message so the report can be found.": {
+  "en": "Your code is %@. Include it in your GitHub issue or message so the report can be found.",
+  "pt-BR": "Seu código é %@. Inclua-o na sua issue do GitHub ou na sua mensagem para que o relatório possa ser encontrado."
+ },
+ "Your library appears to be empty.": {
+  "en": "Your library appears to be empty.",
+  "pt-BR": "Sua biblioteca parece estar vazia."
+ },
+ "Your own words to mute, such as \"shut up\". Muted whenever the filter is on. A word matches only on its own, never inside another.": {
+  "en": "Your own words to mute, such as \"shut up\". Muted whenever the filter is on. A word matches only on its own, never inside another.",
+  "pt-BR": "Suas próprias palavras para silenciar, como “cala a boca”. Silenciadas sempre que o filtro está ativado. Uma palavra só corresponde sozinha, nunca dentro de outra."
+ },
+ "Your picks": {
+  "en": "Your picks",
+  "pt-BR": "Suas sugestões"
+ },
+ "Your provider has blocked this account.": {
+  "en": "Your provider has blocked this account.",
+  "pt-BR": "Seu provedor bloqueou esta conta."
+ },
+ "Your provider's server address with its port, like http://provider.example:8080. A single link with your login in it works too.": {
+  "en": "Your provider's server address with its port, like http://provider.example:8080. A single link with your login in it works too.",
+  "pt-BR": "O endereço do servidor do seu provedor com a porta, como http://provider.example:8080. Um único link com seu login também funciona."
+ },
+ "Your server couldn't prepare this video for playback. It may be busy with other streams.": {
+  "en": "Your server couldn't prepare this video for playback. It may be busy with other streams.",
+  "pt-BR": "Seu servidor não conseguiu preparar este vídeo para reprodução. Ele pode estar ocupado com outras transmissões."
+ },
+ "Your server is refusing new streams right now. Wait a moment and try again.": {
+  "en": "Your server is refusing new streams right now. Wait a moment and try again.",
+  "pt-BR": "Seu servidor está recusando novas transmissões agora. Espere um instante e tente de novo."
+ },
+ "Your server refused this video. It may have moved, or your access to it may have changed.": {
+  "en": "Your server refused this video. It may have moved, or your access to it may have changed.",
+  "pt-BR": "Seu servidor recusou este vídeo. Ele pode ter sido movido, ou seu acesso a ele pode ter mudado."
+ },
+ "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.": {
+  "en": "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.",
+  "pt-BR": "A TV ao vivo própria do seu servidor, listada porque você está conectado a ele. Selecione para mostrar ou ocultar."
+ },
+ "Your sign-in to %@ is in iCloud.": {
+  "en": "Your sign-in to %@ is in iCloud.",
+  "pt-BR": "Seu login em %@ está no iCloud."
+ },
+ "Your top mood": {
+  "en": "Your top mood",
+  "pt-BR": "Seu clima mais assistido"
+ },
+ "Your top show": {
+  "en": "Your top show",
+  "pt-BR": "Sua série mais assistida"
+ },
+ "Z to A": {
+  "en": "Z to A",
+  "pt-BR": "De Z a A"
+ },
+ "Z-A": {
+  "en": "Z-A",
+  "pt-BR": "Z-A"
+ },
+ "about %lld hours": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hour"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hours"
+      }
+     }
+    }
+   }
+  },
+  "pt-BR": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "cerca de %lld hora"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "cerca de %lld horas"
+      }
+     }
+    }
+   }
+  }
+ },
+ "age %@": {
+  "en": "age %@",
+  "pt-BR": "idade %@"
+ },
+ "as %@": {
+  "en": "as %@",
+  "pt-BR": "como %@"
+ },
+ "discover.trending": {
+  "en": "Trending",
+  "pt-BR": "Em alta"
+ },
+ "iCloud Sync": {
+  "en": "iCloud Sync",
+  "pt-BR": "Sincronização do iCloud"
+ },
+ "postVideo.playNext": {
+  "en": "Play Next",
+  "pt-BR": "Reproduzir próximo"
+ },
+ "siri.playing": {
+  "en": "Playing %@",
+  "pt-BR": "Reproduzindo %@"
+ },
+ "source.changedIn": {
+  "en": "In %@",
+  "pt-BR": "No %@"
+ },
+ "streaming.home": {
+  "en": "Home",
+  "pt-BR": "Em casa"
+ },
+ "then %@": {
+  "en": "then %@",
+  "pt-BR": "depois %@"
+ },
+ "then %@ and %@": {
+  "en": "then %1$@ and %2$@",
+  "pt-BR": "depois %1$@ e %2$@"
+ },
+ "tmdb.nowPlaying": {
+  "en": "Now Playing",
+  "pt-BR": "Em cartaz"
+ },
+ "▶ LIVE": {
+  "en": "▶ LIVE",
+  "pt-BR": "▶ AO VIVO"
+ },
+ "● REC": {
+  "en": "● REC",
+  "pt-BR": "● REC"
+ }
+}

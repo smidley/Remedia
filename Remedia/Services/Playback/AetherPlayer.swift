@@ -1,0 +1,1670 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (C) 2025-2026 Bain Gurley
+
+//
+//  PlayerProtocol adapter around AetherEngine, for VOD and each Live TV slot. Video
+//  renders through `bind(view:)` / AetherVideoSurfaceView; `currentAVPlayer` is
+//  republished only for mute and item metadata. HDR and DV handling: CLAUDE.md, "HDR / DV".
+//
+
+import AVFoundation
+import Combine
+import Foundation
+import Sentry
+import SwiftUI
+import UIKit
+import AetherEngine
+
+@MainActor
+final class AetherPlayer: PlayerProtocol {
+
+    private let engine: AetherEngine
+
+    private let stateSubject = CurrentValueSubject<UniversalPlaybackState, Never>(.idle)
+    private let timeSubject = PassthroughSubject<TimeInterval, Never>()
+    private let errorSubject = PassthroughSubject<PlayerError, Never>()
+    private var cancellables = Set<AnyCancellable>()
+
+    /// Re-publishes AetherEngine.currentAVPlayer so the host player view can
+    /// rebind its .player on every internal Aether reload (audio-track
+    /// switch / background reopen). Documented in AetherEngine.swift.
+    @Published private(set) var currentAVPlayer: AVPlayer?
+
+    /// Mute state for the underlying AVPlayer. Tracked so it survives Aether's
+    /// internal player swaps (see the `$currentAVPlayer` sink). Used by the
+    /// Live TV grid, where non-focused slots play muted.
+    private(set) var isMuted = false
+
+    /// Subtitle cues bridged from AetherEngine.SubtitleCue into the app's
+    /// nameable AetherSubtitleCue (carries text AND bitmap bodies). Converted
+    /// on the main queue in wireUpPublishers so the host overlay binds directly.
+    @Published private(set) var subtitleCues: [AetherSubtitleCue] = []
+    /// The active subtitle track's ASS script, or nil when that track is not
+    /// ASS/SSA or its sidecar header has not decoded yet. The caption overlay
+    /// renders the track's raw event lines through libass against it.
+    @Published private(set) var assTrack: ASSTrackSource?
+
+    /// Scrub stills for the loaded item, made on the first scrub. It opens its
+    /// own demuxer, so it is shut down on every load and on stop and never
+    /// outlives its item.
+    private var frameExtractor: FrameExtractor?
+
+    /// Mirrors engine.$isSubtitleActive. True when any subtitle track
+    /// (embedded or sidecar) is selected and the engine has cue data.
+    @Published private(set) var isSubtitleActive: Bool = false
+
+    /// The item's presentation size (pixel dimensions after aperture/pixel
+    /// aspect correction), for hosts that must place UI against the VIDEO
+    /// rect rather than the screen — the subtitle overlay measures its bottom
+    /// margin from the picture, so captions on 2.39:1 content sit above the
+    /// letterbox rather than down in the black bar.
+    ///
+    /// `.zero` until an item reports one, and on the software path (no
+    /// AVPlayer). Callers treat `.zero` as "assume the video fills the view".
+    @Published private(set) var videoSize: CGSize = .zero
+
+    /// Per-player / per-item observers for `videoSize`. Held separately from
+    /// `cancellables` because they are replaced whenever the engine swaps its
+    /// inner AVPlayer or item (audio-track switch, background reopen, the
+    /// failure ladder), not torn down with the session.
+    private var videoItemCancellable: AnyCancellable?
+    private var videoSizeCancellable: AnyCancellable?
+
+    /// True while playback is stalled waiting for media. Combines
+    /// engine.$isBuffering with a direct timeControlStatus observation on the
+    /// engine's inner AVPlayer: the engine's flag only updates inside its
+    /// timeControlStatus sink gated on `state == .playing` at that moment, so
+    /// a far seek that lands while the player is still waiting (producer
+    /// remuxing at the new anchor) leaves the flag stale-false — a silent
+    /// stall window (a gap in the engine, which patches this in its seek-wedge
+    /// branch but not the normal landing path).
+    @Published private(set) var isBuffering: Bool = false
+
+    /// Remedia: load a file with its sound decoded here and encoded anew, where the engine would
+    /// have copied it. For a file the Apple TV refused as it was (`RemediaPlaybackRescue`).
+    var remakesSound = false
+
+    /// Inputs for the combined `isBuffering` (see above).
+    private var engineReportsBuffering = false
+    private var engineIsPlaying = false
+    private var hostPlayerWaiting = false
+    private var timeControlStatusCancellable: AnyCancellable?
+
+    /// Active Aether subtitle stream index, or nil when subtitles are off.
+    @Published private(set) var activeSubtitleTrackId: Int?
+
+    /// Active Aether audio stream index, or nil before the engine resolves one.
+    @Published private(set) var activeAudioTrackId: Int?
+
+    /// Source-timeline position in seconds, mirroring clock.$currentTime.
+    /// Equal to currentTime on all current Aether paths (PlaybackClock
+    /// unifies source-PTS and wall-clock onto a single value).
+    @Published private(set) var sourceTime: Double = 0
+
+    @Published private(set) var audioTracks: [MediaTrack] = []
+    /// Published so the host can rebuild its merged track list the moment the
+    /// engine reports (symmetric with `audioTracks`). These carry engine stream
+    /// indices as ids and NO forced bit / long title: `TrackMerge` folds the
+    /// server's metadata onto them.
+    @Published private(set) var subtitleTracks: [MediaTrack] = []
+
+    /// Whether the USER wants playback running. Mutated only by play()/pause()
+    /// and set at load start (every load auto-plays). Deliberately NOT derived
+    /// from engine state: tvOS auto-pauses the AVPlayer on resign-active and
+    /// the engine's timeControlStatus sink flips its state to .paused
+    /// synchronously, so engine state at background time always reads "paused"
+    /// even for an actively watching user.
+    private var userIntendsToPlay = false
+
+    /// Read-only view of the intent above, for hosts that must not act on a
+    /// session the user parked. The host stall watchdog reads it: engine state
+    /// alone can't distinguish "stalled mid-playback" from "paused and idling"
+    /// once the screensaver has the display.
+    var intendsToPlay: Bool { userIntendsToPlay }
+
+    /// Set on didEnterBackground, cleared when the foreground reload runs.
+    /// nil means "no background transit pending" (also skips the spurious
+    /// willEnterForeground at cold launch).
+    private var backgroundedAt: Date?
+
+    private var foregroundReloadTask: Task<Void, Never>?
+
+    /// True while a foreground reload is actually running, so repeated Play
+    /// presses queue behind the rebuild instead of cancelling and restarting
+    /// it. Cleared on every exit, including the deadline path.
+    private var foregroundReloadInFlight = false
+
+    /// Non-nil when the app returned from background with the user PAUSED:
+    /// the torn-down session stays parked (clock intact, so the paused UI
+    /// shows the true position) and play() performs the reload. Holds the
+    /// background timestamp so the teardown-drain wait still applies.
+    @Published private(set) var pendingReloadSince: Date?
+
+    /// True while the engine is torn down awaiting Play: no video frame exists.
+    var isParkedForReload: Bool { pendingReloadSince != nil }
+
+    /// `isParkedForReload` as it changes, for the pause screen's "no frame" state.
+    var isParkedForReloadPublisher: AnyPublisher<Bool, Never> {
+        $pendingReloadSince.map { $0 != nil }.removeDuplicates().eraseToAnyPublisher()
+    }
+
+    /// Warms a source's opening bytes so a later `load()` skips the cold open's round trips.
+    /// URL and headers must be byte-identical to the load's, or the bytes are never adopted.
+    /// Best-effort: declines when the origin has no free request slot.
+    static func prewarm(url: URL, headers: [String: String]) async {
+        let report = await AetherEngine.prewarm(url: url, httpHeaders: headers)
+        if let declined = report.declined {
+            print("[AetherPlayer] prewarm declined: \(declined)")
+        }
+    }
+
+    init() {
+        do {
+            self.engine = try AetherEngine()
+        } catch {
+            fatalError("AetherEngine init failed: \(error)")
+        }
+        // Remedia: the engine writes a stream's whole address to the system log, so it is told each Live TV login the app knows.
+        RemediaLogSecrets.shared.tell { EngineLog.registerSecret($0) }
+        // Image subtitles are kept only as far as the delay stepper reaches.
+        engine.maximumSubtitleOffsetSeconds = SubtitleAdjustments.maxDelay
+        wireUpPublishers()
+        observeAppLifecycle()
+    }
+
+    private func wireUpPublishers() {
+        engine.$state
+            // Read `errorInfo` on the PUBLISHING turn, not after the hop.
+            // AetherEngine assigns it immediately before `state` and clears it
+            // when state leaves `.error`, so it is exact here and merely
+            // probably-still-there one runloop turn later. Pairing them in the
+            // map costs a tuple and removes the question.
+            .map { [engine] aetherState in (aetherState, engine.errorInfo) }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] aetherState, errorInfo in
+                guard let self else { return }
+                self.engineIsPlaying = (aetherState == .playing)
+                // A load of another file (a version) drops the engine's speed; put it back.
+                if aetherState == .playing, self._playbackRate != 1 { self.engine.setRate(self._playbackRate) }
+                // Recompute BEFORE publishing the state so the view model's
+                // ".playing while still buffering" reconciliation sees the
+                // combined flag the moment a seek lands.
+                self.recomputeIsBuffering()
+                self.stateSubject.send(Self.translate(aetherState, errorInfo: errorInfo))
+            }
+            .store(in: &cancellables)
+
+        // AetherEngine 3.x moved the high-frequency clock off the engine's
+        // own objectWillChange into a separate PlaybackClock (the engine
+        // does NOT fire on clock ticks). Observe clock.$currentTime.
+        engine.clock.$currentTime
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] t in
+                self?.timeSubject.send(t)
+            }
+            .store(in: &cancellables)
+
+        // Subtitles use sourceTime, not currentTime: it holds the on-screen frame during a
+        // seek (engine #49), and on live sources cue PTS are on the source axis (engine #107).
+        engine.clock.$sourceTime
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] t in
+                self?.sourceTime = t
+            }
+            .store(in: &cancellables)
+
+        engine.$subtitleCues
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] cues in
+                // Under preserveASSMarkup an ASS/SSA track's cues are raw
+                // event lines (the flag touches no other codec). Read the
+                // active track now, after the main-queue hop, so a track
+                // switch that landed first is already visible.
+                let rawASS = self?.activeASSTrackInfo() != nil
+                // Convert here: each cue's type is inferred as
+                // AetherEngine.SubtitleCue (it cannot be named explicitly),
+                // and the body cases are pattern-matched without naming them.
+                self?.subtitleCues = cues.map { cue in
+                    let body: AetherSubtitleCue.Body
+                    switch cue.body {
+                    case .text(let string):
+                        body = rawASS ? .assEvents(string) : .text(string)
+                    case .richText(let runs):
+                        // Styled runs. Since engine 5.26.0 this is not just
+                        // colour: bold / italic / underline / strikethrough,
+                        // font face and size arrive too, and for EVERY text
+                        // format — libavcodec converts SRT, WebVTT and
+                        // teletext into ASS event lines, and the engine now
+                        // parses the whole override set rather than colour
+                        // alone. Whether any of it is painted is the
+                        // renderer's call, per attribute, against the
+                        // CaptionStyle.allowsContent* Video Override states.
+                        body = .styledText(runs.map { run in
+                            AetherSubtitleCue.StyledRun(
+                                text: run.text,
+                                color: run.color.map {
+                                    UIColor(red: CGFloat($0.r) / 255,
+                                            green: CGFloat($0.g) / 255,
+                                            blue: CGFloat($0.b) / 255,
+                                            alpha: 1)
+                                },
+                                isBold: run.isBold,
+                                isItalic: run.isItalic,
+                                isUnderlined: run.isUnderlined,
+                                isStruckThrough: run.isStruckThrough,
+                                fontName: run.fontName,
+                                fontSize: run.fontSize
+                            )
+                        })
+                    case .image(let image):
+                        body = .image(cgImage: image.cgImage, position: image.position)
+                    }
+                    // Placement the source asked for (ASS \an / \pos), nil for
+                    // nearly every cue. Bitmap cues carry their own geometry
+                    // on the image, so the engine places text cues only.
+                    let placement = cue.placement.map {
+                        AetherSubtitleCue.TextPlacement(alignment: $0.alignment, position: $0.position)
+                    }
+                    return AetherSubtitleCue(
+                        id: cue.id,
+                        startTime: cue.startTime,
+                        endTime: cue.endTime,
+                        body: body,
+                        placement: placement
+                    )
+                }
+            }
+            .store(in: &cancellables)
+
+        engine.$isSubtitleActive
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] active in
+                self?.isSubtitleActive = active
+            }
+            .store(in: &cancellables)
+
+        engine.$isBuffering
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] buffering in
+                self?.engineReportsBuffering = buffering
+                self?.recomputeIsBuffering()
+            }
+            .store(in: &cancellables)
+
+        engine.$activeSubtitleTrackIndex
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] id in
+                self?.activeSubtitleTrackId = id
+                self?.refreshASSTrack()
+            }
+            .store(in: &cancellables)
+
+        // A sidecar's header arrives when its decode finishes, after the
+        // track is already active.
+        engine.$sidecarASSHeader
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshASSTrack() }
+            .store(in: &cancellables)
+
+        engine.$activeAudioTrackIndex
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] id in
+                self?.activeAudioTrackId = id
+            }
+            .store(in: &cancellables)
+
+        engine.$currentAVPlayer
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] avp in
+                guard let self else { return }
+                // Reapply mute across internal reloads — Aether swaps the
+                // AVPlayer on audio-track switch / background reopen, and the
+                // Live TV grid relies on per-slot muting persisting.
+                avp?.isMuted = self.isMuted
+                self.currentAVPlayer = avp
+                self.observeTimeControlStatus(of: avp)
+                self.observeVideoSize(of: avp)
+            }
+            .store(in: &cancellables)
+
+        engine.$audioTracks
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] tracks in
+                guard let self else { return }
+                // Since 7.22.0 the remote-HLS bypass lists AVPlayer's audio
+                // tracks for information only, and the engine ignores
+                // selectAudioTrack there. Publish none, so the Live TV audio
+                // menu keeps switching through AVPlayer's media selection.
+                self.audioTracks = self.engine.videoRoute == .remoteBypass
+                    ? [] : tracks.map(Self.translateTrack)
+            }
+            .store(in: &cancellables)
+
+        engine.$subtitleTracks
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] tracks in
+                self?.subtitleTracks = tracks.map(Self.translateTrack)
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Tracks `presentationSize` across item swaps. Observed in two hops
+    /// rather than through a `\.currentItem?.presentationSize` key path:
+    /// nested KVO through an optional chain is not reliably delivered, and a
+    /// missed update would leave the overlay measuring against a stale
+    /// aspect ratio for the whole session.
+    private func observeVideoSize(of player: AVPlayer?) {
+        videoSizeCancellable = nil
+        guard let player else {
+            videoItemCancellable = nil
+            seekableCancellable = nil
+            itemSeekableWindow = nil
+            videoSize = .zero
+            return
+        }
+        videoItemCancellable = player
+            .publisher(for: \.currentItem)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] item in
+                guard let self else { return }
+                guard let item else {
+                    self.videoSizeCancellable = nil
+                    self.seekableCancellable = nil
+                    self.itemSeekableWindow = nil
+                    return
+                }
+                self.seekableCancellable = item
+                    .publisher(for: \.seekableTimeRanges)
+                    // To the main queue first: KVO can fire off the main thread, and in Swift 6 mode the
+                    // closures below are the main actor's.
+                    .receive(on: DispatchQueue.main)
+                    .map { ranges in
+                        LiveSeekableWindow(ranges: ranges.map {
+                            let range = $0.timeRangeValue
+                            return (start: range.start.seconds, duration: range.duration.seconds)
+                        })
+                    }
+                    .sink { [weak self] window in self?.itemSeekableWindow = window }
+                self.videoSizeCancellable = item
+                    .publisher(for: \.presentationSize)
+                    .receive(on: DispatchQueue.main)   // before the filter, as above
+                    // A zero size is the pre-ready placeholder; publishing it
+                    // would flip the overlay back to full-bounds mid-session.
+                    .filter { $0.width > 0 && $0.height > 0 }
+                    .sink { [weak self] size in self?.videoSize = size }
+            }
+    }
+
+    /// Watch the inner AVPlayer's transport directly. Replaced whenever the
+    /// engine swaps its player (track switch, background reopen); nil on the
+    /// software backend's no-AVPlayer configurations, where the engine's own
+    /// flag is the only (and sufficient) signal.
+    private func observeTimeControlStatus(of player: AVPlayer?) {
+        timeControlStatusCancellable = player?
+            .publisher(for: \.timeControlStatus)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] status in
+                self?.hostPlayerWaiting = (status == .waitingToPlayAtSpecifiedRate)
+                self?.recomputeIsBuffering()
+            }
+        if player == nil {
+            hostPlayerWaiting = false
+            recomputeIsBuffering()
+        }
+    }
+
+    private func recomputeIsBuffering() {
+        // hostPlayerWaiting only counts while the ENGINE believes it is
+        // playing: during loads/seeks the engine state already communicates,
+        // and a paused AVPlayer never reports waiting anyway.
+        let combined = engineReportsBuffering || (engineIsPlaying && hostPlayerWaiting)
+        if combined != isBuffering { isBuffering = combined }
+    }
+
+    /// Wraps a failed `engine.load` (live and VOD) in the engine's own classification.
+    /// `errorInfo` is set just before the throw and tells an HTTP error from a non-media body.
+    private func loadFailure(from error: Error) -> PlayerError {
+        if let info = engine.errorInfo {
+            return .engineFailure(kind: info.kind.rawValue, message: info.message)
+        }
+        return .loadFailed(String(describing: error))
+    }
+
+    /// Maps the engine's state, keeping its failure classification. A nil `errorInfo`
+    /// on `.failed` maps to `.unknown`.
+    private static func translate(_ s: PlaybackState,
+                                  errorInfo: PlaybackErrorInfo?) -> UniversalPlaybackState {
+        switch s {
+        case .idle: return .idle
+        case .loading: return .loading
+        case .playing: return .playing
+        case .paused: return .paused
+        case .seeking: return .buffering
+        case .ended: return .ended
+        case .error(let message):
+            guard let errorInfo else { return .failed(.unknown(message)) }
+            return .failed(.engineFailure(kind: errorInfo.kind.rawValue,
+                                          message: errorInfo.message))
+        }
+    }
+
+    /// Domain and code of whatever failed underneath the engine's most recent
+    /// error, for telemetry that wants to split one kind further.
+    ///
+    /// `sourceRefused` and `sourceRateLimited` put the origin's HTTP status in
+    /// `underlyingCode`, which is the single field that answers the open question
+    /// of an AVERROR_INVALIDDATA failure: which non-media body the demuxer was
+    /// handed. Kept off `PlayerError` because nothing in the UI branches on it.
+    var lastEngineErrorUnderlying: (domain: String?, code: Int?)? {
+        guard let info = engine.errorInfo else { return nil }
+        guard info.underlyingDomain != nil || info.underlyingCode != nil else { return nil }
+        return (info.underlyingDomain, info.underlyingCode)
+    }
+
+    private static func translateTrack(_ t: TrackInfo) -> MediaTrack {
+        // Build a human-readable name from whatever Aether provides.
+        // FFmpeg stream names are often empty for audio; fall back through
+        // localized language name → raw language tag → codec so the picker
+        // always shows something meaningful.
+        let name: String
+        if !t.name.isEmpty {
+            name = t.name
+        } else if let lang = t.language, !lang.isEmpty {
+            name = Locale.current.localizedString(forLanguageCode: lang) ?? lang
+        } else {
+            name = t.codec.uppercased()
+        }
+        return MediaTrack(
+            id: t.id,
+            name: name,
+            language: t.language,
+            languageCode: t.language,
+            codec: t.codec,
+            isDefault: t.isDefault,
+            // The engine reports these from the container's disposition bits.
+            isForced: t.isForced,
+            isHearingImpaired: t.isHearingImpaired,
+            isCommentary: t.isCommentary,
+            isAudioDescription: t.isVisualImpaired,
+            // The engine names an untitled track "ENG (subrip)" or "Track 3 (subrip)".
+            title: t.name.isEmpty || t.name.hasSuffix("(\(t.codec))") ? nil : t.name,
+            channels: t.channels > 0 ? t.channels : nil,
+            // `TrackInfo.id` IS the container stream index (Demuxer enumerates
+            // all streams and passes the loop counter through as `id`). It is
+            // the same index the server's tracks carry once mapped
+            // (`JellyfinMediaMapper`), which is what lets TrackMerge pair the
+            // two sides on container truth.
+            streamIndex: t.isExternal ? nil : t.id,
+            isExternal: t.isExternal
+        )
+    }
+
+    /// Host-side description of an external (sidecar) subtitle file to
+    /// register with the engine at load. Mirrors AetherEngine's
+    /// ExternalSubtitleTrack without exposing the engine type to the view
+    /// model (same isolation discipline as AetherSubtitleCue). Registered
+    /// tracks appear in `subtitleTracks` with `isExternal == true`, in
+    /// registration order, and are selected through the normal
+    /// `selectSubtitleTrack(id:)` path.
+    struct SidecarSubtitle {
+        let url: URL
+        let name: String?
+        let language: String?
+        let isForced: Bool
+        let isHearingImpaired: Bool
+        let isDefault: Bool
+        /// File-extension hint ("srt", "ass", "vtt") for URLs whose path
+        /// hides the format.
+        let formatHint: String?
+    }
+
+    /// Read panel HDR state for LoadOptions.panelIsInHDRMode. Matches
+    /// the post-handshake EDR detection pattern Aether 2.0 documents:
+    /// `> 1.001` means the panel accepted HDR signaling.
+    private static func panelIsInHDRMode() -> Bool {
+        guard let screen = UIApplication.shared.connectedScenes
+            .compactMap({ ($0 as? UIWindowScene)?.screen })
+            .first
+        else { return false }
+        return screen.currentEDRHeadroom > 1.001
+    }
+
+    // MARK: - Background / foreground lifecycle
+
+    /// AetherEngine tears the video pipeline down on tvOS background
+    /// (releases the AVPlayer item, VT session, and loopback server; parks
+    /// state = .paused) and expects the HOST to reload on foreground — its own
+    /// foreground observer is compiled out on tvOS (#if os(iOS)). Without this
+    /// reload the session stays torn down forever and playback can never
+    /// resume.
+    private func observeAppLifecycle() {
+        NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.backgroundedAt = Date()
+                // A reload landing while backgrounded would rebuild the decode
+                // session right before suspension — the wedge the engine's
+                // teardown exists to prevent. Foreground return re-arms it.
+                self?.foregroundReloadTask?.cancel()
+            }
+            .store(in: &cancellables)
+
+        // didBecomeActive, not willEnterForeground: the engine's own teardown /
+        // restore pair is keyed on didEnterBackground / didBecomeActive, so
+        // arming and disarming have to observe the same two notifications or
+        // the reload can race the engine's restore. A resign-active-only cycle
+        // (screensaver, Control Center) delivers didBecomeActive without a
+        // preceding background, and `reloadAfterBackgroundReturn` no-ops on the
+        // nil `backgroundedAt`, so this stays a strict superset of the old
+        // trigger rather than a new one.
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.reloadAfterBackgroundReturn()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func reloadAfterBackgroundReturn() {
+        guard let backgroundedAt else { return }
+        self.backgroundedAt = nil
+        if userIntendsToPlay {
+            startForegroundReload(since: backgroundedAt)
+        } else {
+            // Paused user: leave the session parked and reload on play()
+            // instead. The engine preserves the playback clock through its
+            // teardown, so the paused UI keeps the true position; an eager
+            // rebuild-then-pause showed 0 (load's stopInternal zeroes the
+            // clock and nothing re-anchors it until playback starts) and paid
+            // for a pipeline the user might never resume. Scrubs while parked
+            // still work: the engine defers pre-ready seeks and updates the
+            // clock optimistically, so the reload resumes at the
+            // scrubbed position.
+            pendingReloadSince = backgroundedAt
+        }
+    }
+
+    /// Rebuilds the torn-down session at the preserved playhead. Bounded, and a failure
+    /// re-arms the retry, since a stale connection can hang the reload as at cold start.
+    private func startForegroundReload(since: Date) {
+        guard !foregroundReloadInFlight else { return }
+        foregroundReloadTask?.cancel()
+        foregroundReloadInFlight = true
+        foregroundReloadTask = Task { [weak self] in
+            defer { self?.foregroundReloadInFlight = false }
+            // The engine's teardown holds a background task through a 3.5s
+            // loopback socket drain after its synchronous stopInternal. It
+            // exposes no handle to await, so on a quick app switch wait out
+            // the remainder before rebuilding; a real background stay has
+            // long finished and pays nothing.
+            let drain = max(0, 4.0 - Date().timeIntervalSince(since))
+            if drain > 0 { try? await Task.sleep(for: .seconds(drain)) }
+            guard let self, !Task.isCancelled else { return }
+            DiagLog.notice(.playback, "Foreground reload at \(Int(self.engine.currentTime))s")
+            do {
+                // No-ops if nothing is loaded or the session was stopped while
+                // we waited (public stop() clears the engine's loadedURL). The
+                // load auto-plays, which is correct: this path only runs when
+                // the user intends playback.
+                try await self.reloadWithDeadline()
+                self.pendingReloadSince = nil
+                DiagLog.notice(.playback, "Foreground reload done: \(self.engine.state) at \(Int(self.engine.currentTime))s")
+            } catch {
+                // Arm the deferred reload so the next Play press retries the
+                // rebuild. Covers the playing-user entry too: that one reloads
+                // eagerly with nothing armed, so without this a failure there
+                // wedges the session just as badly.
+                DiagLog.error(.playback, "Foreground reload failed: \(DiagLog.describe(error))")
+                self.pendingReloadSince = since
+            }
+        }
+    }
+
+    /// `reloadAtCurrentPosition` under the same deadline the startup load uses.
+    /// Same operation, same failure mode: a load that never returns has to
+    /// become a thrown error, or the retry can never be reached.
+    private func reloadWithDeadline() async throws {
+        try await AetherLoadTimeoutPolicy.run { try await self.engine.reloadAtCurrentPosition() }
+    }
+
+    // MARK: - PlayerProtocol state
+
+    var isPlaying: Bool { engine.state == .playing }
+    var currentTime: TimeInterval { engine.currentTime }
+    var duration: TimeInterval { engine.duration }
+
+    /// Duration updates. The engine publishes `duration` once the source is
+    /// probed; the VM needs this (not just `timePublisher`) so progress
+    /// reports carry a real duration (resume point + watched threshold).
+    var durationPublisher: AnyPublisher<TimeInterval, Never> {
+        engine.$duration
+            .receive(on: DispatchQueue.main)
+            .eraseToAnyPublisher()
+    }
+    var bufferedTime: TimeInterval { engine.bufferedPosition }
+    var playbackRate: Float {
+        get { _playbackRate }
+        set {
+            _playbackRate = newValue
+            engine.setRate(newValue)
+        }
+    }
+    private var _playbackRate: Float = 1.0
+
+    var playbackStatePublisher: AnyPublisher<UniversalPlaybackState, Never> {
+        stateSubject.eraseToAnyPublisher()
+    }
+    var timePublisher: AnyPublisher<TimeInterval, Never> {
+        timeSubject.eraseToAnyPublisher()
+    }
+    var errorPublisher: AnyPublisher<PlayerError, Never> {
+        errorSubject.eraseToAnyPublisher()
+    }
+
+    /// Seek lifecycle (AetherEngine 6.1.0), mapped to host terms. `seek(to:)`
+    /// returns on accept, not on landing, so the clock ticks in between report
+    /// a position the picture has left; this says which seek landed where, and
+    /// which gave up. Aether only — the hls route's AVPlayer has no
+    /// equivalent, and its `seek(to:)` completion already means landed.
+    ///
+    /// `.rejected` is dropped rather than forwarded: it stands alone with no
+    /// `.began`, so there is never a hold for it to release.
+    var seekEvents: AnyPublisher<SeekHoldEvent, Never> {
+        engine.seekEvents
+            .receive(on: DispatchQueue.main)
+            .compactMap { event -> SeekHoldEvent? in
+                let outcome: SeekHoldEvent.Outcome
+                switch event.outcome {
+                case .began: outcome = .began
+                case .landed(let rendered): outcome = .landed(renderedTime: rendered)
+                case .stalled, .superseded: outcome = .settledElsewhere
+                case .rejected: return nil
+                }
+                return SeekHoldEvent(id: event.id, outcome: outcome, target: event.target)
+            }
+            .eraseToAnyPublisher()
+    }
+
+    // MARK: - Controls
+
+    func load(url: URL, headers: [String: String]?, startTime: TimeInterval?) async throws {
+        try await load(
+            url: url,
+            headers: headers,
+            startTime: startTime,
+            subtitleLanguageHintsByStreamIndex: [:]
+        )
+    }
+
+    /// Live variant (separate from the PlayerProtocol requirement — a
+    /// defaulted extra parameter would break conformance).
+    func load(url: URL, headers: [String: String]?, startTime: TimeInterval?, isLive: Bool) async throws {
+        try await load(
+            url: url,
+            headers: headers,
+            startTime: startTime,
+            subtitleLanguageHintsByStreamIndex: [:],
+            isLive: isLive
+        )
+    }
+
+    /// What a live load is for.
+    enum LiveLoadRole {
+        /// The one channel on screen: full rewind window, and the software
+        /// deinterlacer wherever the channel may be interlaced.
+        case fullscreen
+        /// One of up to four multiview tiles decoding at once. Keeps the
+        /// engine's own decode routing (it still sends MPEG-2 and declared
+        /// interlace to software) rather than forcing four software decodes,
+        /// and a short rewind window, since a tile is never scrubbed.
+        case multiviewSlot
+    }
+
+    /// Whether the last live load handed the origin's HLS to AVPlayer as is
+    /// (who renders its captions depends on it). Travels with the player when
+    /// a session moves between surfaces.
+    private(set) var isOnNativeLiveRoute = false
+
+    /// The engine's decode path and source codec for the current load, as
+    /// plain strings for telemetry.
+    var videoRouteName: String { engine.videoRoute.rawValue }
+
+    /// How the current Dolby Vision source is reaching the screen; nil when not DV.
+    var dolbyVisionPlayback: DolbyVisionPlayback? {
+        DolbyVisionPlayback(sourceProfile: engine.sourceDVProfile,
+                            convertedTo81: engine.dolbyVisionConversion == .profile7ToProfile81,
+                            presentsDolbyVision: engine.videoFormat == .dolbyVision,
+                            presentsHDR: engine.videoFormat != .sdr,
+                            panelSupportsDolbyVision: AetherEngine.displayCapabilities.supportsDolbyVision)
+    }
+    /// FEL or MEL for the current Profile 7 load, probed after it starts; nil otherwise.
+    // Remedia: published, so the log's line is written again once the layer has been read.
+    @Published private(set) var dolbyVisionEnhancementLayer: DolbyVisionLayerType?
+    private var enhancementLayerURL: URL?
+    var sourceVideoCodecName: String? { engine.sourceVideoCodecName }
+    /// "720p → 1080p (ML)" while the upscale stage runs; nil when it never started.
+    var upscaleSummary: String? {
+        guard let status = engine.activeUpscale else { return nil }
+        if status.disabledReason != nil { return String(localized: "Stopped") }
+        let size = "\(Int(status.sourceSize.height))p → \(Int(status.targetSize.height))p"
+        guard let ml = status.mlScale else { return "\(size) (MetalFX)" }
+        let mlOnly = status.degraded || abs(status.sourceSize.height * CGFloat(ml) - status.targetSize.height) < 2
+        return mlOnly ? "\(size) (ML)" : "\(size) (ML + MetalFX)"
+    }
+
+    /// The start of a fullscreen live join: how its sound and picture start,
+    /// measured for LiveAVTelemetry.
+    private var avCapture: LiveAVCapture?
+    private var avCaptureTask: Task<Void, Never>?
+    /// Which capture holds the engine's global log handler.
+    private static var engineLogCapture: LiveAVCapture?
+
+    private func startAVCapture(url: URL) {
+        let capture = LiveAVCapture(url: url)
+        avCapture = capture
+        Self.engineLogCapture = capture
+        // @Sendable, so neither closure is inferred main-actor: the engine
+        // calls both on its own threads.
+        EngineLog.handler = { @Sendable line in capture.ingest(line: line) }
+        engine.setSoftwareVideoFrameTimeObserver { @Sendable time in
+            capture.frame(pts: time.presentation.seconds)
+        }
+    }
+
+    /// Report what the capture has, if the join got as far as sound and a
+    /// picture, and stop listening.
+    func finishAVCapture() {
+        avCaptureTask?.cancel()
+        avCaptureTask = nil
+        guard let capture = avCapture else { return }
+        avCapture = nil
+        engine.setSoftwareVideoFrameTimeObserver(nil)
+        if Self.engineLogCapture === capture {
+            // ponytail: one global handler; a second fullscreen join replaces it.
+            EngineLog.handler = nil
+            Self.engineLogCapture = nil
+        }
+        if let sample = capture.sample() { LiveAVTelemetry.report(sample) }
+    }
+
+    /// Live TV load. HLS sources go to AVPlayer directly (`nativeRemoteHLS`), anything else
+    /// through the engine's remux.
+    func loadLive(url: URL, headers: [String: String]?, role: LiveLoadRole = .fullscreen) async throws {
+        finishAVCapture()
+        dropFrameExtractor()
+        if role == .fullscreen { startAVCapture(url: url) }
+        let isHLS = Self.liveRoute(for: url) == .nativeHLS
+        isOnNativeLiveRoute = isHLS
+        let httpHeaders = headers ?? [:]
+        // A wireless receiver (HomePod, an AirPlay speaker) buffers about two
+        // seconds before its first sample sounds. A join that starts the clock
+        // the moment a frame is ready plays that stretch as silent picture and
+        // then snaps into sync. Mount paused instead, and let the
+        // start wait for the route: see the priming step after the load.
+        let joinsWirelessAudio = Self.isWirelessAudioRoute()
+
+        func makeOptions(nativeRemoteHLS: Bool) -> LoadOptions {
+            var options = LoadOptions(
+                suppressDisplayCriteria: false,
+                httpHeaders: httpHeaders,
+                // Same rich config as VOD, plus the live-specific flags.
+                matchContentEnabled: true,
+                panelIsInHDRMode: Self.panelIsInHDRMode(),
+                audioBridgeMode: .lossless,
+                isLive: true,
+                // ~30-minute DVR rewind window (engine retains it disk-backed).
+                dvrWindowSeconds: role == .fullscreen ? 1800 : 120,
+                nativeRemoteHLS: nativeRemoteHLS,
+                preserveASSMarkup: true,
+                probesize: 5 * 1024 * 1024,
+                maxAnalyzeDuration: 5_000_000,
+                // Honor the user's saved audio/subtitle language preferences, same
+                // as VOD, so the right tracks are picked on the first frame.
+                preferredAudioLanguages: Self.livePreferredAudioLanguages(),
+                preferredSubtitleLanguages: Self.livePreferredSubtitleLanguages(),
+                // DVB teletext caption page. libzvbi auto-detect (nil) only finds a
+                // page the broadcast FLAGS as a subtitle page; AU FTA channels carry
+                // captions on 801 without that flag, so auto-detect returns nothing.
+                // Region-default to 801 for AU, otherwise auto-detect.
+                teletextPage: Self.regionTeletextPage()
+            )
+            // Segments cut at every keyframe join in seconds instead of waiting
+            // out the standard ~18s holdback (loopback joins measured 8-34s).
+            // Costs rewind depth on short-GOP channels: the playlist caps at 900 segments.
+            options.liveJoinProfile = .fastZap
+            options.audioDelaySeconds = AudioSync.seconds()
+            if role == .multiviewSlot {
+                // Field-rate deinterlacing on a quarter-screen tile only
+                // doubles decoder output for nothing.
+                options.deinterlaceFieldRate = .frame
+            }
+            if joinsWirelessAudio {
+                // AVPlayer's own start-up wait is what rides out the receiver's
+                // buffer on the native routes; the one-shot that cuts it short
+                // is exactly wrong here.
+                options.liveJoinStartsImmediately = false
+                options.autoplay = false
+            }
+            return options
+        }
+
+        let options = makeOptions(nativeRemoteHLS: isHLS)
+
+        // Same reason as the VOD path: a zap is new content, and broadcast
+        // mixes 4:3 SD with 16:9 HD channel to channel, so a reused slot must
+        // not measure the new channel against the old one's picture rect.
+        videoSize = .zero
+        userIntendsToPlay = true
+        pendingReloadSince = nil
+        do {
+            try await engine.load(url: url, startPosition: nil, options: options)
+            if let capture = avCapture {
+                capture.setCodec(engine.sourceVideoCodecName)
+                // Long enough for the prime, the start, and the 5 s from the
+                // start that vlead_min skips, with ten seconds of it measured.
+                avCaptureTask = Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(18))
+                    if !Task.isCancelled { self?.finishAVCapture() }
+                }
+            }
+            if joinsWirelessAudio && isOnSoftwareRoute {
+                // The software backend renders on a sample-buffer synchronizer
+                // with no player to wait on the route, so hold the mounted,
+                // paused session for the receiver's latency. A live source keeps
+                // filling while paused, so when the caller's play() starts the
+                // clock the audio renderer already has that much queued and the
+                // receiver starts in sync instead of catching up.
+                try? await Task.sleep(for: .seconds(Self.wirelessAudioPrimeSeconds()))
+            }
+        } catch {
+            // The caller left the slot / retuned while the load was in flight.
+            // Rethrow untouched so the type survives; wrapping it in a
+            // PlayerError makes it indistinguishable from a real failure.
+            if isCancellationError(error) { throw error }
+            let pe = loadFailure(from: error)
+            errorSubject.send(pe)
+            throw pe
+        }
+    }
+
+    /// Whether audio is leaving this device for an AirPlay receiver.
+    private static func isWirelessAudioRoute() -> Bool {
+        AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
+    }
+
+    /// How long a software-route live join holds for a wireless receiver: the
+    /// route's own reported latency, bounded so a route that reports nothing
+    /// useful still gets the typical two seconds and a bad reading cannot
+    /// stall the join.
+    private static func wirelessAudioPrimeSeconds() -> Double {
+        let reported = AVAudioSession.sharedInstance().outputLatency
+        guard reported > 0.2 else { return 2.0 }
+        return min(max(reported, 1.0), 3.0)
+    }
+
+    /// Which path `loadLive` will take for this URL. Single source of truth: the
+    /// load itself routes through this, so live-join telemetry can tag the real
+    /// decision instead of re-deriving the predicate and drifting from it.
+    ///
+    /// This is the distinction that decides whether AetherEngine's
+    /// `LoadOptions.liveJoinProfile` (`.fastZap`) can do anything at all: the
+    /// engine reads it only when building the loopback segment producer, so it
+    /// is inert on `.nativeHLS`.
+    static func liveRoute(for url: URL) -> LiveJoinRoute {
+        isHLSURL(url) ? .nativeHLS : .loopback
+    }
+
+    private static func isHLSURL(_ url: URL) -> Bool {
+        if url.pathExtension.lowercased() == "m3u8" { return true }
+        let text = url.absoluteString.lowercased()
+        return text.contains(".m3u8") || text.contains("format=hls")
+    }
+
+    /// ML upscaling of SDR below 1080p; absent = off.
+    static let upscaleKey = "upscaleLowResolution"
+
+    /// DVB teletext caption page, applied to BOTH live and VOD loads. A
+    /// `liveTeletextPage` UserDefaults key overrides everything (0 = force
+    /// libzvbi auto-detect); otherwise Australian regions default to 801
+    /// (AU FTA carries captions there without flagging it as a subtitle page,
+    /// so auto-detect misses it) and every other region uses libzvbi's
+    /// flagged-page auto-detect (nil) — identical to prior behavior.
+    private static func regionTeletextPage() -> Int? {
+        if let stored = UserDefaults.standard.object(forKey: "liveTeletextPage") as? Int {
+            return stored == 0 ? nil : stored
+        }
+        return Locale.current.region?.identifier == "AU" ? 801 : nil
+    }
+
+    /// The user's saved audio-language intent (ISO code), if any.
+    private static func livePreferredAudioLanguages() -> [String] {
+        let lang = TrackIntentStore.effectiveAudioIntent.language
+        return lang.isEmpty || lang == TrackLanguage.original ? [] : [lang]
+    }
+
+    /// The user's saved subtitle-language intent (ISO code) when subtitles
+    /// are enabled; empty (subtitles off) otherwise.
+    private static func livePreferredSubtitleLanguages() -> [String] {
+        if case .track(let language, _, _, _) = TrackIntentStore.subtitleIntent ?? .off,
+           !language.isEmpty {
+            return [language]
+        }
+        return []
+    }
+
+    func load(
+        url: URL,
+        headers: [String: String]?,
+        startTime: TimeInterval?,
+        subtitleLanguageHintsByStreamIndex: [Int: String],
+        preferredAudioLanguages: [String] = [],
+        preferredSubtitleLanguages: [String] = [],
+        externalSubtitles: [SidecarSubtitle] = [],
+        isLive: Bool = false
+    ) async throws {
+        try await loadFile(url: url, headers: headers, startTime: startTime,
+                           preferredAudioLanguages: preferredAudioLanguages,
+                           preferredSubtitleLanguages: preferredSubtitleLanguages,
+                           externalSubtitles: externalSubtitles, isLive: isLive)
+    }
+
+    private func loadFile(
+        url: URL,
+        headers: [String: String]?,
+        startTime: TimeInterval?,
+        preferredAudioLanguages: [String],
+        preferredSubtitleLanguages: [String],
+        externalSubtitles: [SidecarSubtitle],
+        isLive: Bool
+    ) async throws {
+        // .lossless: FLAC for non-stream-copy audio, ~3x realtime on A15 against EAC3's
+        // ~0.5x, so 4K segments keep up. Needs a multichannel LPCM sink; others downmix.
+        // subtitleLanguageHintsByStreamIndex is unused (the engine has no such parameter).
+        // isLive must be declared: the engine does not auto-detect live (broken MKV durations).
+        // externalSubtitles: nil httpHeaders inherits the media's auth headers.
+        var options = LoadOptions(
+            suppressDisplayCriteria: false,
+            httpHeaders: headers ?? [:],
+            matchContentEnabled: true,
+            panelIsInHDRMode: Self.panelIsInHDRMode(),
+            audioBridgeMode: .lossless,
+            isLive: isLive,
+            // ASS/SSA cues arrive as raw event lines for libass, with the header
+            // on TrackInfo.assHeader / sidecarASSHeader and fonts on
+            // fontAttachments. The flag touches no other codec.
+            preserveASSMarkup: true,
+            preferredAudioLanguages: preferredAudioLanguages,
+            preferredSubtitleLanguages: preferredSubtitleLanguages,
+            externalSubtitles: externalSubtitles.map { sub in
+                ExternalSubtitleTrack(
+                    url: sub.url,
+                    name: sub.name,
+                    language: sub.language,
+                    isForced: sub.isForced,
+                    isHearingImpaired: sub.isHearingImpaired,
+                    isDefault: sub.isDefault,
+                    httpHeaders: nil,
+                    formatHint: sub.formatHint
+                )
+            },
+            // Same teletext rule as Live TV: a teletext stream decodes the same
+            // way whichever surface plays it (VOD recordings/rips included).
+            teletextPage: Self.regionTeletextPage()
+        )
+        // The engine takes it only for SDR below 1080p and switches it off if it can't keep up.
+        options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
+        options.audioDelaySeconds = AudioSync.seconds()
+        // Read ahead as far as the engine's disk budget allows; live sizes its own window.
+        if !isLive { options.forwardBufferSegments = .max }
+        // Remedia: the engine decodes a track itself only while it shapes it. A cap is the shaping.
+        if remakesSound { options.audioShaping = AudioShaping(maxChannels: RemediaPlaybackRescue.soundChannels) }
+        // New content, so the previous item's aspect ratio describes nothing.
+        // Reset HERE rather than when `currentItem` goes nil: the engine also
+        // swaps its player for SAME-content reasons (audio track switch,
+        // background reopen), and zeroing on those would flash the caption
+        // overlay out to full bounds for no reason. A next-episode swap reuses
+        // this instance, so without this the overlay measures the new episode
+        // against the old episode's picture rect until `presentationSize`
+        // arrives.
+        videoSize = .zero
+        dolbyVisionEnhancementLayer = nil
+        enhancementLayerURL = url
+        // New file: the previous track's script and fonts describe nothing,
+        // even when the next episode repeats the same header and track id.
+        assTrack = nil
+        dropFrameExtractor()
+        userIntendsToPlay = true
+        pendingReloadSince = nil
+        do {
+            try await engine.load(url: url, startPosition: startTime, options: options)
+        } catch {
+            // User navigated away / switched items mid-load. Rethrow untouched
+            // and stay off errorSubject: wrapping it as PlayerError.loadFailed
+            // destroys the type, so downstream can no longer tell a
+            // cancellation from a genuine startup failure.
+            if isCancellationError(error) { throw error }
+            let pe = loadFailure(from: error)
+            errorSubject.send(pe)
+            throw pe
+        }
+        if engine.sourceDVProfile == 7 { probeEnhancementLayer(url: url, headers: headers ?? [:]) }
+        // Remedia: a track chosen while the title loaded (a saved subtitle choice) was handed over
+        // with no fonts, then again with them here, so libass was built twice. Its fonts
+        // are the engine's now, which it sets with the file's tracks; this hands over a track the
+        // load chose as it ended.
+        refreshASSTrack()
+    }
+
+    /// Reads the stream head once more for the RPU's el_type, off the start path.
+    private func probeEnhancementLayer(url: URL, headers: [String: String]) {
+        Task { [weak self] in
+            let layer = await Task.detached(priority: .utility) { () -> DolbyVisionLayerType? in
+                switch try? AetherEngine.probeDolbyVisionEnhancementLayer(url: url, options: LoadOptions(httpHeaders: headers)) {
+                case .fel: .full
+                case .mel: .minimal
+                default: nil
+                }
+            }.value
+            guard let self, self.enhancementLayerURL == url else { return }
+            self.dolbyVisionEnhancementLayer = layer
+        }
+    }
+
+    /// The engine's active subtitle track when it is ASS/SSA.
+    private func activeASSTrackInfo() -> TrackInfo? {
+        guard let index = engine.activeSubtitleTrackIndex,
+              let track = engine.subtitleTracks.first(where: { $0.id == index }),
+              ["ass", "ssa"].contains(track.codec.lowercased()) else { return nil }
+        return track
+    }
+
+    /// Publishes `assTrack` for the active track. A new instance whenever the
+    /// track id or header changes: two tracks from one release can share a
+    /// header, and each needs its own libass track.
+    ///
+    /// Relies on AetherEngine (re-checked at 7.25.3) clearing `subtitleCues` BEFORE it publishes
+    /// a new `activeSubtitleTrackIndex` (embedded select, sidecar select and
+    /// stop all do), so the overlay's new libass track never receives the old
+    /// track's lines. Re-check that ordering on every engine bump.
+    private func refreshASSTrack() {
+        guard let track = activeASSTrackInfo(),
+              let header = track.isExternal ? engine.sidecarASSHeader : track.assHeader else {
+            if assTrack != nil { assTrack = nil }
+            return
+        }
+        if let current = assTrack, current.trackId == track.id, current.header == header { return }
+        // Remedia: the file's fonts as the engine has them, set with its tracks.
+        let fonts = engine.fontAttachments.map { LibassRenderer.Font(name: $0.filename, data: $0.data) }
+        assTrack = ASSTrackSource(trackId: track.id, header: header, fonts: fonts)
+    }
+
+    /// The cue-axis (source) time the video shows at `hostTime`, a
+    /// `CACurrentMediaTime()` / `CADisplayLink.targetTimestamp` reading, or
+    /// nil when no presentation timebase exists. `sourceTime` ticks at 10 Hz
+    /// (native) or 4 Hz (software); libass animation needs one reading per
+    /// display frame.
+    func sourceTime(atHostTime hostTime: CFTimeInterval) -> Double? {
+        let host = CMTime(seconds: hostTime, preferredTimescale: 1_000_000_000)
+        if let timebase = engine.softwarePresentationTimebase {
+            // The software path presents on the source axis already.
+            let t = CMSyncConvertTime(host, from: CMClockGetHostTimeClock(), to: timebase)
+            return t.isNumeric ? t.seconds : nil
+        }
+        guard let timebase = engine.currentAVPlayerItem?.timebase else { return nil }
+        let item = CMSyncConvertTime(host, from: CMClockGetHostTimeClock(), to: timebase)
+        guard item.isNumeric else { return nil }
+        return engine.presentationAxisMap.sourceSeconds(forItemSeconds: item.seconds)
+    }
+
+    /// Hand external metadata (title, artwork, description, genre) to the
+    /// engine so AVPlayerViewController's info panel and the system Now
+    /// Playing surface populate. Aether stashes these and applies them onto
+    /// its internally created AVPlayerItem, replaying across internal reloads
+    /// (audio-track switch, background reopen). Call BEFORE load(url:).
+    ///
+    /// Chapters are NOT covered: AetherEngine 3.3.0 has no navigation-marker
+    /// API, so `navigationMarkerGroups` can't be injected here.
+    func setExternalMetadata(_ items: [AVMetadataItem]) {
+        engine.setExternalMetadata(items)
+    }
+
+    func play() {
+        userIntendsToPlay = true
+        if let since = pendingReloadSince {
+            // Parked since a paused background return: rebuild the torn-down
+            // session (auto-plays at the preserved clock position) instead of
+            // playing into a session with no player item. The flag stays armed
+            // until the rebuild succeeds, so a Play press after a failed or
+            // timed-out one retries rather than no-opping forever.
+            startForegroundReload(since: since)
+            return
+        }
+        engine.play()
+    }
+    func pause() {
+        userIntendsToPlay = false
+        engine.pause()
+    }
+    func stop() { stop(resetDisplayCriteria: true) }
+
+    /// `resetDisplayCriteria: false` keeps the TV's mode for a following load
+    /// on this player, so a same-format channel change makes no HDMI switch.
+    func stop(resetDisplayCriteria: Bool) {
+        foregroundReloadTask?.cancel()
+        pendingReloadSince = nil
+        userIntendsToPlay = false
+        finishAVCapture()
+        dropFrameExtractor()
+        seekableCancellable = nil
+        itemSeekableWindow = nil
+        engine.stop(resetDisplayCriteria: resetDisplayCriteria)
+    }
+
+    deinit {
+        if let extractor = frameExtractor { Task { await extractor.shutdown() } }
+    }
+
+    /// A low-res still of the loaded item at `seconds`, for the scrub bar.
+    /// Keyframe-snapped and cached by the engine, and it yields while playback
+    /// is starved. nil with no engine session (the hls route) or when the
+    /// source cannot open a second reader.
+    func scrubFrame(atSeconds seconds: TimeInterval, maxWidth: Int = 320) async -> CGImage? {
+        if frameExtractor == nil { frameExtractor = engine.makeFrameExtractor() }
+        guard let extractor = frameExtractor else { return nil }
+        return await extractor.thumbnail(at: seconds, maxWidth: maxWidth)
+    }
+
+    private func dropFrameExtractor() {
+        guard let extractor = frameExtractor else { return }
+        frameExtractor = nil
+        Task { await extractor.shutdown() }
+    }
+
+    // MARK: - Render surface
+
+    /// Attach the engine's render surface. The engine hosts whichever
+    /// CALayer the active backend uses and re-attaches it across internal
+    /// session swaps; binding a different view detaches the old one.
+    func bind(view: AetherPlayerView) {
+        engine.bind(view: view)
+    }
+
+    /// Detach a previously bound render surface. Idempotent.
+    func unbind(view: AetherPlayerView) {
+        engine.unbind(view: view)
+    }
+
+    /// A render surface typed as a plain view, so a host can show video
+    /// without naming the engine's own view type. Bind it with
+    /// `bind(surface:)`.
+    static func makeRenderSurface() -> UIView {
+        AetherPlayerView()
+    }
+
+    func bind(surface: UIView) {
+        guard let view = surface as? AetherPlayerView else { return }
+        engine.bind(view: view)
+    }
+
+    func unbind(surface: UIView) {
+        guard let view = surface as? AetherPlayerView else { return }
+        engine.unbind(view: view)
+    }
+
+    /// Mute/unmute the underlying AVPlayer. Persisted in `isMuted` so it's
+    /// reapplied when Aether swaps its player across internal reloads.
+    func setMuted(_ muted: Bool) {
+        isMuted = muted
+        // engine.volume covers both backends (the software path has no
+        // AVPlayer) and is remembered across internal host swaps.
+        // currentAVPlayer.isMuted stays as well: it mutes the native path
+        // even mid-swap, before the engine re-applies desired volume.
+        engine.volume = muted ? 0 : 1
+        currentAVPlayer?.isMuted = muted
+    }
+
+    /// Bumped per `playbackAudio()` stream, so an ended stream can tell it no longer owns the tap.
+    private var audioTapOwner = 0
+
+    /// Decoded playback audio for on-device speech (the engine's audio tap):
+    /// mono 48 kHz on the source axis, up to ~10 s ahead of the playhead on the
+    /// loopback route. Surround sources deliver the centre (dialogue) channel
+    /// alone; stereo falls back to the downmix. The tap ends on every load or
+    /// reload, so it is re-installed until the stream is cancelled.
+    func playbackAudio() -> AsyncStream<PlaybackAudioChunk> {
+        let (stream, continuation) = AsyncStream<PlaybackAudioChunk>.makeStream(bufferingPolicy: .bufferingNewest(256))
+        let task = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                guard let engine = self?.engine else { break }
+                let tap = engine.installAudioTap(channels: .dialogue)
+                if engine.audioTapHasDeliverySource {
+                    var first = true
+                    for await buffer in tap {
+                        continuation.yield(PlaybackAudioChunk(
+                            buffer: buffer.buffer, sourceTime: buffer.sourceTime,
+                            discontinuity: buffer.discontinuity || first))
+                        first = false
+                    }
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+            continuation.finish()
+        }
+        audioTapOwner += 1
+        let owner = audioTapOwner
+        continuation.onTermination = { _ in
+            task.cancel()
+            // A newer stream may already own the engine's one tap; only the latest removes it.
+            Task { @MainActor [weak self] in
+                guard let self, self.audioTapOwner == owner else { return }
+                self.engine.removeAudioTap()
+            }
+        }
+        return stream
+    }
+
+    func seek(to time: TimeInterval) async {
+        await seek(to: time, exact: false)
+    }
+
+    /// `exact` lands on the time itself. Without it the engine may snap AV1 on its software host to
+    /// a keyframe, seconds off, which is fine for a scrub and wrong for the end of an intro.
+    func seek(to time: TimeInterval, exact: Bool) async {
+        await engine.seek(to: time, exact: exact)
+    }
+
+    // MARK: - Live timeshift
+
+    /// The live rewind window, as a host draws it. Every time here is on the
+    /// session axis, the one `currentTime` reports and `seek(to:)` takes on a
+    /// live session. Never `sourceTime`: on the software live path that axis is
+    /// offset by the session zero.
+    struct LiveTimeshift: Equatable {
+        /// What a seek can reach. nil when the session has no rewind window
+        /// (a live-only load, or before the first segment lands).
+        var seekableRange: ClosedRange<Double>?
+        var edgeTime: Double
+        var playhead: Double
+        var behindLiveSeconds: Double
+        var isAtLiveEdge: Bool
+
+        /// No session yet: nothing to rewind, and nothing behind.
+        static let idle = LiveTimeshift(seekableRange: nil, edgeTime: 0, playhead: 0,
+                                        behindLiveSeconds: 0, isAtLiveEdge: true)
+    }
+
+    /// A snapshot of the live window. Cheap: these are the clock's own
+    /// published values, which the engine keeps current even while paused.
+    ///
+    /// Direct HLS is the exception: there the engine publishes an unbounded
+    /// `0...edge` (AVPlayer clamps seeks itself), which would offer media the
+    /// origin evicted long ago. The window comes from the AVPlayer item, on the
+    /// same axis (the engine applies no playlist shift on that route), and one
+    /// no deeper than the playlist's live holdback is no window at all.
+    var liveTimeshift: LiveTimeshift {
+        let clock = engine.clock
+        if engine.isLive, engine.videoRoute == .remoteBypass {
+            guard let window = remoteLiveWindow, window.isSeekable else {
+                return LiveTimeshift(seekableRange: nil, edgeTime: clock.liveEdgeTime, playhead: clock.currentTime,
+                                     behindLiveSeconds: 0, isAtLiveEdge: true)
+            }
+            let playhead = clock.currentTime
+            return LiveTimeshift(
+                seekableRange: window.lowerBound...window.upperBound,
+                edgeTime: window.upperBound,
+                playhead: playhead,
+                behindLiveSeconds: max(0, window.upperBound - playhead),
+                isAtLiveEdge: window.isAtLiveEdge(playhead)
+            )
+        }
+        return LiveTimeshift(
+            seekableRange: clock.seekableLiveRange,
+            edgeTime: clock.liveEdgeTime,
+            playhead: clock.currentTime,
+            behindLiveSeconds: clock.behindLiveSeconds,
+            isAtLiveEdge: clock.isAtLiveEdge
+        )
+    }
+
+    /// Move a live session by `seconds`, clamped to what the rewind window
+    /// still holds. Landing within a second of the edge snaps to the edge
+    /// itself, so skipping forward to "now" reads as live rather than as one
+    /// second behind. False when there is no window to move in.
+    @discardableResult
+    func seekLive(by seconds: Double) async -> Bool {
+        await seekLive(to: liveTimeshift.playhead + seconds)
+    }
+
+    /// Move a live session to `sessionSeconds` on the session axis (the one
+    /// `liveTimeshift` reports), with the same clamping and snap to live.
+    @discardableResult
+    func seekLive(to sessionSeconds: Double) async -> Bool {
+        let shift = liveTimeshift
+        guard let range = shift.seekableRange else { return false }
+        // On direct HLS, clear of the oldest segment: the next playlist refresh
+        // may evict it before the seek lands.
+        let floor = remoteLiveWindow.map { $0.seekTarget($0.lowerBound) } ?? range.lowerBound
+        let target = min(max(sessionSeconds, floor), shift.edgeTime)
+        if shift.edgeTime - target < 1 {
+            await engine.seekToLiveEdge()
+        } else {
+            await engine.seek(to: target)
+        }
+        return true
+    }
+
+    /// Back to the live edge. Works without a rewind window too.
+    func seekToLiveEdge() async {
+        await engine.seekToLiveEdge()
+    }
+
+    /// A still from the rewind window at `sessionSeconds`, decoded from what
+    /// the session already holds (no network). nil outside the window, on the
+    /// remote-HLS bypass, or across a channel change.
+    func liveThumbnail(atSessionSeconds sessionSeconds: Double, maxWidth: Int = 320) async -> CGImage? {
+        await engine.liveScrubThumbnail(atSessionSeconds: sessionSeconds, maxWidth: maxWidth)
+    }
+
+    /// The AVPlayer item's seekable window, mirrored by KVO: the getter is a
+    /// sync XPC round trip to mediaserverd and this is read on every scrub tick.
+    private var itemSeekableWindow: LiveSeekableWindow?
+    private var seekableCancellable: AnyCancellable?
+
+    private var remoteLiveWindow: LiveSeekableWindow? {
+        engine.videoRoute == .remoteBypass ? itemSeekableWindow : nil
+    }
+
+    /// True once the current load has its first frame on screen (an audio-only
+    /// load: once ready). `.playing` is not that: the software path reports it
+    /// before a single frame is decoded.
+    var hasPresented: AnyPublisher<Bool, Never> {
+        engine.$startupProgress.map { $0?.isComplete == true }.removeDuplicates().eraseToAnyPublisher()
+    }
+
+    /// Fires when the engine has given up on a live source (a transcode that
+    /// respawned from byte 0, a frozen playlist, the reopen budget spent). The
+    /// session is parked; only a fresh URL and a new load revive it. Without a
+    /// subscriber a dead channel just looks slow forever.
+    var liveSourceResets: AnyPublisher<Void, Never> {
+        engine.liveSourceReset.eraseToAnyPublisher()
+    }
+
+    /// Seconds skipped when resuming a paused live session whose rewind window
+    /// had already dropped the paused position.
+    var liveResumeSkips: AnyPublisher<Double, Never> {
+        engine.liveResumeClamped.map(\.skippedSeconds).eraseToAnyPublisher()
+    }
+
+    /// The DVB teletext page captions come from; nil means the engine's
+    /// auto-detect. Changing it re-decodes at once.
+    var teletextPage: Int? { engine.teletextPage }
+
+    func setTeletextPage(_ page: Int?) {
+        engine.setTeletextPage(page)
+    }
+
+    /// Pushes the saved `AudioSync` offset into the running session. The engine
+    /// re-cuts at the playhead (a brief held frame on the loopback route).
+    func applyAudioSync() {
+        engine.setAudioDelay(AudioSync.seconds())
+    }
+
+    /// True while the software backend is serving the session. Live joins use
+    /// it: that backend has no player of its own to ride out a wireless audio
+    /// route's start-up latency (see `loadLive`).
+    var isOnSoftwareRoute: Bool { engine.videoRoute == .software }
+
+    // MARK: - Tracks
+
+    var currentAudioTrackId: Int? { activeAudioTrackId }
+    var currentSubtitleTrackId: Int? { activeSubtitleTrackId }
+    /// Remedia: the engine's selection as it is now. `activeSubtitleTrackId` says the same a turn
+    /// of the main queue later, so a report that no longer matches this one is out of date.
+    var subtitleTrackIdNow: Int? { engine.activeSubtitleTrackIndex }
+
+    func selectAudioTrack(id: Int) {
+        engine.selectAudioTrack(index: id)
+    }
+
+    func selectSubtitleTrack(id: Int?) {
+        if let id {
+            engine.selectSubtitleTrack(index: id)
+        } else {
+            engine.clearSubtitle()
+        }
+    }
+
+    /// Load a sidecar subtitle file (SRT, ASS, VTT, PGS) by URL.
+    func prepareForReuse() {
+        // No-op: AetherEngine doesn't have a reset-without-stop primitive.
+        // stop() is called when the view model swaps players, and a fresh
+        // AetherPlayer() instance is created for the next session.
+    }
+
+    // MARK: - Advanced stats (Info popup "stats for nerds" tab)
+
+    /// The source has audio and the engine could not build a way to play it.
+    var audioIsDropped: Bool { engine.audioDelivery == .droppedNoPipeline }
+
+    /// Map the engine's `AudioDelivery` to a stats row, or nil to omit the row.
+    ///
+    /// Switched exhaustively with no `default` on purpose: this file is the only
+    /// place an AetherEngine type is named, so a case the engine adds should
+    /// fail the build here rather than silently render as a blank row.
+    private static func audioDeliveryLabel(_ delivery: AudioDelivery) -> String? {
+        switch delivery {
+        case .none: return nil  // Pre-load or torn down: nothing to report yet.
+        case .noAudioInSource: return String(localized: "No audio in source")
+        case .streamCopy: return String(localized: "Stream copy")
+        case .bridged: return String(localized: "Bridged")
+        case .decoded: return String(localized: "Decoded")
+        case .droppedNoPipeline: return String(localized: "Video only (audio dropped)")
+        case .playerManaged: return "AVFoundation"
+        }
+    }
+
+    /// Keep the outgoing item on screen until the next `load()` replaces it.
+    ///
+    /// Call immediately before an episode swap that reuses this player. Video
+    /// renders through the engine's own layer (`engine.bind(view:)`), so without
+    /// this the gap between items is a black frame. Consumed by the next
+    /// `load()`; a `stop()` in between cancels it, and it no-ops when the
+    /// outgoing session is not on the engine's native backend.
+    func prepareForItemReplacement() {
+        engine.prepareForItemReplacement()
+    }
+
+    /// Info popup Advanced tab snapshot, read straight from the engine: decoder labels plus
+    /// its 1 Hz `LiveTelemetry`, which is nil while idle and on the `hls` route. Starts no sampler.
+    func advancedStats() -> AetherAdvancedStats {
+        let t = engine.diagnostics.liveTelemetry
+        return AetherAdvancedStats(
+            backend: engine.activeVideoDecoder,
+            audioBridge: engine.activeAudioDecoder,
+            audioDelivery: Self.audioDeliveryLabel(engine.audioDelivery),
+            instantBitrateMbps: t?.instantBitrateMbps,
+            averageBitrateMbps: t?.averageBitrateMbps,
+            audioBridgeBitrateMbps: t?.audioBridgeBitrateMbps,
+            observedFps: t?.observedFps,
+            droppedFrameCount: t?.droppedFrameCount,
+            forwardBufferSeconds: t?.forwardBufferSeconds,
+            cachedBytes: t?.cachedBytes,
+            networkThroughputMbps: t?.networkThroughputMbps,
+            networkTransferredBytes: t?.networkTransferredBytes,
+            avSyncGapMs: t?.avSyncGapMs,
+            producerRestartCount: t?.producerRestartCount,
+            muxedBytesLifetime: t?.muxedBytesLifetime,
+            serverBytesSentLifetime: t?.serverBytesSentLifetime,
+            serverRequestCount: t?.serverRequestCount,
+            demuxerBytesFetched: t?.demuxerBytesFetched,
+            audioBridgeLiveBytes: t?.audioBridgeLiveBytes,
+            rssMb: t?.rssMb
+        )
+    }
+}
+
+/// Full "stats for nerds" snapshot for the Info popup's Advanced tab. An
+/// app-side wrapper so the view layer never depends
+/// on the engine's own `LiveTelemetry` type. Every field is optional and
+/// path-asymmetric: e.g. `observedFps` is nil on the native/AVPlayer path,
+/// `droppedFrameCount` / `avSyncGapMs` / `forwardBufferSeconds` are nil on the
+/// software path. The Advanced view renders only the non-nil rows.
+///
+/// The init defaults every field to nil so both the engine mapping and tests
+/// can name just the fields they care about.
+struct AetherAdvancedStats {
+    // Decoder identity (from engine.activeVideoDecoder / activeAudioDecoder).
+    let backend: String?
+    let audioBridge: String?
+    /// How the session's audio reaches the renderer, mapped from the engine's
+    /// own `audioDelivery`. Worth a row of its own because `audioBridge` names
+    /// a decoder and this names a FATE: "Video only" here is the engine saying
+    /// the source has audio it could not deliver, which no decoder label shows.
+    let audioDelivery: String?
+    // Enthusiast telemetry.
+    let instantBitrateMbps: Double?
+    let averageBitrateMbps: Double?
+    let audioBridgeBitrateMbps: Double?
+    let observedFps: Double?
+    let droppedFrameCount: Int?
+    let forwardBufferSeconds: Double?
+    let cachedBytes: Int64?
+    let networkThroughputMbps: Double?
+    let networkTransferredBytes: Int64?
+    let avSyncGapMs: Double?
+    // Engine internals.
+    let producerRestartCount: Int?
+    let muxedBytesLifetime: Int64?
+    let serverBytesSentLifetime: Int64?
+    let serverRequestCount: Int?
+    let demuxerBytesFetched: Int64?
+    let audioBridgeLiveBytes: Int?
+    let rssMb: Int?
+
+    init(
+        backend: String? = nil,
+        audioBridge: String? = nil,
+        audioDelivery: String? = nil,
+        instantBitrateMbps: Double? = nil,
+        averageBitrateMbps: Double? = nil,
+        audioBridgeBitrateMbps: Double? = nil,
+        observedFps: Double? = nil,
+        droppedFrameCount: Int? = nil,
+        forwardBufferSeconds: Double? = nil,
+        cachedBytes: Int64? = nil,
+        networkThroughputMbps: Double? = nil,
+        networkTransferredBytes: Int64? = nil,
+        avSyncGapMs: Double? = nil,
+        producerRestartCount: Int? = nil,
+        muxedBytesLifetime: Int64? = nil,
+        serverBytesSentLifetime: Int64? = nil,
+        serverRequestCount: Int? = nil,
+        demuxerBytesFetched: Int64? = nil,
+        audioBridgeLiveBytes: Int? = nil,
+        rssMb: Int? = nil
+    ) {
+        self.backend = backend
+        self.audioBridge = audioBridge
+        self.audioDelivery = audioDelivery
+        self.instantBitrateMbps = instantBitrateMbps
+        self.averageBitrateMbps = averageBitrateMbps
+        self.audioBridgeBitrateMbps = audioBridgeBitrateMbps
+        self.observedFps = observedFps
+        self.droppedFrameCount = droppedFrameCount
+        self.forwardBufferSeconds = forwardBufferSeconds
+        self.cachedBytes = cachedBytes
+        self.networkThroughputMbps = networkThroughputMbps
+        self.networkTransferredBytes = networkTransferredBytes
+        self.avSyncGapMs = avSyncGapMs
+        self.producerRestartCount = producerRestartCount
+        self.muxedBytesLifetime = muxedBytesLifetime
+        self.serverBytesSentLifetime = serverBytesSentLifetime
+        self.serverRequestCount = serverRequestCount
+        self.demuxerBytesFetched = demuxerBytesFetched
+        self.audioBridgeLiveBytes = audioBridgeLiveBytes
+        self.rssMb = rssMb
+    }
+
+    /// True when every display field is nil (no decoder labels yet AND no
+    /// telemetry). The Advanced view shows a single "Gathering stats…" line
+    /// in that case rather than a blank tab.
+    var isEmpty: Bool {
+        backend == nil && audioBridge == nil
+            && instantBitrateMbps == nil && averageBitrateMbps == nil
+            && audioBridgeBitrateMbps == nil && observedFps == nil
+            && droppedFrameCount == nil && forwardBufferSeconds == nil
+            && cachedBytes == nil && networkThroughputMbps == nil
+            && networkTransferredBytes == nil && avSyncGapMs == nil
+            && producerRestartCount == nil && muxedBytesLifetime == nil
+            && serverBytesSentLifetime == nil && serverRequestCount == nil
+            && demuxerBytesFetched == nil && audioBridgeLiveBytes == nil
+            && rssMb == nil
+    }
+}
+
+// MARK: - Remedia: what the log says is playing (`RemediaPlaybackLine`)
+
+extension AetherPlayer {
+    /// What the engine found in the file and is doing with it, once its first frame has shown.
+    var remediaPlaying: RemediaPlaybackLine.Engine? {
+        guard engine.startupProgress?.isComplete == true else { return nil }
+        func name(_ format: VideoFormat) -> String {
+            switch format {
+            case .sdr: "SDR"
+            case .hdr10: "HDR10"
+            case .hdr10Plus: "HDR10+"
+            case .dolbyVision: "Dolby Vision"
+            case .hlg: "HLG"
+            }
+        }
+        let tracks = engine.audioTracks
+        let position = tracks.firstIndex { $0.id == engine.activeAudioTrackIndex }
+        let track = position.map { tracks[$0] }
+        let tv = AetherEngine.displayCapabilities
+        let takes = [(tv.supportsDolbyVision, "Dolby Vision"), (tv.supportsHDR10, "HDR10"), (tv.supportsHLG, "HLG")]
+        // The engine marks Atmos on E-AC-3 only; TrueHD's is in the profile's name.
+        let atmos = track.map { $0.isAtmos || $0.profile?.contains("Atmos") == true } ?? false
+        return RemediaPlaybackLine.Engine(
+            container: engine.sourceContainerFormat, videoCodec: engine.sourceVideoCodecName,
+            videoProfile: engine.sourceVideoStreamFormat?.profile, bitDepth: engine.sourceVideoStreamFormat?.bitDepth,
+            width: Int(engine.sourceVideoWidth), height: Int(engine.sourceVideoHeight),
+            frameRate: engine.sourceVideoFrameRate, interlaced: engine.sourceVideoScan.isInterlaced,
+            range: name(engine.sourceVideoFormat), dolbyVision: engine.sourceDVProfile, baseLayer: engine.sourceDVBLCompatID,
+            enhancementLayer: dolbyVisionEnhancementLayer.map { $0 == .full ? "FEL" : "MEL" },
+            foldsFEL: AetherEngine.OptionalComponent.dolbyVisionFelCurves.isBuiltIn,
+            route: engine.videoRoute.rawValue, videoDecoder: engine.activeVideoDecoder,
+            shown: dolbyVisionPlayback?.rawValue ?? name(engine.videoFormat),
+            converted: engine.dolbyVisionConversion == .profile7ToProfile81,
+            displayTakes: takes.filter(\.0).map(\.1),
+            audioTrack: position.map { $0 + 1 }, audioTracks: tracks.count, audioCodec: track?.codec,
+            audioProfile: track?.profile, audioChannels: track?.channels ?? 0, audioLayout: track?.channelLayout,
+            objectAudio: atmos ? "Atmos" : track?.isDTSX == true ? "DTS:X" : nil,
+            audioDelivery: engine.audioDelivery.rawValue, audioPipeline: engine.activeAudioDecoder,
+            soundRemade: remakesSound)
+    }
+
+    /// Fires when something `remediaPlaying` reads may have changed.
+    var remediaPlayingChanged: AnyPublisher<Void, Never> {
+        Publishers.MergeMany([
+            engine.$startupProgress.map { _ in }.eraseToAnyPublisher(),
+            engine.$sourceVideoFormat.map { _ in }.eraseToAnyPublisher(),
+            engine.$videoFormat.map { _ in }.eraseToAnyPublisher(),
+            engine.$videoRoute.map { _ in }.eraseToAnyPublisher(),
+            engine.$activeVideoDecoder.map { _ in }.eraseToAnyPublisher(),
+            engine.$audioDelivery.map { _ in }.eraseToAnyPublisher(),
+            engine.$activeAudioDecoder.map { _ in }.eraseToAnyPublisher(),
+            engine.$activeAudioTrackIndex.map { _ in }.eraseToAnyPublisher(),
+            $dolbyVisionEnhancementLayer.map { _ in }.eraseToAnyPublisher(),
+        ]).eraseToAnyPublisher()
+    }
+
+    /// Remedia: a line as the engine would write it, with what it hides taken out. For the tests of
+    /// what the engine is told (`RemediaLogSecrets`): this file alone may name an engine type.
+    nonisolated static func remediaEngineWrites(_ line: String) -> String { EngineLog.redacted(line) }
+
+    /// The engine this build has, and the optional parts it was built with, for Send Log.
+    static var remediaEngineBuild: [String: Any] {
+        ["version": AetherEngine.version,
+         "optional_parts": AetherEngine.OptionalComponent.allCases.filter(\.isBuiltIn).map(\.rawValue)]
+    }
+}

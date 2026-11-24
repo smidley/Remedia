@@ -1,0 +1,102 @@
+{
+  "repository": "smidley/Remedia",
+  "ref": "db51d9418801d4d532327d85aa08a633648a8b39",
+  "assets": [
+    {
+      "role": "cinema iOS app icon",
+      "repo_asset": "RemediaiOS/Assets.xcassets/AppIcon.appiconset/",
+      "new_file": "app-icons/cinema-1024.png",
+      "note": "Opaque square icon export. Use the existing catalog entry filename."
+    },
+    {
+      "role": "cinema settings icon-picker artwork",
+      "repo_asset": "Remedia/Assets.xcassets/AppIconArt-standard.imageset/art@2x.png",
+      "new_file": "tv-tiles/cinema-800x480.png",
+      "note": "Matches the current 800\u00d7480 image dimensions."
+    },
+    {
+      "role": "cinema Apple TV icon visual",
+      "repo_asset": "Remedia/Assets.xcassets/*imagestack",
+      "new_file": "tv-tiles/cinema-1280x768.png",
+      "note": "Flattened design master; needs aligned foreground/background layers for parallax integration."
+    },
+    {
+      "role": "color iOS app icon",
+      "repo_asset": "RemediaiOS/Assets.xcassets/AppIconSimpleColor.appiconset/",
+      "new_file": "app-icons/color-1024.png",
+      "note": "Opaque square icon export. Use the existing catalog entry filename."
+    },
+    {
+      "role": "color settings icon-picker artwork",
+      "repo_asset": "Remedia/Assets.xcassets/AppIconArt-simpleColour.imageset/art@2x.png",
+      "new_file": "tv-tiles/color-800x480.png",
+      "note": "Matches the current 800\u00d7480 image dimensions."
+    },
+    {
+      "role": "color Apple TV icon visual",
+      "repo_asset": "Remedia/Assets.xcassets/*imagestack",
+      "new_file": "tv-tiles/color-1280x768.png",
+      "note": "Flattened design master; needs aligned foreground/background layers for parallax integration."
+    },
+    {
+      "role": "white iOS app icon",
+      "repo_asset": "RemediaiOS/Assets.xcassets/AppIconSimpleWhite.appiconset/",
+      "new_file": "app-icons/white-1024.png",
+      "note": "Opaque square icon export. Use the existing catalog entry filename."
+    },
+    {
+      "role": "white settings icon-picker artwork",
+      "repo_asset": "Remedia/Assets.xcassets/AppIconArt-simpleWhite.imageset/art@2x.png",
+      "new_file": "tv-tiles/white-800x480.png",
+      "note": "Matches the current 800\u00d7480 image dimensions."
+    },
+    {
+      "role": "white Apple TV icon visual",
+      "repo_asset": "Remedia/Assets.xcassets/*imagestack",
+      "new_file": "tv-tiles/white-1280x768.png",
+      "note": "Flattened design master; needs aligned foreground/background layers for parallax integration."
+    },
+    {
+      "role": "pixel iOS app icon",
+      "repo_asset": "RemediaiOS/Assets.xcassets/AppIconPixel.appiconset/",
+      "new_file": "app-icons/pixel-1024.png",
+      "note": "Opaque square icon export. Use the existing catalog entry filename."
+    },
+    {
+      "role": "pixel settings icon-picker artwork",
+      "repo_asset": "Remedia/Assets.xcassets/AppIconArt-pixel.imageset/art@2x.png",
+      "new_file": "tv-tiles/pixel-800x480.png",
+      "note": "Matches the current 800\u00d7480 image dimensions."
+    },
+    {
+      "role": "pixel Apple TV icon visual",
+      "repo_asset": "Remedia/Assets.xcassets/*imagestack",
+      "new_file": "tv-tiles/pixel-1280x768.png",
+      "note": "Flattened design master; needs aligned foreground/background layers for parallax integration."
+    },
+    {
+      "role": "Top Shelf standard",
+      "repo_asset": "Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Top Shelf Image.imageset/",
+      "new_file": "top-shelf/standard-1920x720.png",
+      "note": "Also includes 3840\u00d71440 resampled export."
+    },
+    {
+      "role": "Top Shelf wide",
+      "repo_asset": "Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Top Shelf Image Wide.imageset/",
+      "new_file": "top-shelf/wide-2320x720.png",
+      "note": "Also includes 4640\u00d71440 resampled export; center crop preserves symbol proportions."
+    },
+    {
+      "role": "Welcome starfield",
+      "repo_asset": "Remedia/Assets.xcassets/WelcomeStars.imageset/back.png",
+      "new_file": "welcome/starfield-960x576.png",
+      "note": "Dark supporting texture for the existing shader."
+    },
+    {
+      "role": "Standalone brand symbol",
+      "repo_asset": "Branding/logo_glow_transparent.png; Remedia/Assets.xcassets/LaunchRiver.imageset/river.png",
+      "new_file": "brand/remedia-mark-transparent.png",
+      "note": "New transparent master; its canvas differs from the old launch image and needs layout review."
+    }
+  ]
+}

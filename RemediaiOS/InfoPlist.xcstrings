@@ -1,0 +1,35 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia stellt eine Verbindung zu deinen Jellyfin-Servern und Live-TV-Quellen in deinem lokalen Netzwerk her, um deine Medien wiederzugeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia connects to your Jellyfin servers and Live TV sources on your local network to play your media."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Remedia συνδέεται με τους διακομιστές Jellyfin και τις πηγές ζωντανής τηλεόρασης στο τοπικό σας δίκτυο για να αναπαράγει το περιεχόμενό σας."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia se connecte aux serveurs multimédias de votre réseau local, comme votre serveur Jellyfin, pour diffuser votre bibliothèque."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

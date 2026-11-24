@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (C) 2025-2026 Bain Gurley
+
+//
+//  VideoTrack.swift
+//  Remedia
+//
+//  Per-video-stream metadata for the source picker and player UI.
+//
+
+import Foundation
+
+nonisolated struct VideoTrack: Hashable, Sendable, Identifiable {
+    let id: String                 // provider-native stream id
+    let codec: String              // "hevc", "h264", "av1", "vp9"
+    let profile: String?           // "Main 10", "High", etc.
+    let level: Int?
+    let width: Int?
+    let height: Int?
+    let frameRate: Double?
+    let bitrate: Int?
+    let videoRange: VideoRange
+    let isDefault: Bool
+    let scanType: String?           // "progressive" / "interlaced" (Jellyfin's `IsInterlaced`); nil if unknown
+    /// HDR10+ dynamic metadata alongside the range, e.g. a Dolby Vision file that also carries HDR10+.
+    var hasHDR10Plus = false
+
+    var isInterlaced: Bool { scanType?.lowercased() == "interlaced" }
+
+    enum VideoRange: Hashable, Sendable {
+        case sdr
+        case hdr10
+        case hdr10Plus
+        case hlg
+        case dolbyVision(profile: Int)   // P5=5, P7=7, P8=8
+    }
+}

@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Remedia: the Swift packages in the Xcode project (AetherEngine, Sentry, SwiftDraw, libass).
+  # A pull request from this is a notice and a starting diff, not a finished bump: an
+  # AetherEngine bump has a procedure (see CLAUDE.md) and must keep its package trait.
+  - package-ecosystem: swift
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # LibassBuild's tags are <libass>-<build>, which reads as a pre-release, so "0.17.5"
+      # is offered as newer than the pinned "0.17.5-2". A libass bump is done by hand.
+      - dependency-name: "github.com/l984-451/libassbuild"

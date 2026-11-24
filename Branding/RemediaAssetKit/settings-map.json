@@ -1,0 +1,1051 @@
+{
+  "repository": "smidley/Remedia",
+  "ref": "db51d9418801d4d532327d85aa08a633648a8b39",
+  "created": "2026-11-11",
+  "design": "Original authored vector glyphs; not extracted SF Symbol artwork",
+  "revision": 3,
+  "grid": 24,
+  "strokeWidth": 1.8,
+  "alignmentAdjustments": [
+    {
+      "slug": "storage",
+      "dx": 0,
+      "dy": -0.5
+    },
+    {
+      "slug": "library",
+      "dx": -0.5,
+      "dy": 0
+    },
+    {
+      "slug": "rating",
+      "dx": 0,
+      "dy": 0.5
+    },
+    {
+      "slug": "autoplay",
+      "dx": 0,
+      "dy": 0.5
+    },
+    {
+      "slug": "subtitles",
+      "dx": 0,
+      "dy": -0.5
+    },
+    {
+      "slug": "sleep-timer",
+      "dx": -0.5,
+      "dy": 0.25
+    },
+    {
+      "slug": "away-streaming",
+      "dx": 0,
+      "dy": -0.5
+    },
+    {
+      "slug": "favorites",
+      "dx": 0,
+      "dy": 0.5
+    },
+    {
+      "slug": "credentials",
+      "dx": -0.25,
+      "dy": -0.5
+    },
+    {
+      "slug": "account",
+      "dx": 0,
+      "dy": -0.5
+    },
+    {
+      "slug": "cloud-sync",
+      "dx": 0,
+      "dy": -0.25
+    },
+    {
+      "slug": "legal",
+      "dx": -0.5,
+      "dy": 0
+    },
+    {
+      "slug": "music",
+      "dx": 0,
+      "dy": -0.5
+    }
+  ],
+  "icons": [
+    {
+      "slug": "general",
+      "title": "General",
+      "color": "#AAB6CC",
+      "assetName": "RemediaSettingsGeneral",
+      "tileAssetName": "RemediaSettingsGeneralTile",
+      "optional": false
+    },
+    {
+      "slug": "appearance",
+      "title": "Appearance",
+      "color": "#AF9CFF",
+      "assetName": "RemediaSettingsAppearance",
+      "tileAssetName": "RemediaSettingsAppearanceTile",
+      "optional": false
+    },
+    {
+      "slug": "playback",
+      "title": "Playback",
+      "color": "#77ABFF",
+      "assetName": "RemediaSettingsPlayback",
+      "tileAssetName": "RemediaSettingsPlaybackTile",
+      "optional": false
+    },
+    {
+      "slug": "live-tv",
+      "title": "Live TV",
+      "color": "#6ED9BB",
+      "assetName": "RemediaSettingsLiveTv",
+      "tileAssetName": "RemediaSettingsLiveTvTile",
+      "optional": false
+    },
+    {
+      "slug": "servers",
+      "title": "Servers",
+      "color": "#F0B573",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false
+    },
+    {
+      "slug": "storage",
+      "title": "Cache & Storage",
+      "color": "#A2B9D9",
+      "assetName": "RemediaSettingsStorage",
+      "tileAssetName": "RemediaSettingsStorageTile",
+      "optional": false
+    },
+    {
+      "slug": "about",
+      "title": "About",
+      "color": "#B9C9E5",
+      "assetName": "RemediaSettingsAbout",
+      "tileAssetName": "RemediaSettingsAboutTile",
+      "optional": false
+    },
+    {
+      "slug": "home",
+      "title": "Home",
+      "color": "#82B7FF",
+      "assetName": "RemediaSettingsHome",
+      "tileAssetName": "RemediaSettingsHomeTile",
+      "optional": false
+    },
+    {
+      "slug": "library",
+      "title": "Library",
+      "color": "#A59BFF",
+      "assetName": "RemediaSettingsLibrary",
+      "tileAssetName": "RemediaSettingsLibraryTile",
+      "optional": false
+    },
+    {
+      "slug": "details",
+      "title": "Details",
+      "color": "#E1BF72",
+      "assetName": "RemediaSettingsDetails",
+      "tileAssetName": "RemediaSettingsDetailsTile",
+      "optional": false
+    },
+    {
+      "slug": "extras",
+      "title": "Extras",
+      "color": "#B8A1F3",
+      "assetName": "RemediaSettingsExtras",
+      "tileAssetName": "RemediaSettingsExtrasTile",
+      "optional": false
+    },
+    {
+      "slug": "sidebar",
+      "title": "Sidebar",
+      "color": "#AD9EFF",
+      "assetName": "RemediaSettingsSidebar",
+      "tileAssetName": "RemediaSettingsSidebarTile",
+      "optional": false
+    },
+    {
+      "slug": "home-rows",
+      "title": "Home Rows",
+      "color": "#65D4D4",
+      "assetName": "RemediaSettingsHomeRows",
+      "tileAssetName": "RemediaSettingsHomeRowsTile",
+      "optional": false
+    },
+    {
+      "slug": "app-icon",
+      "title": "App Icon",
+      "color": "#A59BFF",
+      "assetName": "RemediaSettingsAppIcon",
+      "tileAssetName": "RemediaSettingsAppIconTile",
+      "optional": false
+    },
+    {
+      "slug": "theme",
+      "title": "Theme",
+      "color": "#B7A2FF",
+      "assetName": "RemediaSettingsTheme",
+      "tileAssetName": "RemediaSettingsThemeTile",
+      "optional": false
+    },
+    {
+      "slug": "hero",
+      "title": "Hero",
+      "color": "#B7A2FF",
+      "assetName": "RemediaSettingsHero",
+      "tileAssetName": "RemediaSettingsHeroTile",
+      "optional": false
+    },
+    {
+      "slug": "rating",
+      "title": "Rating",
+      "color": "#E8C477",
+      "assetName": "RemediaSettingsRating",
+      "tileAssetName": "RemediaSettingsRatingTile",
+      "optional": false
+    },
+    {
+      "slug": "autoplay",
+      "title": "Autoplay Countdown",
+      "color": "#AF9CFF",
+      "assetName": "RemediaSettingsAutoplay",
+      "tileAssetName": "RemediaSettingsAutoplayTile",
+      "optional": false
+    },
+    {
+      "slug": "skip-forward",
+      "title": "Skip Forward",
+      "color": "#7EADFF",
+      "assetName": "RemediaSettingsSkipForward",
+      "tileAssetName": "RemediaSettingsSkipForwardTile",
+      "optional": false
+    },
+    {
+      "slug": "skip-back",
+      "title": "Skip Back",
+      "color": "#7EADFF",
+      "assetName": "RemediaSettingsSkipBack",
+      "tileAssetName": "RemediaSettingsSkipBackTile",
+      "optional": false
+    },
+    {
+      "slug": "subtitles",
+      "title": "Subtitles",
+      "color": "#E7C477",
+      "assetName": "RemediaSettingsSubtitles",
+      "tileAssetName": "RemediaSettingsSubtitlesTile",
+      "optional": false
+    },
+    {
+      "slug": "sleep-timer",
+      "title": "Autoplay Limit",
+      "color": "#A59BE4",
+      "assetName": "RemediaSettingsSleepTimer",
+      "tileAssetName": "RemediaSettingsSleepTimerTile",
+      "optional": false
+    },
+    {
+      "slug": "home-streaming",
+      "title": "Home Streaming",
+      "color": "#77ABFF",
+      "assetName": "RemediaSettingsHomeStreaming",
+      "tileAssetName": "RemediaSettingsHomeStreamingTile",
+      "optional": false
+    },
+    {
+      "slug": "away-streaming",
+      "title": "Away Streaming",
+      "color": "#77ABFF",
+      "assetName": "RemediaSettingsAwayStreaming",
+      "tileAssetName": "RemediaSettingsAwayStreamingTile",
+      "optional": false
+    },
+    {
+      "slug": "audio",
+      "title": "Audio Language",
+      "color": "#6CD4E4",
+      "assetName": "RemediaSettingsAudio",
+      "tileAssetName": "RemediaSettingsAudioTile",
+      "optional": false
+    },
+    {
+      "slug": "content-filter",
+      "title": "Content Filtering",
+      "color": "#EFB475",
+      "assetName": "RemediaSettingsContentFilter",
+      "tileAssetName": "RemediaSettingsContentFilterTile",
+      "optional": false
+    },
+    {
+      "slug": "filter-strength",
+      "title": "Filter Strength",
+      "color": "#EFB475",
+      "assetName": "RemediaSettingsFilterStrength",
+      "tileAssetName": "RemediaSettingsFilterStrengthTile",
+      "optional": false
+    },
+    {
+      "slug": "custom-words",
+      "title": "Custom Words",
+      "color": "#EFB475",
+      "assetName": "RemediaSettingsCustomWords",
+      "tileAssetName": "RemediaSettingsCustomWordsTile",
+      "optional": false
+    },
+    {
+      "slug": "sources",
+      "title": "Live TV Sources",
+      "color": "#81B7F0",
+      "assetName": "RemediaSettingsSources",
+      "tileAssetName": "RemediaSettingsSourcesTile",
+      "optional": false
+    },
+    {
+      "slug": "favorites",
+      "title": "Favorites",
+      "color": "#E8C477",
+      "assetName": "RemediaSettingsFavorites",
+      "tileAssetName": "RemediaSettingsFavoritesTile",
+      "optional": false
+    },
+    {
+      "slug": "add-source",
+      "title": "Add a Source",
+      "color": "#86B9FF",
+      "assetName": "RemediaSettingsAddSource",
+      "tileAssetName": "RemediaSettingsAddSourceTile",
+      "optional": false
+    },
+    {
+      "slug": "credentials",
+      "title": "Credentials",
+      "color": "#AA9EF2",
+      "assetName": "RemediaSettingsCredentials",
+      "tileAssetName": "RemediaSettingsCredentialsTile",
+      "optional": false
+    },
+    {
+      "slug": "playlist",
+      "title": "Playlist URL",
+      "color": "#7BD3AD",
+      "assetName": "RemediaSettingsPlaylist",
+      "tileAssetName": "RemediaSettingsPlaylistTile",
+      "optional": false
+    },
+    {
+      "slug": "account",
+      "title": "Account",
+      "color": "#B0A5EC",
+      "assetName": "RemediaSettingsAccount",
+      "tileAssetName": "RemediaSettingsAccountTile",
+      "optional": false
+    },
+    {
+      "slug": "downloads",
+      "title": "Downloads",
+      "color": "#72C8E2",
+      "assetName": "RemediaSettingsDownloads",
+      "tileAssetName": "RemediaSettingsDownloadsTile",
+      "optional": false
+    },
+    {
+      "slug": "cloud-sync",
+      "title": "iCloud Sync",
+      "color": "#99BAEB",
+      "assetName": "RemediaSettingsCloudSync",
+      "tileAssetName": "RemediaSettingsCloudSyncTile",
+      "optional": false
+    },
+    {
+      "slug": "profiles",
+      "title": "Switch Profile",
+      "color": "#A99CE9",
+      "assetName": "RemediaSettingsProfiles",
+      "tileAssetName": "RemediaSettingsProfilesTile",
+      "optional": false
+    },
+    {
+      "slug": "diagnostics",
+      "title": "Diagnostics",
+      "color": "#8FC6E4",
+      "assetName": "RemediaSettingsDiagnostics",
+      "tileAssetName": "RemediaSettingsDiagnosticsTile",
+      "optional": false
+    },
+    {
+      "slug": "legal",
+      "title": "Licenses & Legal",
+      "color": "#B5C0D6",
+      "assetName": "RemediaSettingsLegal",
+      "tileAssetName": "RemediaSettingsLegalTile",
+      "optional": false
+    },
+    {
+      "slug": "music",
+      "title": "Music (optional)",
+      "color": "#DB9FBF",
+      "assetName": "RemediaSettingsMusic",
+      "tileAssetName": "RemediaSettingsMusicTile",
+      "optional": true
+    },
+    {
+      "slug": "photos",
+      "title": "Photos (optional)",
+      "color": "#D9C98E",
+      "assetName": "RemediaSettingsPhotos",
+      "tileAssetName": "RemediaSettingsPhotosTile",
+      "optional": true
+    }
+  ],
+  "pages": [
+    {
+      "page": "root",
+      "systemSymbol": "gearshape.fill",
+      "color": "#AAB6CC",
+      "slug": "general",
+      "title": "General",
+      "assetName": "RemediaSettingsGeneral",
+      "tileAssetName": "RemediaSettingsGeneralTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "appearance",
+      "systemSymbol": "paintbrush.fill",
+      "color": "#AF9CFF",
+      "slug": "appearance",
+      "title": "Appearance",
+      "assetName": "RemediaSettingsAppearance",
+      "tileAssetName": "RemediaSettingsAppearanceTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "playback",
+      "systemSymbol": "play.fill",
+      "color": "#77ABFF",
+      "slug": "playback",
+      "title": "Playback",
+      "assetName": "RemediaSettingsPlayback",
+      "tileAssetName": "RemediaSettingsPlaybackTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "music",
+      "systemSymbol": "music.note",
+      "color": "#DB9FBF",
+      "slug": "music",
+      "title": "Music (optional)",
+      "assetName": "RemediaSettingsMusic",
+      "tileAssetName": "RemediaSettingsMusicTile",
+      "optional": true,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; normally hidden in current Remedia scope"
+    },
+    {
+      "page": "liveTV",
+      "systemSymbol": "tv.fill",
+      "color": "#6ED9BB",
+      "slug": "live-tv",
+      "title": "Live TV",
+      "assetName": "RemediaSettingsLiveTv",
+      "tileAssetName": "RemediaSettingsLiveTvTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "photos",
+      "systemSymbol": "photo.on.rectangle",
+      "color": "#D9C98E",
+      "slug": "photos",
+      "title": "Photos (optional)",
+      "assetName": "RemediaSettingsPhotos",
+      "tileAssetName": "RemediaSettingsPhotosTile",
+      "optional": true,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; normally hidden in current Remedia scope"
+    },
+    {
+      "page": "servers",
+      "systemSymbol": "server.rack",
+      "color": "#F0B573",
+      "slug": "servers",
+      "title": "Servers",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "about",
+      "systemSymbol": "info.circle.fill",
+      "color": "#B9C9E5",
+      "slug": "about",
+      "title": "About",
+      "assetName": "RemediaSettingsAbout",
+      "tileAssetName": "RemediaSettingsAboutTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "plex",
+      "systemSymbol": "server.rack",
+      "color": "#F0B573",
+      "slug": "servers",
+      "title": "Servers",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; normally hidden in current Remedia scope"
+    },
+    {
+      "page": "plexServerDetail",
+      "systemSymbol": "server.rack",
+      "color": "#F0B573",
+      "slug": "servers",
+      "title": "Servers",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; normally hidden in current Remedia scope"
+    },
+    {
+      "page": "jellyfin",
+      "systemSymbol": "server.rack",
+      "color": "#F0B573",
+      "slug": "servers",
+      "title": "Servers",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "emby",
+      "systemSymbol": "server.rack",
+      "color": "#F0B573",
+      "slug": "servers",
+      "title": "Servers",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; normally hidden in current Remedia scope"
+    },
+    {
+      "page": "iptv",
+      "systemSymbol": "tv.and.mediabox",
+      "color": "#81B7F0",
+      "slug": "sources",
+      "title": "Live TV Sources",
+      "assetName": "RemediaSettingsSources",
+      "tileAssetName": "RemediaSettingsSourcesTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "libraries",
+      "systemSymbol": "sidebar.squares.left",
+      "color": "#AD9EFF",
+      "slug": "sidebar",
+      "title": "Sidebar",
+      "assetName": "RemediaSettingsSidebar",
+      "tileAssetName": "RemediaSettingsSidebarTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "homeRows",
+      "systemSymbol": "rectangle.grid.1x2",
+      "color": "#65D4D4",
+      "slug": "home-rows",
+      "title": "Home Rows",
+      "assetName": "RemediaSettingsHomeRows",
+      "tileAssetName": "RemediaSettingsHomeRowsTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "cache",
+      "systemSymbol": "internaldrive",
+      "color": "#A2B9D9",
+      "slug": "storage",
+      "title": "Cache & Storage",
+      "assetName": "RemediaSettingsStorage",
+      "tileAssetName": "RemediaSettingsStorageTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "appIconPicker",
+      "systemSymbol": "app.badge",
+      "color": "#A59BFF",
+      "slug": "app-icon",
+      "title": "App Icon",
+      "assetName": "RemediaSettingsAppIcon",
+      "tileAssetName": "RemediaSettingsAppIconTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "themePicker",
+      "systemSymbol": "rectangle.on.rectangle",
+      "color": "#B7A2FF",
+      "slug": "theme",
+      "title": "Theme",
+      "assetName": "RemediaSettingsTheme",
+      "tileAssetName": "RemediaSettingsThemeTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "homeHeroPicker",
+      "systemSymbol": "sparkles.rectangle.stack",
+      "color": "#B7A2FF",
+      "slug": "hero",
+      "title": "Hero",
+      "assetName": "RemediaSettingsHero",
+      "tileAssetName": "RemediaSettingsHeroTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "detailRatingPicker",
+      "systemSymbol": "star.leadinghalf.filled",
+      "color": "#E8C477",
+      "slug": "rating",
+      "title": "Rating",
+      "assetName": "RemediaSettingsRating",
+      "tileAssetName": "RemediaSettingsRatingTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "autoplayCountdownPicker",
+      "systemSymbol": "forward.end.alt",
+      "color": "#AF9CFF",
+      "slug": "autoplay",
+      "title": "Autoplay Countdown",
+      "assetName": "RemediaSettingsAutoplay",
+      "tileAssetName": "RemediaSettingsAutoplayTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "skipIntervalPicker",
+      "systemSymbol": "forward.fill",
+      "color": "#7EADFF",
+      "slug": "skip-forward",
+      "title": "Skip Forward",
+      "assetName": "RemediaSettingsSkipForward",
+      "tileAssetName": "RemediaSettingsSkipForwardTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "skipBackIntervalPicker",
+      "systemSymbol": "backward.fill",
+      "color": "#7EADFF",
+      "slug": "skip-back",
+      "title": "Skip Back",
+      "assetName": "RemediaSettingsSkipBack",
+      "tileAssetName": "RemediaSettingsSkipBackTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "subtitleModePicker",
+      "systemSymbol": "captions.bubble",
+      "color": "#E7C477",
+      "slug": "subtitles",
+      "title": "Subtitles",
+      "assetName": "RemediaSettingsSubtitles",
+      "tileAssetName": "RemediaSettingsSubtitlesTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "autoplayLimitPicker",
+      "systemSymbol": "moon.zzz",
+      "color": "#A59BE4",
+      "slug": "sleep-timer",
+      "title": "Autoplay Limit",
+      "assetName": "RemediaSettingsSleepTimer",
+      "tileAssetName": "RemediaSettingsSleepTimerTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "homeQualityPicker",
+      "systemSymbol": "house.fill",
+      "color": "#77ABFF",
+      "slug": "home-streaming",
+      "title": "Home Streaming",
+      "assetName": "RemediaSettingsHomeStreaming",
+      "tileAssetName": "RemediaSettingsHomeStreamingTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "awayQualityPicker",
+      "systemSymbol": "antenna.radiowaves.left.and.right",
+      "color": "#77ABFF",
+      "slug": "away-streaming",
+      "title": "Away Streaming",
+      "assetName": "RemediaSettingsAwayStreaming",
+      "tileAssetName": "RemediaSettingsAwayStreamingTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "audioLanguagePicker",
+      "systemSymbol": "waveform",
+      "color": "#6CD4E4",
+      "slug": "audio",
+      "title": "Audio Language",
+      "assetName": "RemediaSettingsAudio",
+      "tileAssetName": "RemediaSettingsAudioTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "subtitleLanguagePicker",
+      "systemSymbol": "captions.bubble",
+      "color": "#E7C477",
+      "slug": "subtitles",
+      "title": "Subtitles",
+      "assetName": "RemediaSettingsSubtitles",
+      "tileAssetName": "RemediaSettingsSubtitlesTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "contentFilter",
+      "systemSymbol": "hand.raised.fill",
+      "color": "#EFB475",
+      "slug": "content-filter",
+      "title": "Content Filtering",
+      "assetName": "RemediaSettingsContentFilter",
+      "tileAssetName": "RemediaSettingsContentFilterTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "contentFilterStrength",
+      "systemSymbol": "dial.medium.fill",
+      "color": "#EFB475",
+      "slug": "filter-strength",
+      "title": "Filter Strength",
+      "assetName": "RemediaSettingsFilterStrength",
+      "tileAssetName": "RemediaSettingsFilterStrengthTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "contentFilterWords",
+      "systemSymbol": "text.badge.plus",
+      "color": "#EFB475",
+      "slug": "custom-words",
+      "title": "Custom Words",
+      "assetName": "RemediaSettingsCustomWords",
+      "tileAssetName": "RemediaSettingsCustomWordsTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "liveTVSourceDetail",
+      "systemSymbol": "tv.and.mediabox",
+      "color": "#81B7F0",
+      "slug": "sources",
+      "title": "Live TV Sources",
+      "assetName": "RemediaSettingsSources",
+      "tileAssetName": "RemediaSettingsSourcesTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "liveTVFavorites",
+      "systemSymbol": "star.fill",
+      "color": "#E8C477",
+      "slug": "favorites",
+      "title": "Favorites",
+      "assetName": "RemediaSettingsFavorites",
+      "tileAssetName": "RemediaSettingsFavoritesTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "addLiveTVSource",
+      "systemSymbol": "plus.circle.fill",
+      "color": "#86B9FF",
+      "slug": "add-source",
+      "title": "Add a Source",
+      "assetName": "RemediaSettingsAddSource",
+      "tileAssetName": "RemediaSettingsAddSourceTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "addXtream",
+      "systemSymbol": "person.badge.key.fill",
+      "color": "#AA9EF2",
+      "slug": "credentials",
+      "title": "Credentials",
+      "assetName": "RemediaSettingsCredentials",
+      "tileAssetName": "RemediaSettingsCredentialsTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "addDispatcharr",
+      "systemSymbol": "antenna.radiowaves.left.and.right",
+      "color": "#77ABFF",
+      "slug": "away-streaming",
+      "title": "Away Streaming",
+      "assetName": "RemediaSettingsAwayStreaming",
+      "tileAssetName": "RemediaSettingsAwayStreamingTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "addTvheadend",
+      "systemSymbol": "tv",
+      "color": "#6ED9BB",
+      "slug": "live-tv",
+      "title": "Live TV",
+      "assetName": "RemediaSettingsLiveTv",
+      "tileAssetName": "RemediaSettingsLiveTvTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "addThreadfin",
+      "systemSymbol": "server.rack",
+      "color": "#F0B573",
+      "slug": "servers",
+      "title": "Servers",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    },
+    {
+      "page": "addPlaylistURL",
+      "systemSymbol": "list.bullet.rectangle",
+      "color": "#7BD3AD",
+      "slug": "playlist",
+      "title": "Playlist URL",
+      "assetName": "RemediaSettingsPlaylist",
+      "tileAssetName": "RemediaSettingsPlaylistTile",
+      "optional": false,
+      "source": "Remedia/Views/Settings/SettingsDescriptors.swift",
+      "availability": "Source-defined; runtime visibility may depend on platform/profile"
+    }
+  ],
+  "appearanceSections": [
+    {
+      "key": "hdr_Home",
+      "title": "Home",
+      "systemSymbol": "house.fill",
+      "slug": "home",
+      "color": "#82B7FF",
+      "assetName": "RemediaSettingsHome",
+      "tileAssetName": "RemediaSettingsHomeTile",
+      "optional": false,
+      "page": "appearance"
+    },
+    {
+      "key": "hdr_Library",
+      "title": "Library",
+      "systemSymbol": "books.vertical.fill",
+      "slug": "library",
+      "color": "#A59BFF",
+      "assetName": "RemediaSettingsLibrary",
+      "tileAssetName": "RemediaSettingsLibraryTile",
+      "optional": false,
+      "page": "appearance"
+    },
+    {
+      "key": "hdr_Details",
+      "title": "Details",
+      "systemSymbol": "star.leadinghalf.filled",
+      "slug": "details",
+      "color": "#E1BF72",
+      "assetName": "RemediaSettingsDetails",
+      "tileAssetName": "RemediaSettingsDetailsTile",
+      "optional": false,
+      "page": "appearance"
+    },
+    {
+      "key": "hdr_Live TV",
+      "title": "Live TV",
+      "systemSymbol": "tv.fill",
+      "slug": "live-tv",
+      "color": "#6ED9BB",
+      "assetName": "RemediaSettingsLiveTv",
+      "tileAssetName": "RemediaSettingsLiveTvTile",
+      "optional": false,
+      "page": "appearance"
+    },
+    {
+      "key": "hdr_Extras",
+      "title": "Extras",
+      "systemSymbol": "sparkles",
+      "slug": "extras",
+      "color": "#B8A1F3",
+      "assetName": "RemediaSettingsExtras",
+      "tileAssetName": "RemediaSettingsExtrasTile",
+      "optional": false,
+      "page": "appearance"
+    }
+  ],
+  "crossPlatform": [
+    {
+      "slug": "account",
+      "title": "Account",
+      "color": "#B0A5EC",
+      "assetName": "RemediaSettingsAccount",
+      "tileAssetName": "RemediaSettingsAccountTile",
+      "optional": false
+    },
+    {
+      "slug": "home",
+      "title": "Home",
+      "color": "#82B7FF",
+      "assetName": "RemediaSettingsHome",
+      "tileAssetName": "RemediaSettingsHomeTile",
+      "optional": false
+    },
+    {
+      "slug": "library",
+      "title": "Library",
+      "color": "#A59BFF",
+      "assetName": "RemediaSettingsLibrary",
+      "tileAssetName": "RemediaSettingsLibraryTile",
+      "optional": false
+    },
+    {
+      "slug": "playback",
+      "title": "Playback",
+      "color": "#77ABFF",
+      "assetName": "RemediaSettingsPlayback",
+      "tileAssetName": "RemediaSettingsPlaybackTile",
+      "optional": false
+    },
+    {
+      "slug": "live-tv",
+      "title": "Live TV",
+      "color": "#6ED9BB",
+      "assetName": "RemediaSettingsLiveTv",
+      "tileAssetName": "RemediaSettingsLiveTvTile",
+      "optional": false
+    },
+    {
+      "slug": "general",
+      "title": "General",
+      "color": "#AAB6CC",
+      "assetName": "RemediaSettingsGeneral",
+      "tileAssetName": "RemediaSettingsGeneralTile",
+      "optional": false
+    },
+    {
+      "slug": "downloads",
+      "title": "Downloads",
+      "color": "#72C8E2",
+      "assetName": "RemediaSettingsDownloads",
+      "tileAssetName": "RemediaSettingsDownloadsTile",
+      "optional": false
+    },
+    {
+      "slug": "app-icon",
+      "title": "App Icon",
+      "color": "#A59BFF",
+      "assetName": "RemediaSettingsAppIcon",
+      "tileAssetName": "RemediaSettingsAppIconTile",
+      "optional": false
+    },
+    {
+      "slug": "servers",
+      "title": "Servers",
+      "color": "#F0B573",
+      "assetName": "RemediaSettingsServers",
+      "tileAssetName": "RemediaSettingsServersTile",
+      "optional": false
+    },
+    {
+      "slug": "profiles",
+      "title": "Switch Profile",
+      "color": "#A99CE9",
+      "assetName": "RemediaSettingsProfiles",
+      "tileAssetName": "RemediaSettingsProfilesTile",
+      "optional": false
+    },
+    {
+      "slug": "legal",
+      "title": "Licenses & Legal",
+      "color": "#B5C0D6",
+      "assetName": "RemediaSettingsLegal",
+      "tileAssetName": "RemediaSettingsLegalTile",
+      "optional": false
+    },
+    {
+      "slug": "cloud-sync",
+      "title": "iCloud Sync",
+      "color": "#99BAEB",
+      "assetName": "RemediaSettingsCloudSync",
+      "tileAssetName": "RemediaSettingsCloudSyncTile",
+      "optional": false
+    },
+    {
+      "slug": "diagnostics",
+      "title": "Diagnostics",
+      "color": "#8FC6E4",
+      "assetName": "RemediaSettingsDiagnostics",
+      "tileAssetName": "RemediaSettingsDiagnosticsTile",
+      "optional": false
+    }
+  ]
+}

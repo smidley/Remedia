@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (C) 2025-2026 Bain Gurley
+
+//
+//  MediaRatingTests.swift
+//  RemediaTests
+//
+//  Field shapes measured on Jellyfin 12.1.
+//
+
+import XCTest
+@testable import Remedia
+
+@MainActor
+final class MediaRatingTests: XCTestCase {
+
+    private func jellyfin(_ fields: String) -> [MediaRating] {
+        let json = #"{"Id":"m1","Name":"M","Type":"Movie"\#(fields)}"#
+        return JellyfinMediaMapper.detail(
+            JellyfinFixtures.decode(json), nextEpisode: nil,
+            providerID: "jellyfin:srv", baseURL: JellyfinFixtures.baseURL, token: "t"
+        ).ratings
+    }
+
+    private func texts(_ r: [MediaRating]) -> [String] {
+        r.map { "\($0.name) \($0.badgeText)\($0.scale ?? "")" }
+    }
+
+    // MARK: - Jellyfin
+
+    func test_jellyfin_criticAndCommunity() {
+        let r = jellyfin(#","CommunityRating":7.5,"CriticRating":89"#)
+        XCTAssertEqual(texts(r), ["Rotten Tomatoes 89%", "Rating 7.5/10"])
+    }
+
+    func test_jellyfin_nothing_isEmpty() {
+        XCTAssertTrue(jellyfin("").isEmpty)
+    }
+
+    // MARK: - Merge and Worker
+
+    func test_ordered_providerWinsPerSource_unknownDroppedOnceNamed() {
+        let r = MediaRating.ordered([
+            MediaRating(7.5, source: .unknown),
+            MediaRating(8.7, source: .imdb),
+            MediaRating(9.0, source: .imdb),
+        ])
+        XCTAssertEqual(texts(r), ["IMDb 8.7/10"])
+    }
+
+    /// The Worker's response for The Matrix, native scales.
+    func test_worker_decode_nativeScales() {
+        let json = #"{"ratings":[{"source":"imdb","value":8.7},{"source":"metacritic","value":73},{"source":"tomatoes","value":83,"fresh":true},{"source":"popcorn","value":85},{"source":"tmdb","value":82},{"source":"letterboxd","value":4.2},{"source":"trakt","value":87}]}"#
+        XCTAssertEqual(texts(RatingsClient.decode(Data(json.utf8))), [
+            "Rotten Tomatoes 83%", "RT Audience 85%", "IMDb 8.7/10",
+            "Metacritic 73/100", "Letterboxd 4.2/5", "TMDB 8.2/10",
+        ])
+    }
+
+    func test_worker_decode_garbage_isEmpty() {
+        XCTAssertTrue(RatingsClient.decode(Data("nope".utf8)).isEmpty)
+    }
+}

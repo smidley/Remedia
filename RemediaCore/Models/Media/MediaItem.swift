@@ -1,0 +1,236 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (C) 2025-2026 Bain Gurley
+
+//
+//  MediaItem.swift
+//  Remedia
+//
+//  List/browse shape consumed by carousels, hub rows, search results, and
+//  any view that renders a media tile. All fields are populated at
+//  construction by the provider — nothing is "filled in later." Optional
+//  fields mean "this backend doesn't have this data."
+//
+
+import Foundation
+
+nonisolated struct MediaItem: Identifiable, Hashable, Sendable, Codable {
+    var id: MediaItemRef { ref }
+    let ref: MediaItemRef
+    let kind: MediaKind
+
+    let title: String
+    let sortTitle: String?
+    let overview: String?
+    let year: Int?
+    let releaseDate: String?
+    let contentRating: String?
+    let runtime: TimeInterval?           // seconds; nil for shows
+
+    /// Music (artist/album/track). `MediaKind` collapses these to `.unknown`,
+    /// so this carries the one bit the UI needs: music tiles render 1:1 square
+    /// instead of the 2:3 poster ratio. Optional so old cached items (encoded
+    /// before this field existed) still decode — read via `item.isMusic == true`.
+    let isMusic: Bool?
+
+    // Hierarchy
+    let parentRef: MediaItemRef?         // season → show, episode → season
+    let grandparentRef: MediaItemRef?    // episode → show
+    /// Show title for episodes and seasons. Optional so stored items
+    /// (Recently Searched) encoded before it existed still decode.
+    let seriesTitle: String?
+    let episodeNumber: Int?              // episodes only (Jellyfin `IndexNumber`)
+    let seasonNumber: Int?               // episodes/seasons only (Jellyfin `ParentIndexNumber`, a season's `IndexNumber`)
+    let childProgress: ChildProgress?    // shows/seasons only — for "12/24 watched"
+
+    var userState: MediaUserState
+
+    // Artwork — own + hierarchy
+    let artwork: MediaArtwork
+    let parentArtwork: MediaArtwork?     // episode → season art; season → show art
+    let grandparentArtwork: MediaArtwork? // episode → show art
+
+    /// Distinct files behind a movie or episode; nil when the list didn't say.
+    let versionCount: Int?
+    /// An edition's name ("Director's Cut"). The Jellyfin mapper sets none; a Seerr
+    /// title's page carries the line under its name here.
+    let editionTitle: String?
+    /// Keys naming the same title on any server (`ContinueWatchingMerge`); set
+    /// on Continue Watching items only. Optional so cached items still decode.
+    var identity: [String]?
+    /// List-level genre names; nil when the list did not carry them.
+    let genres: [String]?
+    /// External ids keyed lowercase ("tmdb", "imdb", "tvdb"); nil when the list had none.
+    let externalIDs: [String: String]?
+    /// The library the item sits in, when the list said. The Jellyfin mapper sets none.
+    let libraryID: String?
+    /// Remedia: Seerr says a title the library lacks is asked for already. Optional so stored items still decode.
+    /// `withLogoIfMissing` does not carry it over: no title of Seerr's goes through that.
+    var isRequested: Bool?
+    /// Remedia: when the title was added to its library, by its server's word: a film's or an episode's own date, a show's
+    /// newest episode's. Set on a library's Recently Added row only (`RemediaRecentlyAdded`). Optional so stored items still decode.
+    /// `withLogoIfMissing` does not carry it over: what reads it reads the rows as the servers' store holds them.
+    var addedAt: Date?
+    /// Remedia: how many titles a collection holds, by its server's word in the list that named it (a box set's
+    /// `RecursiveItemCount`): its tile wears as many edges as films follow the first (`RemediaCollectionFan`).
+    /// nil for anything but a collection, and when the list did not say. Optional so stored items still decode.
+    let collectionSize: Int?
+
+    init(
+        ref: MediaItemRef,
+        kind: MediaKind,
+        title: String,
+        sortTitle: String?,
+        overview: String?,
+        year: Int?,
+        releaseDate: String? = nil,
+        contentRating: String? = nil,
+        runtime: TimeInterval?,
+        isMusic: Bool? = false,
+        parentRef: MediaItemRef?,
+        grandparentRef: MediaItemRef?,
+        seriesTitle: String? = nil,
+        episodeNumber: Int?,
+        seasonNumber: Int?,
+        childProgress: ChildProgress?,
+        userState: MediaUserState,
+        artwork: MediaArtwork,
+        parentArtwork: MediaArtwork?,
+        grandparentArtwork: MediaArtwork?,
+        versionCount: Int? = nil,
+        editionTitle: String? = nil,
+        identity: [String]? = nil,
+        genres: [String]? = nil,
+        externalIDs: [String: String]? = nil,
+        libraryID: String? = nil,
+        collectionSize: Int? = nil   // Remedia: a collection's size
+    ) {
+        self.ref = ref
+        self.kind = kind
+        self.title = title
+        self.sortTitle = sortTitle
+        self.overview = overview
+        self.year = year
+        self.releaseDate = releaseDate
+        self.contentRating = contentRating
+        self.runtime = runtime
+        self.isMusic = isMusic
+        self.parentRef = parentRef
+        self.grandparentRef = grandparentRef
+        self.seriesTitle = seriesTitle
+        self.episodeNumber = episodeNumber
+        self.seasonNumber = seasonNumber
+        self.childProgress = childProgress
+        self.userState = userState
+        self.artwork = artwork
+        self.parentArtwork = parentArtwork
+        self.grandparentArtwork = grandparentArtwork
+        self.versionCount = versionCount
+        self.editionTitle = editionTitle
+        self.identity = identity
+        self.genres = genres
+        self.externalIDs = externalIDs
+        self.libraryID = libraryID
+        self.collectionSize = collectionSize   // Remedia: a collection's size
+    }
+}
+
+nonisolated extension MediaItem {
+    /// Stand-in for a library-grid slot whose page has not loaded. The empty
+    /// itemID is the marker: cells draw a blank card for it and tap / menu /
+    /// play paths ignore it.
+    static let gridPlaceholder = MediaItem(
+        ref: MediaItemRef(providerID: "", itemID: ""),
+        kind: .unknown,
+        title: "",
+        sortTitle: nil,
+        overview: nil,
+        year: nil,
+        runtime: nil,
+        parentRef: nil,
+        grandparentRef: nil,
+        episodeNumber: nil,
+        seasonNumber: nil,
+        childProgress: nil,
+        userState: MediaUserState(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+        artwork: MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
+        parentArtwork: nil,
+        grandparentArtwork: nil
+    )
+
+    var isGridPlaceholder: Bool { ref.itemID.isEmpty }
+
+    /// An episode's or season's show as `ContinueWatchingRow` keys it, "<providerID>|<show id>".
+    var showKey: String? {
+        let show: MediaItemRef? = switch kind {
+        case .episode: grandparentRef
+        case .season: parentRef
+        default: nil
+        }
+        guard let show, !show.itemID.isEmpty else { return nil }
+        return "\(show.providerID)|\(show.itemID)"
+    }
+}
+
+nonisolated extension MediaItem {
+    /// Returns a copy with `artwork.logo` filled in if it's currently nil.
+    /// Used by the prefetch ring to splice a TMDB-resolved logo URL into a
+    /// MediaItem whose provider mapper didn't have one at construction time.
+    /// A non-nil existing logo is never overwritten.
+    func withLogoIfMissing(_ logo: URL?) -> MediaItem {
+        guard let logo, artwork.logo == nil else { return self }
+        return MediaItem(
+            ref: ref,
+            kind: kind,
+            title: title,
+            sortTitle: sortTitle,
+            overview: overview,
+            year: year,
+            releaseDate: releaseDate,
+            contentRating: contentRating,
+            runtime: runtime,
+            isMusic: isMusic,
+            parentRef: parentRef,
+            grandparentRef: grandparentRef,
+            seriesTitle: seriesTitle,
+            episodeNumber: episodeNumber,
+            seasonNumber: seasonNumber,
+            childProgress: childProgress,
+            userState: userState,
+            artwork: MediaArtwork(
+                poster: artwork.poster,
+                backdrop: artwork.backdrop,
+                thumbnail: artwork.thumbnail,
+                logo: logo
+            ),
+            parentArtwork: parentArtwork,
+            grandparentArtwork: grandparentArtwork,
+            versionCount: versionCount,
+            editionTitle: editionTitle,
+            genres: genres,
+            externalIDs: externalIDs,
+            libraryID: libraryID,
+            collectionSize: collectionSize   // Remedia: a collection that is copied keeps its size
+        )
+    }
+}
+
+nonisolated extension MediaItem {
+    private static let standaloneEditions: Set<String> = [
+        "extended", "theatrical", "ultimate", "unrated", "uncut", "remastered", "imax", "anniversary", "redux",
+    ]
+
+    /// An edition name for a poster badge: "Extended Edition" reads "Extended". Names where the
+    /// last word carries meaning ("Director's Cut", "Final Cut") stay whole. Nil when empty.
+    static func shortEdition(_ edition: String?) -> String? {
+        guard let edition = edition?.trimmingCharacters(in: .whitespaces), !edition.isEmpty else { return nil }
+        let words = edition.split(separator: " ")
+        guard words.count == 2, ["edition", "cut", "version"].contains(words[1].lowercased()),
+              standaloneEditions.contains(words[0].lowercased()) else { return edition }
+        return String(words[0])
+    }
+}
+
+nonisolated extension Dictionary {
+    /// Self, or nil when empty, for the optional list fields of `MediaItem`.
+    var nilIfEmpty: Self? { isEmpty ? nil : self }
+}

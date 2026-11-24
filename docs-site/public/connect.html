@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Connect your Jellyfin server · Remedia Docs</title>
+<meta name="description" content="Sign in to your Jellyfin server from Remedia on Apple TV, with a password or with Quick Connect, and what each sign-in message means.">
+<link rel="canonical" href="https://docs.remediatv.com/connect">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect" aria-current="page">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Start here</p>
+<h1>Connect your Jellyfin server</h1>
+<p class="lead">Remedia needs one thing to start: your Jellyfin server. This page covers the first screen, how Remedia finds your server, both ways to sign in, and what the messages mean.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Your server runs <strong>Jellyfin 10.10 or newer</strong>.</li>
+  <li>The Apple TV can reach it: it is on the same network, or the address works from outside your home.</li>
+  <li>For a server Remedia cannot find by itself, you know its address and port, for example <strong>http://192.168.1.100:8096</strong>.</li>
+</ul>
+
+<h2>Find your server</h2>
+<figure class="shot"><img src="/shots/welcome.webp" width="1600" height="900" loading="lazy" alt="The Welcome to Remedia screen, with one card: Jellyfin, Sign In."><figcaption>The first screen offers one thing: your Jellyfin server</figcaption></figure>
+<ol>
+  <li>On <span class="on-tv">Welcome to Remedia</span>, select the <span class="on-tv">Jellyfin</span> card. <span class="on-tv">Connect Your Jellyfin Server</span> opens and looks for servers on your home network by itself. It says <span class="on-tv">Searching your network…</span> for ten seconds, and lists servers as they answer.</li>
+  <li>Each server it finds is listed by its name, with its address under it. The first one found is in focus, so one press of Select chooses it. A server that answers at two addresses is listed once for each: choose the address you want to use.</li>
+  <li>Choosing a server opens the sign-in form with <span class="on-tv">Server Address</span> already filled in.</li>
+</ol>
+<figure class="shot"><img src="/shots/find-server.webp" width="1600" height="900" loading="lazy" alt="Connect Your Jellyfin Server: Choose your local server, one server named Home Server at 192.168.1.100:8096 in focus, and under it Search Again and Enter Server Address Manually."><figcaption>A server found on the home network. Select chooses it.</figcaption></figure>
+<p>If your server is not listed, select <span class="on-tv">Enter Server Address Manually</span>. It opens the same sign-in form with the address empty. <span class="on-tv">Search Again</span> appears once a search is over. Back goes back one screen.</p>
+<div class="table"><table>
+<tr><th>The screen says</th><th>What it means</th></tr>
+<tr><td>Searching your network…</td><td>The search is running. Servers appear as they answer.</td></tr>
+<tr><td>Choose your local server</td><td>The search is over and found at least one server.</td></tr>
+<tr><td>No local servers found. Check that Jellyfin is running on the same network.</td><td>Nothing answered. Search again, or enter the address yourself.</td></tr>
+<tr><td>Couldn't search your network. Try again or enter an address manually.</td><td>The Apple TV could not send the search. Check its network connection, or enter the address yourself.</td></tr>
+<tr><td>Search paused</td><td>You left Remedia while it was searching. It searches again when you come back.</td></tr>
+</table></div>
+<h3>Servers the search does not find</h3>
+<ul>
+  <li>A server away from home, or one you reach through an address on the internet.</li>
+  <li>A server on a different network at home, such as another VLAN.</li>
+  <li>Often, a server running in Docker without host networking.</li>
+</ul>
+<p>Add any of these with <span class="on-tv">Enter Server Address Manually</span>. What the search sends, and to whom, is on the <a href="/privacy">Privacy</a> page.</p>
+
+<h2>Sign in with your password</h2>
+<ol>
+  <li>If you chose a server from the list, <span class="on-tv">Server Address</span> is filled in. Otherwise select it and type your server's address. The keyboard opens as soon as you select a field.</li>
+  <li>Fill in <span class="on-tv">Username</span> and <span class="on-tv">Password</span>. Leave the password empty if your account has none.</li>
+  <li>Select <span class="on-tv">Sign In</span>.</li>
+  <li>The card now shows a tick and your server's name, and <span class="on-tv">Start Watching</span> appears. Select it to open Home.</li>
+</ol>
+<figure class="shot"><img src="/shots/sign-in.webp" width="1600" height="900" loading="lazy" alt="The sign-in form: Server Address, Username, Password, Sign In and Quick Connect."><figcaption>The sign-in form. The panel on the left explains the row in focus.</figcaption></figure>
+<p>Your password is used once, to sign in. Remedia keeps the access token Jellyfin returns, not the password.</p>
+
+<h2>Sign in with Quick Connect</h2>
+<p>Quick Connect signs you in without typing a password on the TV.</p>
+<ol>
+  <li>Choose your server from the list, or fill in <span class="on-tv">Server Address</span>. Leave the other fields empty.</li>
+  <li>Select <span class="on-tv">Quick Connect</span>. Remedia shows a code.</li>
+  <li>On a phone or computer already signed in to Jellyfin, open Jellyfin's settings, choose Quick Connect, and enter the code.</li>
+  <li>Remedia checks every few seconds and signs in once the code is approved.</li>
+</ol>
+<div class="note"><p>Quick Connect has to be switched on in the server's dashboard, under General. If it is off, Remedia says so.</p></div>
+
+<h2>How the address is read</h2>
+<ul>
+  <li>An address typed without <strong>http://</strong> or <strong>https://</strong> is taken as <strong>https://</strong>.</li>
+  <li>The exception is a server at home: a private address such as 192.168.1.100, a <strong>.local</strong> name, or a name with no dot in it. Those are taken as <strong>http://</strong>.</li>
+  <li><strong>http://</strong> typed in full is always kept.</li>
+  <li>An address copied from a browser is trimmed back to the server, so the part after the port does not matter.</li>
+</ul>
+
+<h2>What the messages mean</h2>
+<p>A sign-in that fails shows <span class="on-tv">Couldn't Sign In</span> with one of these.</p>
+<div class="table"><table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td>Jellyfin didn't accept that username and password.</td><td>Check both. Capital letters matter in the password.</td></tr>
+<tr><td>Couldn't reach that server. Check the address and port.</td><td>Check the address, the port, and that the Apple TV is on a network that can reach the server.</td></tr>
+<tr><td>That address isn't a Jellyfin server. Check the port.</td><td>Something answered, but not Jellyfin. The port is the usual cause: Jellyfin's is 8096 unless you changed it.</td></tr>
+<tr><td>This server's HTTPS certificate isn't trusted.</td><td>Use the name the certificate was made for. At home, the server's local address with http:// works too.</td></tr>
+<tr><td>This server runs Jellyfin (version). Remedia needs 10.10 or newer.</td><td>Update the server.</td></tr>
+<tr><td>Quick Connect is off on this server.</td><td>Turn it on in the Jellyfin dashboard, under General, or sign in with your password.</td></tr>
+<tr><td>That code expired. Try again.</td><td>Select Quick Connect again for a new code.</td></tr>
+</table></div>
+
+<h2>One server, and a profile for each person</h2>
+<p>Remedia is signed in to one Jellyfin server. More users of that server can be added beside the first, each with a Home of its own: see <a href="/profiles">Profiles</a>. To use another server, sign out and sign in again.</p>
+
+<h2>Sign out</h2>
+<p>Open <span class="on-tv">Settings</span>, then <span class="on-tv">Jellyfin Server</span>, then <span class="on-tv">Sign Out</span>. With one user on the Apple TV it signs out at once, without asking. With more it asks first, because it signs every user out.</p>
+<p>If iCloud Sync is on and the sign-in is shared with your other Apple TVs, Remedia asks first whether to sign out of <span class="on-tv">This Device Only</span> or <span class="on-tv">All Devices</span>. <span class="on-tv">All Devices</span> signs out every Apple TV that has iCloud Sync on. You then sign in on each one again, and add its other users again. A profile with limits is not asked: its Sign Out signs out this Apple TV only.</p>
+<p>With nothing signed in, Remedia goes back to the Welcome screen.</p>
+<p class="next">Next: <a href="/profiles">Profiles</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

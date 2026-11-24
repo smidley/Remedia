@@ -1,0 +1,15 @@
+{
+  // docs.remediatv.com: static files only, no Worker script.
+  // Publish with Scripts/docs-deploy.sh, which checks the pages first.
+  "name": "remedia-docs",
+  "compatibility_date": "2026-11-13",
+  "assets": {
+    "directory": "./public",
+    // An address that is no page gets public/404.html, with status 404.
+    "not_found_handling": "404-page"
+  },
+  // The deploy makes the DNS record and the certificate for this name.
+  "routes": [{ "pattern": "docs.remediatv.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

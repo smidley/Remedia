@@ -1,0 +1,131 @@
+{
+  "repository": "smidley/Remedia",
+  "ref": "db51d9418801d4d532327d85aa08a633648a8b39",
+  "generator": "Built-in image generation",
+  "assets": [
+    {
+      "slug": "app-icon-cinema",
+      "title": "Cinema",
+      "prompt": "Use case: logo-brand. Input image is the new Remedia R/play brand master. Preserve its exact silhouette, proportions, triangular opening, diagonal leg and visual identity. Create a finished square app icon, 1024x1024 pixels, entirely opaque and full bleed. The OS supplies the corner mask, so do not paint rounded outside corners, external margins, a device mockup or a raised square enclosure. Center the single mark, about 62% of canvas width and height. No words, labels, captions, badges, other symbols, extra play triangles or watermark. Art direction: a refined cinematic edition with a softly illuminated satin R. Face is pale periwinkle and cobalt with a narrow cyan edge, a subtle folded violet lower leg, clean precision edges and barely perceptible dimensionality. Avoid copying the flat rainbow treatment from the old logo. Background is deep ink navy (#090d1c), with a very soft broad blue arc of light behind the lower-left edge and faint muted violet atmosphere at upper right. The light is subtle and directional, like the first light from a projector in a dark screening room. Bold calm readable symbol, no particles, stars, lens flare or busy gradients.",
+      "master": "masters/app-icon-cinema.png"
+    },
+    {
+      "slug": "app-icon-color",
+      "title": "Colour",
+      "prompt": "Use case: logo-brand. Input image is the new Remedia R/play brand master. Preserve its exact silhouette, proportions, triangular opening, diagonal leg and visual identity. Create a finished square app icon, 1024x1024 pixels, entirely opaque and full bleed. The OS supplies the corner mask, so do not paint rounded outside corners, external margins, a device mockup or a raised square enclosure. Center the single mark, about 62% of canvas width and height. No words, labels, captions, badges, other symbols, extra play triangles or watermark. Art direction: the simple colour edition. Flat clean mark with a broad controlled two-tone cyan-to-periwinkle gradient, almost uniform planes, no bevel, no shine or glow, no texture. Lower leg is slightly darker cobalt-violet to distinguish the fold. Solid matte midnight navy (#0b1022) background with absolutely no corner glow or other embellishment. Exceptionally clean high-contrast edges. Retain exact master silhouette.",
+      "master": "masters/app-icon-color.png"
+    },
+    {
+      "slug": "app-icon-white",
+      "title": "White",
+      "prompt": "Use case: logo-brand. Input image is the new Remedia R/play brand master. Preserve its exact silhouette, proportions, triangular opening, diagonal leg and visual identity. Create a finished square app icon, 1024x1024 pixels, entirely opaque and full bleed. The OS supplies the corner mask, so do not paint rounded outside corners, external margins, a device mockup or a raised square enclosure. Center the single mark, about 62% of canvas width and height. No words, labels, captions, badges, other symbols, extra play triangles or watermark. Art direction: the monochrome white edition. Recolor the entire mark to solid warm white (#f5f5fa), including the lower-right leg. Silhouette only: no gradient, no edge shading, no bevel, no reflection, no shadow, no glow, no outline. The triangular negative space must show the same solid matte midnight navy (#0b1022) background. Absolute simplicity and beautiful optical spacing.",
+      "master": "masters/app-icon-white.png"
+    },
+    {
+      "slug": "app-icon-pixel",
+      "title": "Pixel",
+      "prompt": "Use case: logo-brand. Input image is the new Remedia R/play brand master. Preserve its exact silhouette, proportions, triangular opening, diagonal leg and visual identity. Create a finished square app icon, 1024x1024 pixels, entirely opaque and full bleed. The OS supplies the corner mask, so do not paint rounded outside corners, external margins, a device mockup or a raised square enclosure. Center the single mark, about 62% of canvas width and height. No words, labels, captions, badges, other symbols, extra play triangles or watermark. Art direction: the retro pixel edition. Reconstruct the same recognizable R/play silhouette on a disciplined visible square-pixel grid, about 24 pixels across the mark. Hard clean stair-step edges, pixel-perfect nearest-neighbor style, no blurred pixels or antialiasing inside the artwork, no scattered squares. Use only a limited six-colour palette ranging from ice cyan through cobalt to soft violet, with deliberate broad bands. Solid matte midnight navy (#0b1022) background, no glow, no particles. This should feel like carefully authored game-console icon art, not a low-resolution photograph.",
+      "master": "masters/app-icon-pixel.png"
+    },
+    {
+      "slug": "tv-tile-cinema",
+      "title": "Cinema",
+      "prompt": "Use case: logo-brand. Asset type: one finished Remedia Apple TV home-screen tile and icon-picker preview, landscape 5:3 aspect ratio, ideally 1600x960 pixels. The input is the approved square Cinema edition. Recompose that exact design into a wide rectangular tile. Preserve the logo silhouette, color treatment, material, and background style exactly; do not redesign or add new details. Keep the R centered, its complete visible shape about 56% of the canvas HEIGHT and about 34% of canvas WIDTH. Extend the existing background naturally into the left and right margins, with balanced breathing room. In Pixel edition preserve the crisp square pixels. Full bleed, fully opaque, square outside corners. No title, no words, no typography, no badges, no frame, no device mockup, no rounded container, no shadows outside the tile, no watermarks. This is the asset itself, not a presentation.",
+      "master": "masters/tv-tile-cinema.png"
+    },
+    {
+      "slug": "tv-tile-color",
+      "title": "Colour",
+      "prompt": "Use case: logo-brand. Asset type: one finished Remedia Apple TV home-screen tile and icon-picker preview, landscape 5:3 aspect ratio, ideally 1600x960 pixels. The input is the approved square Colour edition. Recompose that exact design into a wide rectangular tile. Preserve the logo silhouette, color treatment, material, and background style exactly; do not redesign or add new details. Keep the R centered, its complete visible shape about 56% of the canvas HEIGHT and about 34% of canvas WIDTH. Extend the existing background naturally into the left and right margins, with balanced breathing room. In Pixel edition preserve the crisp square pixels. Full bleed, fully opaque, square outside corners. No title, no words, no typography, no badges, no frame, no device mockup, no rounded container, no shadows outside the tile, no watermarks. This is the asset itself, not a presentation.",
+      "master": "masters/tv-tile-color.png"
+    },
+    {
+      "slug": "tv-tile-white",
+      "title": "White",
+      "prompt": "Use case: logo-brand. Asset type: one finished Remedia Apple TV home-screen tile and icon-picker preview, landscape 5:3 aspect ratio, ideally 1600x960 pixels. The input is the approved square White edition. Recompose that exact design into a wide rectangular tile. Preserve the logo silhouette, color treatment, material, and background style exactly; do not redesign or add new details. Keep the R centered, its complete visible shape about 56% of the canvas HEIGHT and about 34% of canvas WIDTH. Extend the existing background naturally into the left and right margins, with balanced breathing room. In Pixel edition preserve the crisp square pixels. Full bleed, fully opaque, square outside corners. No title, no words, no typography, no badges, no frame, no device mockup, no rounded container, no shadows outside the tile, no watermarks. This is the asset itself, not a presentation.",
+      "master": "masters/tv-tile-white.png"
+    },
+    {
+      "slug": "tv-tile-pixel",
+      "title": "Pixel",
+      "prompt": "Use case: logo-brand. Asset type: one finished Remedia Apple TV home-screen tile and icon-picker preview, landscape 5:3 aspect ratio, ideally 1600x960 pixels. The input is the approved square Pixel edition. Recompose that exact design into a wide rectangular tile. Preserve the logo silhouette, color treatment, material, and background style exactly; do not redesign or add new details. Keep the R centered, its complete visible shape about 56% of the canvas HEIGHT and about 34% of canvas WIDTH. Extend the existing background naturally into the left and right margins, with balanced breathing room. In Pixel edition preserve the crisp square pixels. Full bleed, fully opaque, square outside corners. No title, no words, no typography, no badges, no frame, no device mockup, no rounded container, no shadows outside the tile, no watermarks. This is the asset itself, not a presentation.",
+      "master": "masters/tv-tile-pixel.png"
+    },
+    {
+      "slug": "top-shelf-master",
+      "transparent": false,
+      "prompt": "Use case: logo-brand. Asset type: Remedia Apple TV Top Shelf banner, one ultra-wide landscape 3:1 image, ideally 3072x1024 pixels. Input image is the approved Cinema app icon. Preserve the exact R/play mark and its blue/periwinkle satin treatment. Create an elegant horizontal brand lockup: the R symbol on the left of the word \"Remedia\", both together optically centered on the full canvas. The lockup occupies the central half of the width and 40% of the height, leaving extensive dark empty margins for alternate banner crops. Text must be exactly \"Remedia\", set in crisp warm-white clean geometric sans serif, medium weight, carefully spaced, generous separation from the symbol. Background is near-black navy, with one very subtle broad cobalt light arc sweeping in from the far lower left and a faint violet atmosphere toward the far right, consistent with the icon. Quiet cinematic sophistication. Full bleed opaque artwork; no extra words, no slogan, no border, no presentation panels, no devices, no mockup, no additional marks, no lens flare or star particles.",
+      "master": "masters/top-shelf-master.png"
+    },
+    {
+      "slug": "welcome-stars",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Asset type: Remedia welcome-screen starfield texture, a finished 5:3 landscape image, ideally 1600x960. Create a very dark understated cinematic starfield on nearly black ink navy (#060a17). A sparse scattering of tiny cool white and pale blue stars, and a faint delicate ribbon of deep cobalt stardust sweeping from lower-left toward upper-right, scarcely visible. Center and lower-center should stay especially quiet and very dark for overlaid app controls and a separate animated colored logo. Gentle natural variation, no bright focal star, no planets, no horizon, no mountains, no objects, no lettering, no logo, no vignette border. This is a restrained supporting texture intended to sit behind an animated foreground, not a dramatic space photograph. Full bleed.",
+      "master": "masters/welcome-stars.png"
+    },
+    {
+      "slug": "brand-mark-clean",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Asset type: exact transparent Remedia brand mark from the supplied approved Colour icon. Remove the dark square background completely, including the dark triangle inside the R. Preserve the complete silhouette, clean cyan-to-periwinkle face, cobalt-violet lower-right leg, proportions and centered placement. Use genuine alpha transparency. The only non-transparent pixels should belong to the smooth solid R shape and a one-pixel antialiased edge. Remove all stray speckles, glow, halos, disconnected fragments and background texture outside the symbol and inside its opening. Do not change the mark or add shadow. No text. A single square high-resolution transparent logo export, no backdrop.",
+      "master": "masters/brand-mark-clean.png"
+    }
+  ],
+  "references": [
+    {
+      "slug": "standard-tile",
+      "path": "Remedia/Assets.xcassets/AppIconArt-standard.imageset/art@2x.png"
+    },
+    {
+      "slug": "simple-color-tile",
+      "path": "Remedia/Assets.xcassets/AppIconArt-simpleColour.imageset/art@2x.png"
+    },
+    {
+      "slug": "simple-white-tile",
+      "path": "Remedia/Assets.xcassets/AppIconArt-simpleWhite.imageset/art@2x.png"
+    },
+    {
+      "slug": "pixel-tile",
+      "path": "Remedia/Assets.xcassets/AppIconArt-pixel.imageset/art@2x.png"
+    },
+    {
+      "slug": "welcome-stars",
+      "path": "Remedia/Assets.xcassets/WelcomeStars.imageset/back.png"
+    },
+    {
+      "slug": "launch-river",
+      "path": "Remedia/Assets.xcassets/LaunchRiver.imageset/river.png"
+    },
+    {
+      "slug": "ios-icon",
+      "path": "RemediaiOS/Assets.xcassets/AppIcon.appiconset/Remedia-iOS-1024.png"
+    },
+    {
+      "slug": "mac-icon",
+      "path": "RemediaMac/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png"
+    },
+    {
+      "slug": "tv-front",
+      "path": "Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/App Icon.imagestack/Front.imagestacklayer/Content.imageset/front@2x.png"
+    },
+    {
+      "slug": "tv-middle",
+      "path": "Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/App Icon.imagestack/Middle.imagestacklayer/Content.imageset/middle@2x.png"
+    },
+    {
+      "slug": "tv-back",
+      "path": "Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/App Icon.imagestack/Back.imagestacklayer/Content.imageset/back@2x.png"
+    },
+    {
+      "slug": "top-shelf",
+      "path": "Remedia/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Top Shelf Image.imageset/topshelf-1920x720.png"
+    },
+    {
+      "slug": "welcome-flow",
+      "path": "Remedia/Views/Components/WelcomeFlow.png"
+    },
+    {
+      "slug": "welcome-spill",
+      "path": "Remedia/Views/Components/WelcomeSpill.png"
+    }
+  ]
+}

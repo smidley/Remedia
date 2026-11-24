@@ -1,0 +1,54 @@
+{
+  "fictional": true,
+  "programs": [
+    {
+      "slug": "daybreak-desk",
+      "title": "Daybreak Desk",
+      "channel": "Dayline",
+      "number": "101",
+      "time": "8:00\u20139:00 AM",
+      "genre": "News",
+      "description": "A fresh perspective on the morning, from the Dayline studio.",
+      "prompt": "Use case: photorealistic-natural. Asset type: original fictional Live TV morning news program image for a cinematic media-app demo. Create a single 16:9 widescreen photograph, ideally 2048x1152. A beautifully composed contemporary broadcast studio with two entirely fictional adult news presenters: a warm, confident Black woman in a cream tailored jacket and an East Asian man in a dark navy suit, sitting at a curved walnut-and-glass news desk. They are engaged in natural conversation, looking toward each other, waist-up shot. Sweeping windows show an imagined coastal city at peach sunrise, a large elegant curved display carries abstract sunrise scenery with no lettering. Navy blue, muted teal, amber and soft apricot, realistic television studio lighting, broadcast clarity, subtle cinematic depth. Place presenters and desk mainly in the right half, calm darker blue studio architecture on the left for app text overlay. No real-person likenesses, no real broadcaster brands, no flags, no text, no logos, no lower thirds, no watermarks. Professionally produced fictional television still, not a poster or app screenshot.",
+      "fictional": true,
+      "artwork": "daybreak-desk.png"
+    },
+    {
+      "slug": "saturday-football",
+      "title": "Saturday Football",
+      "channel": "Field One",
+      "number": "202",
+      "time": "8:00\u201310:00 AM",
+      "genre": "Sports",
+      "description": "The stadium comes alive for a fictional match on Field One.",
+      "prompt": "Use case: photorealistic-natural. Asset type: original fictional live football broadcast still for a media app demo. Single 16:9 widescreen image, ideally 2048x1152. Dynamic high-end live soccer broadcast camera photograph from the sideline at a huge packed stadium in the early evening. Three fictional adult professional football players in plain cobalt-blue or warm orange unbranded kits chase a clearly visible football near midfield. Realistic athletic anatomy, credible natural match action, crisp grass, subtle motion in distant audience, stadium floodlights, rich emerald pitch and warm sunset glow. Wide action composition with players mainly in center-right and clean green grass at lower-left for app text. This is a plausible television sports frame, not an illustrated poster. No known teams, real athletes, sponsor marks, logos, visible jersey text, scoreboard, subtitles, watermarks, or any letters.",
+      "correction_prompt": "Edit this fictional football broadcast image. Remove EVERY logo-like mark, swoosh, emblem, sponsor mark and symbol from all shirts, shorts, socks, shoes and the football. Replace those tiny regions with plain uninterrupted matching material and color. All kits must be completely blank cobalt blue or orange with no brand-shaped lines whatsoever. Preserve the exact composition, players' faces and poses, stadium, ball position, lighting and 16:9 aspect ratio. No new text or graphics. This is a precise removal of unwanted apparel markings only.",
+      "fictional": true,
+      "artwork": "saturday-football.png"
+    },
+    {
+      "slug": "tides-of-the-pacific",
+      "title": "Tides of the Pacific",
+      "channel": "Wildwater",
+      "number": "303",
+      "time": "8:15\u20139:15 AM",
+      "genre": "Nature",
+      "description": "Follow a manta ray through a luminous world beneath the surface.",
+      "prompt": "Use case: photorealistic-natural. Asset type: original premium nature-documentary broadcast still for a fictional Live TV channel. Single 16:9 landscape image, ideally 2048x1152. A magnificent manta ray with anatomically correct broad wings glides gracefully through crystal-clear deep turquoise water above a healthy tropical coral reef. Sun shafts stream from the upper right through blue water, tiny silver fish in the middle distance, rich coral textures below. Underwater wildlife photography, realistic light scattering, natural colors, documentary authenticity, serene cinematic composition. Place the manta mainly in the right half and preserve spacious darker blue water in the left third for a media player's text. No divers, human subjects, text, logos, borders, fake TV graphics, or watermarks. Full bleed scene.",
+      "fictional": true,
+      "artwork": "tides-of-the-pacific.png"
+    },
+    {
+      "slug": "the-open-table",
+      "title": "The Open Table",
+      "channel": "Table & Co.",
+      "number": "404",
+      "time": "8:30\u20139:30 AM",
+      "genre": "Food",
+      "description": "Seasonal ingredients, good conversation, and a table worth gathering around.",
+      "prompt": "Use case: photorealistic-natural. Asset type: original fictional cooking show broadcast still for a Live TV demo. Single 16:9 landscape image, ideally 2048x1152. A charismatic fictional middle-aged woman chef with short curly dark hair and a forest-green linen apron stands at a generous rustic marble kitchen island, finishing a colorful plate of roasted seasonal vegetables and handmade pasta. Warm modern studio kitchen, copper cookware, olive branches, bowls of citrus and tomatoes, soft morning sunlight through large windows. Credible food photography and natural anatomy, candid smile toward an off-camera guest, inviting editorial composition, burnt sienna, olive and honey tones. Chef and food mostly in center-right; quiet shaded kitchen area on the left for app title overlay. No likeness of a famous chef, no known-brand products, no readable packaging, no on-screen text, logos or watermarks.",
+      "fictional": true,
+      "artwork": "the-open-table.png"
+    }
+  ]
+}

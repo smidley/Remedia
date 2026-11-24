@@ -1,0 +1,36 @@
+{
+  "movies": 4,
+  "program_images": 4,
+  "png_images": 12,
+  "clips": [
+    {
+      "file": "movies/Signal at the Edge (2026)/Signal at the Edge (2026).mp4",
+      "duration_seconds": 12.0,
+      "width": 1280,
+      "height": 720,
+      "silent": true
+    },
+    {
+      "file": "movies/The Velvet Switch (2025)/The Velvet Switch (2025).mp4",
+      "duration_seconds": 12.0,
+      "width": 1280,
+      "height": 720,
+      "silent": true
+    },
+    {
+      "file": "movies/Where the Pines Remember (2025)/Where the Pines Remember (2025).mp4",
+      "duration_seconds": 12.0,
+      "width": 1280,
+      "height": 720,
+      "silent": true
+    },
+    {
+      "file": "movies/Milo & the Lantern Sea (2026)/Milo & the Lantern Sea (2026).mp4",
+      "duration_seconds": 12.0,
+      "width": 1280,
+      "height": 720,
+      "silent": true
+    }
+  ],
+  "errors": []
+}

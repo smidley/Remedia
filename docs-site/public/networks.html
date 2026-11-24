@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Networks · Remedia Docs</title>
+<meta name="description" content="Home's Networks row lists the networks and studios your library has titles from, and each opens as a page of its own.">
+<link rel="canonical" href="https://docs.remediatv.com/networks">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks" aria-current="page">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Browsing</p>
+<h1>Networks</h1>
+<p class="lead">Browse your library the way a streaming service lays it out: by the network or studio a title came from.</p>
+
+<h2>The Networks row</h2>
+<p>Home ends with a <span class="on-tv">Networks</span> row, for streaming services and TV networks. Film studios have a row of their own, <span class="on-tv">Studios</span>, on Discover only, the page <span class="on-tv">Search</span> shows before you type: it ends with Networks, then Studios.</p>
+<ul>
+  <li>A network or studio gets a tile once your library has at least three titles from it.</li>
+  <li>With fewer than three tiles there is no row.</li>
+  <li>Remedia knows a fixed list of 32 streaming services and networks and 12 film studios. The largest film studios are left off on purpose: their pages would be most of a film library.</li>
+</ul>
+<p>To take the row off Home, open <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Rows</span> and switch <span class="on-tv">Networks</span> off. Discover keeps its rows.</p>
+<p>The rows are worked out from the studios your Jellyfin server lists for each title, in every movie and TV library the sidebar shows.</p>
+
+<h2>A network's page</h2>
+<p>Select a tile to open the network's page. Under its name is a count, such as <span class="on-tv">38 titles in your library</span>. The page is rows, then a list:</p>
+<ul>
+  <li>The large picture at the top moves through the network's newest titles.</li>
+  <li><span class="on-tv">Continue Watching</span>, <span class="on-tv">Top Rated</span>, and a row for each of the network's two largest genres.</li>
+  <li><span class="on-tv">All Titles</span>: every title you have from that network, which you can sort and jump through by letter as in a library.</li>
+</ul>
+
+<h2>With Seerr connected</h2>
+<ul>
+  <li>A tile and the page show the network's logo in place of its name.</li>
+  <li>The page's rows become what is popular, new and top rated on that network, twenty to a row, whether or not you have the title.</li>
+  <li>The count reads like <span class="on-tv">4 in your library, 381 in all</span>.</li>
+  <li><span class="on-tv">All Titles</span> becomes every title on that network, from A to Z, yours among the rest. It comes in under the rows a moment after the page opens; for the largest networks that is a few seconds the first time.</li>
+  <li>A title you do not have carries a plus, in the rows and in the list, and can be requested. See <a href="/requests">Requesting a title</a>.</li>
+</ul>
+<p>The large picture at the top of the page stays on titles your library has.</p>
+<p>For a <a href="/profiles#limits">profile with limits</a>, All Titles lists only the titles inside the limit. Remedia checks them a page at a time as you scroll, so more titles load as you go and the list's count can come down. Such a list has no letters at its edge.</p>
+<p>If your Seerr server is slow to answer, the page shows your library's own rows and titles for that visit and uses Seerr's answer the next time. If the rows came but the full list has not come within thirty seconds, All Titles shows your own titles for that visit, and every title the next time you open the page.</p>
+<p class="next">Next: <a href="/requests">Requesting a title</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

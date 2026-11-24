@@ -1,0 +1,2845 @@
+{
+  "revision": 3,
+  "png_count": 471,
+  "svg_count": 126,
+  "settings_icons": 41,
+  "mapped_settings_pages": 40,
+  "mapped_appearance_sections": 5,
+  "catalog_image_references": 205,
+  "checks": [
+    "PNG dimensions and chunk CRCs",
+    "SVG XML parsing",
+    "Catalog filenames and scale dimensions",
+    "Settings page and appearance section coverage",
+    "Recorded visible-bound centering and margins"
+  ],
+  "errors": [],
+  "png_exports": [
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAbout.imageset/about.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAbout.imageset/about@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAbout.imageset/about@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAccount.imageset/account.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAccount.imageset/account@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAccount.imageset/account@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAddSource.imageset/add-source.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAddSource.imageset/add-source@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAddSource.imageset/add-source@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAppIcon.imageset/app-icon.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAppIcon.imageset/app-icon@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAppIcon.imageset/app-icon@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAppearance.imageset/appearance.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAppearance.imageset/appearance@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAppearance.imageset/appearance@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAudio.imageset/audio.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAudio.imageset/audio@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAudio.imageset/audio@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAutoplay.imageset/autoplay.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAutoplay.imageset/autoplay@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAutoplay.imageset/autoplay@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAwayStreaming.imageset/away-streaming.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAwayStreaming.imageset/away-streaming@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsAwayStreaming.imageset/away-streaming@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCloudSync.imageset/cloud-sync.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCloudSync.imageset/cloud-sync@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCloudSync.imageset/cloud-sync@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsContentFilter.imageset/content-filter.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsContentFilter.imageset/content-filter@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsContentFilter.imageset/content-filter@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCredentials.imageset/credentials.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCredentials.imageset/credentials@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCredentials.imageset/credentials@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCustomWords.imageset/custom-words.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCustomWords.imageset/custom-words@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsCustomWords.imageset/custom-words@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDetails.imageset/details.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDetails.imageset/details@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDetails.imageset/details@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDiagnostics.imageset/diagnostics.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDiagnostics.imageset/diagnostics@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDiagnostics.imageset/diagnostics@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDownloads.imageset/downloads.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDownloads.imageset/downloads@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsDownloads.imageset/downloads@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsExtras.imageset/extras.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsExtras.imageset/extras@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsExtras.imageset/extras@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsFavorites.imageset/favorites.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsFavorites.imageset/favorites@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsFavorites.imageset/favorites@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsFilterStrength.imageset/filter-strength.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsFilterStrength.imageset/filter-strength@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsFilterStrength.imageset/filter-strength@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsGeneral.imageset/general.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsGeneral.imageset/general@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsGeneral.imageset/general@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHero.imageset/hero.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHero.imageset/hero@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHero.imageset/hero@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHome.imageset/home.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHome.imageset/home@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHome.imageset/home@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHomeRows.imageset/home-rows.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHomeRows.imageset/home-rows@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHomeRows.imageset/home-rows@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHomeStreaming.imageset/home-streaming.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHomeStreaming.imageset/home-streaming@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsHomeStreaming.imageset/home-streaming@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLegal.imageset/legal.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLegal.imageset/legal@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLegal.imageset/legal@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLibrary.imageset/library.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLibrary.imageset/library@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLibrary.imageset/library@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLiveTv.imageset/live-tv.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLiveTv.imageset/live-tv@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsLiveTv.imageset/live-tv@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsMusic.imageset/music.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsMusic.imageset/music@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsMusic.imageset/music@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPhotos.imageset/photos.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPhotos.imageset/photos@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPhotos.imageset/photos@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPlayback.imageset/playback.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPlayback.imageset/playback@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPlayback.imageset/playback@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPlaylist.imageset/playlist.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPlaylist.imageset/playlist@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsPlaylist.imageset/playlist@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsProfiles.imageset/profiles.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsProfiles.imageset/profiles@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsProfiles.imageset/profiles@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsRating.imageset/rating.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsRating.imageset/rating@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsRating.imageset/rating@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsServers.imageset/servers.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsServers.imageset/servers@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsServers.imageset/servers@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSidebar.imageset/sidebar.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSidebar.imageset/sidebar@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSidebar.imageset/sidebar@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSkipBack.imageset/skip-back.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSkipBack.imageset/skip-back@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSkipBack.imageset/skip-back@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSkipForward.imageset/skip-forward.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSkipForward.imageset/skip-forward@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSkipForward.imageset/skip-forward@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSleepTimer.imageset/sleep-timer.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSleepTimer.imageset/sleep-timer@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSleepTimer.imageset/sleep-timer@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSources.imageset/sources.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSources.imageset/sources@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSources.imageset/sources@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsStorage.imageset/storage.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsStorage.imageset/storage@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsStorage.imageset/storage@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSubtitles.imageset/subtitles.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSubtitles.imageset/subtitles@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsSubtitles.imageset/subtitles@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsTheme.imageset/theme.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsTheme.imageset/theme@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsIcons.xcassets/RemediaSettingsTheme.imageset/theme@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAboutTile.imageset/about.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAboutTile.imageset/about@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAccountTile.imageset/account.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAccountTile.imageset/account@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAddSourceTile.imageset/add-source.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAddSourceTile.imageset/add-source@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAppIconTile.imageset/app-icon.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAppIconTile.imageset/app-icon@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAppearanceTile.imageset/appearance.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAppearanceTile.imageset/appearance@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAudioTile.imageset/audio.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAudioTile.imageset/audio@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAutoplayTile.imageset/autoplay.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAutoplayTile.imageset/autoplay@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAwayStreamingTile.imageset/away-streaming.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsAwayStreamingTile.imageset/away-streaming@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsCloudSyncTile.imageset/cloud-sync.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsCloudSyncTile.imageset/cloud-sync@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsContentFilterTile.imageset/content-filter.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsContentFilterTile.imageset/content-filter@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsCredentialsTile.imageset/credentials.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsCredentialsTile.imageset/credentials@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsCustomWordsTile.imageset/custom-words.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsCustomWordsTile.imageset/custom-words@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsDetailsTile.imageset/details.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsDetailsTile.imageset/details@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsDiagnosticsTile.imageset/diagnostics.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsDiagnosticsTile.imageset/diagnostics@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsDownloadsTile.imageset/downloads.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsDownloadsTile.imageset/downloads@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsExtrasTile.imageset/extras.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsExtrasTile.imageset/extras@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsFavoritesTile.imageset/favorites.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsFavoritesTile.imageset/favorites@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsFilterStrengthTile.imageset/filter-strength.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsFilterStrengthTile.imageset/filter-strength@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsGeneralTile.imageset/general.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsGeneralTile.imageset/general@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHeroTile.imageset/hero.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHeroTile.imageset/hero@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHomeRowsTile.imageset/home-rows.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHomeRowsTile.imageset/home-rows@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHomeStreamingTile.imageset/home-streaming.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHomeStreamingTile.imageset/home-streaming@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHomeTile.imageset/home.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsHomeTile.imageset/home@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsLegalTile.imageset/legal.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsLegalTile.imageset/legal@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsLibraryTile.imageset/library.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsLibraryTile.imageset/library@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsLiveTvTile.imageset/live-tv.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsLiveTvTile.imageset/live-tv@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsMusicTile.imageset/music.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsMusicTile.imageset/music@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsPhotosTile.imageset/photos.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsPhotosTile.imageset/photos@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsPlaybackTile.imageset/playback.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsPlaybackTile.imageset/playback@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsPlaylistTile.imageset/playlist.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsPlaylistTile.imageset/playlist@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsProfilesTile.imageset/profiles.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsProfilesTile.imageset/profiles@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsRatingTile.imageset/rating.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsRatingTile.imageset/rating@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsServersTile.imageset/servers.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsServersTile.imageset/servers@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSidebarTile.imageset/sidebar.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSidebarTile.imageset/sidebar@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSkipBackTile.imageset/skip-back.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSkipBackTile.imageset/skip-back@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSkipForwardTile.imageset/skip-forward.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSkipForwardTile.imageset/skip-forward@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSleepTimerTile.imageset/sleep-timer.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSleepTimerTile.imageset/sleep-timer@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSourcesTile.imageset/sources.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSourcesTile.imageset/sources@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsStorageTile.imageset/storage.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsStorageTile.imageset/storage@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSubtitlesTile.imageset/subtitles.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsSubtitlesTile.imageset/subtitles@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsThemeTile.imageset/theme.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "SettingsTiles.xcassets/RemediaSettingsThemeTile.imageset/theme@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "app-icons/cinema-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/color-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/pixel-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/cinema-128.png",
+      "width": 128,
+      "height": 128,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/cinema-16.png",
+      "width": 16,
+      "height": 16,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/cinema-256.png",
+      "width": 256,
+      "height": 256,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/cinema-32.png",
+      "width": 32,
+      "height": 32,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/cinema-512.png",
+      "width": 512,
+      "height": 512,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/cinema-64.png",
+      "width": 64,
+      "height": 64,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/color-128.png",
+      "width": 128,
+      "height": 128,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/color-16.png",
+      "width": 16,
+      "height": 16,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/color-256.png",
+      "width": 256,
+      "height": 256,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/color-32.png",
+      "width": 32,
+      "height": 32,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/color-512.png",
+      "width": 512,
+      "height": 512,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/color-64.png",
+      "width": 64,
+      "height": 64,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/pixel-128.png",
+      "width": 128,
+      "height": 128,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/pixel-16.png",
+      "width": 16,
+      "height": 16,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/pixel-256.png",
+      "width": 256,
+      "height": 256,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/pixel-32.png",
+      "width": 32,
+      "height": 32,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/pixel-512.png",
+      "width": 512,
+      "height": 512,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/pixel-64.png",
+      "width": 64,
+      "height": 64,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/white-128.png",
+      "width": 128,
+      "height": 128,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/white-16.png",
+      "width": 16,
+      "height": 16,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/white-256.png",
+      "width": 256,
+      "height": 256,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/white-32.png",
+      "width": 32,
+      "height": 32,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/white-512.png",
+      "width": 512,
+      "height": 512,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/sizes/white-64.png",
+      "width": 64,
+      "height": 64,
+      "color_type": 2
+    },
+    {
+      "file": "app-icons/white-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2
+    },
+    {
+      "file": "brand/remedia-mark-transparent.png",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 6
+    },
+    {
+      "file": "brand-overview.png",
+      "width": 1600,
+      "height": 1330,
+      "color_type": 6
+    },
+    {
+      "file": "masters/app-icon-cinema.png",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 2
+    },
+    {
+      "file": "masters/app-icon-color.png",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 2
+    },
+    {
+      "file": "masters/app-icon-pixel.png",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 2
+    },
+    {
+      "file": "masters/app-icon-white.png",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 2
+    },
+    {
+      "file": "masters/brand-mark-clean.png",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 6
+    },
+    {
+      "file": "masters/top-shelf-master.png",
+      "width": 2172,
+      "height": 724,
+      "color_type": 2
+    },
+    {
+      "file": "masters/tv-tile-cinema.png",
+      "width": 1619,
+      "height": 971,
+      "color_type": 2
+    },
+    {
+      "file": "masters/tv-tile-color.png",
+      "width": 1619,
+      "height": 971,
+      "color_type": 2
+    },
+    {
+      "file": "masters/tv-tile-pixel.png",
+      "width": 1619,
+      "height": 971,
+      "color_type": 2
+    },
+    {
+      "file": "masters/tv-tile-white.png",
+      "width": 1619,
+      "height": 971,
+      "color_type": 2
+    },
+    {
+      "file": "masters/welcome-stars.png",
+      "width": 1619,
+      "height": 971,
+      "color_type": 2
+    },
+    {
+      "file": "revision-comparison.png",
+      "width": 1480,
+      "height": 680,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/about.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/about@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/about@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/account.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/account@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/account@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/add-source.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/add-source@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/add-source@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/app-icon.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/app-icon@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/app-icon@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/appearance.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/appearance@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/appearance@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/audio.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/audio@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/audio@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/autoplay.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/autoplay@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/autoplay@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/away-streaming.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/away-streaming@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/away-streaming@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/cloud-sync.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/cloud-sync@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/cloud-sync@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/content-filter.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/content-filter@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/content-filter@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/credentials.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/credentials@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/credentials@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/custom-words.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/custom-words@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/custom-words@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/details.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/details@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/details@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/diagnostics.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/diagnostics@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/diagnostics@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/downloads.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/downloads@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/downloads@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/extras.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/extras@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/extras@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/favorites.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/favorites@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/favorites@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/filter-strength.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/filter-strength@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/filter-strength@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/general.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/general@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/general@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/hero.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/hero@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/hero@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home-rows.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home-rows@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home-rows@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home-streaming.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home-streaming@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home-streaming@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/home@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/legal.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/legal@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/legal@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/library.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/library@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/library@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/live-tv.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/live-tv@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/live-tv@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/music.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/music@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/music@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/photos.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/photos@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/photos@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/playback.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/playback@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/playback@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/playlist.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/playlist@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/playlist@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/profiles.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/profiles@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/profiles@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/rating.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/rating@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/rating@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/servers.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/servers@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/servers@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sidebar.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sidebar@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sidebar@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/skip-back.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/skip-back@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/skip-back@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/skip-forward.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/skip-forward@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/skip-forward@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sleep-timer.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sleep-timer@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sleep-timer@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sources.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sources@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/sources@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/storage.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/storage@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/storage@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/subtitles.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/subtitles@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/subtitles@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/theme.png",
+      "width": 24,
+      "height": 24,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/theme@2x.png",
+      "width": 48,
+      "height": 48,
+      "color_type": 6
+    },
+    {
+      "file": "settings/png/theme@3x.png",
+      "width": 72,
+      "height": 72,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/about.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/about@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/account.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/account@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/add-source.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/add-source@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/app-icon.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/app-icon@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/appearance.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/appearance@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/audio.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/audio@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/autoplay.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/autoplay@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/away-streaming.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/away-streaming@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/cloud-sync.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/cloud-sync@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/content-filter.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/content-filter@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/credentials.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/credentials@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/custom-words.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/custom-words@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/details.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/details@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/diagnostics.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/diagnostics@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/downloads.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/downloads@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/extras.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/extras@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/favorites.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/favorites@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/filter-strength.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/filter-strength@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/general.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/general@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/hero.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/hero@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/home-rows.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/home-rows@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/home-streaming.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/home-streaming@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/home.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/home@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/legal.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/legal@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/library.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/library@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/live-tv.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/live-tv@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/music.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/music@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/photos.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/photos@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/playback.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/playback@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/playlist.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/playlist@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/profiles.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/profiles@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/rating.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/rating@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/servers.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/servers@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/sidebar.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/sidebar@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/skip-back.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/skip-back@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/skip-forward.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/skip-forward@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/sleep-timer.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/sleep-timer@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/sources.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/sources@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/storage.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/storage@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/subtitles.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/subtitles@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/theme.png",
+      "width": 540,
+      "height": 540,
+      "color_type": 6
+    },
+    {
+      "file": "settings/tiles/theme@2x.png",
+      "width": 1080,
+      "height": 1080,
+      "color_type": 6
+    },
+    {
+      "file": "settings-overview.png",
+      "width": 1680,
+      "height": 1396,
+      "color_type": 6
+    },
+    {
+      "file": "top-shelf/standard-1920x720.png",
+      "width": 1920,
+      "height": 720,
+      "color_type": 2
+    },
+    {
+      "file": "top-shelf/standard-3840x1440.png",
+      "width": 3840,
+      "height": 1440,
+      "color_type": 2
+    },
+    {
+      "file": "top-shelf/wide-2320x720.png",
+      "width": 2320,
+      "height": 720,
+      "color_type": 2
+    },
+    {
+      "file": "top-shelf/wide-4640x1440.png",
+      "width": 4640,
+      "height": 1440,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/cinema-1280x768.png",
+      "width": 1280,
+      "height": 768,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/cinema-400x240.png",
+      "width": 400,
+      "height": 240,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/cinema-800x480.png",
+      "width": 800,
+      "height": 480,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/color-1280x768.png",
+      "width": 1280,
+      "height": 768,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/color-400x240.png",
+      "width": 400,
+      "height": 240,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/color-800x480.png",
+      "width": 800,
+      "height": 480,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/pixel-1280x768.png",
+      "width": 1280,
+      "height": 768,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/pixel-400x240.png",
+      "width": 400,
+      "height": 240,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/pixel-800x480.png",
+      "width": 800,
+      "height": 480,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/white-1280x768.png",
+      "width": 1280,
+      "height": 768,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/white-400x240.png",
+      "width": 400,
+      "height": 240,
+      "color_type": 2
+    },
+    {
+      "file": "tv-tiles/white-800x480.png",
+      "width": 800,
+      "height": 480,
+      "color_type": 2
+    },
+    {
+      "file": "welcome/starfield-1920x1152.png",
+      "width": 1920,
+      "height": 1152,
+      "color_type": 2
+    },
+    {
+      "file": "welcome/starfield-960x576.png",
+      "width": 960,
+      "height": 576,
+      "color_type": 2
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+//
+//  RemediaEpisodeCardCell.swift
+//  Remedia
+//
+//  An episode on the show page's timeline: the still with
+//  the episode's number and title on it, a tick in the upper right corner once it is watched,
+//  a play mark on the one to watch next, and the episode's stretch of the season line over it.
+//  It takes the place of `EpisodeCollectionCell` in the page's rail and reports focus
+//  and presses through the same closures. The card is one focus stop: Select plays the episode,
+//  and a held Select opens its menu, where More Info is.
+//
+
+import TVUIKit
+import UIKit
+
+final class RemediaEpisodeCardCell: UICollectionViewCell {
+    static let reuseID = "RemediaEpisodeCardCell"
+
+    private let line = RemediaSeasonLineView()
+    /// The app's episode thumbnail card: TVUIKit's own focus motion, and it reports focus.
+    private let card = EpisodeThumbCardView()
+    private let still = UIImageView()
+    /// Darkens the lower part of the still, under the number and title.
+    private let scrim = GradientView(.axial, from: CGPoint(x: 0.5, y: 0.3), to: CGPoint(x: 0.5, y: 1),
+                                     alphas: [0, 0.8], locations: nil)
+    private let numberLabel = UILabel()
+    private let titleLabel = UILabel()
+    private let tick = RemediaEpisodeCardCell.mark("checkmark.circle", size: 34, symbol: 26)
+    private let play = RemediaEpisodeCardCell.mark("play.circle", size: 64, symbol: 52)
+    private var imageToken: UInt64 = 0
+    /// The load of the still this card shows, stopped when the card is given another episode or
+    /// handed on: a rail scrolled fast left a load running for every card it had passed.
+    private var imageTask: Task<Void, Never>?
+
+    /// As `EpisodeCollectionCell`'s: focus on the card, Select, a held Select with the card's
+    /// window frame, and which part has focus. `onShowDetails` never fires: the card has no
+    /// description to select.
+    var onFocused: ((Bool) -> Void)?
+    var onPlay: (() -> Void)?
+    var onShowDetails: (() -> Void)?
+    var onLongPress: ((CGRect) -> Void)?
+    var onFocusKind: ((EpisodeFocusKind) -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        line.frame = CGRect(x: 0, y: 0, width: bounds.width, height: RemediaSeasonTimeline.lineHeight)
+        line.autoresizingMask = .flexibleWidth
+        contentView.addSubview(line)
+
+        // The card's frame overhangs the cell by its focus growth on both sides, as `EpisodeCell`'s
+        // thumbnail card does, so the resting artwork is the cell's width and lands on the grid.
+        let tile = RemediaSeasonTimeline.card
+        card.frame = CGRect(x: (tile.art.width - tile.frame.width) / 2, y: RemediaSeasonTimeline.lineHeight,
+                            width: tile.frame.width, height: tile.frame.height)
+        card.contentSize = tile.frame
+        card.contentView.backgroundColor = UIColor(white: 0.15, alpha: 1)
+        card.isAccessibilityElement = true
+        contentView.addSubview(card)
+
+        still.contentMode = .scaleAspectFill
+        still.clipsToBounds = true
+        numberLabel.font = .systemFont(ofSize: 25, weight: .semibold)
+        numberLabel.textColor = .white
+        titleLabel.font = .systemFont(ofSize: 21, weight: .medium)
+        titleLabel.textColor = .white
+        titleLabel.alpha = Self.titleAtRest
+        let content = card.contentView
+        for view in [still, scrim, numberLabel, titleLabel, tick, play] as [UIView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            content.addSubview(view)
+        }
+        NSLayoutConstraint.activate([
+            still.topAnchor.constraint(equalTo: content.topAnchor),
+            still.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            still.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            still.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+            scrim.topAnchor.constraint(equalTo: content.topAnchor),
+            scrim.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            scrim.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            scrim.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+
+            titleLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 14),
+            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -14),
+            titleLabel.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -12),
+            numberLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            numberLabel.bottomAnchor.constraint(equalTo: titleLabel.topAnchor),
+
+            tick.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
+            tick.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -10),
+            play.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            play.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+        ])
+
+        // Select waits out the hold that opens the menu, as on `EpisodeCell`'s thumbnail card.
+        let hold = TileLongPress.makeRecognizer(target: self, action: #selector(handleHold(_:)))
+        addGestureRecognizer(hold)
+        card.addGestureRecognizer(TileLongPress.makeSelectTap(target: self, action: #selector(handleSelect), yieldingTo: hold))
+        card.onFocusChange = { [weak self] focused, _, _ in
+            self?.lightUp(focused)
+            self?.onFocusKind?(focused ? .thumb : .none)
+            if focused { self?.onFocused?(true) }
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("RemediaEpisodeCardCell is not Storyboard-backed") }
+
+    /// How bright a title is while its card is not in focus.
+    private static let titleAtRest: CGFloat = 0.75
+
+    /// The card in focus brightens its title and ticks its point on the season line.
+    private func lightUp(_ focused: Bool) {
+        line.mark(focused)
+        RemediaMotion.animate(RemediaMotion.quick) { [titleLabel] in
+            titleLabel.alpha = focused ? 1 : Self.titleAtRest
+        }
+    }
+
+    /// A white symbol on a dark disc, so it reads on any still. A show's card in its library's
+    /// list has the same tick (`RemediaShowCardCell`).
+    static func mark(_ symbol: String, size: CGFloat, symbol pointSize: CGFloat) -> UIImageView {
+        let view = UIImageView(image: UIImage(
+            systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)))
+        view.tintColor = .white
+        view.contentMode = .center
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        view.layer.cornerRadius = size / 2
+        NSLayoutConstraint.activate([view.widthAnchor.constraint(equalToConstant: size),
+                                     view.heightAnchor.constraint(equalToConstant: size)])
+        return view
+    }
+
+    /// The episode the card shows.
+    private(set) var episodeID: String?
+
+    /// The rail brought this card on screen in a jump: its stretch of the line draws itself in.
+    func drawLineIn() { line.show(line.point, drawingIn: true) }
+
+    /// `drawingIn` is for a rail that has only just been filled: the line starts empty and fills.
+    func configure(episode: MediaItem, point: RemediaSeasonProgress.Point, drawingIn: Bool = false) {
+        episodeID = episode.ref.itemID
+        line.show(point, drawingIn: drawingIn)
+        numberLabel.text = episode.episodeNumber.map { String(localized: "E\($0)") }
+        titleLabel.text = episode.title.isEmpty ? String(localized: "Episode") : episode.title
+        tick.isHidden = !point.isWatched
+        play.isHidden = !point.isNext
+        card.accessibilityLabel = [numberLabel.text, titleLabel.text].compactMap { $0 }.joined(separator: ", ")
+        card.accessibilityValue = point.isWatched ? String(localized: "Watched") : (point.isNext ? String(localized: "Up Next") : nil)
+
+        imageTask?.cancel()
+        imageToken &+= 1
+        let token = imageToken
+        let url = episode.artwork.thumbnail ?? episode.artwork.poster
+        // A memory hit paints in this pass, with no pop after the rail's fade.
+        still.image = url.flatMap { ImageCacheManager.shared.cachedImage(for: $0) }
+        guard let url, still.image == nil else { return }
+        imageTask = Task { [weak self] in
+            let image = await ImageCacheManager.shared.image(for: url)
+            await MainActor.run {
+                guard let self, self.imageToken == token else { return }
+                self.still.image = image
+            }
+        }
+    }
+
+    /// Focus asked of the cell lands on its card.
+    override var preferredFocusEnvironments: [UIFocusEnvironment] { [card] }
+
+    @objc private func handleSelect() { onPlay?() }
+
+    @objc private func handleHold(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began else { return }
+        onLongPress?(card.convert(card.bounds, to: nil))
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        imageTask?.cancel()
+        episodeID = nil
+        line.recycle()
+        titleLabel.layer.removeAllAnimations()
+        titleLabel.alpha = Self.titleAtRest
+        onFocused = nil
+        onPlay = nil
+        onShowDetails = nil
+        onLongPress = nil
+        onFocusKind = nil
+    }
+}

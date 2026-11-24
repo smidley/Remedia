@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Home · Remedia Docs</title>
+<meta name="description" content="Remedia's Home screen on Apple TV: the sidebar, the large picture at the top, Continue Watching, and the menu behind a long press.">
+<link rel="canonical" href="https://docs.remediatv.com/home">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home" aria-current="page">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Browsing</p>
+<h1>Home</h1>
+<p class="lead">Home is built on one idea: fewer choices on screen, but better ones. What you were watching is always within reach.</p>
+<figure class="shot"><img src="/shots/home.webp" width="1600" height="900" loading="lazy" alt="Home: a large picture of a film with its name, a line about it and a Play button. At the top left, the closed sidebar: the initial of whoever is watching, beside the word Home."><figcaption>Home opens on a large picture of one title</figcaption></figure>
+
+<h2 id="opening">When Remedia opens</h2>
+<p>Each fresh start of the app plays Remedia's film, five seconds long, with its sound: three notes. Then Home is there. With more than one <a href="/profiles">profile</a> on the Apple TV, <span class="on-tv">Who's Watching?</span> comes first, unless the app is set to open as one person.</p>
+<ul>
+  <li>Any button on the remote ends the film at once.</li>
+  <li>There is no film when a <a href="/top-shelf">Top Shelf</a> card opens the app, and none with Reduce Motion switched on in the Apple TV's own Settings, under Accessibility, Motion.</li>
+</ul>
+<p>Home and the sidebar are there at once. Remedia keeps a copy of Home's rows and your libraries on the Apple TV each time it reads your server, draws that copy at the next start, and replaces it when the server answers. A profile with limits has no copy and waits for the server.</p>
+<ul>
+  <li>On a slow start Home says <span class="on-tv">Loading</span> until its rows and its large picture can come together. It waits for the picture 3.5 seconds at most. After that the rows show, and the picture follows.</li>
+  <li>If your server cannot be reached, the copy stays up.</li>
+  <li>With no copy to show, Home says <span class="on-tv">Unable to Load</span> over the reason, for example <span class="on-tv">Couldn't reach the server.</span> Select <span class="on-tv">Try Again</span> to read your server again. Remedia also tries by itself about once a minute, so Home loads soon after your server answers.</li>
+</ul>
+
+<h2 id="sidebar">The sidebar</h2>
+<p>The sidebar is how you move between places. Move left past the edge of a page, or press <span class="key">Back</span>, to open it. It lists:</p>
+<ul>
+  <li>Your name, then <span class="on-tv">Search</span> and <span class="on-tv">Home</span>. With more than one <a href="/profiles">profile</a> on the Apple TV, selecting your name opens Who's Watching, and so does holding <span class="key">Play/Pause</span> on any page. Search is also where Discover is: see <a href="/discover">Discover and search</a>.</li>
+  <li>Each of your movie and TV libraries. A movie library that has collections has a <span class="on-tv">Collections</span> row set in under it: see <a href="/libraries">Libraries and collections</a>. Every movie library also has a <span class="on-tv">Time Machine</span> row there: see <a href="/time-machine">Time Machine</a>. The first movie library in the sidebar has a <span class="on-tv">Journeys</span> row as well, unless you have moved Journeys to the Search page: see <a href="/journeys">Journeys</a>. A thin line joins a library to the rows set in under it.</li>
+  <li><span class="on-tv">Playlists</span>, when your server has video playlists.</li>
+  <li><span class="on-tv">Live TV</span>, when you have it.</li>
+  <li><span class="on-tv">Settings</span>.</li>
+</ul>
+<figure class="shot"><img src="/shots/sidebar.webp" width="1600" height="900" loading="lazy" alt="The sidebar open over a library: the user's initial and name, Search, Home, then under the server's name Movies, in focus, with Collections, Time Machine and Journeys set in under it and joined to it by a thin line, then TV Shows, and Settings."><figcaption>The sidebar, open over a library</figcaption></figure>
+<p>Closed, the sidebar is a small capsule at the top left of the page. It shows the picture of whoever is watching, beside the page's name, so you can see whose Home it is before you open anything. A user with no picture shows its initial. The capsule goes away as you move down a page.</p>
+<p>To hide a row or change the order, open <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Sidebar</span>. A <span class="on-tv">Favorites</span> row can be switched on there. A library hidden from the sidebar also loses its rows on Home.</p>
+<p>Music and photo libraries are not listed. Remedia is a video app.</p>
+
+<h2>The picture at the top</h2>
+<p>Home opens on a large picture that moves through a handful of titles, each with its own buttons. Moving right past the last button, or left past the first, turns to the next or the previous title.</p>
+<p>What it shows is yours to choose in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, under Home, <span class="on-tv">Hero</span>. <span class="on-tv">Automatic</span>, the default, takes titles from Home's rows. You can pick Continue Watching, Recently Added, your favourites or a playlist instead, mix several, or switch them all off to hide it.</p>
+<p>While a holiday's section is on Home, the large picture shows none of the titles that section features. While the year's section is on Home, it does not show your top show of the year.</p>
+
+<h3 id="previews">Trailers and theme videos</h3>
+<p>Stay on the large picture's buttons. After three seconds the title's trailer plays in the picture, and its theme videos follow, each once. A title that has only one of the two plays that. Then the picture moves on to the next title.</p>
+<p>A clip plays with no sound until you switch the sound on. While one plays, a round button with a speaker on it shows among the picture's buttons: from <span class="on-tv">Play</span>, move right twice. Select it to hear the clip, and select it again to switch the sound off. The speaker is crossed out while the sound is off.</p>
+<figure class="shot"><img src="/shots/home-sound.webp" width="1600" height="900" loading="lazy" alt="Home's large picture while a film's clip plays: the film's name, a line about it, and a row of four buttons. Play, a round button with an i, a round button with a crossed-out speaker, which is in focus, and a round button with an arrow."><figcaption>The sound button, in focus while a clip plays with no sound</figcaption></figure>
+<ul>
+  <li>A trailer plays only when it is a file on your Jellyfin server. Where a title has several, one plays: the shortest that the Apple TV can play as it is. A trailer plays for 45 seconds at most.</li>
+  <li>A title with no trailer and no theme video shows its picture for eight seconds, and the picture then moves on.</li>
+  <li>Move down to a row, or open the sidebar, and the clip fades back to the picture. Come back, and three seconds later the title in the picture starts again from its trailer.</li>
+  <li>Sound you switch on stays on as the picture moves on: the title's next clips have it, and so do the next titles' clips. It goes off when you move off the large picture, and when you leave Remedia.</li>
+  <li>Every page with a large picture does the same: a library, a network, a genre, a mood, and Search. On Search nothing plays while focus is on the letters.</li>
+  <li>To have no clips in any large picture, switch off <span class="on-tv">Hero Rotation</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, under Teasers. The picture then moves on every eight seconds.</li>
+  <li>No clip plays with Auto-Play Video Previews switched off, or Reduce Motion switched on, in the Apple TV's own Settings, under Accessibility, Motion.</li>
+</ul>
+<p>A film's or a show's own page plays the same clips behind it: see <a href="/libraries#clips">A title's page</a>. If a trailer you expect does not play, see <a href="/troubleshooting#no-trailer">Troubleshooting</a>.</p>
+
+<h2>Continue Watching</h2>
+<ul>
+  <li>The row lists the ten titles you watched last.</li>
+  <li>A series appears once, as the episode you watched most recently or the one that comes next.</li>
+  <li>Selecting a card resumes it at once. A card for the episode that comes next has no progress bar, and selecting it starts that episode.</li>
+  <li>The line on a card tells the two apart. An episode you have not started says <span class="on-tv">Next</span> before its number, as in <span class="on-tv">Next · S1, E2</span>. A title you are partway through says how much is left, as in <span class="on-tv">S1, E2 · 35m left</span>, or <span class="on-tv">1h 19m left</span> for a film.</li>
+</ul>
+<figure class="shot"><img src="/shots/home-rows.webp" width="1600" height="900" loading="lazy" alt="The Continue Watching row: four wide cards. Three have a bar showing how far in they are and a line that says what is left, such as 1h 17m left. The second is the next episode of a show: its line says Next · S1, E4, and it has no bar. Under the row a bar across the screen says Find something to watch, and under that is the name of the next row, Recently Added in Movies."><figcaption>Continue Watching, with Find something to watch beneath it. The second card is a show's next episode: its line says Next, and it has no bar.</figcaption></figure>
+<p>If you would rather be asked whether to resume or start again, switch on <span class="on-tv">Resume or Restart Prompt</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>. To open a title's preview from this row, switch <span class="on-tv">Instant Resume</span> off there.</p>
+
+<h2>The other rows</h2>
+<ul>
+  <li>While a holiday is near, a section under its name, right under Continue Watching: <span class="on-tv">Valentine's Day</span>, <span class="on-tv">St. Patrick's Day</span>, <span class="on-tv">Halloween</span>, <span class="on-tv">Thanksgiving</span> or <span class="on-tv">Christmas</span>. It is one large card of your best-rated film or series of that holiday, with a row of your other titles for it under the card. With nothing in Continue Watching it is Home's first row. See <a href="/discover#season">A holiday's section</a>.</li>
+  <li>From the 26th of December to the 15th of January, a section named for the year, <span class="on-tv">Your 2026</span>, in the same place: one large card that says what you watched most, with cards for your top three kinds, your top mood and your top show under it. See <a href="/discover#year">Your year</a>.</li>
+  <li><span class="on-tv">Find something to watch</span>, a bar under Continue Watching, or under a holiday's or the year's section while one is on Home. With neither above it, it is Home's first row. See <a href="#find">Find something to watch</a>.</li>
+  <li><span class="on-tv">Recently Added</span> for each library.</li>
+  <li>Rows for your favourite movies, favourite shows and any playlist, if you switch them on.</li>
+  <li><span class="on-tv">Networks</span>, last. See <a href="/networks">Networks</a>.</li>
+</ul>
+<p>Choose the rows and their order in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Rows</span>. Select a row to show or hide it, and hold <span class="key">Select</span> to move it. <span class="on-tv">Networks</span> can be switched off there and stays last. The holiday's section, the year's and <span class="on-tv">Find something to watch</span> are not in that list: each follows Continue Watching wherever you move that row.</p>
+
+<h2 id="find">Find something to watch</h2>
+<p>For an evening with no title in mind, select the bar named <span class="on-tv">Find something to watch</span>. It asks three questions:</p>
+<ol>
+  <li><span class="on-tv">What would you like to watch?</span> <span class="on-tv">Movie</span> or <span class="on-tv">Show</span>.</li>
+  <li><span class="on-tv">How much time do you have?</span> For a movie, <span class="on-tv">Up to 90 minutes</span>, <span class="on-tv">Up to 120 minutes</span> or <span class="on-tv">Any length</span>. For a show, <span class="on-tv">Up to 30 minutes</span>, <span class="on-tv">Up to 60 minutes</span> or <span class="on-tv">Any length</span>: the time has to fit its first episode.</li>
+  <li><span class="on-tv">What are you in the mood for?</span> <span class="on-tv">Feel-Good</span>, <span class="on-tv">Edge of Your Seat</span> or <span class="on-tv">Surprise me</span>.</li>
+</ol>
+<figure class="shot"><img src="/shots/find-question.webp" width="1600" height="900" loading="lazy" alt="A page that asks What would you like to watch?, with the line A few choices, then your picks. under the question. Two large dark cards, Movie and Show. Movie is in focus, with a white rim. A Home button is under them."><figcaption>The first question</figcaption></figure>
+<p><span class="on-tv">Your picks</span> then shows up to three titles you have not watched. Each card has the title's picture, its name, a line with its length and mood, such as <span class="on-tv">1 hr, 39 min · Feel-Good</span>, and <span class="on-tv">Play</span>. Select a card to play it.</p>
+<figure class="shot"><img src="/shots/find-picks.webp" width="1600" height="900" loading="lazy" alt="A page titled Your picks, with the line Unwatched and ready to play. Three dark cards, each with a film's picture, its name, a line such as 2 hr, 2 min · Feel-Good, and the word Play. The first card is in focus, with a white rim. Under the cards are four buttons: Another three, Change choices, Back and Home."><figcaption>Three picks for a movie of any length in the Feel-Good mood</figcaption></figure>
+<ul>
+  <li>The picks come from the libraries in your sidebar. A film or a show you have started is left out.</li>
+  <li>A show's card plays its first episode, and its line names that episode: <span class="on-tv">48 min · S1, E1 · Unwatched</span>.</li>
+  <li>The best rated come first, by your server's community rating: 8 and up, then 7 and up, then the rest. Within each of those the order changes every time you open the bar.</li>
+  <li><span class="on-tv">Feel-Good</span> and <span class="on-tv">Edge of Your Seat</span> are the moods of the same names on the Search page: see <a href="/discover#moods">A mood's page</a>.</li>
+  <li><span class="on-tv">Another three</span> shows three more, and no pick comes twice. <span class="on-tv">Change choices</span> goes back to the first question.</li>
+  <li><span class="on-tv">Home</span>, at the bottom of every page here, takes you straight back to Home. <span class="on-tv">Back</span> beside it goes back one question. The first question has <span class="on-tv">Home</span> alone. <span class="key">Back</span> on the remote goes back one question too, and from the first question to Home.</li>
+  <li>When nothing is left, the page says <span class="on-tv">No more matches. Try a different mood or a longer time.</span></li>
+  <li>If the picks cannot be loaded because your server does not answer, the page says <span class="on-tv">Couldn't load your picks. Try again.</span> Select <span class="on-tv">Try Again</span> once the server is back.</li>
+  <li>A question you come back to shows the answer you gave it, in focus and with a tick. Give it another answer and the questions after it start afresh.</li>
+  <li>When the title you played ends, or you leave it, the first question is there again, with the answer you gave it.</li>
+</ul>
+
+<h2 id="new">When a title is added</h2>
+<p>While Remedia is open it looks at your server about once a minute. A film or an episode added there shows in Home's rows, and on <a href="/top-shelf">Top Shelf</a>, within about a minute, with nothing pressed.</p>
+<p>A small card at the top right of the screen tells you about:</p>
+<ul>
+  <li>Every new movie.</li>
+  <li>A new episode of a show you are watching, which means a show you have played an episode of.</li>
+  <li>A film or show you asked for through <a href="/requests">Seerr</a>.</li>
+</ul>
+<p>The card shows the title's picture, the word <span class="on-tv">NEW</span>, its name and one line, such as <span class="on-tv">Movie · 2026</span>, <span class="on-tv">New episode · S2, E5</span>, <span class="on-tv">3 new episodes</span> or <span class="on-tv">You asked for it</span>. It stays six seconds and takes no press: the remote stays where you are. The title itself is in Recently Added.</p>
+<figure class="shot"><img src="/shots/new-title-card.webp" width="1600" height="900" loading="lazy" alt="Home, with a small card at the top right of the screen: a picture, the word NEW, a film's name, and the line Movie · 2026."><figcaption>A new movie's card, at the top right. It goes away by itself.</figcaption></figure>
+<ul>
+  <li>A show gets one card, however many episodes arrive. No second card comes until twelve hours have passed with no new episode of it.</li>
+  <li>More than three new titles at once are one card that counts them, such as <span class="on-tv">4 new movies</span>.</li>
+  <li>No card shows over a film, an episode or a channel that is playing, over the channel in the corner of the Live TV guide, or over Who's Watching. While a film, an episode or a channel fills the screen, Remedia does not look for new titles. What was added meanwhile gets its card afterwards, on a page with nothing playing.</li>
+  <li>Only what is added while Remedia is open gets a card. A title added while the Apple TV slept is simply there.</li>
+</ul>
+<p>To switch the cards off, open <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">New Title Cards</span>. New titles still appear in the rows.</p>
+
+<h2>Opening a title</h2>
+<p>Selecting a movie or show opens a preview of it. From there you can move left and right through the other titles in the row, or move down to its full page: episodes, cast and related titles.</p>
+<figure class="shot"><img src="/shots/preview.webp" width="1600" height="900" loading="lazy" alt="A preview card of a show, with its name, a line about the next episode and a Resume button."><figcaption>The preview of a show. Left and right move through the row; down opens the full page.</figcaption></figure>
+<p>To go straight to the full page, switch on <span class="on-tv">Skip Preview</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>.</p>
+
+<h2 id="menu">The long-press menu</h2>
+<p>Hold <span class="key">Select</span> on any poster or card for a menu of what you can do with it. On a poster, a short white line draws round one of its top corners as you hold, on the side where the menu will open.</p>
+<figure class="shot"><img src="/shots/long-press-menu.webp" width="1600" height="900" loading="lazy" alt="A menu over a card: Watch from Beginning, More Info, Add to Playlist, Mark as Watched, Remove from Continue Watching, Remove from Favorites."><figcaption>The menu of a film in Continue Watching</figcaption></figure>
+<div class="table"><table>
+<tr><th>On</th><th>The menu offers</th></tr>
+<tr><td>A movie</td><td>Watch from Beginning, Play Version (when it has several), More Info, Add to Playlist, Mark as Watched or Unwatched, Add to or Remove from Favorites</td></tr>
+<tr><td>A show</td><td>Watch from Beginning, Shuffle, More Info, Add to Playlist, Mark as Watched or Unwatched, Add to or Remove from Favorites</td></tr>
+<tr><td>An episode</td><td>Watch from Beginning, Play Version, More Info, Go to Show, Add to Playlist, Mark as Watched or Unwatched</td></tr>
+</table></div>
+<p>A movie in Continue Watching also offers <span class="on-tv">Remove from Continue Watching</span>.</p>
+<p>The menu has nothing that deletes a file, and nothing for looking after the server. Those belong in Jellyfin's own dashboard.</p>
+<p class="next">Next: <a href="/libraries">Libraries and collections</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

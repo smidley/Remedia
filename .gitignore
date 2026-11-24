@@ -1,0 +1,118 @@
+# Xcode
+build/
+DerivedData/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+
+# Swift Package Manager
+.build/
+Packages/
+Package.resolved
+*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+
+# These three backend services are not in this repository. Remedia's own pairing service is: pair-site/.
+tmdb-proxy/
+insights-api/
+insights-pipeline/
+
+# CocoaPods
+Pods/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Thumbnails
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# Archives
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Provisioning Profiles
+*.mobileprovision
+*.provisionprofile
+
+# Git worktrees
+worktrees/
+
+# Claude Code scratch state (per-session worktrees, etc.)
+.claude/
+
+
+# Secrets (do not commit)
+Secrets.swift
+.env
+.env.*
+.dev.vars
+*.p8
+*.p12
+*.pem
+
+# Internal developer docs — kept locally, not in the repo.
+Docs/
+
+# Playwright MCP session scratch (browser snapshots, traces, etc.)
+.playwright-mcp/
+
+# Node / wrangler local state (miniflare R2, cached account + request metadata)
+node_modules/
+.wrangler/
+
+# Rolling worklog + lessons — kept locally, not in the repo.
+tasks/
+.superpowers/
+SENTRY_FIXES/
+SENTRY_PATCHES/
+
+# Personal test content map (rating keys are user-specific)
+Docs/TEST_CONTENT_RATING_KEYS.md
+
+# Instruments traces + exported XML (multi-hundred-MB to multi-GB; do not commit)
+*.trace
+
+# Sentry CLI auth (do not commit)
+.sentryclirc
+
+# Design sources and icon exports — the shipping art lives in
+# Remedia/Assets.xcassets and Branding/. Everything else is scratch.
+*.afdesign
+*.afphoto
+*.sketch
+*.psd
+Screenshots/*
+!Screenshots/AppStore/
+!Screenshots/tvOS/
+!Screenshots/iOS/
+Screenshots/AppStore/*
+!Screenshots/AppStore/*.png
+.repowise/
+
+# MCP server config — machine-specific, holds absolute local paths.
+.mcp.json
+.vscode/
+
+# The maintainer's local rules and private record: never committed.
+/CLAUDE.local.md
+/private/

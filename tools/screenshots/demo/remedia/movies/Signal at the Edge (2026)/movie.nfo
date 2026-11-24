@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<movie>
+  <title>Signal at the Edge</title>
+  <originaltitle>Signal at the Edge</originaltitle>
+  <year>2026</year>
+  <plot>At a remote desert observatory, a radio astronomer receives a transmission in her own voice—recorded tomorrow. As the messages draw closer, she must decide which future deserves an answer.</plot>
+  <tagline>The universe has been listening.</tagline>
+  <mpaa>PG-13</mpaa>
+  <runtime>118</runtime>
+  <tag>Remedia Demo — Fictional</tag>
+  <lockdata>true</lockdata>
+  <genre>Science Fiction</genre>
+  <genre>Mystery</genre>
+</movie>

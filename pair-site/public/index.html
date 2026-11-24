@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Set up an Apple TV</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/pair.css">
+<script type="module" src="/pair.js"></script>
+</head>
+<body>
+<main>
+  <img class="mark" src="/assets/mark.png" width="48" height="48" alt="Remedia">
+  <h1 id="heading" data-w="title">Set up an Apple TV</h1>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+  <p id="state" aria-live="polite"></p>
+  <p id="until" class="quiet"></p>
+  <div id="form" hidden>
+    <div class="pass-on">
+      <p data-w="passOn">Someone else runs the server? Send them this page.</p>
+      <button type="button" id="share" class="quiet-button" data-w="share">Send This Page</button>
+      <p id="shared" aria-live="polite"></p>
+      <input id="link" type="text" readonly hidden aria-labelledby="shared">
+    </div>
+    <p data-w="intro">Enter the Jellyfin server this Apple TV should use.</p>
+    <label for="address" data-w="address">Server address</label>
+    <p id="address-hint" class="hint" data-w="addressHint">For example jellyfin.example.com</p>
+    <input id="address" type="text" inputmode="url" aria-describedby="address-hint"
+      autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label for="username" data-w="username">User name</label>
+    <input id="username" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label for="password" data-w="password">Password</label>
+    <input id="password" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label class="check"><input id="show" type="checkbox"> <span data-w="showPassword">Show password</span></label>
+    <p class="quiet" data-w="advice">Use an account made for this viewer, never the administrator's.</p>
+    <p id="problem" role="alert"></p>
+    <button type="button" id="send" data-w="send">Send to the Apple TV</button>
+    <p id="result" aria-live="polite"></p>
+    <p class="quiet" data-w="locked">What you enter is locked in this browser. Only that Apple TV can open it.</p>
+  </div>
+  <footer><a id="privacy" href="https://docs.remediatv.com/privacy#pairing" target="_blank" rel="noopener" data-w="privacy">Privacy</a></footer>
+</main>
+</body>
+</html>

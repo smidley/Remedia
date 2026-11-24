@@ -1,0 +1,528 @@
+# Changelog
+
+What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
+[WHAT_TO_TEST.md](WHAT_TO_TEST.md).
+
+## Build 34 (2026-11-23)
+
+- A title's Cast & Crew row: more space between the cast and the crew, and a taller, clearer line between them.
+- Fixed: on a title's Related row, the thin line after the collections was drawn over the covers that fan out of a collection in focus. The line now steps aside while that collection is in focus.
+
+## Build 33 (2026-11-23)
+
+- Playing a title from its page: the page's picture stays up while the title starts, and the film takes over from it.
+- Live TV Guide: a small tick under the time ruler shows the time you are browsing as you move between channels.
+- Collections: a collection's poster has two slim edges of its films behind it, which fan out a little in focus.
+- Time Machine: an open disc case's lid casts a soft shadow on its tray, and a tape's window catches a light as it slides out.
+- Continue Watching: when the row updates after you watch something, focus goes with the title you played.
+- Library: a film or show with no poster gets a cover with its name and year in large type.
+- Library filters: posters that still match glide to their new places, and new ones fade in.
+- Sidebar: Collections, Time Machine and Journeys are joined to their library by a thin line.
+- Live TV Guide: each channel logo sits on a tile chosen to contrast with it.
+- Cast: a person's photo travels from the cast row into their page, and back.
+- Posters: while Select is held on a poster, a line traces its top corner until the menu opens.
+- Player: audio and subtitle rows say the language, then what tells tracks apart, with the format in small badges.
+- Requests: when Seerr takes a request, the button's plus turns into a clock.
+- Player: in the Chapters pane, the chapter that is playing shows how far through it you are.
+- Journeys: each card shows another of its films' pictures each day, and no two cards show the same picture. Twenty new themes join the twelve; twelve are shown at a time, and the set moves on each Monday. A journey with a film part-watched, or watched in the last four weeks, stays.
+- A fresh launch paints the R in cyan and violet over three soft notes, then zooms through its center into the app.
+- Related map: a Home button under the middle poster closes the map and every page it was opened over, and shows Home.
+
+## Build 32 (2026-11-22)
+
+- The library's A to Z strip widens beside itself while you hold Up or Down on it: the letter in focus, large, with the letters before and after it. It folds back when you let go. The large letter in the middle of the screen is gone.
+- While scrubbing, the picture over the bar unfolds from the needle when its first frame arrives; no empty box before it, or for a title with no scrub pictures.
+- The Time Machine's year changes without flashing the whole readout: only the segments that go dark fade into the glass.
+- On a show's page, the episode in focus has a brighter title and a short tick under its point on the season line; the ring stays on the episode up next.
+- Home's top picture: paging through titles shows each title's name first; its details and synopsis appear once you stop.
+- The Time Machine: Select on a case lifts its cover toward you as the film's page fades in, and Back returns to the same case. Fixed: Back pressed a moment after Select could leave the app.
+- The Time Machine: turning the dial no longer empties the shelf. A decade you already visited is there at once; a new one keeps the old cases for a moment, and shows dim empty cases only when its films are slow to arrive.
+
+## Build 31 (2026-11-22)
+
+- Continue Watching: an episode you have not started reads "Next · S1, E2", and a title in progress says what is left
+  ("S1, E2 · 35m left", "1h 19m left"). On bright artwork the card is shaded under the line, so the line can be read.
+- A film's or a show's Cast & Crew row says where you have seen the person in focus: beside the
+  heading, the poster of another title you watched with them and "You watched (name) in (title)",
+  with the character they played under it.
+- Fixed: a picture chosen for a user just added on a second Apple TV reaches Jellyfin; the question
+  about replacing a user's Jellyfin picture opens on Replace.
+- A film or a show has a related map: More on its page has Explore Related, which shows the title in
+  the middle and up to six related titles round it, each joined by a line that says why (Collection,
+  Director, Cast, Studio, Genre, Similar). Select on a related title makes it the middle, with a smooth
+  move; Select on the middle opens its page; Play/Pause plays; Menu goes back one title. As focus
+  lands on a related title, a short light runs once along its line, from the middle, through the
+  word, to the poster.
+- The library has Journeys: a theme's best films from your library (Leaving Earth, The Big Score,
+  Whodunit and nine more), eight at most, in the order they were made, with how far along you are and
+  one Play that starts the next film. A Journeys row under Movies in the side menu opens them;
+  Settings, Appearance, Journeys in Sidebar moves them to a row on the Search page instead.
+- You May Also Like: when a film, or a show's last episode, reaches its credits and nothing follows it,
+  the Up Next card offers one title from your library that you have never played, with a line for why
+  (the same director, an actor, a studio, a genre). It waits for the remote and does not count down. A
+  next episode, a collection's next film and a playlist are as they were.
+- A poster in focus casts a little of its cover's colour onto the shelf under it: a soft light that
+  comes once focus rests and goes as focus moves on.
+- Fixed: Skip Recap could come up on an episode with no recap and stay. A recap the server marks past
+  the middle of an episode is now ignored, and the log names each skip marker's kind and times.
+- Find something to watch: Back to a question shows the answer you gave there, in focus and with a
+  tick, and changing an earlier answer forgets the later ones.
+- Find something to watch: the answer and pick cards stay dark in focus, with a white rim and a brighter
+  symbol, instead of turning white. On Select the symbol presses in and springs back.
+- Who's Watching takes on the colour of the face you rest on: a soft light in that picture's colour
+  behind it, copper behind the phoenix, teal behind the sea turtle.
+- Menus: one highlight glides from row to row as you move, in place of a highlight that jumped; red only
+  on a destructive row.
+- While you scrub, a long chapter name stays on screen: it moves inward at either end of the bar and
+  takes a second line. The last chapter's name stays up at the bar's very end.
+- The Watched button under a title says what a press will do ("Mark as Watched", "Mark as Unwatched")
+  while it is in focus. A mark the server refuses goes back, with a line that says why.
+- Live TV's Guide: the day over the channel column follows what is on screen as you move past
+  midnight, and midnight's half hour says its weekday.
+
+## Build 30 (2026-11-21)
+
+- Fixed: Who's Watching, opened by holding Play/Pause, could come up with no profile highlighted, and
+  Select then did nothing.
+- A Live TV source's guide download is freed as soon as it is unpacked, instead of being kept in memory
+  for the whole time the guide is read. Nothing on screen changes.
+- The video engine is AetherEngine 7.71.2. A Live TV channel that is still starting no longer floods its
+  source with requests, 10-bit AV1 plays at a steady 24 fps, a software-decoded title's sound comes on
+  after the TV switches modes, PGS-only files and seeks after an audio switch are mended, and the
+  engine's scrub pictures come sooner.
+- Settings, About no longer lists Input Diagnostics or Run Input Test, the two tools for reporting a
+  remote problem.
+
+## Build 29 (2026-11-21)
+
+- A film's or a show's page has a sound button for the trailer and theme videos behind it: last on its
+  row, after More. Every clip starts muted, Select switches the sound, and it goes off again when you
+  move away or the last clip ends.
+- A profile with limits sees requestable titles in a studio's and a network's All Titles too, each
+  checked against its rating limit a page at a time as the list scrolls. Before, All Titles listed only
+  the library for such a profile. The letter bar is not on those pages.
+- Behind a film's or a show's own page, the trailer plays, then each theme video once, and then the page
+  is back on its picture. Before, a theme video looped there for as long as you stayed.
+- A Dispatcharr server away from home can be added with the Dispatcharr form: when its address has no
+  Dispatcharr playlist (a proxy that lets only Xtream Codes through), the username and password are tried
+  as an XC login, and the source is saved as Xtream Codes. The form's panels say so.
+- The app is built in Swift 6 mode, with the compiler's full data-race checking: code it sees touching
+  the same data from two threads at once no longer builds. Nothing on screen changes. In a few places
+  the player now cleans up on the main thread when it closes.
+
+## Build 28 (2026-11-20)
+
+- Fixed: the seek bar stayed on screen for as long as an episode played, after a swipe on the remote or a
+  held arrow that nobody confirmed. Left alone for eight seconds it now goes away with the other controls,
+  and the episode stays where it was.
+- Lists from your server (a library's page, a show's episodes, Home's rows, a playlist) are turned into
+  titles in the background. Before, that work ran on the main thread and could hold up the remote for a
+  moment on a long list.
+- The Cinematic theme and Cinematic Browse, hidden since build 10, are deleted from the app. Nothing on screen
+  changes.
+- An episode's resume bar, on a show's or a season's page and in Search, fills in as the other
+  progress bars do. Before, it was simply there at its length.
+- Live TV's guide is no longer refreshed every half hour while you are elsewhere in the app: only while
+  the Guide, a channel or multiview is on screen, and the app is in front.
+- The picture cache keeps its files without holding up the pictures waiting to load: its list of files
+  is read and the cache's folder measured in the background at a start, and each downloaded picture
+  and the list are written there as well.
+
+## Build 27 (2026-11-19)
+
+- Settings, Appearance has a Teasers group with two switches, Hero Rotation and Backdrop, both On. Each
+  stops the trailers and theme videos of its place: the large picture at the top of a page, or behind a
+  title's own page.
+- A film's or a show's own page plays the title's trailer behind the page first: three seconds after
+  the page opens, once, with no sound. Then its theme video, as before.
+
+## Build 26 (2026-11-19)
+
+- A top picture's trailers and theme videos can have their sound: a sound button in its row of buttons
+  switches it on and off. Every clip still starts muted, and sound goes back off when you move away.
+- Find something to watch has a Home button beside Back on every page: one press goes back to Home.
+  Before, it took up to four presses of Back.
+- A Live TV source of your own with a guide link keeps about a day and a half of its guide in memory.
+  Before, it kept every day of the guide for as long as Remedia was open. The guide link is now
+  downloaded once more on the first visit to Live TV after each start.
+- Styled (ASS/SSA) subtitles are set up once, in the background, as a title starts. Before, the set-up
+  ran on the main thread, twice when the subtitles were already switched on, and could hold up the
+  remote for a moment.
+
+## Build 25 (2026-11-19)
+
+- On Home, Find something to watch has a white line round it while it is in focus. Before, it was hard
+  to tell that it was selected.
+- Related titles can show a short connection beneath their posters: a shared director, cast member,
+  studio or genre. Collections still come first. Titles without enough metadata have no caption.
+- Fixed: in the Time Machine, Up from the dial could leave nothing highlighted after a turn to a decade
+  with fewer cases, and so could Down from the list button after it switched to a shorter list. Both now
+  land on the first case.
+- Fixed: a logo that is an SVG file could hang the app, or stop it, when the file was made to. Such a
+  file is now passed over, and its channel shows its name.
+- Home no longer redraws itself each time the app checks the server and finds nothing changed. Before,
+  every check redrew the whole page twice.
+- Fixed: in the big picture at the top of Home, a title's second or third clip sometimes played with no
+  picture, so the artwork stayed up while the clip ran unseen. Every clip now shows.
+- Trailers and theme videos of up to 60 Mbit/s now play, in the big picture and on a title's own page.
+  Ones over 20 Mbit/s were passed over.
+- In the big picture a clip now plays once without being made ready to loop, so a large one no longer
+  stalls shortly before its end.
+- Live TV's guides and playlists are read without holding up the rest of the app. Before, a start with a
+  large guide could slow Home while it loaded.
+
+## Build 24 (2026-11-18)
+
+- Rest on a title in the big picture at the top of Home for three seconds and its trailer plays there with
+  no sound, then its theme videos, and the big picture then moves on to the next title. It plays trailers
+  that are files on your Jellyfin server, and cuts one at 45 seconds.
+- A theme video in the big picture now waits for those three seconds, and each of a title's theme videos
+  plays once.
+- A trailer file that is HEVC tagged hev1 is passed over: Apple's player shows no picture for one.
+- The Time Machine plays a sound as it opens.
+
+## Build 23 (2026-11-18)
+
+- Open Time Machine under Movies in the sidebar to enter a damaged spacecraft. Jump to a different sky for each decade. Browse film reels, slide VHS tapes from their sleeves, or open DVD and Blu-ray cases to see the disc art from Jellyfin. Each decade features a movie per year, and matching release anniversaries appear with facts from your library.
+- In the Time Machine, cases that scroll stay inside the main panel and go behind the frame at each side.
+- Remedia is its own app now: Plex and Emby support is removed from the code, and nothing in it is named for the
+  app it began as. Sign-ins, profiles with their PINs and Home's row order carry over.
+- A title your server lacks shows no Watchlist button when Seerr is not connected. The button did nothing.
+- After the update, artwork is downloaded once more.
+- Going back to an older build after this one leaves you signed out there, with your profiles still listed: sign out and in again there.
+- Fixed: a crash that could close the app while browsing on an Apple TV with a wide-colour picture. The empty poster and the grey circle shown before a picture arrives are drawn at 8 bits a channel now.
+
+## Build 22 (2026-11-18)
+
+- Find something to watch on Home: choose a movie or show, your time and your mood for up to three unwatched picks.
+- Fixed: posters could turn into placeholders for a moment after you opened a few title pages. Cast
+  photos no longer slow a page down.
+- Fixed: "Your 2026" counted an episode toward no kind when the server sent no genre with it. It now counts
+  under its show's kinds.
+
+## Build 21 (2026-11-17)
+
+- Fixed: Skip Recap stayed on screen through the intro when a recap ran straight into it, and pressing it
+  went back. The button now changes to Skip Intro when the intro begins.
+- Fixed: after Dismiss on Up Next, an Up Next button could stay on screen with nothing to follow. Dismiss once
+  the episode is over, or paused at its very end, now closes the player, and skipping to the end after Dismiss
+  brings Up Next back.
+- iCloud Sync: a profile with limits (a child's, say) has no iCloud Sync row in Settings, and its Sign Out
+  signs out that Apple TV only. It is not offered All Devices.
+- A profile with limits is not offered Add Live TV Source, and has no Live TV row in Settings while it has no
+  Live TV. A Live TV source that still arrives while such a profile is watching (from iCloud, say) is kept
+  from it at once, and a source kept from a profile is not that profile's to remove.
+- Search: six more moods on the Moods row: Settle In, Laugh Out Loud, Dark & Gritty, True Stories, Inspiring
+  and Thought-Provoking.
+- Search, before typing: on a first start, and right after a switch of profile, the Moods, Genres, Networks
+  and Studios rows appear by themselves as soon as they are ready. They stayed missing until you left Search
+  and came back.
+- Fixed: on Home, a holiday's section that appeared above the row you were on, with nothing in Continue
+  Watching, could push that row off the screen.
+- From 26 December to 15 January, Home and the Search page have a section named for the year, "Your 2026":
+  the kind you watched most, your top kinds as bars, and cards for your top three kinds, your top mood and
+  your top show.
+- Fixed: Continue Watching could come back with a title that had just left it (after Mark as Watched two rows
+  down a library's list, for example), and Select on that card opened the next title. The same held for any
+  row that changed while it was just off screen.
+- Live TV: a source you added can be changed. Its page in Settings has Edit Source, which opens the form it was
+  added with, filled in. Save checks the connection first. A source saved under a new link keeps its name and
+  its favourites.
+- Fixed: a removed Live TV source left the list only after every other source had answered a connection check,
+  and a channel load that was still running could bring its channels back.
+- Fixed: the guide went on saying "Guide data unavailable" for a source that had been removed.
+- Search: the Moods and Genres cards show a new picture each day. Each card has up to four pictures of its
+  own, and no picture is on two cards.
+- Less work for nothing: the app no longer opens a database it never used when it starts, no longer asks the
+  server for the newest albums of a music library (which it does not show), no longer reads each top
+  picture for a swap that could not happen, and no longer asks the server for an episode's whole series when
+  the episode starts. The top picture stays put while the screensaver is up.
+- Fixed: Menu from a mood's or a genre's page could land on another card of the row than the one it was
+  opened from.
+- The playback engine is AetherEngine 7.70.0, from 7.68.0: three releases of its own fixes. A live channel at
+  a low bitrate opens sooner, and a broken or hostile stream now ends where it could stop the app.
+- Home and the sidebar show at once when the app starts, from what they showed last time, while your server
+  is read. If the server can't be reached, they stay as they were.
+- Fixed: Home showed its rows first and its big picture popped in after them, at a start, after picking a
+  profile and after signing in again. Home now says Loading until the rows and the big picture can come
+  together, for 3.5 seconds at most.
+- Home's rows are read from the server once after a film ends and once when the app starts, where they were
+  read up to four times. Coming back to the app within a minute of a read asks the server nothing.
+- Fixed: with the server out of reach and nothing kept to show, Home said "Your library appears to be
+  empty." It now says Unable to Load, with the reason and Try Again. Once the server is back, Home follows
+  it by itself within about a minute.
+- Security: a profile is signed in to Seerr by itself only at an address connected by an administrator of
+  the Jellyfin server or by whoever set this Apple TV up. An address another profile connects is that
+  profile's alone and stays out of iCloud. Where Seerr is connected already, nothing changes.
+- Security: the search for a Jellyfin server on the home network lists every address that answers as a
+  server, so one answer cannot keep the real server off the list.
+- Send Log no longer holds up the remote while the log is made ready, and a sent log carries no print of
+  the Apple account.
+- Pictures: a Continue Watching card is built once, off the main thread, and posters and cards scrolled past
+  stop loading.
+- Fixed: a poster could flash its warning card while its picture loaded, and a poster given another title
+  could keep the picture of the title before.
+- Live TV: your Jellyfin server's own Live TV page says where it is changed or removed, and in Live TV
+  Sources the panel on the left says what the row in focus is.
+- Fixed: a Live TV source that did not answer lost its channels until the next load. It keeps them, and
+  its guide.
+- Fixed: the guide showed a spinner without end when the channels could not be loaded. It says Unable to
+  Load, with Try Again.
+- Security: Edit Source asks for a login's password again when its address moves to another server, and
+  does not send the saved one there.
+- Live TV: the guide no longer puts "Guide data unavailable" across its top. A source with no guide link
+  says nothing extra, and a guide link that stops working is said in a small note under the programme's
+  description. The note goes by itself once that source's guide is back, and with Combine Sources off it
+  shows only on that source's own guide.
+
+## Build 20 (2026-11-16)
+
+- Languages: the app is now also in Spanish, Italian, Dutch and Portuguese (Brazil), beside English, German,
+  French and Greek. It follows the Apple TV's own language. The four new ones were translated by machine,
+  and nobody who speaks them has read them yet.
+- Remedia's own screens (Who's Watching, collections, genres, moods, the holiday section, networks, Seerr)
+  are translated too. They were English in every language.
+- Home has the holiday's section while a holiday is near (Halloween, Thanksgiving, Christmas), right under
+  Continue Watching: one large card with a row under it, as on the Search page. Home's large picture shows
+  none of its titles.
+- Home's Networks row is its last row. It stood under Continue Watching.
+- Two more holidays have that section, on Home and on the Search page: Valentine's Day, from 1 to 14 February,
+  and St. Patrick's Day, from 1 to 17 March.
+- The Up Next card at the credits is smaller and no longer shows the next title's summary. A long name gets a
+  second line.
+- Settings: the Jellyfin Server row and the Seerr row say Connected or Add. They no longer show the server's
+  name or Seerr's address.
+- Top Shelf: Recently Added is the ten newest titles of all your libraries, the newest first, and a show is
+  there once. It was the first library's ten.
+- A film or an episode added to the server while the app is open shows on Home, and on Top Shelf, within
+  about a minute. Nothing is asked of the server while something plays.
+- A small card in the top right corner says when a movie is added to the server while the app is open,
+  when a show you are watching gets a new episode, and when something you asked for in Seerr arrives.
+  It stays six seconds and needs no press.
+- Settings, Appearance has a New Title Cards switch for it.
+- Profile pictures: 32 new ones, each a character, in place of the earlier ones with a character. They come
+  first in Choose a Picture, then ten of the earlier pictures with no character. A profile whose picture
+  is gone shows its Jellyfin picture or its initial until a new one is chosen.
+- Profile pictures: fifteen more, each a scene or a thing with nobody in it (a lantern on a night sea, a
+  lighthouse, northern lights, a film reel and so on). They come last in Choose a Picture.
+- The closed side menu shows the picture of whoever is watching, beside the page's name. A profile with no
+  picture shows its initial there, and in the open menu's top row.
+- Choose a Picture scrolls: three rows on screen and the rest below. It opens with the picture in use on
+  screen. Scrolled down, the foot of the row above shows under the name.
+- A picture chosen for a profile is also set as that person's picture on the Jellyfin server, so other
+  Jellyfin apps show it, when it is chosen right after they are added or after their PIN was typed. If they
+  already have a picture there, a card asks first. For a profile with no PIN the picture stays on this
+  Apple TV. Jellyfin 10.11.9 or newer.
+- Coming back to Remedia after half a minute away closes a PIN screen, a menu or Choose a Picture left open
+  on Who's Watching.
+- Send Log: a Live TV source's user name, password or key is left out of a sent log wherever it stands,
+  and out of what the app and the player write to the Apple TV's own log.
+- The speech model behind Content Filtering and Generated Subtitles is one fixed version, fetched by the
+  app itself, checked file by file, and checked again before it is used. A copy an earlier build fetched
+  is checked and kept, with nothing downloaded again.
+- Live TV: the Channels list in a channel's player opens as fast with thousands of channels as with a few,
+  and it opens on the channel you are watching.
+- Live TV: moving around the guide no longer stutters on a large lineup.
+- Live TV: the guide filling in no longer holds up the remote, with thousands of channels too.
+- Live TV: reading the schedule again every half hour no longer redraws the whole guide.
+- Siri, with a Jellyfin server (not yet tried on an Apple TV): a search asked by voice opens Search with the
+  words typed, a title asked for by its whole name plays, and "Turn on subtitles" turns full subtitles on.
+- Pressing Play opens the player without waiting for the loading screen's picture. A picture that comes a
+  moment later fades in.
+- With Streaming Quality on Auto, the connection to the server is measured once in ten minutes, where every
+  title was measured for up to two seconds before it started.
+- iCloud Sync: the Settings row says On or Off from the press itself, where it said Off after being
+  switched on. It says On, Settings Only while iCloud will not take the sign-in.
+- A new Apple TV offers the Jellyfin sign-in you already have in iCloud, on a card on the first screen.
+  One press signs in, with nothing typed, and turns iCloud Sync on there. Only where Remedia was never
+  signed in: not after a sign-out, and not after it is deleted and installed again.
+- iCloud signs no Apple TV in by itself. An Apple TV that was signed out stays signed out until
+  someone signs in there, also after Sign Out, All Devices and a new sign-in on another one.
+- iCloud Sync carries the Seerr address too, encrypted. An Apple TV that takes it connects to Seerr by
+  itself.
+- iCloud Sync's description says what follows you, and no longer promises iPhone, iPad and Mac.
+- Fixed: a film that is in two libraries was on Top Shelf twice.
+- Fixed: Siri told someone signed in to a Jellyfin server to sign in, and named a Plex server.
+- Fixed: a title left during its credits, or one Up Next went on from, could stay in Continue Watching with
+  a resume point though it was marked watched.
+- Fixed: in Choose a Picture, Down from the right end of the row above the last did nothing, because the
+  last row is short.
+- Fixed: a settings description longer than its panel's three lines was cut off. Shortened where it happened,
+  among them Top Shelf's in German and Greek.
+- Fixed: the Up Next card read "End of Series" for a moment as it slid away, each time the next title started
+  from it.
+
+## Build 19 (2026-11-15)
+
+- Fast user switching: with two or more users, hold Play/Pause on any page and Who's Watching opens. A short
+  press on a poster now plays as the button is let go.
+- Add User no longer lists the server's users. It shows a Quick Connect code to enter in Jellyfin, or takes
+  the user's name and password.
+- A profile's PIN is typed on tvOS's own number entry, so an iPhone's keyboard can type it. A wrong PIN
+  says so.
+- In the sidebar, the profile row at the top is lit when it has focus, and no other row is lit meanwhile.
+- Continue Watching lists the next episode of a show you are in the middle of, where the show was last
+  watched: on Home, on Top Shelf, on a network's page and in a library's own row. It was missing for an
+  account with forty or more titles in progress.
+- A skip button (Skip Intro, Skip Credits) stands alone on screen and in focus from the moment it is
+  offered, so one press skips.
+- The player's middle button says Collection for a collection's films, where it said Playlist.
+- The holiday's section on the Search page is one large card, your best rated film or series of the
+  holiday, with a row of up to twenty titles under it.
+- Live TV has one layout, the Guide. The channel playing in its corner is marked there: its row is brighter
+  and its programme says WATCHING.
+- The playback engine is AetherEngine 7.68.0, from 7.66.0.
+- Fixed: the Search keys could vanish after Who's Watching had asked for a PIN.
+- Fixed: a skip button offered after the controls had gone was in focus but not drawn.
+- Fixed: a page's slide stopped 2 pt short of where a row rests, and went on working behind the still page.
+- Fixed: after a title's page was opened from the row under a top picture, the picture's title, buttons and
+  dots stood 80 pt lower until the page was scrolled.
+
+## Build 18 (2026-11-14)
+
+- The Search page has a holiday's section while a holiday is near (Halloween, Thanksgiving, Christmas):
+  large cards of your own films, series and episodes of the holiday, ten at most.
+
+## Build 17 (2026-11-14)
+
+- Moods on the Search page: a row of up to six moods (Feel-Good, Edge of Your Seat, Mind-Bending, A Good
+  Cry, Family Night, Short & Sweet), each with a page of its own.
+- A profile the server has said nothing of yet is held to limits until the server answers.
+- The launch film hands over to the app by zooming through its R.
+
+## Build 16 (2026-11-14)
+
+- Profiles: each person can have one, a user of the Jellyfin server saved on the Apple TV. Who's Watching
+  asks when the app opens, and the sidebar's top row opens it too.
+- A profile can have a four-digit PIN and a picture, and is held to its Jellyfin user's limits, also for
+  titles from Seerr.
+- Genres on the Search page: a row of genre cards, each with a page of its own, and More to Request with
+  Seerr connected.
+- Fixed: on a network's page, the line with the network's name stayed hidden after Menu took the page to
+  its top.
+
+## Build 15 (2026-11-13)
+
+- Search and Discover are one page: the Search tab shows Discover until two letters are typed, with its top
+  picture behind the keys.
+- With Seerr connected, a network's All Titles is every title on that network from A to Z, yours among the
+  rest, each to open or to request.
+- A collection's page shows the logo of the title in focus, where the collection's poster stood.
+- A title's page lists the collections it is part of at the start of its Related row.
+- A film of a collection is followed by the collection's next film: Up Next offers it at the credits and
+  waits for an answer.
+- The sidebar has a Collections row under Movies.
+- A collection the server holds twice is listed once, and a library showing its collections no longer has
+  a row of the same collections over them.
+- The Seerr address: a home address typed with no port is also tried on Seerr's own port, slipped marks
+  after http are read as meant, and each attempt writes a line to the log.
+- Fixed: a page brought back to its top with Menu had its top picture's words 80 pt too high.
+
+## Build 14 (2026-11-13)
+
+- The film the app opens on is the new, sharper one.
+- Adding a Jellyfin server starts with a search of the home network. A server it finds is chosen with one
+  press, and Enter Server Address Manually is still there.
+
+## Build 13 (2026-11-13)
+
+- Fixed: the top picture of a network's page did not move on by itself.
+- Top Shelf's Cards style no longer makes the pictures only its Full Screen style shows.
+
+## Build 12 (2026-11-13)
+
+- The playback engine is AetherEngine 7.66.0, from 7.61.0. A title whose sound the Apple TV refused now
+  starts on the first try, and five releases of the engine's own fixes come with it.
+- Networks and Studios are two rows. Home has Networks. Discover ends with Networks, then Studios. Every
+  network and studio the library has three titles of gets a tile.
+- Settings, Appearance, Rows has a Networks switch that takes the row off Home.
+- A title that is already requested carries a clock in its corner, not a plus.
+- Search shows what the server has as soon as it answers, and Available to Request joins when Seerr answers.
+- Request on a series with no season yet says so and sends nothing.
+- Discover says it could not load, with Try Again, when the libraries fail to load.
+- A network's page lists no Recently Added row under its top picture, and its list is headed All Titles.
+- Scrub pictures from the server's trickplay are asked for one at a time, the newest step first.
+- Top Shelf's Cards style lists Recently Added as large cards too, after Continue Watching.
+- A title's artwork dissolves into its theme video, and back.
+
+## Build 11 (2026-11-13)
+
+- Settings has a Seerr page. It connects to your own Seerr server with the Jellyfin sign-in the app holds.
+- Home has a Networks row, and a network opens as a page of its own.
+- A title the library does not have carries a plus and has a page of its own, with Request.
+- Discover, in the sidebar: Top Unwatched Movies and Top Unwatched Shows, Seerr's rows when it is
+  connected, then Networks.
+- Search also lists what can be requested.
+
+## Build 10 (2026-11-13)
+
+- The app opens on Remedia's film: about three seconds, with its sound. Any button ends it.
+- Top Shelf lists Continue Watching as large art cards, each with its progress bar.
+- A show library lists its shows as landscape cards, four across.
+- A collection opens as a page of its own: its picture across the top, Play and Shuffle, and its titles in
+  rows.
+- A library's own Continue Watching row lists the fifteen watched last, and a show once.
+- A title says Dolby Vision where the player plays it as Dolby Vision though the server calls its record
+  invalid.
+- In a library, a sort or a filter no longer moves the page, and switching a filter off keeps focus on the
+  View button.
+- The Cinematic theme and Cinematic Browse are gone.
+- The log says how a title played, from the player itself.
+
+## Build 9 (2026-11-12)
+
+- A show library's page lists no Recently Added row under its hero.
+
+## Build 8 (2026-11-12)
+
+- The player has no Quality button.
+- A movie library's page lists no Recently Added row under its hero.
+- Each mute writes a line to the log, and Send Log says what the app reads of the Apple TV's sound settings.
+- Fixed: the subtitle menu could show a track as on that the player had turned off.
+
+## Build 7 (2026-11-12)
+
+- A file the Apple TV refuses is started again with its sound decoded on the Apple TV.
+- Fixed: the system could close the app while a title loaded as the server's conversion.
+- A title's page has no About row, and its Cast & Crew rail stops at twelve people.
+- The long-press menu has no Refresh Metadata, no Go to Episode and no Delete.
+
+## Build 6 (2026-11-11)
+
+- The season line on a show's page fills as one flow.
+- On a title's page, related titles are last, and the cast comes before the crew.
+- A library opens from A to Z, a chosen sort is kept, and a fast scroll goes by letter.
+- Continue Watching cards on Home are four across.
+- The first screen offers the Jellyfin server alone, on a backdrop made from Remedia's mark.
+- Settings shows no row that sets nothing on a Jellyfin server.
+
+## Build 5 (2026-11-11)
+
+- A file the Apple TV will not open plays as the server's conversion instead of ending in an error.
+- Leaving a title before it starts keeps where you were, and a failed Up Next start is not counted as played.
+- A Top Shelf item or a link opens its title with only Jellyfin signed in.
+- A server address typed without a scheme signs in over https.
+
+## Build 4 (2026-11-10, uploaded 2026-11-11)
+
+- A show's page opens as a season timeline: the seasons, a line with one point for each episode, and six
+  episode cards with the next one marked.
+
+## Build 3 (2026-11-10)
+
+- A title's page has three buttons: Play, Watched and More.
+
+## Build 2 (2026-11-10)
+
+- Shared animation timings, and progress bars that fill in.
+- Settings, About has Send Log, which sends the app's log to the Jellyfin server.
+- The app icon and the Top Shelf banners are the mark alone, with no name.
+
+## Build 1 (2026-11-10)
+
+- Remedia's name, icon and identity.
+- The first screen offers a Jellyfin server and a Live TV source. Plex and Emby sign-in, music and photos
+  are left out.
+- Continue Watching lists the ten watched last, and a series once.
+- A title with no critic score shows its community rating.
+- Settings that need a backend Remedia does not have are hidden.

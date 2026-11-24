@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AVInitialRouteSharingPolicy</key>
+	<string>LongFormAudio</string>
+	<!-- Apple-hosted asset packs (the speech model), fetched by AssetPackExtension. -->
+	<key>BAAppGroupID</key>
+	<string>group.com.smidley.remedia</string>
+	<key>BAHasManagedAssetPacks</key>
+	<true/>
+	<key>BAUsesAppleHosting</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.smidley.remedia</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>remedia</string>
+			</array>
+		</dict>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- Users connect to their own media servers (a Plex server, or an IPTV/M3U
+	     provider they subscribe to). These are commonly reached over HTTP on a local
+	     network or a self-hosted box without a TLS certificate, so arbitrary loads are
+	     required to support user-supplied endpoints. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Remedia connects to media servers on your local network, such as your Jellyfin server, to stream your library.</string>
+	<!-- Remedia: the launch screen is the ground of the launch clip, which follows it. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>RemediaLaunchGround</string>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,99 @@
+{
+  "fictional": true,
+  "purpose": "Remedia screenshot and interface demo assets. All titles, stories, dates, classifications and runtimes are fictional demonstration data; classifications are not official ratings.",
+  "generation_tool": "Built-in image generation",
+  "movies": [
+    {
+      "slug": "signal-at-the-edge",
+      "title": "Signal at the Edge",
+      "year": 2026,
+      "genres": [
+        "Science Fiction",
+        "Mystery"
+      ],
+      "rating": "PG-13",
+      "minutes": 118,
+      "tagline": "The universe has been listening.",
+      "summary": "At a remote desert observatory, a radio astronomer receives a transmission in her own voice—recorded tomorrow. As the messages draw closer, she must decide which future deserves an answer.",
+      "palette": "burnished amber, indigo night, soft ivory",
+      "visual": "A solitary woman radio astronomer wearing a rust-colored field jacket stands on a ridge in an immense high desert radio telescope array at blue hour. A gigantic thin luminous arc hangs low across the night sky, reflected in delicate haze; warm amber light glows from a small observatory. Scientific wonder and quiet suspense. Expansive desert, realistic cinematic photography, fine film grain. No spacecraft, no recognizable franchise motifs.",
+      "artwork": {
+        "poster": "movies/Signal at the Edge (2026)/poster.png",
+        "backdrop": "movies/Signal at the Edge (2026)/fanart.png"
+      },
+      "poster_prompt": "Use case: ads-marketing. Asset type: one finished fictional movie poster for Remedia's demo movie library. Create a single portrait image in 2:3 aspect ratio, 1024 by 1536 pixels if possible, full bleed, no borders or surrounding mockup. Scene: A solitary woman radio astronomer wearing a rust-colored field jacket stands on a ridge in an immense high desert radio telescope array at blue hour. A gigantic thin luminous arc hangs low across the night sky, reflected in delicate haze; warm amber light glows from a small observatory. Scientific wonder and quiet suspense. Expansive desert, realistic cinematic photography, fine film grain. No spacecraft, no recognizable franchise motifs. Color palette: burnished amber, indigo night, soft ivory. Typography: the title in large clean condensed ivory capitals, lightly spaced, in the lower fifth; small tagline at the very top. Confident restrained sci-fi film key art. Exact title text: \"Signal at the Edge\". Exact small tagline text: \"The universe has been listening.\". The artwork is entirely original fiction; do not use actor likenesses, studio marks, recognizable movie characters, existing franchise designs, release dates, rating marks, laurels, watermarks, billing blocks, or additional copy. The key scene must be readable as a small thumbnail; rich detailed theatrical composition and intentional lighting. Title and tagline spelled exactly; no other words.",
+      "video": "movies/Signal at the Edge (2026)/Signal at the Edge (2026).mp4",
+      "preview_seconds": 12,
+      "backdrop_prompt": "Use case: precise-object-edit / cinematic reframing. Create the matching textless landscape backdrop for this fictional movie poster. The supplied poster is the visual reference for character identity, wardrobe, setting, lighting, palette and quality. Preserve those recognizable details while fully recomposing the scene into a single wide 16:9 film still, ideally 2048 by 1152 pixels. Frame the astronomer and closest radio telescope in the right half, with the huge luminous arc stretching across the sky. Leave the lower-left third as spacious, naturally darker desert terrain. Retain the original scene's visual storytelling: A solitary woman radio astronomer wearing a rust-colored field jacket stands on a ridge in an immense high desert radio telescope array at blue hour. A gigantic thin luminous arc hangs low across the night sky, reflected in delicate haze; warm amber light glows from a small observatory. Scientific wonder and quiet suspense. Expansive desert, realistic cinematic photography, fine film grain. No spacecraft, no recognizable franchise motifs. Completely remove ALL lettering, titles, taglines, marks and logos. No UI, no borders, no credits, no watermarks. This is artwork behind a media-player hero, so keep the lower-left area calm enough for white title text and controls to be added separately by the app. Do not add app controls yourself. Full-bleed professionally composed cinematic image, not a stretched or cropped poster."
+    },
+    {
+      "slug": "the-velvet-switch",
+      "title": "The Velvet Switch",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Thriller"
+      ],
+      "rating": "PG-13",
+      "minutes": 106,
+      "tagline": "One perfect night. Two impossible exits.",
+      "summary": "A meticulous art restorer agrees to switch a priceless painting during the final gala at a landmark hotel. When the guests vanish and the doors lock, she discovers someone else has planned a very different theft.",
+      "palette": "oxblood red, antique gold, midnight black",
+      "visual": "An enigmatic woman art restorer in a sharply tailored black evening suit carrying a slim rectangular empty painting frame, seen from behind halfway up the immense symmetrical staircase of a lavish vintage art-deco hotel. Deep oxblood velvet carpet, lacquered black walls, warm antique brass sconces, an enormous empty gilded picture frame above the landing. A single elegant man in the far background, no crowd. Intricate realistic architecture, suspenseful cinematic heist photography.",
+      "artwork": {
+        "poster": "movies/The Velvet Switch (2025)/poster.png",
+        "backdrop": "movies/The Velvet Switch (2025)/fanart.png"
+      },
+      "poster_prompt": "Use case: ads-marketing. Asset type: one finished fictional movie poster for Remedia's demo movie library. Create a single portrait image in 2:3 aspect ratio, 1024 by 1536 pixels if possible, full bleed, no borders or surrounding mockup. Scene: An enigmatic woman art restorer in a sharply tailored black evening suit carrying a slim rectangular empty painting frame, seen from behind halfway up the immense symmetrical staircase of a lavish vintage art-deco hotel. Deep oxblood velvet carpet, lacquered black walls, warm antique brass sconces, an enormous empty gilded picture frame above the landing. A single elegant man in the far background, no crowd. Intricate realistic architecture, suspenseful cinematic heist photography. Color palette: oxblood red, antique gold, midnight black. Typography: the title in elegant tall Art Deco ivory lettering in the lower quarter, with THE small above VELVET SWITCH; small tagline above. Sophisticated theatrical thriller poster. Exact title text: \"The Velvet Switch\". Exact small tagline text: \"One perfect night. Two impossible exits.\". The artwork is entirely original fiction; do not use actor likenesses, studio marks, recognizable movie characters, existing franchise designs, release dates, rating marks, laurels, watermarks, billing blocks, or additional copy. The key scene must be readable as a small thumbnail; rich detailed theatrical composition and intentional lighting. Title and tagline spelled exactly; no other words.",
+      "video": "movies/The Velvet Switch (2025)/The Velvet Switch (2025).mp4",
+      "preview_seconds": 12,
+      "backdrop_prompt": "Use case: precise-object-edit / cinematic reframing. Create the matching textless landscape backdrop for this fictional movie poster. The supplied poster is the visual reference for character identity, wardrobe, setting, lighting, palette and quality. Preserve those recognizable details while fully recomposing the scene into a single wide 16:9 film still, ideally 2048 by 1152 pixels. Recompose into a wide asymmetrical view across the hotel lobby toward its staircase. Keep the woman, staircase and giant empty frame mainly in the right half, with atmospheric shadowed lobby architecture in the left third. Retain the original scene's visual storytelling: An enigmatic woman art restorer in a sharply tailored black evening suit carrying a slim rectangular empty painting frame, seen from behind halfway up the immense symmetrical staircase of a lavish vintage art-deco hotel. Deep oxblood velvet carpet, lacquered black walls, warm antique brass sconces, an enormous empty gilded picture frame above the landing. A single elegant man in the far background, no crowd. Intricate realistic architecture, suspenseful cinematic heist photography. Completely remove ALL lettering, titles, taglines, marks and logos. No UI, no borders, no credits, no watermarks. This is artwork behind a media-player hero, so keep the lower-left area calm enough for white title text and controls to be added separately by the app. Do not add app controls yourself. Full-bleed professionally composed cinematic image, not a stretched or cropped poster."
+    },
+    {
+      "slug": "where-the-pines-remember",
+      "title": "Where the Pines Remember",
+      "year": 2025,
+      "genres": [
+        "Drama"
+      ],
+      "rating": "PG",
+      "minutes": 113,
+      "tagline": "Some paths lead you back.",
+      "summary": "Returning to close her father's mountain workshop, a furniture maker finds a series of unfinished chairs, each intended for someone he never managed to thank. Delivering them becomes the journey she thought she had left behind.",
+      "palette": "pine green, mist blue, honey amber",
+      "visual": "A woman in her thirties in an ochre wool coat carries a small handcrafted wooden chair along an old timber footbridge toward a secluded lakeside woodworking cabin. Towering pine trees, pale early-morning mist hovering above a still alpine lake, warm amber light in cabin windows, fine wet wood texture. Understated human drama, lush but natural color, cinematic photograph, gentle film grain. No text except separately requested title.",
+      "artwork": {
+        "poster": "movies/Where the Pines Remember (2025)/poster.png",
+        "backdrop": "movies/Where the Pines Remember (2025)/fanart.png"
+      },
+      "poster_prompt": "Use case: ads-marketing. Asset type: one finished fictional movie poster for Remedia's demo movie library. Create a single portrait image in 2:3 aspect ratio, 1024 by 1536 pixels if possible, full bleed, no borders or surrounding mockup. Scene: A woman in her thirties in an ochre wool coat carries a small handcrafted wooden chair along an old timber footbridge toward a secluded lakeside woodworking cabin. Towering pine trees, pale early-morning mist hovering above a still alpine lake, warm amber light in cabin windows, fine wet wood texture. Understated human drama, lush but natural color, cinematic photograph, gentle film grain. No text except separately requested title. Color palette: pine green, mist blue, honey amber. Typography: the title in beautiful understated warm ivory book-serif lettering, balanced over three lines in the lower quarter; small tagline at the top. Independent prestige drama poster. Exact title text: \"Where the Pines Remember\". Exact small tagline text: \"Some paths lead you back.\". The artwork is entirely original fiction; do not use actor likenesses, studio marks, recognizable movie characters, existing franchise designs, release dates, rating marks, laurels, watermarks, billing blocks, or additional copy. The key scene must be readable as a small thumbnail; rich detailed theatrical composition and intentional lighting. Title and tagline spelled exactly; no other words.",
+      "video": "movies/Where the Pines Remember (2025)/Where the Pines Remember (2025).mp4",
+      "preview_seconds": 12,
+      "backdrop_prompt": "Use case: precise-object-edit / cinematic reframing. Create the matching textless landscape backdrop for this fictional movie poster. The supplied poster is the visual reference for character identity, wardrobe, setting, lighting, palette and quality. Preserve those recognizable details while fully recomposing the scene into a single wide 16:9 film still, ideally 2048 by 1152 pixels. Frame the woman carrying the chair, the bridge and glowing cabin in the right half. Let the still misty lake and dark pine reflections stretch across the left third. Retain the original scene's visual storytelling: A woman in her thirties in an ochre wool coat carries a small handcrafted wooden chair along an old timber footbridge toward a secluded lakeside woodworking cabin. Towering pine trees, pale early-morning mist hovering above a still alpine lake, warm amber light in cabin windows, fine wet wood texture. Understated human drama, lush but natural color, cinematic photograph, gentle film grain. No text except separately requested title. Completely remove ALL lettering, titles, taglines, marks and logos. No UI, no borders, no credits, no watermarks. This is artwork behind a media-player hero, so keep the lower-left area calm enough for white title text and controls to be added separately by the app. Do not add app controls yourself. Full-bleed professionally composed cinematic image, not a stretched or cropped poster."
+    },
+    {
+      "slug": "milo-and-the-lantern-sea",
+      "title": "Milo & the Lantern Sea",
+      "year": 2026,
+      "genres": [
+        "Family",
+        "Animation",
+        "Adventure"
+      ],
+      "rating": "PG",
+      "minutes": 94,
+      "tagline": "Small paws. A very big ocean.",
+      "summary": "When the moon's lantern falls into the sea, a young otter and a stubborn little seabird set sail in a leaf boat to return it. Their only map is a trail of glowing creatures that appears after everyone else falls asleep.",
+      "palette": "deep turquoise, coral peach, lantern gold",
+      "visual": "An entirely original animated young sea otter with soft brown fur, round curious face and a simple mustard-yellow raincoat sails a large curled green leaf boat on a luminous turquoise night sea. A tiny fluffy cream-and-coral seabird with a short beak sits at the bow. The otter carefully holds a round glowing golden moon lantern. Beneath clear rolling water, friendly enormous bioluminescent jellyfish light a path toward a distant island. Starry indigo sky, charming handcrafted high-end 3D animation, tactile fur and leaf veins, cinematic depth, magical warm lighting. No known characters or franchise likenesses.",
+      "artwork": {
+        "poster": "movies/Milo & the Lantern Sea (2026)/poster.png",
+        "backdrop": "movies/Milo & the Lantern Sea (2026)/fanart.png"
+      },
+      "poster_prompt": "Use case: ads-marketing. Asset type: one finished fictional movie poster for Remedia's demo movie library. Create a single portrait image in 2:3 aspect ratio, 1024 by 1536 pixels if possible, full bleed, no borders or surrounding mockup. Scene: An entirely original animated young sea otter with soft brown fur, round curious face and a simple mustard-yellow raincoat sails a large curled green leaf boat on a luminous turquoise night sea. A tiny fluffy cream-and-coral seabird with a short beak sits at the bow. The otter carefully holds a round glowing golden moon lantern. Beneath clear rolling water, friendly enormous bioluminescent jellyfish light a path toward a distant island. Starry indigo sky, charming handcrafted high-end 3D animation, tactile fur and leaf veins, cinematic depth, magical warm lighting. No known characters or franchise likenesses. Color palette: deep turquoise, coral peach, lantern gold. Typography: the title in original chunky playful warm-gold storybook lettering in the lower quarter, crisp and highly legible; small cream tagline at top. Premium theatrical animated family poster. Exact title text: \"Milo & the Lantern Sea\". Exact small tagline text: \"Small paws. A very big ocean.\". The artwork is entirely original fiction; do not use actor likenesses, studio marks, recognizable movie characters, existing franchise designs, release dates, rating marks, laurels, watermarks, billing blocks, or additional copy. The key scene must be readable as a small thumbnail; rich detailed theatrical composition and intentional lighting. Title and tagline spelled exactly; no other words.",
+      "video": "movies/Milo & the Lantern Sea (2026)/Milo & the Lantern Sea (2026).mp4",
+      "preview_seconds": 12,
+      "backdrop_prompt": "Use case: precise-object-edit / cinematic reframing. Create the matching textless landscape backdrop for this fictional movie poster. The supplied poster is the visual reference for character identity, wardrobe, setting, lighting, palette and quality. Preserve those recognizable details while fully recomposing the scene into a single wide 16:9 film still, ideally 2048 by 1152 pixels. Place the otter, seabird and leaf boat in the right half, preserving their exact charming character designs. Let luminous water and jellyfish stretch across the image with quieter darker turquoise water in the left third. Retain the original scene's visual storytelling: An entirely original animated young sea otter with soft brown fur, round curious face and a simple mustard-yellow raincoat sails a large curled green leaf boat on a luminous turquoise night sea. A tiny fluffy cream-and-coral seabird with a short beak sits at the bow. The otter carefully holds a round glowing golden moon lantern. Beneath clear rolling water, friendly enormous bioluminescent jellyfish light a path toward a distant island. Starry indigo sky, charming handcrafted high-end 3D animation, tactile fur and leaf veins, cinematic depth, magical warm lighting. No known characters or franchise likenesses. Completely remove ALL lettering, titles, taglines, marks and logos. No UI, no borders, no credits, no watermarks. This is artwork behind a media-player hero, so keep the lower-left area calm enough for white title text and controls to be added separately by the app. Do not add app controls yourself. Full-bleed professionally composed cinematic image, not a stretched or cropped poster."
+    }
+  ]
+}

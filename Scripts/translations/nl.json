@@ -1,0 +1,5996 @@
+{
+ "\"%@\" is shared through iCloud. Remove it from this device only, or from every device?": {
+  "en": "\"%@\" is shared through iCloud. Remove it from this device only, or from every device?",
+  "nl": "‘%@’ wordt gedeeld via iCloud. Alleen van dit apparaat verwijderen, of van elk apparaat?"
+ },
+ "%@": {
+  "en": "%@",
+  "nl": "%@"
+ },
+ "%@ Can’t Watch Right Now": {
+  "en": "%@ Can’t Watch Right Now",
+  "nl": "%@ kan nu niet kijken"
+ },
+ "%@ Is Already on This Apple TV": {
+  "en": "%@ Is Already on This Apple TV",
+  "nl": "%@ staat al op deze Apple TV"
+ },
+ "%@ Live TV": {
+  "en": "%@ Live TV",
+  "nl": "Live-tv van %@"
+ },
+ "%@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %@ signs in. The old one cannot be brought back.": {
+  "en": "%1$@ already has a picture on the Jellyfin server. Replacing it changes it everywhere %2$@ signs in. The old one cannot be brought back.",
+  "nl": "%1$@ heeft al een afbeelding op de Jellyfin-server. Vervangen wijzigt de afbeelding overal waar %2$@ inlogt. De oude kan niet worden teruggehaald."
+ },
+ "%@ and %@": {
+  "en": "%1$@ and %2$@",
+  "nl": "%1$@ en %2$@"
+ },
+ "%@ directed and appeared in the film.": {
+  "en": "%@ directed and appeared in the film.",
+  "nl": "%@ regisseerde de film en speelde er ook in mee."
+ },
+ "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.": {
+  "en": "%@ is signed out on this Apple TV, and its PIN and picture here are forgotten. The user stays on your Jellyfin server.",
+  "nl": "%@ is uitgelogd op deze Apple TV, en de pincode en afbeelding hier zijn vergeten. De gebruiker blijft op je Jellyfin-server."
+ },
+ "%@ left": {
+  "en": "%@ left",
+  "nl": "Nog %@"
+ },
+ "%@ left · Ends at %@": {
+  "en": "%1$@ left · Ends at %2$@",
+  "nl": "Nog %1$@ · Eindigt om %2$@"
+ },
+ "%@ of your year": {
+  "en": "%@ of your year",
+  "nl": "%@ van je jaar"
+ },
+ "%@ to %@": {
+  "en": "%1$@ to %2$@",
+  "nl": "%1$@ tot %2$@"
+ },
+ "%@ wrote and directed the film.": {
+  "en": "%@ wrote and directed the film.",
+  "nl": "%@ schreef en regisseerde de film."
+ },
+ "%@ · %@": {
+  "en": "%1$@ · %2$@",
+  "nl": "%1$@ · %2$@"
+ },
+ "%@ · Collection": {
+  "en": "%@ · Collection",
+  "nl": "%@ · Collectie"
+ },
+ "%@ · Genre": {
+  "en": "%@ · Genre",
+  "nl": "%@ · Genre"
+ },
+ "%@ — coming soon": {
+  "en": "%@ — coming soon",
+  "nl": "%@ – binnenkort"
+ },
+ "%@, Switch Profile": {
+  "en": "%@, Switch Profile",
+  "nl": "%@, wissel van profiel"
+ },
+ "%@, locked": {
+  "en": "%@, locked",
+  "nl": "%@, vergrendeld"
+ },
+ "%@: %@": {
+  "en": "%1$@: %2$@",
+  "nl": "%1$@: %2$@"
+ },
+ "%@s": {
+  "en": "%@s",
+  "nl": "Jaren %@"
+ },
+ "%lld Episodes": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Episode"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Episodes"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld aflevering"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld afleveringen"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld More Episodes": {
+  "en": "%lld More Episodes",
+  "nl": "Nog %lld afleveringen"
+ },
+ "%lld Songs": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Song"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Songs"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld nummer"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld nummers"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld Sources": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Source"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld Sources"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld bron"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld bronnen"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld albums": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld album"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld albums"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld album"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld albums"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld artists": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artist"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artists"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artiest"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld artiesten"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld ch": {
+  "en": "%lld ch",
+  "nl": "%lld zenders"
+ },
+ "%lld collections": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld collection"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld collections"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld collectie"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld collecties"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld dropped": {
+  "en": "%lld dropped",
+  "nl": "%lld weggevallen"
+ },
+ "%lld episodes": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episode"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld episodes"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld aflevering"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld afleveringen"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld films": {
+  "en": "%lld films",
+  "nl": "%lld films"
+ },
+ "%lld films, %@ to %@": {
+  "en": "%1$lld films, %2$@ to %3$@",
+  "nl": "%1$lld films, %2$@ tot %3$@"
+ },
+ "%lld hr": {
+  "en": "%lld hr",
+  "nl": "%lld u"
+ },
+ "%lld hr %lld min": {
+  "en": "%1$lld hr %2$lld min",
+  "nl": "%1$lld u %2$lld min"
+ },
+ "%lld hr %lld min left": {
+  "en": "%1$lld hr %2$lld min left",
+  "nl": "Nog %1$lld u %2$lld min"
+ },
+ "%lld in your library, %lld in all": {
+  "en": "%1$lld in your library, %2$lld in all",
+  "nl": "%1$lld in je bibliotheek, %2$lld in totaal"
+ },
+ "%lld items": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld item"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld items"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld onderdeel"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld onderdelen"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld min": {
+  "en": "%lld min",
+  "nl": "%lld min"
+ },
+ "%lld min left": {
+  "en": "%lld min left",
+  "nl": "Nog %lld min"
+ },
+ "%lld movies": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld movie"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld movies"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld film"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld films"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld new episodes": {
+  "en": "%lld new episodes",
+  "nl": "%lld nieuwe afleveringen"
+ },
+ "%lld new movies": {
+  "en": "%lld new movies",
+  "nl": "%lld nieuwe films"
+ },
+ "%lld new titles": {
+  "en": "%lld new titles",
+  "nl": "%lld nieuwe titels"
+ },
+ "%lld of %lld": {
+  "en": "%1$lld of %2$lld",
+  "nl": "%1$lld van %2$lld"
+ },
+ "%lld of %lld episodes watched.": {
+  "en": {
+   "stringUnit": {
+    "state": "translated",
+    "value": "%1$lld of %2$#@total@ watched."
+   },
+   "substitutions": {
+    "total": {
+     "argNum": 2,
+     "formatSpecifier": "lld",
+     "variations": {
+      "plural": {
+       "one": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg episode"
+        }
+       },
+       "other": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg episodes"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "stringUnit": {
+    "state": "translated",
+    "value": "%1$lld van %2$#@total@ bekeken."
+   },
+   "substitutions": {
+    "total": {
+     "argNum": 2,
+     "formatSpecifier": "lld",
+     "variations": {
+      "plural": {
+       "one": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg aflevering"
+        }
+       },
+       "other": {
+        "stringUnit": {
+         "state": "translated",
+         "value": "%arg afleveringen"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld of %lld watched": {
+  "en": "%1$lld of %2$lld watched",
+  "nl": "%1$lld van %2$lld bekeken"
+ },
+ "%lld percent watched": {
+  "en": "%lld percent watched",
+  "nl": "%lld procent bekeken"
+ },
+ "%lld photos": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld photo"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld photos"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld foto"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "new",
+       "value": "%lld foto’s"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld playlists": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld playlist"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld playlists"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld afspeellijst"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld afspeellijsten"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld s": {
+  "en": "%lld s",
+  "nl": "%lld s"
+ },
+ "%lld seasons": {
+  "en": "%lld seasons",
+  "nl": "%lld seizoenen"
+ },
+ "%lld seconds": {
+  "en": "%lld seconds",
+  "nl": "%lld seconden"
+ },
+ "%lld series": {
+  "en": "%lld series",
+  "nl": "%lld series"
+ },
+ "%lld songs": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld song"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld songs"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld nummer"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld nummers"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld songs, %@": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld song, %@"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld songs, %@"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld nummer, %@"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld nummers, %@"
+      }
+     }
+    }
+   }
+  }
+ },
+ "%lld titles": {
+  "en": "%lld titles",
+  "nl": "%lld titels"
+ },
+ "%lld titles in your library": {
+  "en": "%lld titles in your library",
+  "nl": "%lld titels in je bibliotheek"
+ },
+ "%lld unprompted presses also recorded": {
+  "en": "%lld unprompted presses also recorded",
+  "nl": "Ook %lld ongevraagde knopdrukken vastgelegd"
+ },
+ "%lldh": {
+  "en": "%lldh",
+  "nl": "%lld u"
+ },
+ "%lldh %lldm": {
+  "en": "%1$lldh %2$lldm",
+  "nl": "%1$lld u %2$lld min"
+ },
+ "%lldm": {
+  "en": "%lldm",
+  "nl": "%lld min"
+ },
+ "%lldm %llds": {
+  "en": "%1$lldm %2$llds",
+  "nl": "%1$lld min %2$lld s"
+ },
+ "%llds": {
+  "en": "%llds",
+  "nl": "%lld s"
+ },
+ "1 More Episode": {
+  "en": "1 More Episode",
+  "nl": "Nog 1 aflevering"
+ },
+ "1 film": {
+  "en": "1 film",
+  "nl": "1 film"
+ },
+ "1 season": {
+  "en": "1 season",
+  "nl": "1 seizoen"
+ },
+ "1 series": {
+  "en": "1 series",
+  "nl": "1 serie"
+ },
+ "1 title": {
+  "en": "1 title",
+  "nl": "1 titel"
+ },
+ "1 title in your library": {
+  "en": "1 title in your library",
+  "nl": "1 titel in je bibliotheek"
+ },
+ "10 seconds": {
+  "en": "10 seconds",
+  "nl": "10 seconden"
+ },
+ "20 seconds": {
+  "en": "20 seconds",
+  "nl": "20 seconden"
+ },
+ "4K First": {
+  "en": "4K First",
+  "nl": "4K eerst"
+ },
+ "5 seconds": {
+  "en": "5 seconds",
+  "nl": "5 seconden"
+ },
+ "A Good Cry": {
+  "en": "A Good Cry",
+  "nl": "Even lekker huilen"
+ },
+ "A Tvheadend user. Needed if your server asks for a login, and to record. Leave it empty to watch without one.": {
+  "en": "A Tvheadend user. Needed if your server asks for a login, and to record. Leave it empty to watch without one.",
+  "nl": "Een Tvheadend-gebruiker. Nodig als je server om een login vraagt, en om op te nemen. Laat leeg om zonder te kijken."
+ },
+ "A collection you pinned from its tile menu. Hold Select to reorder, or Select to unpin it.": {
+  "en": "A collection you pinned from its tile menu. Hold Select to reorder, or Select to unpin it.",
+  "nl": "Een collectie die je via het tegelmenu hebt vastgezet. Houd de selectieknop ingedrukt om te verplaatsen, of druk erop om los te maken."
+ },
+ "A few choices, then your picks.": {
+  "en": "A few choices, then your picks.",
+  "nl": "Een paar keuzes, dan je kijktips."
+ },
+ "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.": {
+  "en": "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.",
+  "nl": "Een map of URL met MCF- of EDL-bestanden per titel. Een map wordt doorzocht op videobestandsnaam, IMDb-ID en dan Jellyfin-ratingkey. Een URL kan {file}, {imdb}, {tmdb}, {tvdb} of {id} bevatten."
+ },
+ "A source you added. Select to change or remove it.": {
+  "en": "A source you added. Select to change or remove it.",
+  "nl": "Een bron die je hebt toegevoegd. Selecteer om die te wijzigen of te verwijderen."
+ },
+ "A to Z": {
+  "en": "A to Z",
+  "nl": "A tot Z"
+ },
+ "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.": {
+  "en": "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV.",
+  "nl": "Een gebruiker van je Jellyfin-server op deze Apple TV. Selecteer om een pincode in te stellen of de gebruiker van deze Apple TV te verwijderen."
+ },
+ "A-Z": {
+  "en": "A-Z",
+  "nl": "A-Z"
+ },
+ "A/V Sync": {
+  "en": "A/V Sync",
+  "nl": "A/V-sync"
+ },
+ "AUDIO": {
+  "en": "AUDIO",
+  "nl": "AUDIO"
+ },
+ "About": {
+  "en": "About",
+  "nl": "Info"
+ },
+ "Accessibility": {
+  "en": "Accessibility",
+  "nl": "Toegankelijkheid"
+ },
+ "Account": {
+  "en": "Account",
+  "nl": "Account"
+ },
+ "Action & Adventure": {
+  "en": "Action & Adventure",
+  "nl": "Actie en avontuur"
+ },
+ "Adaptation": {
+  "en": "Adaptation",
+  "nl": "Adaptatie"
+ },
+ "Add": {
+  "en": "Add",
+  "nl": "Voeg toe"
+ },
+ "Add All": {
+  "en": "Add All",
+  "nl": "Voeg alles toe"
+ },
+ "Add Live TV Source": {
+  "en": "Add Live TV Source",
+  "nl": "Voeg live-tv-bron toe"
+ },
+ "Add More": {
+  "en": "Add More",
+  "nl": "Voeg meer toe"
+ },
+ "Add Source": {
+  "en": "Add Source",
+  "nl": "Voeg bron toe"
+ },
+ "Add User": {
+  "en": "Add User",
+  "nl": "Voeg gebruiker toe"
+ },
+ "Add Word": {
+  "en": "Add Word",
+  "nl": "Voeg woord toe"
+ },
+ "Add a Source": {
+  "en": "Add a Source",
+  "nl": "Voeg een bron toe"
+ },
+ "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.": {
+  "en": "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.",
+  "nl": "Voeg nog een gebruiker van je Jellyfin-server toe, met een code uit Jellyfin of met naam en wachtwoord. Elke gebruiker heeft een eigen Home en eigen limieten uit Jellyfin."
+ },
+ "Add to Favorites": {
+  "en": "Add to Favorites",
+  "nl": "Zet in favorieten"
+ },
+ "Add to Playlist": {
+  "en": "Add to Playlist",
+  "nl": "Zet in afspeellijst"
+ },
+ "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.": {
+  "en": "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.",
+  "nl": "Voeg je eigen live-tv-bronnen toe: de live-tv van je Jellyfin-server of een IPTV-afspeellijst van je provider. Remedia levert zelf geen zenders."
+ },
+ "Adds a For You row to What's On, with channels picked from what you watch. It learns on this Apple TV only.": {
+  "en": "Adds a For You row where Multiview offers channels to add, picked from what you watch. It learns on this Apple TV only.",
+  "nl": "Voegt een rij ‘Voor jou’ toe waar Multiview zenders aanbiedt om toe te voegen, gekozen op basis van wat je kijkt. Leert alleen op deze Apple TV."
+ },
+ "Ads": {
+  "en": "Ads",
+  "nl": "Reclame"
+ },
+ "After the End": {
+  "en": "After the End",
+  "nl": "Na het einde"
+ },
+ "Against the Odds": {
+  "en": "Against the Odds",
+  "nl": "Tegen alle verwachtingen in"
+ },
+ "Airing Today": {
+  "en": "Airing Today",
+  "nl": "Vandaag op tv"
+ },
+ "Album": {
+  "en": "Album",
+  "nl": "Album"
+ },
+ "Albums": {
+  "en": "Albums",
+  "nl": "Albums"
+ },
+ "All": {
+  "en": "All",
+  "nl": "Alles"
+ },
+ "All Channels": {
+  "en": "All Channels",
+  "nl": "Alle zenders"
+ },
+ "All Devices": {
+  "en": "All Devices",
+  "nl": "Alle apparaten"
+ },
+ "All Titles": {
+  "en": "All Titles",
+  "nl": "Alle titels"
+ },
+ "All episodes": {
+  "en": "All episodes",
+  "nl": "Alle afleveringen"
+ },
+ "All titles": {
+  "en": "All titles",
+  "nl": "Alle titels"
+ },
+ "All tuners are busy. Stop another stream and try again.": {
+  "en": "All tuners are busy. Stop another stream and try again.",
+  "nl": "Alle tuners zijn bezet. Stop een andere stream en probeer het opnieuw."
+ },
+ "Always": {
+  "en": "Always",
+  "nl": "Altijd"
+ },
+ "An M3U playlist link from an IPTV provider you subscribe to, with an optional guide link. Remedia supplies no channels of its own.": {
+  "en": "An M3U playlist link from an IPTV provider you subscribe to, with an optional guide link. Remedia supplies no channels of its own.",
+  "nl": "Een M3U-afspeellijstlink van een IPTV-provider waarop je geabonneerd bent, met optioneel een gidslink. Remedia levert zelf geen zenders."
+ },
+ "Animation": {
+  "en": "Animation",
+  "nl": "Animatie"
+ },
+ "Another source already uses this address.": {
+  "en": "Another source already uses this address.",
+  "nl": "Een andere bron gebruikt dit adres al."
+ },
+ "Another three": {
+  "en": "Another three",
+  "nl": "Nog drie"
+ },
+ "Any length": {
+  "en": "Any length",
+  "nl": "Elke lengte"
+ },
+ "App Icon": {
+  "en": "App Icon",
+  "nl": "Appsymbool"
+ },
+ "App version and other information about Remedia.": {
+  "en": "App version and other information about Remedia.",
+  "nl": "Appversie en andere informatie over Remedia."
+ },
+ "Appearance": {
+  "en": "Appearance",
+  "nl": "Weergave"
+ },
+ "Artist": {
+  "en": "Artist",
+  "nl": "Artiest"
+ },
+ "Artists": {
+  "en": "Artists",
+  "nl": "Artiesten"
+ },
+ "Ask Who’s Watching": {
+  "en": "Ask Who’s Watching",
+  "nl": "Vraag wie er kijkt"
+ },
+ "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.": {
+  "en": "Ask who is watching each time, or open as one user. A user with a PIN cannot be that user.",
+  "nl": "Vraag elke keer wie er kijkt, of open als één gebruiker. Een gebruiker met een pincode kan dat niet zijn."
+ },
+ "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.": {
+  "en": "Asked for when Quick Connect is off on your Jellyfin server, or Seerr is older than 3.4. It is used once and not kept.",
+  "nl": "Gevraagd als Quick Connect uitstaat op je Jellyfin-server of Seerr ouder is dan 3.4. Het wordt één keer gebruikt en niet bewaard."
+ },
+ "Asks before closing multiview, so one press can't end every stream.": {
+  "en": "Asks before closing multiview, so one press can't end every stream.",
+  "nl": "Vraagt het voordat Multiview sluit, zodat één druk niet elke stream beëindigt."
+ },
+ "Asks you to press a few buttons and records what your remote sent, for Remedia's diagnostics. Nothing about what you watch is included.": {
+  "en": "Asks you to press a few buttons and records what your remote sent, for Remedia's diagnostics. Nothing about what you watch is included.",
+  "nl": "Vraagt je een paar knoppen in te drukken en legt vast wat je afstandsbediening stuurde, voor de diagnose van Remedia. Wat je kijkt, zit er niet in."
+ },
+ "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.": {
+  "en": "At home, used once to fetch your Dispatcharr API key: Remedia keeps the key, not the password. Away from home, that user's XC password.",
+  "nl": "Thuis eenmalig gebruikt om je Dispatcharr-API-sleutel op te halen: Remedia bewaart de sleutel, niet het wachtwoord. Buitenshuis het XC-wachtwoord van die gebruiker."
+ },
+ "Audio": {
+  "en": "Audio",
+  "nl": "Audio"
+ },
+ "Audio & Subtitles": {
+  "en": "Audio & Subtitles",
+  "nl": "Audio en ondertiteling"
+ },
+ "Audio Adjustments": {
+  "en": "Audio Adjustments",
+  "nl": "Audioaanpassingen"
+ },
+ "Audio Bitrate": {
+  "en": "Audio Bitrate",
+  "nl": "Audiobitrate"
+ },
+ "Audio Bridge": {
+  "en": "Audio Bridge",
+  "nl": "Audiobrug"
+ },
+ "Audio Bridge Bytes": {
+  "en": "Audio Bridge Bytes",
+  "nl": "Bytes audiobrug"
+ },
+ "Audio Delivery": {
+  "en": "Audio Delivery",
+  "nl": "Audio-uitvoer"
+ },
+ "Audio Description": {
+  "en": "Audio Description",
+  "nl": "Audiodescriptie"
+ },
+ "Audio Language": {
+  "en": "Audio Language",
+  "nl": "Audiotaal"
+ },
+ "Audio Track": {
+  "en": "Audio Track",
+  "nl": "Audiospoor"
+ },
+ "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.": {
+  "en": "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.",
+  "nl": "Audiodescriptie (AD) is een gesproken spoor dat beschrijft wat er op het scherm gebeurt, als context voor mensen die blind of slechtziend zijn."
+ },
+ "Audio descriptions are available.": {
+  "en": "Audio descriptions are available.",
+  "nl": "Audiodescriptie is beschikbaar."
+ },
+ "Authentication required": {
+  "en": "Authentication required",
+  "nl": "Authenticatie vereist"
+ },
+ "Auto": {
+  "en": "Auto",
+  "nl": "Auto"
+ },
+ "Automatic": {
+  "en": "Automatic",
+  "nl": "Automatisch"
+ },
+ "Autoplay": {
+  "en": "Autoplay",
+  "nl": "Autoplay"
+ },
+ "Autoplay Countdown": {
+  "en": "Autoplay Countdown",
+  "nl": "Autoplay-aftelling"
+ },
+ "Autoplay Limit": {
+  "en": "Autoplay Limit",
+  "nl": "Autoplay-limiet"
+ },
+ "Available to Request": {
+  "en": "Available to Request",
+  "nl": "Aan te vragen"
+ },
+ "Average rating": {
+  "en": "Average rating",
+  "nl": "Gemiddelde beoordeling"
+ },
+ "Avg Bitrate": {
+  "en": "Avg Bitrate",
+  "nl": "Gem. bitrate"
+ },
+ "Away": {
+  "en": "Away",
+  "nl": "Onderweg"
+ },
+ "Away Streaming": {
+  "en": "Away Streaming",
+  "nl": "Streamen onderweg"
+ },
+ "BUFFER / NETWORK": {
+  "en": "BUFFER / NETWORK",
+  "nl": "BUFFER / NETWERK"
+ },
+ "Back": {
+  "en": "Back",
+  "nl": "Terug"
+ },
+ "Back from the Dead": {
+  "en": "Back from the Dead",
+  "nl": "Terug uit de dood"
+ },
+ "Backdrop": {
+  "en": "Backdrop",
+  "nl": "Achtergrond"
+ },
+ "Backend": {
+  "en": "Backend",
+  "nl": "Backend"
+ },
+ "Before playing something you have started, asks whether to resume or start from the beginning, like the Apple TV app.": {
+  "en": "Before playing something you have started, asks whether to resume or start from the beginning, like the Apple TV app.",
+  "nl": "Vraagt, voordat iets wordt afgespeeld waaraan je al begonnen bent, of je wilt hervatten of vanaf het begin wilt starten, zoals de Apple TV-app."
+ },
+ "Behind Bars": {
+  "en": "Behind Bars",
+  "nl": "Achter tralies"
+ },
+ "Behind the Scenes": {
+  "en": "Behind the Scenes",
+  "nl": "Achter de schermen"
+ },
+ "Best Friends": {
+  "en": "Best Friends",
+  "nl": "Beste vrienden"
+ },
+ "Best Quality": {
+  "en": "Best Quality",
+  "nl": "Beste kwaliteit"
+ },
+ "Bitrate": {
+  "en": "Bitrate",
+  "nl": "Bitrate"
+ },
+ "Blasphemy": {
+  "en": "Blasphemy",
+  "nl": "Godslastering"
+ },
+ "Bridged": {
+  "en": "Bridged",
+  "nl": "Overbrugd"
+ },
+ "Browse up or down. Select to open details.": {
+  "en": "Browse up or down. Select to open details.",
+  "nl": "Blader omhoog of omlaag. Selecteer voor details."
+ },
+ "Buffer": {
+  "en": "Buffer",
+  "nl": "Buffer"
+ },
+ "CHAPTER %lld · %@": {
+  "en": "CHAPTER %1$lld · %2$@",
+  "nl": "HOOFDSTUK %1$lld · %2$@"
+ },
+ "Cache & Storage": {
+  "en": "Cache & Storage",
+  "nl": "Cache en opslag"
+ },
+ "Cached": {
+  "en": "Cached",
+  "nl": "In cache"
+ },
+ "Can't Record": {
+  "en": "Can't Record",
+  "nl": "Opnemen kan niet"
+ },
+ "Cancel": {
+  "en": "Cancel",
+  "nl": "Annuleer"
+ },
+ "Cancel Recording": {
+  "en": "Cancel Recording",
+  "nl": "Annuleer opname"
+ },
+ "Cancel Series": {
+  "en": "Cancel Series",
+  "nl": "Annuleer serieopname"
+ },
+ "Capes and Cowls": {
+  "en": "Capes and Cowls",
+  "nl": "Capes en maskers"
+ },
+ "Cast": {
+  "en": "Cast",
+  "nl": "Cast"
+ },
+ "Cast & Crew": {
+  "en": "Cast & Crew",
+  "nl": "Cast en crew"
+ },
+ "Casting": {
+  "en": "Casting",
+  "nl": "Casting"
+ },
+ "Change PIN": {
+  "en": "Change PIN",
+  "nl": "Wijzig pincode"
+ },
+ "Change Picture": {
+  "en": "Change Picture",
+  "nl": "Wijzig afbeelding"
+ },
+ "Change choices": {
+  "en": "Change choices",
+  "nl": "Keuzes wijzigen"
+ },
+ "Change or Remove": {
+  "en": "Change or Remove",
+  "nl": "Wijzig of verwijder"
+ },
+ "Change this source's name, its address or its login. The connection is checked before anything is saved.": {
+  "en": "Change this source's name, its address or its login. The connection is checked before anything is saved.",
+  "nl": "Wijzig de naam, het adres of de login van deze bron. De verbinding wordt gecontroleerd voordat er iets wordt bewaard."
+ },
+ "Channel": {
+  "en": "Channel",
+  "nl": "Zender"
+ },
+ "Channel Profile": {
+  "en": "Channel Profile",
+  "nl": "Zenderprofiel"
+ },
+ "Channel Unavailable": {
+  "en": "Channel Unavailable",
+  "nl": "Zender niet beschikbaar"
+ },
+ "Channel not found: %@": {
+  "en": "Channel not found: %@",
+  "nl": "Zender niet gevonden: %@"
+ },
+ "Channel unavailable": {
+  "en": "Channel unavailable",
+  "nl": "Zender niet beschikbaar"
+ },
+ "Channels": {
+  "en": "Channels",
+  "nl": "Zenders"
+ },
+ "Channels from an M3U playlist. Select to see details or remove it.": {
+  "en": "Channels from an M3U playlist. Select to see details or remove it.",
+  "nl": "Zenders uit een M3U-afspeellijst. Selecteer voor details of om de bron te verwijderen."
+ },
+ "Channels from your Dispatcharr server. Select to see details or remove it.": {
+  "en": "Channels from your Dispatcharr server. Select to see details or remove it.",
+  "nl": "Zenders van je Dispatcharr-server. Selecteer voor details of om de bron te verwijderen."
+ },
+ "Chapter %lld": {
+  "en": "Chapter %lld",
+  "nl": "Hoofdstuk %lld"
+ },
+ "Chapters": {
+  "en": "Chapters",
+  "nl": "Hoofdstukken"
+ },
+ "Check the connection to your server and try again.": {
+  "en": "Check the connection to your server and try again.",
+  "nl": "Controleer de verbinding met je server en probeer het opnieuw."
+ },
+ "Check the server and sign in.": {
+  "en": "Check the server and sign in.",
+  "nl": "Controleer de server en log in."
+ },
+ "Checking iCloud…": {
+  "en": "Checking iCloud…",
+  "nl": "iCloud controleren…"
+ },
+ "Checking…": {
+  "en": "Checking…",
+  "nl": "Controleren…"
+ },
+ "Checks the connection and adds the source if it works. If it does not, Remedia tells you why.": {
+  "en": "Checks the connection and adds the source if it works. If it does not, Remedia tells you why.",
+  "nl": "Controleert de verbinding en voegt de bron toe als die werkt. Zo niet, dan vertelt Remedia je waarom."
+ },
+ "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.": {
+  "en": "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.",
+  "nl": "Controleert de verbinding en bewaart je wijzigingen als die werkt. Zo niet, dan hoor je waarom en blijft de bron zoals die was."
+ },
+ "Choose a PIN": {
+  "en": "Choose a PIN",
+  "nl": "Kies een pincode"
+ },
+ "Choose a Picture": {
+  "en": "Choose a Picture",
+  "nl": "Kies een afbeelding"
+ },
+ "Choose how slideshows in your photo libraries play.": {
+  "en": "Choose how slideshows in your photo libraries play.",
+  "nl": "Kies hoe diavoorstellingen in je fotobibliotheken worden afgespeeld."
+ },
+ "Choose the Remedia icon on the Apple TV Home Screen.": {
+  "en": "Choose the Remedia icon on the Apple TV Home Screen.",
+  "nl": "Kies het Remedia-symbool op het beginscherm van de Apple TV."
+ },
+ "Choose the one rating shown at the top of a movie or show's details. If a title doesn't have the rating you choose, Rotten Tomatoes is shown instead.": {
+  "en": "Choose the one rating shown at the top of a movie or show's details. If a title doesn't have the rating you choose, Rotten Tomatoes is shown instead.",
+  "nl": "Kies de ene beoordeling die boven aan de details van een film of serie staat. Heeft een titel de gekozen beoordeling niet, dan wordt Rotten Tomatoes getoond."
+ },
+ "Choose what appears in the sidebar and in what order. Home follows it: a library turned off here loses its Home rows.": {
+  "en": "Choose what appears in the sidebar and in what order. Home follows it: a library turned off here loses its Home rows.",
+  "nl": "Kies wat er in de zijbalk staat en in welke volgorde. Home volgt die: een bibliotheek die je hier uitzet, raakt de bijbehorende Home-rijen kwijt."
+ },
+ "Choose what appears on Home and in what order.": {
+  "en": "Choose what appears on Home and in what order.",
+  "nl": "Kies wat er op Home staat en in welke volgorde."
+ },
+ "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero.": {
+  "en": "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero.",
+  "nl": "Kies wat de hero toont. Kies er meerdere om ze te mixen. Zet alles uit om de hero te verbergen."
+ },
+ "Choose your local server": {
+  "en": "Choose your local server",
+  "nl": "Kies je lokale server"
+ },
+ "Christmas": {
+  "en": "Christmas",
+  "nl": "Kerst"
+ },
+ "Clear All Cache": {
+  "en": "Clear All Cache",
+  "nl": "Wis alle cache"
+ },
+ "Clear All Cache?": {
+  "en": "Clear All Cache?",
+  "nl": "Alle cache wissen?"
+ },
+ "Clear Cache": {
+  "en": "Clear Cache",
+  "nl": "Wis cache"
+ },
+ "Cloak and Dagger": {
+  "en": "Cloak and Dagger",
+  "nl": "In het geheim"
+ },
+ "Codec": {
+  "en": "Codec",
+  "nl": "Codec"
+ },
+ "Collection": {
+  "en": "Collection",
+  "nl": "Collectie"
+ },
+ "Collections": {
+  "en": "Collections",
+  "nl": "Collecties"
+ },
+ "College Football": {
+  "en": "College Football",
+  "nl": "College football"
+ },
+ "Color": {
+  "en": "Color",
+  "nl": "Kleur"
+ },
+ "Combine Sources": {
+  "en": "Combine Sources",
+  "nl": "Combineer bronnen"
+ },
+ "Comedy": {
+  "en": "Comedy",
+  "nl": "Komedie"
+ },
+ "Commentary": {
+  "en": "Commentary",
+  "nl": "Commentaar"
+ },
+ "Commercial": {
+  "en": "Commercial",
+  "nl": "Reclame"
+ },
+ "Confirm Exit Multiview": {
+  "en": "Confirm Exit Multiview",
+  "nl": "Bevestig verlaten Multiview"
+ },
+ "Connect": {
+  "en": "Connect",
+  "nl": "Verbind"
+ },
+ "Connect Your Jellyfin Server": {
+  "en": "Connect Your Jellyfin Server",
+  "nl": "Verbind je Jellyfin-server"
+ },
+ "Connect a Live TV source you already have access to: a login or playlist from an IPTV provider, or a server you run yourself.": {
+  "en": "Connect a Live TV source you already have access to: a login or playlist from an IPTV provider, or a server you run yourself.",
+  "nl": "Verbind een live-tv-bron waar je al toegang toe hebt: een login of afspeellijst van een IPTV-provider, of een server die je zelf draait."
+ },
+ "Connect a server to manage Home rows": {
+  "en": "Connect a server to manage Home rows",
+  "nl": "Verbind een server om Home-rijen te beheren"
+ },
+ "Connect a server to manage the sidebar": {
+  "en": "Connect a server to manage the sidebar",
+  "nl": "Verbind een server om de zijbalk te beheren"
+ },
+ "Connect to your Jellyfin server in Settings.": {
+  "en": "Connect to your Jellyfin server in Settings.",
+  "nl": "Verbind je Jellyfin-server in Instellingen."
+ },
+ "Connect your Seerr server to see titles you don't have yet, and to request them.": {
+  "en": "Connect your Seerr server to see titles you don't have yet, and to request them.",
+  "nl": "Verbind je Seerr-server om titels te zien die je nog niet hebt, en om ze aan te vragen."
+ },
+ "Connect your media and Live TV to get started.": {
+  "en": "Connect your Jellyfin server to get started.",
+  "nl": "Verbind je Jellyfin-server om te beginnen."
+ },
+ "Connected": {
+  "en": "Connected",
+  "nl": "Verbonden"
+ },
+ "Connected, but found no channels.": {
+  "en": "Connected, but found no channels.",
+  "nl": "Verbonden, maar geen zenders gevonden."
+ },
+ "Connected, but that channel profile has no channels. Check the name.": {
+  "en": "Connected, but that channel profile has no channels. Check the name.",
+  "nl": "Verbonden, maar dat zenderprofiel heeft geen zenders. Controleer de naam."
+ },
+ "Connecting…": {
+  "en": "Connecting…",
+  "nl": "Verbinden…"
+ },
+ "Connection Problem": {
+  "en": "Connection Problem",
+  "nl": "Verbindingsprobleem"
+ },
+ "Container": {
+  "en": "Container",
+  "nl": "Container"
+ },
+ "Content Filter": {
+  "en": "Content Filter",
+  "nl": "Inhoudsfilter"
+ },
+ "Content Filtering": {
+  "en": "Content Filtering",
+  "nl": "Inhoudsfiltering"
+ },
+ "Continue Watching": {
+  "en": "Continue Watching",
+  "nl": "Kijk verder"
+ },
+ "Continue Watching from %@": {
+  "en": "Continue Watching from %@",
+  "nl": "Kijk verder van %@"
+ },
+ "Continue Watching on %@": {
+  "en": "Continue Watching on %@",
+  "nl": "Kijk verder op %@"
+ },
+ "Continue with %@": {
+  "en": "Continue with %@",
+  "nl": "Verder met %@"
+ },
+ "Continue with “%@”": {
+  "en": "Continue with “%@”",
+  "nl": "Ga door met ‘%@’"
+ },
+ "Could not connect to EPG server": {
+  "en": "Could not connect to EPG server",
+  "nl": "Kon geen verbinding maken met EPG-server"
+ },
+ "Could not decode M3U content as UTF-8": {
+  "en": "Could not decode M3U content as UTF-8",
+  "nl": "Kon M3U-inhoud niet als UTF-8 decoderen"
+ },
+ "Couldn't Add Source": {
+  "en": "Couldn't Add Source",
+  "nl": "Kon bron niet toevoegen"
+ },
+ "Couldn't Cancel": {
+  "en": "Couldn't Cancel",
+  "nl": "Kon niet annuleren"
+ },
+ "Couldn't Connect": {
+  "en": "Couldn't Connect",
+  "nl": "Kon niet verbinden"
+ },
+ "Couldn't Delete": {
+  "en": "Couldn't Delete",
+  "nl": "Kon niet verwijderen"
+ },
+ "Couldn't Download Subtitles": {
+  "en": "Couldn't Download Subtitles",
+  "nl": "Kon ondertiteling niet downloaden"
+ },
+ "Couldn't Load": {
+  "en": "Couldn't Load",
+  "nl": "Kon niet laden"
+ },
+ "Couldn't Load This Title": {
+  "en": "Couldn't Load This Title",
+  "nl": "Kon deze titel niet laden"
+ },
+ "Couldn't Load Video": {
+  "en": "Couldn't Load Video",
+  "nl": "Kon video niet laden"
+ },
+ "Couldn't Play": {
+  "en": "Couldn't Play",
+  "nl": "Kon niet afspelen"
+ },
+ "Couldn't Record": {
+  "en": "Couldn't Record",
+  "nl": "Kon niet opnemen"
+ },
+ "Couldn't Save Source": {
+  "en": "Couldn't Save Source",
+  "nl": "Kon bron niet bewaren"
+ },
+ "Couldn't Send Diagnostics": {
+  "en": "Couldn't Send Diagnostics",
+  "nl": "Kon diagnose niet versturen"
+ },
+ "Couldn't Send Log": {
+  "en": "Couldn't Send Log",
+  "nl": "Kon log niet versturen"
+ },
+ "Couldn't Sign In": {
+  "en": "Couldn't Sign In",
+  "nl": "Kon niet inloggen"
+ },
+ "Couldn't connect to the server. Please check your network connection.": {
+  "en": "Couldn't connect to the server. Please check your network connection.",
+  "nl": "Kon geen verbinding maken met de server. Controleer je netwerkverbinding."
+ },
+ "Couldn't load related titles.": {
+  "en": "Couldn't load related titles.",
+  "nl": "Gerelateerde titels konden niet worden geladen."
+ },
+ "Couldn't load the next episode.": {
+  "en": "Couldn't load the next episode.",
+  "nl": "Kon de volgende aflevering niet laden."
+ },
+ "Couldn't load the next item.": {
+  "en": "Couldn't load the next item.",
+  "nl": "Kon het volgende onderdeel niet laden."
+ },
+ "Couldn't load this folder": {
+  "en": "Couldn't load this folder",
+  "nl": "Kon deze map niet laden"
+ },
+ "Couldn't load your picks. Try again.": {
+  "en": "Couldn't load your picks. Try again.",
+  "nl": "Je kijktips konden niet worden geladen. Probeer het opnieuw."
+ },
+ "Couldn't reach that server. Check the address and port.": {
+  "en": "Couldn't reach that server. Check the address and port.",
+  "nl": "Kon die server niet bereiken. Controleer het adres en de poort."
+ },
+ "Couldn't reach the server.": {
+  "en": "Couldn't reach the server.",
+  "nl": "Kon de server niet bereiken."
+ },
+ "Couldn't reach your Jellyfin server": {
+  "en": "Couldn't reach your Jellyfin server",
+  "nl": "Kon je Jellyfin-server niet bereiken"
+ },
+ "Couldn't reach your Jellyfin server.": {
+  "en": "Couldn't reach your Jellyfin server.",
+  "nl": "Kon je Jellyfin-server niet bereiken."
+ },
+ "Couldn't sign in to Dispatcharr. Try again.": {
+  "en": "Couldn't sign in to Dispatcharr. Try again.",
+  "nl": "Kon niet inloggen bij Dispatcharr. Probeer het opnieuw."
+ },
+ "Couldn't switch streams.": {
+  "en": "Couldn't switch streams.",
+  "nl": "Kon niet van stream wisselen."
+ },
+ "Couldn't tune this channel. All tuners may be busy.": {
+  "en": "Couldn't tune this channel. All tuners may be busy.",
+  "nl": "Kon niet op deze zender afstemmen. Mogelijk zijn alle tuners bezet."
+ },
+ "Couldn't update the playlist.": {
+  "en": "Couldn't update the playlist.",
+  "nl": "Kon de afspeellijst niet bijwerken."
+ },
+ "Couldn’t Add %@": {
+  "en": "Couldn’t Add %@",
+  "nl": "Kon %@ niet toevoegen"
+ },
+ "Couldn’t Add a User": {
+  "en": "Couldn’t Add a User",
+  "nl": "Kon geen gebruiker toevoegen"
+ },
+ "Couldn’t Sign In": {
+  "en": "Couldn’t Sign In",
+  "nl": "Kon niet inloggen"
+ },
+ "Couldn’t load titles from Jellyfin.": {
+  "en": "Couldn’t load titles from Jellyfin.",
+  "nl": "De titels konden niet uit Jellyfin worden geladen."
+ },
+ "Couldn’t search your network. Try again or enter an address manually.": {
+  "en": "Couldn’t search your network. Try again or enter an address manually.",
+  "nl": "Kon je netwerk niet doorzoeken. Probeer het opnieuw of voer handmatig een adres in."
+ },
+ "Countdown": {
+  "en": "Countdown",
+  "nl": "Aftelling"
+ },
+ "Credits": {
+  "en": "Credits",
+  "nl": "Aftiteling"
+ },
+ "Crime & Mystery": {
+  "en": "Crime & Mystery",
+  "nl": "Misdaad en mysterie"
+ },
+ "Critic Reviews": {
+  "en": "Critic Reviews",
+  "nl": "Recensies"
+ },
+ "Crude & Sexual Language": {
+  "en": "Crude & Sexual Language",
+  "nl": "Grove en seksuele taal"
+ },
+ "Custom Words": {
+  "en": "Custom Words",
+  "nl": "Eigen woorden"
+ },
+ "Customize how Remedia looks: the sidebar, Top Shelf, hero banners, Home and library rows, and ratings.": {
+  "en": "Customize how Remedia looks: the sidebar, Top Shelf, hero banners, Home and library rows, and ratings.",
+  "nl": "Pas aan hoe Remedia eruitziet: de zijbalk, Top Shelf, hero-banners, rijen op Home en in bibliotheken, en beoordelingen."
+ },
+ "DECODE / STREAM": {
+  "en": "DECODE / STREAM",
+  "nl": "DECODERING / STREAM"
+ },
+ "DNS lookup failed for EPG server": {
+  "en": "DNS lookup failed for EPG server",
+  "nl": "DNS-lookup mislukt voor EPG-server"
+ },
+ "Dark & Gritty": {
+  "en": "Dark & Gritty",
+  "nl": "Duister en rauw"
+ },
+ "Date Added": {
+  "en": "Date Added",
+  "nl": "Datum toegevoegd"
+ },
+ "Date Added (Oldest)": {
+  "en": "Date Added (Oldest)",
+  "nl": "Datum toegevoegd (oudste)"
+ },
+ "Date Taken": {
+  "en": "Date Taken",
+  "nl": "Opnamedatum"
+ },
+ "Decade": {
+  "en": "Decade",
+  "nl": "Decennium"
+ },
+ "Decoded": {
+  "en": "Decoded",
+  "nl": "Gedecodeerd"
+ },
+ "Default": {
+  "en": "Default",
+  "nl": "Standaard"
+ },
+ "Default Layout": {
+  "en": "Default Layout",
+  "nl": "Standaardindeling"
+ },
+ "Delay": {
+  "en": "Delay",
+  "nl": "Vertraging"
+ },
+ "Delete": {
+  "en": "Delete",
+  "nl": "Verwijder"
+ },
+ "Delete Rule": {
+  "en": "Delete Rule",
+  "nl": "Verwijder regel"
+ },
+ "Delete “%@”?": {
+  "en": "Delete “%@”?",
+  "nl": "‘%@’ verwijderen?"
+ },
+ "Deleted Scene": {
+  "en": "Deleted Scene",
+  "nl": "Verwijderde scène"
+ },
+ "Demuxer Fetched": {
+  "en": "Demuxer Fetched",
+  "nl": "Demuxer opgehaald"
+ },
+ "Details": {
+  "en": "Details",
+  "nl": "Details"
+ },
+ "Diagnostics Sent": {
+  "en": "Diagnostics Sent",
+  "nl": "Diagnose verstuurd"
+ },
+ "Dimensions": {
+  "en": "Dimensions",
+  "nl": "Afmetingen"
+ },
+ "Direct Play": {
+  "en": "Direct Play",
+  "nl": "Direct afspelen"
+ },
+ "Direct Stream": {
+  "en": "Direct Stream",
+  "nl": "Directe stream"
+ },
+ "Directed by %@": {
+  "en": "Directed by %@",
+  "nl": "Regie: %@"
+ },
+ "Directed by %@.": {
+  "en": "Directed by %@.",
+  "nl": "Geregisseerd door %@."
+ },
+ "Director": {
+  "en": "Director",
+  "nl": "Regie"
+ },
+ "Disc %lld": {
+  "en": "Disc %lld",
+  "nl": "Schijf %lld"
+ },
+ "Disconnected": {
+  "en": "Disconnected",
+  "nl": "Niet verbonden"
+ },
+ "Discover": {
+  "en": "Discover",
+  "nl": "Ontdek"
+ },
+ "Dismiss": {
+  "en": "Dismiss",
+  "nl": "Sluit"
+ },
+ "Dispatcharr": {
+  "en": "Dispatcharr",
+  "nl": "Dispatcharr"
+ },
+ "Dispatcharr didn't accept that username and password.": {
+  "en": "Dispatcharr didn't accept that username and password.",
+  "nl": "Dispatcharr accepteerde die gebruikersnaam en dat wachtwoord niet."
+ },
+ "Dispatcharr doesn't list this channel, so it can't record it. Refresh the channel list and try again.": {
+  "en": "Dispatcharr doesn't list this channel, so it can't record it. Refresh the channel list and try again.",
+  "nl": "Dispatcharr heeft deze zender niet in de lijst en kan hem dus niet opnemen. Vernieuw de zenderlijst en probeer het opnieuw."
+ },
+ "Dispatcharr endpoint not found - verify URL": {
+  "en": "Dispatcharr endpoint not found - verify URL",
+  "nl": "Dispatcharr-endpoint niet gevonden - controleer de URL"
+ },
+ "Dispatcharr only. A channel profile name, to load just those channels. Leave it empty for every channel.": {
+  "en": "Dispatcharr only. A channel profile name, to load just those channels. Leave it empty for every channel.",
+  "nl": "Alleen Dispatcharr. De naam van een zenderprofiel, om alleen die zenders te laden. Laat leeg voor alle zenders."
+ },
+ "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Dispatcharr only. At home, needed to record from the guide. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "nl": "Alleen Dispatcharr. Thuis nodig om vanuit de gids op te nemen. Buitenshuis de XC-gebruikersnaam van een gebruiker. Laat leeg om thuis alleen te kijken."
+ },
+ "Dispatcharr only. Needed to record from the guide. Leave it empty to just watch.": {
+  "en": "Dispatcharr only. Needed to record from the guide. Leave it empty to just watch.",
+  "nl": "Alleen Dispatcharr. Nodig om vanuit de gids op te nemen. Laat leeg om alleen te kijken."
+ },
+ "Dispatcharr server error (%lld)": {
+  "en": "Dispatcharr server error (%lld)",
+  "nl": "Dispatcharr-serverfout (%lld)"
+ },
+ "Dissolve": {
+  "en": "Dissolve",
+  "nl": "Overvloeien"
+ },
+ "Dissolve fades from one photo to the next. Pan and Zoom also drifts slowly across each photo.": {
+  "en": "Dissolve fades from one photo to the next. Pan and Zoom also drifts slowly across each photo.",
+  "nl": "‘Overvloeien’ laat de ene foto in de volgende overgaan. ‘Pan en zoom’ beweegt ook langzaam over elke foto."
+ },
+ "Do you want to exit Multiview?": {
+  "en": "Do you want to exit Multiview?",
+  "nl": "Wil je Multiview verlaten?"
+ },
+ "Documentaries": {
+  "en": "Documentaries",
+  "nl": "Documentaires"
+ },
+ "Documentary": {
+  "en": "Documentary",
+  "nl": "Documentaire"
+ },
+ "Dolby Vision, TV not confirmed": {
+  "en": "Dolby Vision, TV not confirmed",
+  "nl": "Dolby Vision, tv niet bevestigd"
+ },
+ "Done": {
+  "en": "Done",
+  "nl": "Gereed"
+ },
+ "Download failed, select to retry": {
+  "en": "Download failed, select to retry",
+  "nl": "Download mislukt, selecteer om opnieuw te proberen"
+ },
+ "Downloading %lld%%": {
+  "en": "Downloading %lld%%",
+  "nl": "Downloaden: %lld%%"
+ },
+ "Downloading Subtitles…": {
+  "en": "Downloading Subtitles…",
+  "nl": "Ondertiteling downloaden…"
+ },
+ "Drama": {
+  "en": "Drama",
+  "nl": "Drama"
+ },
+ "Drugs, Alcohol & Smoking": {
+  "en": "Drugs, Alcohol & Smoking",
+  "nl": "Drugs, alcohol en roken"
+ },
+ "Duration": {
+  "en": "Duration",
+  "nl": "Duur"
+ },
+ "E%lld": {
+  "en": "E%lld",
+  "nl": "A%lld"
+ },
+ "ENGINE": {
+  "en": "ENGINE",
+  "nl": "ENGINE"
+ },
+ "EPG data could not be parsed": {
+  "en": "EPG data could not be parsed",
+  "nl": "EPG-gegevens konden niet worden verwerkt"
+ },
+ "EPG data is not available": {
+  "en": "EPG data is not available",
+  "nl": "EPG-gegevens zijn niet beschikbaar"
+ },
+ "EPG data is too large": {
+  "en": "EPG data is too large",
+  "nl": "EPG-gegevens zijn te groot"
+ },
+ "EPG request cancelled": {
+  "en": "EPG request cancelled",
+  "nl": "EPG-verzoek geannuleerd"
+ },
+ "EPG server TLS certificate issue": {
+  "en": "EPG server TLS certificate issue",
+  "nl": "Probleem met TLS-certificaat van EPG-server"
+ },
+ "EPG server didn't respond in time": {
+  "en": "EPG server didn't respond in time",
+  "nl": "EPG-server reageerde niet op tijd"
+ },
+ "EPG server hostname could not be resolved": {
+  "en": "EPG server hostname could not be resolved",
+  "nl": "Hostnaam van EPG-server kon niet worden gevonden"
+ },
+ "EPG server requires a client certificate": {
+  "en": "EPG server requires a client certificate",
+  "nl": "EPG-server vereist een clientcertificaat"
+ },
+ "EPG server returned HTTP %lld": {
+  "en": "EPG server returned HTTP %lld",
+  "nl": "EPG-server gaf HTTP %lld terug"
+ },
+ "EPG server returned invalid data": {
+  "en": "EPG server returned invalid data",
+  "nl": "EPG-server gaf ongeldige gegevens terug"
+ },
+ "Easter Eggs": {
+  "en": "Easter Eggs",
+  "nl": "Easter eggs"
+ },
+ "Edge of Your Seat": {
+  "en": "Edge of Your Seat",
+  "nl": "Op het puntje van je stoel"
+ },
+ "Edit Source": {
+  "en": "Edit Source",
+  "nl": "Wijzig bron"
+ },
+ "End of Series": {
+  "en": "End of Series",
+  "nl": "Einde van de serie"
+ },
+ "English only for now. With Subtitles set to Always, a title with no subtitles in your language gets them written from its dialogue. Downloads 230 MB.": {
+  "en": "English only for now. With Subtitles set to Always, a title with no subtitles in your language gets them written from its dialogue. Downloads 230 MB.",
+  "nl": "Voorlopig alleen Engels. Staat Ondertiteling op Altijd, dan krijgt een titel zonder ondertiteling in jouw taal ondertiteling die uit de dialogen wordt geschreven. Downloadt 230 MB."
+ },
+ "Enhance": {
+  "en": "Enhance",
+  "nl": "Verbeter"
+ },
+ "Enhance Dialogue": {
+  "en": "Enhance Dialogue",
+  "nl": "Verbeter dialoog"
+ },
+ "Enhance More": {
+  "en": "Enhance More",
+  "nl": "Verbeter meer"
+ },
+ "Enhancement Layer": {
+  "en": "Enhancement Layer",
+  "nl": "Enhancement-laag"
+ },
+ "Enough time for the first episode.": {
+  "en": "Enough time for the first episode.",
+  "nl": "Genoeg tijd voor de eerste aflevering."
+ },
+ "Enter Server Address Manually": {
+  "en": "Enter Server Address Manually",
+  "nl": "Voer serveradres handmatig in"
+ },
+ "Enter both your username and password, or neither.": {
+  "en": "Enter both your username and password, or neither.",
+  "nl": "Voer zowel je gebruikersnaam als je wachtwoord in, of geen van beide."
+ },
+ "Enter it again": {
+  "en": "Enter it again",
+  "nl": "Voer opnieuw in"
+ },
+ "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.": {
+  "en": "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.",
+  "nl": "Voer de M3U-afspeellijstlink van je provider in, bijvoorbeeld http://provider.example/playlist.m3u."
+ },
+ "Enter the current PIN": {
+  "en": "Enter the current PIN",
+  "nl": "Voer de huidige pincode in"
+ },
+ "Enter the password for this Jellyfin user. Leave it empty if the user has none.": {
+  "en": "Enter the password for this Jellyfin user. Leave it empty if the user has none.",
+  "nl": "Voer het wachtwoord van deze Jellyfin-gebruiker in. Laat leeg als de gebruiker er geen heeft."
+ },
+ "Enter the password of your Jellyfin user. It is used once and not kept.": {
+  "en": "Enter the password of your Jellyfin user. It is used once and not kept.",
+  "nl": "Voer het wachtwoord van je Jellyfin-gebruiker in. Het wordt één keer gebruikt en niet bewaard."
+ },
+ "Enter the password your provider gave you for this server.": {
+  "en": "Enter the password your provider gave you for this server.",
+  "nl": "Voer het wachtwoord in dat je provider je voor deze server gaf."
+ },
+ "Enter the server address from your provider, with its port, for example http://provider.example:8080. You can also paste a link that includes your username and password.": {
+  "en": "Enter the server address from your provider, with its port, for example http://provider.example:8080. You can also paste a link that includes your username and password.",
+  "nl": "Voer het serveradres van je provider in, met de poort, bijvoorbeeld http://provider.example:8080. Je kunt ook een link plakken met je gebruikersnaam en wachtwoord erin."
+ },
+ "Enter the username and password from your provider.": {
+  "en": "Enter the username and password from your provider.",
+  "nl": "Voer de gebruikersnaam en het wachtwoord van je provider in."
+ },
+ "Enter the username your provider gave you for this server.": {
+  "en": "Enter the username your provider gave you for this server.",
+  "nl": "Voer de gebruikersnaam in die je provider je voor deze server gaf."
+ },
+ "Enter year": {
+  "en": "Enter year",
+  "nl": "Jaar invoeren"
+ },
+ "Enter your Dispatcharr server's address, with its port.": {
+  "en": "Enter your Dispatcharr server's address, with its port.",
+  "nl": "Voer het adres van je Dispatcharr-server in, met de poort."
+ },
+ "Enter your Jellyfin server's address, with its port, for example http://192.168.1.100:8096.": {
+  "en": "Enter your Jellyfin server's address, with its port, for example http://192.168.1.100:8096.",
+  "nl": "Voer het adres van je Jellyfin-server in, met de poort, bijvoorbeeld http://192.168.1.100:8096."
+ },
+ "Enter your Jellyfin username.": {
+  "en": "Enter your Jellyfin username.",
+  "nl": "Voer je Jellyfin-gebruikersnaam in."
+ },
+ "Enter your PIN": {
+  "en": "Enter your PIN",
+  "nl": "Voer je pincode in"
+ },
+ "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.": {
+  "en": "Enter your Seerr server's address, with its port, for example http://192.168.1.100:5055.",
+  "nl": "Voer het adres van je Seerr-server in, met de poort, bijvoorbeeld http://192.168.1.100:5055."
+ },
+ "Enter your Seerr server's address.": {
+  "en": "Enter your Seerr server's address.",
+  "nl": "Voer het adres van je Seerr-server in."
+ },
+ "Enter your Threadfin server's address, with its port.": {
+  "en": "Enter your Threadfin server's address, with its port.",
+  "nl": "Voer het adres van je Threadfin-server in, met de poort."
+ },
+ "Enter your Tvheadend server's address, with its port.": {
+  "en": "Enter your Tvheadend server's address, with its port.",
+  "nl": "Voer het adres van je Tvheadend-server in, met de poort."
+ },
+ "Enter your playlist URL first.": {
+  "en": "Enter your playlist URL first.",
+  "nl": "Voer eerst de URL van je afspeellijst in."
+ },
+ "Enter your provider's server address first.": {
+  "en": "Enter your provider's server address first.",
+  "nl": "Voer eerst het serveradres van je provider in."
+ },
+ "Enter your server's address and your username.": {
+  "en": "Enter your server's address and your username.",
+  "nl": "Voer het adres van je server en je gebruikersnaam in."
+ },
+ "Enter your server's address first.": {
+  "en": "Enter your server's address first.",
+  "nl": "Voer eerst het adres van je server in."
+ },
+ "Enter your server's address.": {
+  "en": "Enter your server's address.",
+  "nl": "Voer het adres van je server in."
+ },
+ "Entertainment": {
+  "en": "Entertainment",
+  "nl": "Amusement"
+ },
+ "Episode": {
+  "en": "Episode",
+  "nl": "Aflevering"
+ },
+ "Episode %lld": {
+  "en": "Episode %lld",
+  "nl": "Aflevering %lld"
+ },
+ "Episode %lld · %@": {
+  "en": "Episode %1$lld · %2$@",
+  "nl": "Aflevering %1$lld · %2$@"
+ },
+ "Episodes": {
+  "en": "Episodes",
+  "nl": "Afleveringen"
+ },
+ "Episodes & Seasons": {
+  "en": "Episodes & Seasons",
+  "nl": "Afleveringen en seizoenen"
+ },
+ "Erase": {
+  "en": "Erase",
+  "nl": "Wis"
+ },
+ "Erase What For You Learned?": {
+  "en": "Erase What For You Learned?",
+  "nl": "Wissen wat ‘Voor jou’ heeft geleerd?"
+ },
+ "Error (%lld)": {
+  "en": "Error (%lld)",
+  "nl": "Fout (%lld)"
+ },
+ "Every day": {
+  "en": "Every day",
+  "nl": "Elke dag"
+ },
+ "Every episode's files will be deleted from %@. This cannot be undone.": {
+  "en": "Every episode's files will be deleted from %@. This cannot be undone.",
+  "nl": "De bestanden van elke aflevering worden verwijderd van %@. Dit kan niet ongedaan worden gemaakt."
+ },
+ "Every row comes back in the original order. Home follows the library order.": {
+  "en": "Every row comes back in the original order. Home follows the library order.",
+  "nl": "Elke rij komt terug in de oorspronkelijke volgorde. Home volgt de volgorde van de bibliotheken."
+ },
+ "Every row from your servers comes back in the original order. Favorites and playlists are turned off.": {
+  "en": "Every row from your servers comes back in the original order. Favorites and playlists are turned off.",
+  "nl": "Elke rij van je servers komt terug in de oorspronkelijke volgorde. Favorieten en afspeellijsten worden uitgezet."
+ },
+ "Every user is signed out on this Apple TV: %@.": {
+  "en": "Every user is signed out on this Apple TV: %@.",
+  "nl": "Elke gebruiker is uitgelogd op deze Apple TV: %@."
+ },
+ "Exit": {
+  "en": "Exit",
+  "nl": "Sluit af"
+ },
+ "Exit Time Machine": {
+  "en": "Exit Time Machine",
+  "nl": "Tijdmachine verlaten"
+ },
+ "Explore": {
+  "en": "Explore",
+  "nl": "Verkennen"
+ },
+ "Explore Related": {
+  "en": "Explore Related",
+  "nl": "Gerelateerde titels verkennen"
+ },
+ "Extra": {
+  "en": "Extra",
+  "nl": "Extra"
+ },
+ "Extras": {
+  "en": "Extras",
+  "nl": "Extra’s"
+ },
+ "FILE": {
+  "en": "FILE",
+  "nl": "BESTAND"
+ },
+ "Failed": {
+  "en": "Failed",
+  "nl": "Mislukt"
+ },
+ "Failed to parse XMLTV data": {
+  "en": "Failed to parse XMLTV data",
+  "nl": "XMLTV-gegevens verwerken mislukt"
+ },
+ "Failed to write credential to Keychain": {
+  "en": "Failed to write credential to Keychain",
+  "nl": "Inloggegevens in sleutelhanger bewaren mislukt"
+ },
+ "Family": {
+  "en": "Family",
+  "nl": "Familie"
+ },
+ "Family Business": {
+  "en": "Family Business",
+  "nl": "Familiezaken"
+ },
+ "Family Night": {
+  "en": "Family Night",
+  "nl": "Familieavond"
+ },
+ "Favorite": {
+  "en": "Favorite",
+  "nl": "Favoriet"
+ },
+ "Favorite Movies": {
+  "en": "Favorite Movies",
+  "nl": "Favoriete films"
+ },
+ "Favorite TV Shows": {
+  "en": "Favorite TV Shows",
+  "nl": "Favoriete series"
+ },
+ "Favorites": {
+  "en": "Favorites",
+  "nl": "Favorieten"
+ },
+ "Featurette": {
+  "en": "Featurette",
+  "nl": "Featurette"
+ },
+ "Feel-Good": {
+  "en": "Feel-Good",
+  "nl": "Feelgood"
+ },
+ "File missing": {
+  "en": "File missing",
+  "nl": "Bestand ontbreekt"
+ },
+ "Filter List URL": {
+  "en": "Filter List URL",
+  "nl": "URL filterlijst"
+ },
+ "Filtering": {
+  "en": "Filtering",
+  "nl": "Filteren"
+ },
+ "Filtering On": {
+  "en": "Filtering On",
+  "nl": "Filteren aan"
+ },
+ "Find something to watch": {
+  "en": "Find something to watch",
+  "nl": "Vind iets om te kijken"
+ },
+ "Finding titles…": {
+  "en": "Finding titles…",
+  "nl": "Titels zoeken…"
+ },
+ "Finding your picks…": {
+  "en": "Finding your picks…",
+  "nl": "Kijktips zoeken…"
+ },
+ "Focus Layout": {
+  "en": "Focus Layout",
+  "nl": "Focusindeling"
+ },
+ "Folders": {
+  "en": "Folders",
+  "nl": "Mappen"
+ },
+ "For You": {
+  "en": "For You",
+  "nl": "Voor jou"
+ },
+ "Force Refresh Libraries": {
+  "en": "Force Refresh Libraries",
+  "nl": "Forceer vernieuwen bibliotheken"
+ },
+ "Force Refresh Libraries?": {
+  "en": "Force Refresh Libraries?",
+  "nl": "Bibliotheken geforceerd vernieuwen?"
+ },
+ "Forced": {
+  "en": "Forced",
+  "nl": "Geforceerd"
+ },
+ "Forced Only": {
+  "en": "Forced Only",
+  "nl": "Alleen geforceerd"
+ },
+ "Foreign Audio": {
+  "en": "Foreign Audio",
+  "nl": "Bij vreemde taal"
+ },
+ "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything.": {
+  "en": "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything.",
+  "nl": "‘Bij vreemde taal’ toont ondertiteling alleen als een titel niet in jouw taal is. ‘Altijd’ toont ze bij alles."
+ },
+ "Forgot PIN": {
+  "en": "Forgot PIN",
+  "nl": "Pincode vergeten"
+ },
+ "Format": {
+  "en": "Format",
+  "nl": "Formaat"
+ },
+ "Format Not Supported": {
+  "en": "Format Not Supported",
+  "nl": "Formaat niet ondersteund"
+ },
+ "Found %lld results for \"%@\"": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Found %1$lld result for \"%2$@\""
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Found %1$lld results for \"%2$@\""
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%1$lld resultaat gevonden voor ‘%2$@’"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%1$lld resultaten gevonden voor ‘%2$@’"
+      }
+     }
+    }
+   }
+  }
+ },
+ "Frame Rate": {
+  "en": "Frame Rate",
+  "nl": "Beeldsnelheid"
+ },
+ "Frames": {
+  "en": "Frames",
+  "nl": "Frames"
+ },
+ "Fresh": {
+  "en": "Fresh",
+  "nl": "Fresh"
+ },
+ "Frightening & Intense": {
+  "en": "Frightening & Intense",
+  "nl": "Eng en intens"
+ },
+ "From Beginning": {
+  "en": "From Beginning",
+  "nl": "Vanaf begin"
+ },
+ "Full (FEL)": {
+  "en": "Full (FEL)",
+  "nl": "Volledig (FEL)"
+ },
+ "Full Screen": {
+  "en": "Full Screen",
+  "nl": "Volledig scherm"
+ },
+ "Generated": {
+  "en": "Generated",
+  "nl": "Gegenereerd"
+ },
+ "Generated Subtitles (English)": {
+  "en": "Generated Subtitles (English)",
+  "nl": "Gegenereerde ondertiteling (Engels)"
+ },
+ "Generated, downloads 230 MB": {
+  "en": "Generated, downloads 230 MB",
+  "nl": "Gegenereerd, downloadt 230 MB"
+ },
+ "Genre": {
+  "en": "Genre",
+  "nl": "Genre"
+ },
+ "Genre: %@": {
+  "en": "Genre: %@",
+  "nl": "Genre: %@"
+ },
+ "Genres": {
+  "en": "Genres",
+  "nl": "Genres"
+ },
+ "Go to Album": {
+  "en": "Go to Album",
+  "nl": "Ga naar album"
+ },
+ "Go to Artist": {
+  "en": "Go to Artist",
+  "nl": "Ga naar artiest"
+ },
+ "Go to Episode": {
+  "en": "Go to Episode",
+  "nl": "Ga naar aflevering"
+ },
+ "Go to Live": {
+  "en": "Go to Live",
+  "nl": "Ga naar live"
+ },
+ "Go to Show": {
+  "en": "Go to Show",
+  "nl": "Ga naar serie"
+ },
+ "Goof": {
+  "en": "Goof",
+  "nl": "Filmfout"
+ },
+ "Grid Layout": {
+  "en": "Grid Layout",
+  "nl": "Rasterindeling"
+ },
+ "Growing Up": {
+  "en": "Growing Up",
+  "nl": "Opgroeien"
+ },
+ "Guide": {
+  "en": "Guide",
+  "nl": "Gids"
+ },
+ "Guide URL": {
+  "en": "Guide URL",
+  "nl": "Gids-URL"
+ },
+ "Guide data unavailable": {
+  "en": "Guide data unavailable",
+  "nl": "Gidsgegevens niet beschikbaar"
+ },
+ "Guide data unavailable (%lld sources)": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Guide data unavailable (%lld source)"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Guide data unavailable (%lld sources)"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Gidsgegevens niet beschikbaar (%lld bron)"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "Gidsgegevens niet beschikbaar (%lld bronnen)"
+      }
+     }
+    }
+   }
+  }
+ },
+ "HDR10 Base Layer": {
+  "en": "HDR10 Base Layer",
+  "nl": "HDR10-basislaag"
+ },
+ "HTTP error %lld": {
+  "en": "HTTP error %lld",
+  "nl": "HTTP-fout %lld"
+ },
+ "Halloween": {
+  "en": "Halloween",
+  "nl": "Halloween"
+ },
+ "Heavy Is the Crown": {
+  "en": "Heavy Is the Crown",
+  "nl": "Zwaar weegt de kroon"
+ },
+ "Height": {
+  "en": "Height",
+  "nl": "Hoogte"
+ },
+ "Here Be Monsters": {
+  "en": "Here Be Monsters",
+  "nl": "Hier wonen monsters"
+ },
+ "Hero": {
+  "en": "Hero",
+  "nl": "Hero"
+ },
+ "Hero Rotation": {
+  "en": "Hero Rotation",
+  "nl": "Hero-rotatie"
+ },
+ "Hidden from Home": {
+  "en": "Hidden from Home",
+  "nl": "Verborgen op Home"
+ },
+ "Hide from Sidebar": {
+  "en": "Hide from Sidebar",
+  "nl": "Verberg in zijbalk"
+ },
+ "Highest Rated": {
+  "en": "Highest Rated",
+  "nl": "Best beoordeeld"
+ },
+ "Hold Down for 2 seconds": {
+  "en": "Hold Down for 2 seconds",
+  "nl": "Houd omlaag 2 seconden ingedrukt"
+ },
+ "Hold Left for 2 seconds": {
+  "en": "Hold Left for 2 seconds",
+  "nl": "Houd links 2 seconden ingedrukt"
+ },
+ "Hold Right for 2 seconds": {
+  "en": "Hold Right for 2 seconds",
+  "nl": "Houd rechts 2 seconden ingedrukt"
+ },
+ "Hold Select on a channel in What's On or the guide and choose Add to Favorites. Favorites from every source share one list.": {
+  "en": "Hold Select on a channel in the guide and choose Add to Favorites. Favorites from every source share one list.",
+  "nl": "Houd de selectieknop ingedrukt op een zender in de gids en kies ‘Zet in favorieten’. Favorieten uit alle bronnen delen één lijst."
+ },
+ "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.": {
+  "en": "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.",
+  "nl": "Houd de selectieknop ingedrukt om Live-tv omhoog of omlaag te verplaatsen. Het verdwijnt uit de zijbalk als de bronnen zijn verwijderd."
+ },
+ "Hold Select to move this channel, then Select to drop it. Select on its own removes it. Favorites you set in Jellyfin come after these, in Jellyfin's order.": {
+  "en": "Hold Select to move this channel, then Select to drop it. Select on its own removes it. Favorites you set in Jellyfin come after these, in Jellyfin's order.",
+  "nl": "Houd de selectieknop ingedrukt om deze zender te verplaatsen en druk om hem neer te zetten. Alleen drukken verwijdert hem. Favorieten uit Jellyfin komen hierna, in die volgorde."
+ },
+ "Hold Up for 2 seconds": {
+  "en": "Hold Up for 2 seconds",
+  "nl": "Houd omhoog 2 seconden ingedrukt"
+ },
+ "Home": {
+  "en": "Home",
+  "nl": "Home"
+ },
+ "Home Rows": {
+  "en": "Home Rows",
+  "nl": "Home-rijen"
+ },
+ "Home Streaming": {
+  "en": "Home Streaming",
+  "nl": "Streamen thuis"
+ },
+ "Home Theater": {
+  "en": "Home Theater",
+  "nl": "Thuisbioscoop"
+ },
+ "Horror": {
+  "en": "Horror",
+  "nl": "Horror"
+ },
+ "How far a single Left press skips back during playback.": {
+  "en": "How far a single Left press skips back during playback.",
+  "nl": "Hoe ver één druk op links terugspringt tijdens het afspelen."
+ },
+ "How far a single Right press skips ahead during playback.": {
+  "en": "How far a single Right press skips ahead during playback.",
+  "nl": "Hoe ver één druk op rechts vooruitspringt tijdens het afspelen."
+ },
+ "How long each photo stays on screen during a slideshow.": {
+  "en": "How long each photo stays on screen during a slideshow.",
+  "nl": "Hoelang elke foto in beeld blijft tijdens een diavoorstelling."
+ },
+ "How long to wait before automatically playing the next episode. Set to Off to disable autoplay.": {
+  "en": "How long to wait before automatically playing the next episode. Set to Off to disable autoplay.",
+  "nl": "Hoelang er wordt gewacht voordat de volgende aflevering automatisch start. Zet op Uit om autoplay uit te schakelen."
+ },
+ "How many more episodes play on their own after the one you picked.": {
+  "en": "How many more episodes play on their own after the one you picked.",
+  "nl": "Hoeveel afleveringen er nog vanzelf spelen na degene die je koos."
+ },
+ "How much time do you have?": {
+  "en": "How much time do you have?",
+  "nl": "Hoeveel tijd heb je?"
+ },
+ "How this source appears in Live TV. Leave it empty to use “%@”.": {
+  "en": "How this source appears in Live TV. Leave it empty to use “%@”.",
+  "nl": "Hoe deze bron in Live-tv verschijnt. Laat leeg om ‘%@’ te gebruiken."
+ },
+ "IMDb users": {
+  "en": "IMDb users",
+  "nl": "IMDb-gebruikers"
+ },
+ "If your provider gave you a guide link (XMLTV), enter it. Otherwise leave this empty: Remedia uses the guide the playlist names, if it has one.": {
+  "en": "If your provider gave you a guide link (XMLTV), enter it. Otherwise leave this empty: Remedia uses the guide the playlist names, if it has one.",
+  "nl": "Gaf je provider je een gidslink (XMLTV), voer die dan in. Laat dit anders leeg: Remedia gebruikt de gids die de afspeellijst noemt, als die er is."
+ },
+ "In Recently Added": {
+  "en": "In Recently Added",
+  "nl": "In ‘Recent toegevoegd’"
+ },
+ "In This Collection": {
+  "en": "In This Collection",
+  "nl": "In deze collectie"
+ },
+ "Info": {
+  "en": "Info",
+  "nl": "Info"
+ },
+ "Info from %@": {
+  "en": "Info from %@",
+  "nl": "Info van %@"
+ },
+ "Information": {
+  "en": "Information",
+  "nl": "Informatie"
+ },
+ "Input Diagnostics": {
+  "en": "Input Diagnostics",
+  "nl": "Invoerdiagnose"
+ },
+ "Insights": {
+  "en": "Insights",
+  "nl": "Insights"
+ },
+ "Inspiring": {
+  "en": "Inspiring",
+  "nl": "Inspirerend"
+ },
+ "Install YouTube from the App Store to watch this trailer.": {
+  "en": "Install YouTube from the App Store to watch this trailer.",
+  "nl": "Installeer YouTube uit de App Store om deze trailer te bekijken."
+ },
+ "Instant Resume": {
+  "en": "Instant Resume",
+  "nl": "Direct hervatten"
+ },
+ "Interview": {
+  "en": "Interview",
+  "nl": "Interview"
+ },
+ "Intro": {
+  "en": "Intro",
+  "nl": "Intro"
+ },
+ "Invalid M3U format: %@": {
+  "en": "Invalid M3U format: %@",
+  "nl": "Ongeldig M3U-formaat: %@"
+ },
+ "Invalid Stream": {
+  "en": "Invalid Stream",
+  "nl": "Ongeldige stream"
+ },
+ "Invalid response from Dispatcharr server": {
+  "en": "Invalid response from Dispatcharr server",
+  "nl": "Ongeldig antwoord van Dispatcharr-server"
+ },
+ "Isolate": {
+  "en": "Isolate",
+  "nl": "Isoleer"
+ },
+ "Item %lld of %lld": {
+  "en": "Item %1$lld of %2$lld",
+  "nl": "Onderdeel %1$lld van %2$lld"
+ },
+ "Jacked In": {
+  "en": "Jacked In",
+  "nl": "Ingelogd"
+ },
+ "Jellyfin Account": {
+  "en": "Jellyfin Account",
+  "nl": "Jellyfin-account"
+ },
+ "Jellyfin Password": {
+  "en": "Jellyfin Password",
+  "nl": "Jellyfin-wachtwoord"
+ },
+ "Jellyfin Password Needed": {
+  "en": "Jellyfin Password Needed",
+  "nl": "Jellyfin-wachtwoord nodig"
+ },
+ "Jellyfin Password for %@": {
+  "en": "Jellyfin Password for %@",
+  "nl": "Jellyfin-wachtwoord voor %@"
+ },
+ "Jellyfin Picture": {
+  "en": "Jellyfin Picture",
+  "nl": "Jellyfin-afbeelding"
+ },
+ "Jellyfin Server": {
+  "en": "Jellyfin Server",
+  "nl": "Jellyfin-server"
+ },
+ "Jellyfin User Name": {
+  "en": "Jellyfin User Name",
+  "nl": "Jellyfin-gebruikersnaam"
+ },
+ "Jellyfin didn't accept that username and password.": {
+  "en": "Jellyfin didn't accept that username and password.",
+  "nl": "Jellyfin accepteerde die gebruikersnaam en dat wachtwoord niet."
+ },
+ "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.": {
+  "en": "Jellyfin sign-in is switched off on this Seerr server. Its admin can switch it on in Seerr's settings, under Users.",
+  "nl": "Inloggen met Jellyfin staat uit op deze Seerr-server. De beheerder kan het aanzetten in de instellingen van Seerr, onder Gebruikers."
+ },
+ "Journey": {
+  "en": "Journey",
+  "nl": "Reis"
+ },
+ "Journeys": {
+  "en": "Journeys",
+  "nl": "Reizen"
+ },
+ "Journeys in Sidebar": {
+  "en": "Journeys in Sidebar",
+  "nl": "Reizen in zijbalk"
+ },
+ "Jumped ahead %lld min. The pause ran past what the rewind buffer holds.": {
+  "en": "Jumped ahead %lld min. The pause ran past what the rewind buffer holds.",
+  "nl": "%lld min vooruitgesprongen. De pauze duurde langer dan de terugspoelbuffer bevat."
+ },
+ "Jumped ahead %lld sec. The pause ran past what the rewind buffer holds.": {
+  "en": "Jumped ahead %lld sec. The pause ran past what the rewind buffer holds.",
+  "nl": "%lld sec vooruitgesprongen. De pauze duurde langer dan de terugspoelbuffer bevat."
+ },
+ "Keep": {
+  "en": "Keep",
+  "nl": "Behoud"
+ },
+ "Keep Playing in Guide": {
+  "en": "Keep Playing in Guide",
+  "nl": "Speel door in gids"
+ },
+ "Keeps your settings, servers and Live TV sources the same on every Apple TV, iPhone, iPad and Mac on your Apple Account. Sign-ins are encrypted in iCloud. Watch progress stays with your servers.": {
+  "en": "Keeps your settings, Seerr and Live TV sources the same on your Apple TVs that have this on, and your Jellyfin sign-in encrypted in iCloud for a new Apple TV. Users you add stay where you add them.",
+  "nl": "Houdt instellingen, Seerr en live-tv-bronnen gelijk op je Apple TV’s waar dit aanstaat. Jellyfin-login versleuteld in iCloud voor een nieuwe Apple TV. Toegevoegde gebruikers blijven op hun Apple TV."
+ },
+ "Kids": {
+  "en": "Kids",
+  "nl": "Kinderen"
+ },
+ "Known For": {
+  "en": "Known For",
+  "nl": "Bekend van"
+ },
+ "LIVE": {
+  "en": "LIVE",
+  "nl": "LIVE"
+ },
+ "Language": {
+  "en": "Language",
+  "nl": "Taal"
+ },
+ "Languages": {
+  "en": "Languages",
+  "nl": "Talen"
+ },
+ "Last Synced": {
+  "en": "Last Synced",
+  "nl": "Laatst gesynchroniseerd"
+ },
+ "Laugh Out Loud": {
+  "en": "Laugh Out Loud",
+  "nl": "Hardop lachen"
+ },
+ "Leaving Earth": {
+  "en": "Leaving Earth",
+  "nl": "De aarde verlaten"
+ },
+ "Letterboxd members": {
+  "en": "Letterboxd members",
+  "nl": "Letterboxd-leden"
+ },
+ "Library": {
+  "en": "Library",
+  "nl": "Bibliotheek"
+ },
+ "Licenses & Legal": {
+  "en": "Licenses & Legal",
+  "nl": "Licenties en juridische info"
+ },
+ "Limit": {
+  "en": "Limit",
+  "nl": "Limiet"
+ },
+ "Live": {
+  "en": "Live",
+  "nl": "Live"
+ },
+ "Live TV": {
+  "en": "Live TV",
+  "nl": "Live-tv"
+ },
+ "Live TV Sources": {
+  "en": "Live TV Sources",
+  "nl": "Live-tv-bronnen"
+ },
+ "Loading": {
+  "en": "Loading",
+  "nl": "Laden"
+ },
+ "Loading…": {
+  "en": "Loading…",
+  "nl": "Laden…"
+ },
+ "Log Sent": {
+  "en": "Log Sent",
+  "nl": "Log verstuurd"
+ },
+ "Long press to re-arrange items": {
+  "en": "Long press to re-arrange items",
+  "nl": "Houd lang ingedrukt om onderdelen te herschikken"
+ },
+ "Lore": {
+  "en": "Lore",
+  "nl": "Achtergrond"
+ },
+ "Lost this channel's signal.": {
+  "en": "Lost this channel's signal.",
+  "nl": "Signaal van deze zender verloren."
+ },
+ "Lowest Quality": {
+  "en": "Lowest Quality",
+  "nl": "Laagste kwaliteit"
+ },
+ "M3U link": {
+  "en": "M3U link",
+  "nl": "M3U-link"
+ },
+ "Make Main": {
+  "en": "Make Main",
+  "nl": "Maak hoofdbeeld"
+ },
+ "Manage Live TV sources, layout preferences, multiview settings, and channel display options.": {
+  "en": "Manage Live TV sources, layout preferences, multiview settings, and channel display options.",
+  "nl": "Beheer live-tv-bronnen, indelingsvoorkeuren, Multiview-instellingen en weergaveopties voor zenders."
+ },
+ "Manage your Jellyfin server connection.": {
+  "en": "Manage your Jellyfin server connection.",
+  "nl": "Beheer de verbinding met je Jellyfin-server."
+ },
+ "Manual": {
+  "en": "Manual",
+  "nl": "Handmatig"
+ },
+ "Map": {
+  "en": "Map",
+  "nl": "Kaart"
+ },
+ "Mark All Unwatched": {
+  "en": "Mark All Unwatched",
+  "nl": "Markeer alles als onbekeken"
+ },
+ "Mark All Watched": {
+  "en": "Mark All Watched",
+  "nl": "Markeer alles als bekeken"
+ },
+ "Mark as Unwatched": {
+  "en": "Mark as Unwatched",
+  "nl": "Markeer als onbekeken"
+ },
+ "Mark as Watched": {
+  "en": "Mark as Watched",
+  "nl": "Markeer als bekeken"
+ },
+ "Marker": {
+  "en": "Marker",
+  "nl": "Markering"
+ },
+ "Media": {
+  "en": "Media",
+  "nl": "Media"
+ },
+ "Memory": {
+  "en": "Memory",
+  "nl": "Geheugen"
+ },
+ "Metascore, critics": {
+  "en": "Metascore, critics",
+  "nl": "Metascore, critici"
+ },
+ "Mild and up": {
+  "en": "Mild and up",
+  "nl": "Vanaf mild"
+ },
+ "Mind-Bending": {
+  "en": "Mind-Bending",
+  "nl": "Breinbrekers"
+ },
+ "Minimal (MEL)": {
+  "en": "Minimal (MEL)",
+  "nl": "Minimaal (MEL)"
+ },
+ "Mixed": {
+  "en": "Mixed",
+  "nl": "Gemengd"
+ },
+ "Mode": {
+  "en": "Mode",
+  "nl": "Modus"
+ },
+ "Moderate and up": {
+  "en": "Moderate and up",
+  "nl": "Vanaf matig"
+ },
+ "Mono": {
+  "en": "Mono",
+  "nl": "Mono"
+ },
+ "Moods": {
+  "en": "Moods",
+  "nl": "Stemmingen"
+ },
+ "More": {
+  "en": "More",
+  "nl": "Meer"
+ },
+ "More Info": {
+  "en": "More Info",
+  "nl": "Meer info"
+ },
+ "More info": {
+  "en": "More info",
+  "nl": "Meer info"
+ },
+ "More to Request": {
+  "en": "More to Request",
+  "nl": "Meer om aan te vragen"
+ },
+ "Most played first, then community rating.": {
+  "en": "Most played first, then community rating.",
+  "nl": "Op aantal keer afgespeeld, daarna op publiekswaardering."
+ },
+ "Move": {
+  "en": "Move",
+  "nl": "Verplaats"
+ },
+ "Movie": {
+  "en": "Movie",
+  "nl": "Film"
+ },
+ "Movies": {
+  "en": "Movies",
+  "nl": "Films"
+ },
+ "Movies & TV": {
+  "en": "Movies & TV",
+  "nl": "Films en tv"
+ },
+ "Multiview": {
+  "en": "Multiview",
+  "nl": "Multiview"
+ },
+ "Music": {
+  "en": "Music",
+  "nl": "Muziek"
+ },
+ "Mute language and skip scenes during playback without changing the file. Language comes from English subtitles; skips from a filter list.": {
+  "en": "Mute language and skip scenes during playback without changing the file. Language comes from English subtitles; skips from a filter list.",
+  "nl": "Demp taalgebruik en sla scènes over tijdens het afspelen zonder het bestand te wijzigen. Taalgebruik komt uit Engelse ondertiteling; overslaan uit een filterlijst."
+ },
+ "Mutes crude and sexual language in the dialogue.": {
+  "en": "Mutes crude and sexual language in the dialogue.",
+  "nl": "Dempt grove en seksuele taal in de dialogen."
+ },
+ "Mutes racial, homophobic and other slurs in the dialogue.": {
+  "en": "Mutes racial, homophobic and other slurs in the dialogue.",
+  "nl": "Dempt racistische, homofobe en andere scheldwoorden in de dialogen."
+ },
+ "Mutes religious names used as exclamations, such as \"oh my god\". The word god on its own is never muted.": {
+  "en": "Mutes religious names used as exclamations, such as \"oh my god\". The word god on its own is never muted.",
+  "nl": "Dempt religieuze namen die als uitroep worden gebruikt, zoals ‘oh my god’. Het woord god op zich wordt nooit gedempt."
+ },
+ "Mutes swearing at the strength you pick. Also applies to imported filter lists.": {
+  "en": "Mutes swearing at the strength you pick. Also applies to imported filter lists.",
+  "nl": "Dempt gevloek vanaf de sterkte die je kiest. Geldt ook voor geïmporteerde filterlijsten."
+ },
+ "Muxed": {
+  "en": "Muxed",
+  "nl": "Gemuxt"
+ },
+ "NEW": {
+  "en": "NEW",
+  "nl": "NIEUW"
+ },
+ "NSLocalNetworkUsageDescription": {
+  "en": "Remedia connects to media servers on your local network, such as your Jellyfin server, to stream your library.",
+  "nl": "Remedia maakt verbinding met mediaservers op je lokale netwerk, zoals je Jellyfin-server, om je bibliotheek te streamen."
+ },
+ "Name": {
+  "en": "Name",
+  "nl": "Naam"
+ },
+ "Network connection was lost": {
+  "en": "Network connection was lost",
+  "nl": "Netwerkverbinding is verbroken"
+ },
+ "Network error: %@": {
+  "en": "Network error: %@",
+  "nl": "Netwerkfout: %@"
+ },
+ "Networks": {
+  "en": "Networks",
+  "nl": "Netwerken"
+ },
+ "New Episodes": {
+  "en": "New Episodes",
+  "nl": "Nieuwe afleveringen"
+ },
+ "New Playlist": {
+  "en": "New Playlist",
+  "nl": "Nieuwe afspeellijst"
+ },
+ "New Title Cards": {
+  "en": "New Title Cards",
+  "nl": "Kaarten voor nieuwe titels"
+ },
+ "New episode": {
+  "en": "New episode",
+  "nl": "Nieuwe aflevering"
+ },
+ "New episodes": {
+  "en": "New episodes",
+  "nl": "Nieuwe afleveringen"
+ },
+ "New from %@": {
+  "en": "New from %@",
+  "nl": "Nieuw van %@"
+ },
+ "New movies": {
+  "en": "New movies",
+  "nl": "Nieuwe films"
+ },
+ "New on %@": {
+  "en": "New on %@",
+  "nl": "Nieuw op %@"
+ },
+ "New titles": {
+  "en": "New titles",
+  "nl": "Nieuwe titels"
+ },
+ "Newest": {
+  "en": "Newest",
+  "nl": "Nieuwste"
+ },
+ "Newest First": {
+  "en": "Newest First",
+  "nl": "Nieuwste eerst"
+ },
+ "Newest Releases": {
+  "en": "Newest Releases",
+  "nl": "Nieuwste releases"
+ },
+ "News": {
+  "en": "News",
+  "nl": "Nieuws"
+ },
+ "Next featured item": {
+  "en": "Next featured item",
+  "nl": "Volgende uitgelichte titel"
+ },
+ "Next · S%lld, E%lld": {
+  "en": "Next · S%1$lld, E%2$lld",
+  "nl": "Volgende · S%1$lld, A%2$lld"
+ },
+ "Next: %@ at %@": {
+  "en": "Next: %1$@ at %2$@",
+  "nl": "Hierna: %1$@ om %2$@"
+ },
+ "No Content": {
+  "en": "No Content",
+  "nl": "Geen inhoud"
+ },
+ "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.": {
+  "en": "No Dispatcharr playlist at that address or for that channel profile. Away from home, leave the profile empty.",
+  "nl": "Geen Dispatcharr-afspeellijst op dat adres of voor dat zenderprofiel. Buitenshuis laat je het profiel leeg."
+ },
+ "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, add it as Xtream Codes.",
+  "nl": "Geen Dispatcharr-afspeellijst op dat adres. Buitenshuis voeg je het toe als Xtream Codes."
+ },
+ "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.": {
+  "en": "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.",
+  "nl": "Geen Dispatcharr-afspeellijst op dat adres. Buitenshuis vul je de XC-gebruikersnaam en het XC-wachtwoord van een gebruiker in."
+ },
+ "No Favorites Yet": {
+  "en": "No Favorites Yet",
+  "nl": "Nog geen favorieten"
+ },
+ "No Picture": {
+  "en": "No Picture",
+  "nl": "Geen afbeelding"
+ },
+ "No Readable Subtitles": {
+  "en": "No Readable Subtitles",
+  "nl": "Geen leesbare ondertiteling"
+ },
+ "No Results": {
+  "en": "No Results",
+  "nl": "Geen resultaten"
+ },
+ "No Seasons Yet": {
+  "en": "No Seasons Yet",
+  "nl": "Nog geen seizoenen"
+ },
+ "No Subtitles Found": {
+  "en": "No Subtitles Found",
+  "nl": "Geen ondertiteling gevonden"
+ },
+ "No Titles": {
+  "en": "No Titles",
+  "nl": "Geen titels"
+ },
+ "No accessibility features detected.": {
+  "en": "No accessibility features detected.",
+  "nl": "Geen toegankelijkheidsvoorzieningen gedetecteerd."
+ },
+ "No audio in source": {
+  "en": "No audio in source",
+  "nl": "Geen audio in bron"
+ },
+ "No biography available.": {
+  "en": "No biography available.",
+  "nl": "Geen biografie beschikbaar."
+ },
+ "No channels found": {
+  "en": "No channels found",
+  "nl": "Geen zenders gevonden"
+ },
+ "No channels yet. Add a Live TV source in Settings.": {
+  "en": "No channels yet. Add a Live TV source in Settings.",
+  "nl": "Nog geen zenders. Voeg een live-tv-bron toe in Instellingen."
+ },
+ "No details available.": {
+  "en": "No details available.",
+  "nl": "Geen details beschikbaar."
+ },
+ "No favorites yet. Hold Select on a movie or show to add one.": {
+  "en": "No favorites yet. Hold Select on a movie or show to add one.",
+  "nl": "Nog geen favorieten. Houd de selectieknop ingedrukt op een film of serie om er een toe te voegen."
+ },
+ "No guide data": {
+  "en": "No guide data",
+  "nl": "Geen gidsgegevens"
+ },
+ "No guide data available.": {
+  "en": "No guide data available.",
+  "nl": "Geen gidsgegevens beschikbaar."
+ },
+ "No information found on Jellyfin.": {
+  "en": "No information found on Jellyfin.",
+  "nl": "Geen informatie gevonden op Jellyfin."
+ },
+ "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
+  "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
+  "nl": "Nog geen reizen. Een reis heeft vier films over één thema nodig, herkend aan hun tags op de server."
+ },
+ "No local servers found. Check that Jellyfin is running on the same network.": {
+  "en": "No local servers found. Check that Jellyfin is running on the same network.",
+  "nl": "Geen lokale servers gevonden. Controleer of Jellyfin op hetzelfde netwerk draait."
+ },
+ "No more matches. Try a different mood or a longer time.": {
+  "en": "No more matches. Try a different mood or a longer time.",
+  "nl": "Geen overeenkomsten meer. Kies een andere stemming of meer tijd."
+ },
+ "No movies in this decade.": {
+  "en": "No movies in this decade.",
+  "nl": "Geen films uit dit decennium."
+ },
+ "No movies with a release year.": {
+  "en": "No movies with a release year.",
+  "nl": "Geen films met een bekend verschijningsjaar."
+ },
+ "No photos here.": {
+  "en": "No photos here.",
+  "nl": "Geen foto’s hier."
+ },
+ "No playlists yet.": {
+  "en": "No playlists yet.",
+  "nl": "Nog geen afspeellijsten."
+ },
+ "No presses were recorded.": {
+  "en": "No presses were recorded.",
+  "nl": "Er zijn geen knopdrukken vastgelegd."
+ },
+ "No results found for \"%@\"": {
+  "en": "No results found for \"%@\"",
+  "nl": "Geen resultaten gevonden voor ‘%@’"
+ },
+ "No seasons yet": {
+  "en": "No seasons yet",
+  "nl": "Nog geen seizoenen"
+ },
+ "No server answered at that address. Check the address, and that this Apple TV can reach it.": {
+  "en": "No server answered at that address. Check the address, and that this Apple TV can reach it.",
+  "nl": "Geen server antwoordde op dat adres. Controleer het adres en of deze Apple TV het kan bereiken."
+ },
+ "No stream URL available": {
+  "en": "No stream URL available",
+  "nl": "Geen stream-URL beschikbaar"
+ },
+ "No titles for that year.": {
+  "en": "No titles for that year.",
+  "nl": "Geen titels uit dit jaar."
+ },
+ "No titles for that year. Enter another year.": {
+  "en": "No titles for that year. Enter another year.",
+  "nl": "Geen titels uit dit jaar. Voer een ander jaar in."
+ },
+ "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.": {
+  "en": "Nobody was added. To add someone else, enter the code in Jellyfin signed in as that user, or use that user’s name and password.",
+  "nl": "Er is niemand toegevoegd. Wil je iemand anders toevoegen, voer de code dan in Jellyfin in terwijl je als die gebruiker bent ingelogd, of gebruik de naam en het wachtwoord van die gebruiker."
+ },
+ "None": {
+  "en": "None",
+  "nl": "Geen"
+ },
+ "Not Connected": {
+  "en": "Not Connected",
+  "nl": "Niet verbonden"
+ },
+ "Not connected to the internet": {
+  "en": "Not connected to the internet",
+  "nl": "Niet verbonden met internet"
+ },
+ "Not enough free space on this device": {
+  "en": "Not enough free space on this device",
+  "nl": "Niet genoeg vrije ruimte op dit apparaat"
+ },
+ "Not in your library": {
+  "en": "Not in your library",
+  "nl": "Niet in je bibliotheek"
+ },
+ "Not set": {
+  "en": "Not set",
+  "nl": "Niet ingesteld"
+ },
+ "Nothing is scheduled. Long-press a programme in the guide to record it.": {
+  "en": "Nothing is scheduled. Long-press a programme in the guide to record it.",
+  "nl": "Er is niets gepland. Houd een programma in de gids lang ingedrukt om het op te nemen."
+ },
+ "Nothing related yet.": {
+  "en": "Nothing related yet.",
+  "nl": "Nog niets gerelateerds."
+ },
+ "Nothing to discover yet.": {
+  "en": "Nothing to discover yet.",
+  "nl": "Nog niets te ontdekken."
+ },
+ "Nothing to request yet": {
+  "en": "Nothing to request yet",
+  "nl": "Nog niets aan te vragen"
+ },
+ "Now Playing": {
+  "en": "Now Playing",
+  "nl": "Speelt nu"
+ },
+ "Now Playing, %@": {
+  "en": "Now Playing, %@",
+  "nl": "Speelt nu, %@"
+ },
+ "Now Playing, %@, %@": {
+  "en": "Now Playing, %@, %@",
+  "nl": "Speelt nu, %@, %@"
+ },
+ "OK": {
+  "en": "OK",
+  "nl": "OK"
+ },
+ "ON NOW": {
+  "en": "ON NOW",
+  "nl": "NU OP TV"
+ },
+ "Off": {
+  "en": "Off",
+  "nl": "Uit"
+ },
+ "Off hides this server's channels from Live TV. Its libraries stay.": {
+  "en": "Off hides this server's channels from Live TV. Its libraries stay.",
+  "nl": "‘Uit’ verbergt de zenders van deze server in Live-tv. De bibliotheken blijven."
+ },
+ "Offline": {
+  "en": "Offline",
+  "nl": "Offline"
+ },
+ "Oldest": {
+  "en": "Oldest",
+  "nl": "Oudste"
+ },
+ "Oldest Added": {
+  "en": "Oldest Added",
+  "nl": "Oudst toegevoegd"
+ },
+ "Oldest First": {
+  "en": "Oldest First",
+  "nl": "Oudste eerst"
+ },
+ "Oldest Releases": {
+  "en": "Oldest Releases",
+  "nl": "Oudste releases"
+ },
+ "On": {
+  "en": "On",
+  "nl": "Aan"
+ },
+ "On Now": {
+  "en": "On Now",
+  "nl": "Nu op tv"
+ },
+ "On The Air": {
+  "en": "On The Air",
+  "nl": "Nu te zien"
+ },
+ "On This Day": {
+  "en": "On This Day",
+  "nl": "Op deze dag"
+ },
+ "On a device signed in to Jellyfin, open Settings, choose Quick Connect and enter this code.": {
+  "en": "On a device signed in to Jellyfin, open Settings, choose Quick Connect and enter this code.",
+  "nl": "Open Instellingen op een apparaat dat bij Jellyfin is ingelogd, kies Quick Connect en voer deze code in."
+ },
+ "On the High Seas": {
+  "en": "On the High Seas",
+  "nl": "Op volle zee"
+ },
+ "On the Trail of a Killer": {
+  "en": "On the Trail of a Killer",
+  "nl": "Een moordenaar op het spoor"
+ },
+ "On this day": {
+  "en": "On this day",
+  "nl": "Op deze dag"
+ },
+ "On, Settings Only": {
+  "en": "On, Settings Only",
+  "nl": "Alleen instellingen"
+ },
+ "Only needed if your server asks for a login, and to record. Leave both empty to just watch.": {
+  "en": "Only needed if your server asks for a login, and to record. Leave both empty to just watch.",
+  "nl": "Alleen nodig als je server om een login vraagt, en om op te nemen. Laat beide leeg om alleen te kijken."
+ },
+ "Open in YouTube": {
+  "en": "Open in YouTube",
+  "nl": "Open in YouTube"
+ },
+ "Optional": {
+  "en": "Optional",
+  "nl": "Optioneel"
+ },
+ "Optional. A folder or address with per-title MCF or EDL filter files. From moviecontentfilter.com, download the EDL with your copy's times.": {
+  "en": "Optional. A folder or address with per-title MCF or EDL filter files. From moviecontentfilter.com, download the EDL with your copy's times.",
+  "nl": "Optioneel. Een map of adres met MCF- of EDL-filterbestanden per titel. Download bij moviecontentfilter.com de EDL met de tijden van jouw exemplaar."
+ },
+ "Optional. An XMLTV guide link from the same provider, so channels show what is on. Leave it empty if the playlist names its own guide.": {
+  "en": "Optional. An XMLTV guide link from the same provider, so channels show what is on. Leave it empty if the playlist names its own guide.",
+  "nl": "Optioneel. Een XMLTV-gidslink van dezelfde provider, zodat zenders tonen wat er te zien is. Laat leeg als de afspeellijst een eigen gids noemt."
+ },
+ "Order in the Court": {
+  "en": "Order in the Court",
+  "nl": "Stilte in de rechtszaal"
+ },
+ "Original": {
+  "en": "Original",
+  "nl": "Origineel"
+ },
+ "Original Audio": {
+  "en": "Original Audio",
+  "nl": "Originele audio"
+ },
+ "Original plays the file as is. Auto converts only when needed. A fixed rate converts anything above it, without HDR or Atmos.": {
+  "en": "Original plays the file as is. Auto converts only when needed. A fixed rate converts anything above it, without HDR or Atmos.",
+  "nl": "‘Origineel’ speelt het bestand af zoals het is. ‘Auto’ converteert alleen als dat nodig is. Een vaste snelheid converteert alles daarboven, zonder HDR of Atmos."
+ },
+ "Other": {
+  "en": "Other",
+  "nl": "Overig"
+ },
+ "Out West": {
+  "en": "Out West",
+  "nl": "In het Westen"
+ },
+ "Out of Time": {
+  "en": "Out of Time",
+  "nl": "Buiten de tijd"
+ },
+ "PIN": {
+  "en": "PIN",
+  "nl": "Pincode"
+ },
+ "Pan and Zoom": {
+  "en": "Pan and Zoom",
+  "nl": "Pan en zoom"
+ },
+ "Parse error: %@": {
+  "en": "Parse error: %@",
+  "nl": "Verwerkingsfout: %@"
+ },
+ "Password": {
+  "en": "Password",
+  "nl": "Wachtwoord"
+ },
+ "Pause for This Title": {
+  "en": "Pause for This Title",
+  "nl": "Pauzeer voor deze titel"
+ },
+ "Paused": {
+  "en": "Paused",
+  "nl": "Gepauzeerd"
+ },
+ "People": {
+  "en": "People",
+  "nl": "Personen"
+ },
+ "Perform these steps in order. Pressing Back will close this screen.": {
+  "en": "Perform these steps in order. Pressing Back will close this screen.",
+  "nl": "Voer deze stappen op volgorde uit. Met Terug sluit je dit scherm."
+ },
+ "Person": {
+  "en": "Person",
+  "nl": "Persoon"
+ },
+ "Photos": {
+  "en": "Photos",
+  "nl": "Foto’s"
+ },
+ "Photos from %@": {
+  "en": "Photos from %@",
+  "nl": "Foto’s uit %@"
+ },
+ "Photos in View": {
+  "en": "Photos in View",
+  "nl": "Foto’s in beeld"
+ },
+ "Pixel": {
+  "en": "Pixel",
+  "nl": "Pixel"
+ },
+ "Play": {
+  "en": "Play",
+  "nl": "Speel af"
+ },
+ "Play %@": {
+  "en": "Play %@",
+  "nl": "Speel %@ af"
+ },
+ "Play After": {
+  "en": "Play After",
+  "nl": "Speel daarna af"
+ },
+ "Play Again": {
+  "en": "Play Again",
+  "nl": "Speel opnieuw af"
+ },
+ "Play Clips in Slideshow": {
+  "en": "Play Clips in Slideshow",
+  "nl": "Speel clips af in diavoorstelling"
+ },
+ "Play First Episode": {
+  "en": "Play First Episode",
+  "nl": "Speel eerste aflevering af"
+ },
+ "Play Media": {
+  "en": "Play Media",
+  "nl": "Speel media af"
+ },
+ "Play Next": {
+  "en": "Play Next",
+  "nl": "Speel als volgende af"
+ },
+ "Play Now": {
+  "en": "Play Now",
+  "nl": "Speel nu af"
+ },
+ "Play S%lld, E%lld": {
+  "en": "Play S%1$lld, E%2$lld",
+  "nl": "Speel S%1$lld, A%2$lld af"
+ },
+ "Play Version": {
+  "en": "Play Version",
+  "nl": "Speel versie af"
+ },
+ "Play a movie or TV show on Remedia": {
+  "en": "Play a movie or TV show on Remedia",
+  "nl": "Speel een film of serie af op Remedia"
+ },
+ "Play from Beginning": {
+  "en": "Play from Beginning",
+  "nl": "Speel af vanaf begin"
+ },
+ "Play from Here": {
+  "en": "Play from Here",
+  "nl": "Speel af vanaf hier"
+ },
+ "Playback": {
+  "en": "Playback",
+  "nl": "Afspelen"
+ },
+ "Playback Error": {
+  "en": "Playback Error",
+  "nl": "Afspeelfout"
+ },
+ "Playing %@": {
+  "en": "Playing %@",
+  "nl": "Speelt af: %@"
+ },
+ "Playing As": {
+  "en": "Playing As",
+  "nl": "Speelt af als"
+ },
+ "Playlist": {
+  "en": "Playlist",
+  "nl": "Afspeellijst"
+ },
+ "Playlist Name": {
+  "en": "Playlist Name",
+  "nl": "Naam afspeellijst"
+ },
+ "Playlist URL": {
+  "en": "Playlist URL",
+  "nl": "URL afspeellijst"
+ },
+ "Playlists": {
+  "en": "Playlists",
+  "nl": "Afspeellijsten"
+ },
+ "Plays a title's trailer and theme video behind its own page.": {
+  "en": "Plays a title's trailer and theme video behind its own page.",
+  "nl": "Speelt de trailer en de themavideo van een titel af achter de eigen pagina."
+ },
+ "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.": {
+  "en": "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.",
+  "nl": "Speelt de trailer en de themavideo van een titel af in het grote beeld boven aan een pagina, zodra je er drie seconden op blijft staan."
+ },
+ "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.": {
+  "en": "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.",
+  "nl": "Speelt elke videoclip volledig af wanneer een diavoorstelling eraan toe is, en gaat dan verder met de volgende foto. Indien uit, slaan diavoorstellingen ze over."
+ },
+ "Please sign in to Remedia first": {
+  "en": "Please sign in to Remedia first",
+  "nl": "Log eerst in bij Remedia"
+ },
+ "Popcornmeter, audience": {
+  "en": "Popcornmeter, audience",
+  "nl": "Popcornmeter, publiek"
+ },
+ "Popular Movies": {
+  "en": "Popular Movies",
+  "nl": "Populaire films"
+ },
+ "Popular Series": {
+  "en": "Popular Series",
+  "nl": "Populaire series"
+ },
+ "Popular TV": {
+  "en": "Popular TV",
+  "nl": "Populair op tv"
+ },
+ "Popular from %@": {
+  "en": "Popular from %@",
+  "nl": "Populair van %@"
+ },
+ "Popular on %@": {
+  "en": "Popular on %@",
+  "nl": "Populair op %@"
+ },
+ "Posters": {
+  "en": "Cards",
+  "nl": "Kaarten"
+ },
+ "Press Back to close this screen.": {
+  "en": "Press Back to close this screen.",
+  "nl": "Druk op Terug om dit scherm te sluiten."
+ },
+ "Press Down": {
+  "en": "Press Down",
+  "nl": "Druk op omlaag"
+ },
+ "Press Left": {
+  "en": "Press Left",
+  "nl": "Druk op links"
+ },
+ "Press Play/Pause": {
+  "en": "Press Play/Pause",
+  "nl": "Druk op Speel/pauzeer"
+ },
+ "Press Right": {
+  "en": "Press Right",
+  "nl": "Druk op rechts"
+ },
+ "Press Select to try again, or browse to another title.": {
+  "en": "Press Select to try again, or browse to another title.",
+  "nl": "Druk op de selectieknop om het opnieuw te proberen, of blader naar een andere titel."
+ },
+ "Press Up": {
+  "en": "Press Up",
+  "nl": "Druk op omhoog"
+ },
+ "Producer Restarts": {
+  "en": "Producer Restarts",
+  "nl": "Producer-herstarts"
+ },
+ "Production": {
+  "en": "Production",
+  "nl": "Productie"
+ },
+ "Production studio · %@": {
+  "en": "Production studio · %@",
+  "nl": "Productiestudio · %@"
+ },
+ "Profanity": {
+  "en": "Profanity",
+  "nl": "Vloeken"
+ },
+ "Profile %lld": {
+  "en": "Profile %lld",
+  "nl": "Profiel %lld"
+ },
+ "Profile 8.1 (converted)": {
+  "en": "Profile 8.1 (converted)",
+  "nl": "Profiel 8.1 (geconverteerd)"
+ },
+ "Profile 8.1 (converted), TV not confirmed": {
+  "en": "Profile 8.1 (converted), TV not confirmed",
+  "nl": "Profiel 8.1 (geconverteerd), tv niet bevestigd"
+ },
+ "Provider": {
+  "en": "Provider",
+  "nl": "Provider"
+ },
+ "Provider login": {
+  "en": "Provider login",
+  "nl": "Provider-login"
+ },
+ "Put every Home row back in its original order and show the ones you hid. Favorites and playlists are turned off; pinned collections stay.": {
+  "en": "Put every Home row back in its original order and show the ones you hid. Favorites and playlists are turned off; pinned collections stay.",
+  "nl": "Zet elke Home-rij terug in de oorspronkelijke volgorde en toon de rijen die je had verborgen. Favorieten en afspeellijsten worden uitgezet; vastgezette collecties blijven."
+ },
+ "Put every sidebar row back in its original order and show the ones you hid. Home's rows follow the library order.": {
+  "en": "Put every sidebar row back in its original order and show the ones you hid. Home's rows follow the library order.",
+  "nl": "Zet elke rij van de zijbalk terug in de oorspronkelijke volgorde en toon de rijen die je had verborgen. De rijen op Home volgen de volgorde van de bibliotheken."
+ },
+ "Put the hero back to Trending only, with no playlists.": {
+  "en": "Put the hero back to Automatic, with no playlists.",
+  "nl": "Zet de hero terug op Automatisch, zonder afspeellijsten."
+ },
+ "Quality": {
+  "en": "Quality",
+  "nl": "Kwaliteit"
+ },
+ "Quality away from home. Auto converts only when your connection needs it.": {
+  "en": "Quality away from home. Auto converts only when your connection needs it.",
+  "nl": "Kwaliteit buitenshuis. ‘Auto’ converteert alleen als je verbinding dat vraagt."
+ },
+ "Quality on your home network. Original plays the file untouched.": {
+  "en": "Quality on your home network. Original plays the file untouched.",
+  "nl": "Kwaliteit op je thuisnetwerk. ‘Origineel’ speelt het bestand onbewerkt af."
+ },
+ "Quality, audio, subtitles, skipping and autoplay.": {
+  "en": "Quality, audio, subtitles, skipping and autoplay.",
+  "nl": "Kwaliteit, audio, ondertiteling, overslaan en autoplay."
+ },
+ "Query": {
+  "en": "Query",
+  "nl": "Zoekterm"
+ },
+ "Quick Connect": {
+  "en": "Quick Connect",
+  "nl": "Quick Connect"
+ },
+ "Quick Connect is off on this server. Turn it on in the Jellyfin dashboard, under General.": {
+  "en": "Quick Connect is off on this server. Turn it on in the Jellyfin dashboard, under General.",
+  "nl": "Quick Connect staat uit op deze server. Zet het aan in het Jellyfin-dashboard, onder Algemeen."
+ },
+ "RECORDING": {
+  "en": "RECORDING",
+  "nl": "OPNAME"
+ },
+ "RT Audience": {
+  "en": "RT Audience",
+  "nl": "RT-publiek"
+ },
+ "Rated": {
+  "en": "Rated",
+  "nl": "Classificatie"
+ },
+ "Rating": {
+  "en": "Rating",
+  "nl": "Beoordeling"
+ },
+ "Ratings": {
+  "en": "Ratings",
+  "nl": "Beoordelingen"
+ },
+ "Recap": {
+  "en": "Recap",
+  "nl": "Terugblik"
+ },
+ "Recent": {
+  "en": "Recent",
+  "nl": "Recent"
+ },
+ "Recent Rows": {
+  "en": "Recent Rows",
+  "nl": "Recente rijen"
+ },
+ "Recently Added": {
+  "en": "Recently Added",
+  "nl": "Recent toegevoegd"
+ },
+ "Recently Added in %@": {
+  "en": "Recently Added in %@",
+  "nl": "Recent toegevoegd in %@"
+ },
+ "Recently Searched": {
+  "en": "Recently Searched",
+  "nl": "Recent gezocht"
+ },
+ "Recently Updated": {
+  "en": "Recently Updated",
+  "nl": "Recent bijgewerkt"
+ },
+ "Recently Watched": {
+  "en": "Recently Watched",
+  "nl": "Recent bekeken"
+ },
+ "Recommended": {
+  "en": "Recommended",
+  "nl": "Aanbevolen"
+ },
+ "Record": {
+  "en": "Record",
+  "nl": "Neem op"
+ },
+ "Record New Episodes": {
+  "en": "Record New Episodes",
+  "nl": "Neem nieuwe afleveringen op"
+ },
+ "Record Series": {
+  "en": "Record Series",
+  "nl": "Neem serie op"
+ },
+ "Recording": {
+  "en": "Recording",
+  "nl": "Opname"
+ },
+ "Recording Didn't Change": {
+  "en": "Recording Didn't Change",
+  "nl": "Opname is niet gewijzigd"
+ },
+ "Recordings": {
+  "en": "Recordings",
+  "nl": "Opnames"
+ },
+ "Record…": {
+  "en": "Record…",
+  "nl": "Neem op…"
+ },
+ "Reduce Loud Sounds": {
+  "en": "Reduce Loud Sounds",
+  "nl": "Verminder harde geluiden"
+ },
+ "Reference": {
+  "en": "Reference",
+  "nl": "Verwijzing"
+ },
+ "Refresh": {
+  "en": "Refresh",
+  "nl": "Vernieuw"
+ },
+ "Refresh Channels": {
+  "en": "Refresh Channels",
+  "nl": "Vernieuw zenders"
+ },
+ "Refresh Metadata": {
+  "en": "Refresh Metadata",
+  "nl": "Vernieuw metadata"
+ },
+ "Refreshing Channels…": {
+  "en": "Refreshing Channels…",
+  "nl": "Zenders vernieuwen…"
+ },
+ "Region of Origin": {
+  "en": "Region of Origin",
+  "nl": "Regio van herkomst"
+ },
+ "Related": {
+  "en": "Related",
+  "nl": "Gerelateerd"
+ },
+ "Release Date": {
+  "en": "Release Date",
+  "nl": "Releasedatum"
+ },
+ "Release Date (Oldest)": {
+  "en": "Release Date (Oldest)",
+  "nl": "Releasedatum (oudste)"
+ },
+ "Released": {
+  "en": "Released",
+  "nl": "Uitgebracht"
+ },
+ "Reload this server's libraries and Home rows now.": {
+  "en": "Reload this server's libraries and Home rows now.",
+  "nl": "Laad de bibliotheken en Home-rijen van deze server nu opnieuw."
+ },
+ "Reloads this source's channels and guide.": {
+  "en": "Reloads this source's channels and guide.",
+  "nl": "Laadt de zenders en gids van deze bron opnieuw."
+ },
+ "Reloads your libraries from all your servers. Cached images are kept.": {
+  "en": "Reloads your libraries from all your servers. Cached images are kept.",
+  "nl": "Laadt je bibliotheken opnieuw van al je servers. Afbeeldingen in de cache blijven bewaard."
+ },
+ "Remedia's license and the open-source software it uses, including FFmpeg (LGPL), libdovi, and Sentry.": {
+  "en": "Remedia's license and the open-source software it uses, including FFmpeg (LGPL), libdovi, and Sentry.",
+  "nl": "De licentie van Remedia en de opensourcesoftware die het gebruikt, waaronder FFmpeg (LGPL), libdovi en Sentry."
+ },
+ "Remote": {
+  "en": "Remote",
+  "nl": "Afstandsbediening"
+ },
+ "Remote Input Test": {
+  "en": "Remote Input Test",
+  "nl": "Test afstandsbediening"
+ },
+ "Remove": {
+  "en": "Remove",
+  "nl": "Verwijder"
+ },
+ "Remove \"%@\"?": {
+  "en": "Remove \"%@\"?",
+  "nl": "‘%@’ verwijderen?"
+ },
+ "Remove %@?": {
+  "en": "Remove %@?",
+  "nl": "%@ verwijderen?"
+ },
+ "Remove All": {
+  "en": "Remove All",
+  "nl": "Verwijder alles"
+ },
+ "Remove PIN": {
+  "en": "Remove PIN",
+  "nl": "Verwijder pincode"
+ },
+ "Remove Source": {
+  "en": "Remove Source",
+  "nl": "Verwijder bron"
+ },
+ "Remove Source?": {
+  "en": "Remove Source?",
+  "nl": "Bron verwijderen?"
+ },
+ "Remove from Continue Watching": {
+  "en": "Remove from Continue Watching",
+  "nl": "Verwijder uit Kijk verder"
+ },
+ "Remove from Favorites": {
+  "en": "Remove from Favorites",
+  "nl": "Verwijder uit favorieten"
+ },
+ "Remove from Playlist": {
+  "en": "Remove from Playlist",
+  "nl": "Verwijder uit afspeellijst"
+ },
+ "Remove from Recently Searched": {
+  "en": "Remove from Recently Searched",
+  "nl": "Verwijder uit Recent gezocht"
+ },
+ "Remove from This Apple TV": {
+  "en": "Remove from This Apple TV",
+  "nl": "Verwijder van deze Apple TV"
+ },
+ "Remove this Live TV source and all its channels.": {
+  "en": "Remove this Live TV source and all its channels.",
+  "nl": "Verwijder deze live-tv-bron en alle zenders ervan."
+ },
+ "Removes all cached images and metadata. Content will be re-downloaded.": {
+  "en": "Removes all cached images and metadata. Content will be re-downloaded.",
+  "nl": "Verwijdert alle afbeeldingen en metadata uit de cache. Inhoud wordt opnieuw gedownload."
+ },
+ "Removes all cached images and metadata. They download again as needed.": {
+  "en": "Removes all cached images and metadata. They download again as needed.",
+  "nl": "Verwijdert alle afbeeldingen en metadata uit de cache. Ze worden opnieuw gedownload als dat nodig is."
+ },
+ "Rename": {
+  "en": "Rename",
+  "nl": "Wijzig naam"
+ },
+ "Rename Playlist": {
+  "en": "Rename Playlist",
+  "nl": "Wijzig naam afspeellijst"
+ },
+ "Repeating Recording": {
+  "en": "Repeating Recording",
+  "nl": "Herhaalde opname"
+ },
+ "Replace %@’s Picture on Jellyfin?": {
+  "en": "Replace %@’s Picture on Jellyfin?",
+  "nl": "Afbeelding van %@ op Jellyfin vervangen?"
+ },
+ "Replace on Jellyfin": {
+  "en": "Replace on Jellyfin",
+  "nl": "Vervang op Jellyfin"
+ },
+ "Request": {
+  "en": "Request",
+  "nl": "Vraag aan"
+ },
+ "Request %@?": {
+  "en": "Request %@?",
+  "nl": "%@ aanvragen?"
+ },
+ "Requested": {
+  "en": "Requested",
+  "nl": "Aangevraagd"
+ },
+ "Required": {
+  "en": "Required",
+  "nl": "Vereist"
+ },
+ "Reset": {
+  "en": "Reset",
+  "nl": "Herstel"
+ },
+ "Reset Home Rows?": {
+  "en": "Reset Home Rows?",
+  "nl": "Home-rijen herstellen?"
+ },
+ "Reset the Hero?": {
+  "en": "Reset the Hero?",
+  "nl": "Hero herstellen?"
+ },
+ "Reset the Sidebar?": {
+  "en": "Reset the Sidebar?",
+  "nl": "Zijbalk herstellen?"
+ },
+ "Resolution": {
+  "en": "Resolution",
+  "nl": "Resolutie"
+ },
+ "Results sent to Remedia's diagnostics.": {
+  "en": "Results sent to Remedia's diagnostics.",
+  "nl": "Resultaten verstuurd naar de diagnose van Remedia."
+ },
+ "Resume": {
+  "en": "Resume",
+  "nl": "Hervat"
+ },
+ "Resume %@": {
+  "en": "Resume %@",
+  "nl": "Hervat %@"
+ },
+ "Resume Playback?": {
+  "en": "Resume Playback?",
+  "nl": "Afspelen hervatten?"
+ },
+ "Resume S%lld, E%lld": {
+  "en": "Resume S%1$lld, E%2$lld",
+  "nl": "Hervat S%1$lld, A%2$lld"
+ },
+ "Resume from %@": {
+  "en": "Resume from %@",
+  "nl": "Hervat vanaf %@"
+ },
+ "Resume or Restart Prompt": {
+  "en": "Resume or Restart Prompt",
+  "nl": "Vraag bij hervatten"
+ },
+ "Romance": {
+  "en": "Romance",
+  "nl": "Romantiek"
+ },
+ "Rotten": {
+  "en": "Rotten",
+  "nl": "Rotten"
+ },
+ "Route": {
+  "en": "Route",
+  "nl": "Route"
+ },
+ "Rows": {
+  "en": "Rows",
+  "nl": "Rijen"
+ },
+ "Run Input Test": {
+  "en": "Run Input Test",
+  "nl": "Start invoertest"
+ },
+ "Run Time": {
+  "en": "Run Time",
+  "nl": "Speelduur"
+ },
+ "Running time %lld min": {
+  "en": "Running time %lld min",
+  "nl": "Speelduur %lld min"
+ },
+ "S%@E%@": {
+  "en": "S%1$@E%2$@",
+  "nl": "S%1$@A%2$@"
+ },
+ "S%lld": {
+  "en": "S%lld",
+  "nl": "S%lld"
+ },
+ "S%lld E%lld": {
+  "en": "S%1$lld E%2$lld",
+  "nl": "S%1$lld A%2$lld"
+ },
+ "S%lld E%lld · %@": {
+  "en": "S%1$lld E%2$lld · %3$@",
+  "nl": "S%1$lld A%2$lld · %3$@"
+ },
+ "S%lld, E%lld": {
+  "en": "S%1$lld, E%2$lld",
+  "nl": "S%1$lld, A%2$lld"
+ },
+ "S%lld, E%lld · %@:": {
+  "en": "S%1$lld, E%2$lld · %3$@:",
+  "nl": "S%1$lld, A%2$lld · %3$@:"
+ },
+ "S%lld, E%lld:": {
+  "en": "S%1$lld, E%2$lld:",
+  "nl": "S%1$lld, A%2$lld:"
+ },
+ "S%lld, E%lld: ": {
+  "en": "S%1$lld, E%2$lld: ",
+  "nl": "S%1$lld, A%2$lld: "
+ },
+ "SCHEDULED": {
+  "en": "SCHEDULED",
+  "nl": "GEPLAND"
+ },
+ "SD First": {
+  "en": "SD First",
+  "nl": "SD eerst"
+ },
+ "SDH Subtitles": {
+  "en": "SDH Subtitles",
+  "nl": "SDH-ondertiteling"
+ },
+ "SOURCE": {
+  "en": "SOURCE",
+  "nl": "BRON"
+ },
+ "SP": {
+  "en": "SP",
+  "nl": "SP"
+ },
+ "STARTS %@": {
+  "en": "STARTS %@",
+  "nl": "BEGINT %@"
+ },
+ "Same collection: %@": {
+  "en": "Same collection: %@",
+  "nl": "Zelfde collectie: %@"
+ },
+ "Same director: %@": {
+  "en": "Same director: %@",
+  "nl": "Dezelfde regisseur: %@"
+ },
+ "Same studio: %@": {
+  "en": "Same studio: %@",
+  "nl": "Dezelfde studio: %@"
+ },
+ "Save": {
+  "en": "Save",
+  "nl": "Bewaar"
+ },
+ "Scene": {
+  "en": "Scene",
+  "nl": "Scène"
+ },
+ "Sci-Fi & Fantasy": {
+  "en": "Sci-Fi & Fantasy",
+  "nl": "Sciencefiction en fantasy"
+ },
+ "Scores": {
+  "en": "Scores",
+  "nl": "Standen"
+ },
+ "Scores Layout": {
+  "en": "Scores Layout",
+  "nl": "Indeling met standen"
+ },
+ "Scores paused": {
+  "en": "Scores paused",
+  "nl": "Standen gepauzeerd"
+ },
+ "Search": {
+  "en": "Search",
+  "nl": "Zoek"
+ },
+ "Search Again": {
+  "en": "Search Again",
+  "nl": "Zoek opnieuw"
+ },
+ "Search Failed": {
+  "en": "Search Failed",
+  "nl": "Zoeken mislukt"
+ },
+ "Search Media": {
+  "en": "Search Media",
+  "nl": "Zoek media"
+ },
+ "Search Not Available": {
+  "en": "Search Not Available",
+  "nl": "Zoeken niet beschikbaar"
+ },
+ "Search Results": {
+  "en": "Search Results",
+  "nl": "Zoekresultaten"
+ },
+ "Search for Subtitles": {
+  "en": "Search for Subtitles",
+  "nl": "Zoek ondertiteling"
+ },
+ "Search for movies and TV shows on Remedia": {
+  "en": "Search for movies and TV shows on Remedia",
+  "nl": "Zoek films en series op Remedia"
+ },
+ "Search paused": {
+  "en": "Search paused",
+  "nl": "Zoeken gepauzeerd"
+ },
+ "Search your libraries": {
+  "en": "Find Media",
+  "nl": "Vind media"
+ },
+ "Searching": {
+  "en": "Searching",
+  "nl": "Bezig met zoeken"
+ },
+ "Searching for local Jellyfin servers": {
+  "en": "Searching for local Jellyfin servers",
+  "nl": "Lokale Jellyfin-servers zoeken"
+ },
+ "Searching your network…": {
+  "en": "Searching your network…",
+  "nl": "Je netwerk doorzoeken…"
+ },
+ "Searching…": {
+  "en": "Searching…",
+  "nl": "Zoeken…"
+ },
+ "Season": {
+  "en": "Season",
+  "nl": "Seizoen"
+ },
+ "Season %lld": {
+  "en": "Season %lld",
+  "nl": "Seizoen %lld"
+ },
+ "Season %lld · %@": {
+  "en": "Season %1$lld · %2$@",
+  "nl": "Seizoen %1$lld · %2$@"
+ },
+ "Season %lld · Episode %lld": {
+  "en": "Season %1$lld · Episode %2$lld",
+  "nl": "Seizoen %1$lld · Aflevering %2$lld"
+ },
+ "Season %lld, Episode %lld": {
+  "en": "Season %1$lld, Episode %2$lld",
+  "nl": "Seizoen %1$lld, aflevering %2$lld"
+ },
+ "Season %lld, Episode %lld · %@": {
+  "en": "Season %1$lld, Episode %2$lld · %3$@",
+  "nl": "Seizoen %1$lld, aflevering %2$lld · %3$@"
+ },
+ "See how much Remedia has cached, and clear it.": {
+  "en": "See how much Remedia has cached, and clear it.",
+  "nl": "Bekijk hoeveel Remedia in de cache heeft, en wis die."
+ },
+ "Seerr answered with an error (%lld). Try again in a moment.": {
+  "en": "Seerr answered with an error (%lld). Try again in a moment.",
+  "nl": "Seerr antwoordde met een fout (%lld). Probeer het zo opnieuw."
+ },
+ "Seerr did not take the request": {
+  "en": "Seerr did not take the request",
+  "nl": "Seerr nam de aanvraag niet aan"
+ },
+ "Seerr didn't accept that password.": {
+  "en": "Seerr didn't accept that password.",
+  "nl": "Seerr accepteerde dat wachtwoord niet."
+ },
+ "Seerr has no season of %@ to look for yet.": {
+  "en": "Seerr has no season of %@ to look for yet.",
+  "nl": "Seerr heeft nog geen seizoen van %@ om naar te zoeken."
+ },
+ "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.": {
+  "en": "Seerr needs your Jellyfin password to sign you in. Enter it and choose Connect again. It is used once and not kept.",
+  "nl": "Seerr heeft je Jellyfin-wachtwoord nodig om je in te loggen. Voer het in en kies opnieuw Verbind. Het wordt één keer gebruikt en niet bewaard."
+ },
+ "Seerr turned the sign-in down. Its admin may need to add your account first.": {
+  "en": "Seerr turned the sign-in down. Its admin may need to add your account first.",
+  "nl": "Seerr wees het inloggen af. Mogelijk moet de beheerder je account eerst toevoegen."
+ },
+ "Seerr will look for all %lld seasons.": {
+  "en": "Seerr will look for all %lld seasons.",
+  "nl": "Seerr gaat alle %lld seizoenen zoeken."
+ },
+ "Seerr will look for every season.": {
+  "en": "Seerr will look for every season.",
+  "nl": "Seerr gaat elk seizoen zoeken."
+ },
+ "Seerr will look for its 1 season.": {
+  "en": "Seerr will look for its 1 season.",
+  "nl": "Seerr gaat het ene seizoen zoeken."
+ },
+ "Seerr will look for the film.": {
+  "en": "Seerr will look for the film.",
+  "nl": "Seerr gaat de film zoeken."
+ },
+ "Segment": {
+  "en": "Segment",
+  "nl": "Segment"
+ },
+ "Select a programme": {
+  "en": "Select a programme",
+  "nl": "Selecteer een programma"
+ },
+ "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
+  "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",
+  "nl": "Selecteer om de rij Netwerken op Home te tonen of te verbergen. Ontdek toont je netwerken en studio’s hoe dan ook."
+ },
+ "Select to show or hide this library in the sidebar and on Home. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this library in the sidebar and on Home. Hold Select to move it up or down.",
+  "nl": "Selecteer om deze bibliotheek in de zijbalk en op Home te tonen of te verbergen. Houd de selectieknop ingedrukt om die omhoog of omlaag te verplaatsen."
+ },
+ "Select to show or hide this playlist on Home. Once it is shown, hold Select to move it up or down.": {
+  "en": "Select to show or hide this playlist on Home. Once it is shown, hold Select to move it up or down.",
+  "nl": "Selecteer om deze afspeellijst op Home te tonen of te verbergen. Is die zichtbaar, houd dan de selectieknop ingedrukt om die omhoog of omlaag te verplaatsen."
+ },
+ "Select to show or hide this row in the sidebar. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this row in the sidebar. Hold Select to move it up or down.",
+  "nl": "Selecteer om deze rij in de zijbalk te tonen of te verbergen. Houd de selectieknop ingedrukt om die omhoog of omlaag te verplaatsen."
+ },
+ "Select to show or hide this row on Home. Hold Select to move it up or down.": {
+  "en": "Select to show or hide this row on Home. Hold Select to move it up or down.",
+  "nl": "Selecteer om deze rij op Home te tonen of te verbergen. Houd de selectieknop ingedrukt om die omhoog of omlaag te verplaatsen."
+ },
+ "Select to show or hide your favorite TV shows on Home. Once they are shown, hold Select to move them up or down.": {
+  "en": "Select to show or hide your favorite TV shows on Home. Once they are shown, hold Select to move them up or down.",
+  "nl": "Selecteer om je favoriete series op Home te tonen of te verbergen. Zijn ze zichtbaar, houd dan de selectieknop ingedrukt om ze omhoog of omlaag te verplaatsen."
+ },
+ "Select to show or hide your favorite movies on Home. Once they are shown, hold Select to move them up or down.": {
+  "en": "Select to show or hide your favorite movies on Home. Once they are shown, hold Select to move them up or down.",
+  "nl": "Selecteer om je favoriete films op Home te tonen of te verbergen. Zijn ze zichtbaar, houd dan de selectieknop ingedrukt om ze omhoog of omlaag te verplaatsen."
+ },
+ "Select to stop muting this word.": {
+  "en": "Select to stop muting this word.",
+  "nl": "Selecteer om dit woord niet meer te dempen."
+ },
+ "Selecting a Continue Watching tile resumes it at once. Off opens the preview instead and turns off the Resume or Restart Prompt.": {
+  "en": "Selecting a Continue Watching tile resumes it at once. Off opens the preview instead and turns off the Resume or Restart Prompt.",
+  "nl": "Een tegel in Kijk verder selecteren hervat die meteen. ‘Uit’ opent in plaats daarvan de voorvertoning en zet ‘Vraag bij hervatten’ uit."
+ },
+ "Selecting a movie or show opens its full details at once, skipping the preview card. Off keeps the preview, where you can browse the row.": {
+  "en": "Selecting a movie or show opens its full details at once, skipping the preview card. Off keeps the preview, where you can browse the row.",
+  "nl": "Een film of serie selecteren opent meteen alle details en slaat de voorvertoningskaart over. ‘Uit’ behoudt de voorvertoning, waar je door de rij kunt bladeren."
+ },
+ "Send Diagnostics": {
+  "en": "Send Diagnostics",
+  "nl": "Verstuur diagnose"
+ },
+ "Send Log": {
+  "en": "Send Log",
+  "nl": "Verstuur log"
+ },
+ "Sends a snapshot of Remedia's setup and recent logs, and gives you a code to quote in a report. No titles, servers, addresses or passwords.": {
+  "en": "Sends a snapshot of Remedia's setup and recent logs, and gives you a code to quote in a report. No titles, servers, addresses or passwords.",
+  "nl": "Verstuurt een momentopname van de configuratie en recente logs van Remedia, en geeft je een code om in een melding te noemen. Geen titels, servers, adressen of wachtwoorden."
+ },
+ "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.": {
+  "en": "Sends the app's setup and recent log to your Jellyfin server, to look into something that didn't play right. No passwords or tokens.",
+  "nl": "Verstuurt de configuratie en het recente log van de app naar je Jellyfin-server, om uit te zoeken waarom iets niet goed afspeelde. Geen wachtwoorden of tokens."
+ },
+ "Series": {
+  "en": "Series",
+  "nl": "Serie"
+ },
+ "Series and Rules": {
+  "en": "Series and Rules",
+  "nl": "Series en regels"
+ },
+ "Server": {
+  "en": "Server",
+  "nl": "Server"
+ },
+ "Server Address": {
+  "en": "Server Address",
+  "nl": "Serveradres"
+ },
+ "Server Requests": {
+  "en": "Server Requests",
+  "nl": "Serververzoeken"
+ },
+ "Server Sent": {
+  "en": "Server Sent",
+  "nl": "Door server verzonden"
+ },
+ "Servers": {
+  "en": "Servers",
+  "nl": "Servers"
+ },
+ "Set": {
+  "en": "Set",
+  "nl": "Ingesteld"
+ },
+ "Set PIN": {
+  "en": "Set PIN",
+  "nl": "Stel pincode in"
+ },
+ "Set the order of your favorite channels. To add one, hold Select on a channel in What's On or the guide.": {
+  "en": "Set the order of your favorite channels. To add one, hold Select on a channel in the guide.",
+  "nl": "Bepaal de volgorde van je favoriete zenders. Houd de selectieknop ingedrukt op een zender in de gids om er een toe te voegen."
+ },
+ "Settings": {
+  "en": "Settings",
+  "nl": "Instellingen"
+ },
+ "Settle In": {
+  "en": "Settle In",
+  "nl": "Ga er maar voor zitten"
+ },
+ "Settling the Score": {
+  "en": "Settling the Score",
+  "nl": "De rekening vereffenen"
+ },
+ "Sex & Nudity": {
+  "en": "Sex & Nudity",
+  "nl": "Seks en naaktheid"
+ },
+ "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed.": {
+  "en": "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed.",
+  "nl": "Verscherpt SD- en 720p-video met de machine-learning-upscaler van Apple. Verbruikt meer energie en stopt als de Apple TV het niet bijhoudt. HDR, Dolby Vision en live-tv blijven ongewijzigd."
+ },
+ "Short": {
+  "en": "Short",
+  "nl": "Korte film"
+ },
+ "Short & Sweet": {
+  "en": "Short & Sweet",
+  "nl": "Kort en krachtig"
+ },
+ "Show": {
+  "en": "Show",
+  "nl": "Serie"
+ },
+ "Show in Live TV": {
+  "en": "Show in Live TV",
+  "nl": "Toon in Live-tv"
+ },
+ "Shows": {
+  "en": "Shows",
+  "nl": "Programma’s"
+ },
+ "Shows Recently Added and Recently Released rows in each library.": {
+  "en": "Shows Recently Added and Recently Released rows in each library.",
+  "nl": "Toont in elke bibliotheek de rijen Recent toegevoegd en Recent uitgebracht."
+ },
+ "Shows a banner of featured titles at the top of each library.": {
+  "en": "Shows a banner of featured titles at the top of each library.",
+  "nl": "Toont boven aan elke bibliotheek een banner met uitgelichte titels."
+ },
+ "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.": {
+  "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
+  "nl": "Toont een kleine kaart in de hoek als er een film bijkomt, een serie die je kijkt een nieuwe aflevering krijgt of iets binnenkomt wat je hebt aangevraagd. Na een paar seconden verdwijnt de kaart vanzelf."
+ },
+ "Shows all Live TV sources together under one sidebar entry.": {
+  "en": "Shows all Live TV sources together under one sidebar entry.",
+  "nl": "Toont alle live-tv-bronnen samen onder één item in de zijbalk."
+ },
+ "Shows every remote press on screen, how long it was held and which remote sent it.": {
+  "en": "Shows every remote press on screen, how long it was held and which remote sent it.",
+  "nl": "Toont elke druk op de afstandsbediening op het scherm, hoelang die duurde en welke afstandsbediening hem stuurde."
+ },
+ "Shuffle": {
+  "en": "Shuffle",
+  "nl": "Shuffle"
+ },
+ "Sidebar": {
+  "en": "Sidebar",
+  "nl": "Zijbalk"
+ },
+ "Sign In": {
+  "en": "Sign In",
+  "nl": "Log in"
+ },
+ "Sign In as %@": {
+  "en": "Sign In as %@",
+  "nl": "Log in als %@"
+ },
+ "Sign Out": {
+  "en": "Sign Out",
+  "nl": "Log uit"
+ },
+ "Sign Out of %@?": {
+  "en": "Sign Out of %@?",
+  "nl": "Uitloggen bij %@?"
+ },
+ "Sign Out of Jellyfin?": {
+  "en": "Sign Out of Jellyfin?",
+  "nl": "Uitloggen bij Jellyfin?"
+ },
+ "Sign Out of Seerr?": {
+  "en": "Sign Out of Seerr?",
+  "nl": "Uitloggen bij Seerr?"
+ },
+ "Sign in to iCloud on this device": {
+  "en": "Sign in to iCloud on this device",
+  "nl": "Log op dit apparaat in bij iCloud"
+ },
+ "Sign in to your Jellyfin server again, then send the log.": {
+  "en": "Sign in to your Jellyfin server again, then send the log.",
+  "nl": "Log opnieuw in bij je Jellyfin-server en verstuur dan het log."
+ },
+ "Sign in to your Jellyfin server.": {
+  "en": "Sign in to your Jellyfin server.",
+  "nl": "Log in bij je Jellyfin-server."
+ },
+ "Sign in with the server, username and password from your IPTV provider (an Xtream Codes login). Remedia loads the channels and guide.": {
+  "en": "Sign in with the server, username and password from your IPTV provider (an Xtream Codes login). Remedia loads the channels and guide.",
+  "nl": "Log in met de server, gebruikersnaam en het wachtwoord van je IPTV-provider (een Xtream Codes-login). Remedia laadt de zenders en de gids."
+ },
+ "Sign in without typing a password: Remedia shows a code to approve from a device already signed in to Jellyfin. Quick Connect has to be on in the server's dashboard.": {
+  "en": "Sign in without typing a password: Remedia shows a code to approve from a device already signed in to Jellyfin. Quick Connect has to be on in the server's dashboard.",
+  "nl": "Log in zonder een wachtwoord te typen: Remedia toont een code die je goedkeurt op een apparaat dat al bij Jellyfin is ingelogd. Quick Connect moet aanstaan in het dashboard van de server."
+ },
+ "Sign out of this Jellyfin server and remove its saved credentials.": {
+  "en": "Sign out of this Jellyfin server and remove its saved credentials.",
+  "nl": "Log uit bij deze Jellyfin-server en verwijder de bewaarde inloggegevens."
+ },
+ "Signed in, but this account has no live channels.": {
+  "en": "Signed in, but this account has no live channels.",
+  "nl": "Ingelogd, maar dit account heeft geen live zenders."
+ },
+ "Signing In…": {
+  "en": "Signing In…",
+  "nl": "Inloggen…"
+ },
+ "Signing in from iCloud turns on iCloud Sync for this Apple TV.": {
+  "en": "Signing in from iCloud turns on iCloud Sync for this Apple TV.",
+  "nl": "Inloggen vanuit iCloud zet iCloud-synchronisatie aan voor deze Apple TV."
+ },
+ "Signs every user of this Apple TV out of Seerr and forgets its address.": {
+  "en": "Signs every user of this Apple TV out of Seerr and forgets its address.",
+  "nl": "Logt elke gebruiker van deze Apple TV uit bij Seerr en vergeet het adres."
+ },
+ "Signs you in to Seerr with your Jellyfin sign-in.": {
+  "en": "Signs you in to Seerr with your Jellyfin sign-in.",
+  "nl": "Logt je in bij Seerr met je Jellyfin-login."
+ },
+ "Similar": {
+  "en": "Similar",
+  "nl": "Vergelijkbaar"
+ },
+ "Simple Colour": {
+  "en": "Simple Colour",
+  "nl": "Simpel kleur"
+ },
+ "Simple White": {
+  "en": "Simple White",
+  "nl": "Simpel wit"
+ },
+ "Size": {
+  "en": "Size",
+  "nl": "Grootte"
+ },
+ "Skip": {
+  "en": "Skip",
+  "nl": "Sla over"
+ },
+ "Skip Ad": {
+  "en": "Skip Ad",
+  "nl": "Sla reclame over"
+ },
+ "Skip Back": {
+  "en": "Skip Back",
+  "nl": "Spring terug"
+ },
+ "Skip Back Length": {
+  "en": "Skip Back Length",
+  "nl": "Lengte terugspringen"
+ },
+ "Skip Button": {
+  "en": "Skip Button",
+  "nl": "Overslaknop"
+ },
+ "Skip Buttons": {
+  "en": "Skip Buttons",
+  "nl": "Overslaknoppen"
+ },
+ "Skip Credits": {
+  "en": "Skip Credits",
+  "nl": "Sla aftiteling over"
+ },
+ "Skip Forward": {
+  "en": "Skip Forward",
+  "nl": "Spring vooruit"
+ },
+ "Skip Forward Length": {
+  "en": "Skip Forward Length",
+  "nl": "Lengte vooruitspringen"
+ },
+ "Skip Intro": {
+  "en": "Skip Intro",
+  "nl": "Sla intro over"
+ },
+ "Skip Preview": {
+  "en": "Skip Preview",
+  "nl": "Sla voorvertoning over"
+ },
+ "Skip Recap": {
+  "en": "Skip Recap",
+  "nl": "Sla terugblik over"
+ },
+ "Skips frightening or intense scenes. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips frightening or intense scenes. Needs a filter list: set Filter List URL below.",
+  "nl": "Slaat enge of intense scènes over. Vereist een filterlijst: stel hieronder ‘URL filterlijst’ in."
+ },
+ "Skips scenes with drug, alcohol or tobacco use. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips scenes with drug, alcohol or tobacco use. Needs a filter list: set Filter List URL below.",
+  "nl": "Slaat scènes met drugs-, alcohol- of tabaksgebruik over. Vereist een filterlijst: stel hieronder ‘URL filterlijst’ in."
+ },
+ "Skips scenes with sex or nudity. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips scenes with sex or nudity. Needs a filter list: set Filter List URL below.",
+  "nl": "Slaat scènes met seks of naaktheid over. Vereist een filterlijst: stel hieronder ‘URL filterlijst’ in."
+ },
+ "Skips violent and gory scenes. Needs a filter list: set Filter List URL below.": {
+  "en": "Skips violent and gory scenes. Needs a filter list: set Filter List URL below.",
+  "nl": "Slaat gewelddadige en bloederige scènes over. Vereist een filterlijst: stel hieronder ‘URL filterlijst’ in."
+ },
+ "Slideshow": {
+  "en": "Slideshow",
+  "nl": "Diavoorstelling"
+ },
+ "Slideshow Interval": {
+  "en": "Slideshow Interval",
+  "nl": "Interval diavoorstelling"
+ },
+ "Slurs": {
+  "en": "Slurs",
+  "nl": "Scheldwoorden"
+ },
+ "Smart Playlist": {
+  "en": "Smart Playlist",
+  "nl": "Slimme afspeellijst"
+ },
+ "Something went wrong during playback. Please try again.": {
+  "en": "Something went wrong during playback. Please try again.",
+  "nl": "Er ging iets mis tijdens het afspelen. Probeer het opnieuw."
+ },
+ "Something went wrong starting playback.": {
+  "en": "Something went wrong starting playback.",
+  "nl": "Er ging iets mis bij het starten van het afspelen."
+ },
+ "Something went wrong. Try again in a moment.": {
+  "en": "Something went wrong. Try again in a moment.",
+  "nl": "Er ging iets mis. Probeer het zo opnieuw."
+ },
+ "Songs": {
+  "en": "Songs",
+  "nl": "Nummers"
+ },
+ "Sound": {
+  "en": "Sound",
+  "nl": "Geluid"
+ },
+ "Source Details": {
+  "en": "Source Details",
+  "nl": "Brondetails"
+ },
+ "Source is not configured": {
+  "en": "Source is not configured",
+  "nl": "Bron is niet geconfigureerd"
+ },
+ "Source is not connected": {
+  "en": "Source is not connected",
+  "nl": "Bron is niet verbonden"
+ },
+ "Specials": {
+  "en": "Specials",
+  "nl": "Specials"
+ },
+ "Specials · Episode %lld": {
+  "en": "Specials · Episode %lld",
+  "nl": "Specials · Aflevering %lld"
+ },
+ "Speed": {
+  "en": "Speed",
+  "nl": "Snelheid"
+ },
+ "Sports": {
+  "en": "Sports",
+  "nl": "Sport"
+ },
+ "St. Patrick's Day": {
+  "en": "St. Patrick's Day",
+  "nl": "St. Patrick's Day"
+ },
+ "Starring ": {
+  "en": "Starring ",
+  "nl": "Met "
+ },
+ "Start Over": {
+  "en": "Start Over",
+  "nl": "Opnieuw beginnen"
+ },
+ "Start Watching": {
+  "en": "Start Watching",
+  "nl": "Begin met kijken"
+ },
+ "Start from Beginning": {
+  "en": "Start from Beginning",
+  "nl": "Start vanaf begin"
+ },
+ "Start with %@": {
+  "en": "Start with %@",
+  "nl": "Beginnen met %@"
+ },
+ "Starting Soon": {
+  "en": "Starting Soon",
+  "nl": "Begint zo"
+ },
+ "Status": {
+  "en": "Status",
+  "nl": "Status"
+ },
+ "Step %lld of %lld   ·   %llds": {
+  "en": "Step %1$lld of %2$lld   ·   %3$llds",
+  "nl": "Stap %1$lld van %2$lld   ·   %3$lld s"
+ },
+ "Stereo": {
+  "en": "Stereo",
+  "nl": "Stereo"
+ },
+ "Stop Recording": {
+  "en": "Stop Recording",
+  "nl": "Stop opname"
+ },
+ "Stop recording %@": {
+  "en": "Stop recording %@",
+  "nl": "Stop opname van %@"
+ },
+ "Stop the Presses": {
+  "en": "Stop the Presses",
+  "nl": "Stop de persen"
+ },
+ "Stopped": {
+  "en": "Stopped",
+  "nl": "Gestopt"
+ },
+ "Stream": {
+  "en": "Stream",
+  "nl": "Stream"
+ },
+ "Stream copy": {
+  "en": "Stream copy",
+  "nl": "Streamkopie"
+ },
+ "Streaming Quality": {
+  "en": "Streaming Quality",
+  "nl": "Streamingkwaliteit"
+ },
+ "Strong only": {
+  "en": "Strong only",
+  "nl": "Alleen sterk"
+ },
+ "Studio": {
+  "en": "Studio",
+  "nl": "Studio"
+ },
+ "Studios": {
+  "en": "Studios",
+  "nl": "Studio’s"
+ },
+ "Style": {
+  "en": "Style",
+  "nl": "Stijl"
+ },
+ "Subtitle": {
+  "en": "Subtitle",
+  "nl": "Ondertitel"
+ },
+ "Subtitle %@": {
+  "en": "Subtitle %@",
+  "nl": "Ondertitel %@"
+ },
+ "Subtitle Language": {
+  "en": "Subtitle Language",
+  "nl": "Ondertiteltaal"
+ },
+ "Subtitles": {
+  "en": "Subtitles",
+  "nl": "Ondertiteling"
+ },
+ "Subtitles Didn't Arrive": {
+  "en": "Subtitles Didn't Arrive",
+  "nl": "Ondertiteling niet aangekomen"
+ },
+ "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.": {
+  "en": "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.",
+  "nl": "Ondertiteling voor doven en slechthorenden (SDH) is ondertiteling in de oorspronkelijke taal, aangevuld met relevante informatie buiten de dialogen."
+ },
+ "Subtitles for the deaf and hard of hearing are available.": {
+  "en": "Subtitles for the deaf and hard of hearing are available.",
+  "nl": "Ondertiteling voor doven en slechthorenden is beschikbaar."
+ },
+ "Subtitles off": {
+  "en": "Subtitles off",
+  "nl": "Ondertiteling uit"
+ },
+ "Subtitles on": {
+  "en": "Subtitles on",
+  "nl": "Ondertiteling aan"
+ },
+ "Subtitles that also describe sounds and name who is speaking.": {
+  "en": "Subtitles that also describe sounds and name who is speaking.",
+  "nl": "Ondertiteling die ook geluiden beschrijft en zegt wie er spreekt."
+ },
+ "Suggestions": {
+  "en": "Suggestions",
+  "nl": "Suggesties"
+ },
+ "Suggestions are off. Erase what Remedia learned from what you watch, or keep it for if you turn them back on.": {
+  "en": "Suggestions are off. Erase what Remedia learned from what you watch, or keep it for if you turn them back on.",
+  "nl": "Suggesties staan uit. Wis wat Remedia leerde van wat je kijkt, of bewaar het voor als je ze weer aanzet."
+ },
+ "Surprise me": {
+  "en": "Surprise me",
+  "nl": "Verras me"
+ },
+ "Swipe up to watch": {
+  "en": "Swipe up to watch",
+  "nl": "Veeg omhoog om te kijken"
+ },
+ "Switch Profile": {
+  "en": "Switch Profile",
+  "nl": "Wissel van profiel"
+ },
+ "Switched to %@.": {
+  "en": "Switched to %@.",
+  "nl": "Gewisseld naar %@."
+ },
+ "Switching to %@…": {
+  "en": "Switching to %@…",
+  "nl": "Wisselen naar %@…"
+ },
+ "Swords and Sorcery": {
+  "en": "Swords and Sorcery",
+  "nl": "Zwaarden en tovenarij"
+ },
+ "TMDB users": {
+  "en": "TMDB users",
+  "nl": "TMDB-gebruikers"
+ },
+ "TODAY": {
+  "en": "TODAY",
+  "nl": "VANDAAG"
+ },
+ "TV Show": {
+  "en": "TV Show",
+  "nl": "Serie"
+ },
+ "Teasers": {
+  "en": "Teasers",
+  "nl": "Teasers"
+ },
+ "Teletext Page": {
+  "en": "Teletext Page",
+  "nl": "Teletekstpagina"
+ },
+ "Thanksgiving": {
+  "en": "Thanksgiving",
+  "nl": "Thanksgiving"
+ },
+ "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.": {
+  "en": "That address didn't answer as a Seerr server. Check the address and its port. Seerr's is usually 5055.",
+  "nl": "Dat adres antwoordde niet als een Seerr-server. Controleer het adres en de poort. Die van Seerr is meestal 5055."
+ },
+ "That address doesn't look right. Check it and try again.": {
+  "en": "That address doesn't look right. Check it and try again.",
+  "nl": "Dat adres lijkt niet te kloppen. Controleer het en probeer het opnieuw."
+ },
+ "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.": {
+  "en": "That address has no Dispatcharr playlist and didn't accept that login as Xtream Codes. Check the address, port and login.",
+  "nl": "Dat adres heeft geen Dispatcharr-afspeellijst en accepteerde die login niet als Xtream Codes. Controleer het adres, de poort en de login."
+ },
+ "That address isn't a Jellyfin server. Check the port.": {
+  "en": "That address isn't a Jellyfin server. Check the port.",
+  "nl": "Dat adres is geen Jellyfin-server. Controleer de poort."
+ },
+ "That address isn't a Tvheadend server. Check the address and port.": {
+  "en": "That address isn't a Tvheadend server. Check the address and port.",
+  "nl": "Dat adres is geen Tvheadend-server. Controleer het adres en de poort."
+ },
+ "That address isn't an Xtream Codes server. Check the address and port.": {
+  "en": "That address isn't an Xtream Codes server. Check the address and port.",
+  "nl": "Dat adres is geen Xtream Codes-server. Controleer het adres en de poort."
+ },
+ "That code expired. Try again.": {
+  "en": "That code expired. Try again.",
+  "nl": "Die code is verlopen. Probeer het opnieuw."
+ },
+ "That name or password was not accepted.": {
+  "en": "That name or password was not accepted.",
+  "nl": "Die naam of dat wachtwoord is niet geaccepteerd."
+ },
+ "That password was not accepted.": {
+  "en": "That password was not accepted.",
+  "nl": "Dat wachtwoord is niet geaccepteerd."
+ },
+ "That playlist URL doesn't look right. Check it and try again.": {
+  "en": "That playlist URL doesn't look right. Check it and try again.",
+  "nl": "Die afspeellijst-URL lijkt niet te kloppen. Controleer hem en probeer het opnieuw."
+ },
+ "That server has no Dispatcharr sign-in. Clear the username and password.": {
+  "en": "That server has no Dispatcharr sign-in. Clear the username and password.",
+  "nl": "Die server heeft geen Dispatcharr-login. Wis de gebruikersnaam en het wachtwoord."
+ },
+ "That server refused Remedia.": {
+  "en": "That server refused Remedia.",
+  "nl": "Die server weigerde Remedia."
+ },
+ "That server's certificate isn't one this Apple TV trusts.": {
+  "en": "That server's certificate isn't one this Apple TV trusts.",
+  "nl": "Het certificaat van die server wordt niet vertrouwd door deze Apple TV."
+ },
+ "That sign-in no longer works. Sign in to your Jellyfin server.": {
+  "en": "That sign-in no longer works. Sign in to your Jellyfin server.",
+  "nl": "Die login werkt niet meer. Log in bij je Jellyfin-server."
+ },
+ "That user's password. Remedia keeps it in the Keychain.": {
+  "en": "That user's password. Remedia keeps it in the Keychain.",
+  "nl": "Het wachtwoord van die gebruiker. Remedia bewaart het in de sleutelhanger."
+ },
+ "The Big Game": {
+  "en": "The Big Game",
+  "nl": "De grote wedstrijd"
+ },
+ "The Big Score": {
+  "en": "The Big Score",
+  "nl": "De grote slag"
+ },
+ "The Big Stage": {
+  "en": "The Big Stage",
+  "nl": "Het grote podium"
+ },
+ "The Front Line": {
+  "en": "The Front Line",
+  "nl": "Aan het front"
+ },
+ "The Guide lists every channel against the time. What's On shows rows of what is on now, with multiview, like the Apple TV app.": {
+  "en": "The Guide lists every channel against the time. What's On shows rows of what is on now, with multiview, like the Apple TV app.",
+  "nl": "De Gids toont elke zender per tijdstip. ‘Nu op tv’ toont rijen met wat er nu is, met Multiview, zoals de Apple TV-app."
+ },
+ "The Open Road": {
+  "en": "The Open Road",
+  "nl": "De open weg"
+ },
+ "The Way of the Warrior": {
+  "en": "The Way of the Warrior",
+  "nl": "De weg van de krijger"
+ },
+ "The address has changed. Enter the password again.": {
+  "en": "The address has changed. Enter the password again.",
+  "nl": "Het adres is gewijzigd. Voer het wachtwoord opnieuw in."
+ },
+ "The audio track to play when a title has several. Original keeps the file's main track. Picking a track in the player also changes this.": {
+  "en": "The audio track to play when a title has several. Original keeps the file's main track. Picking a track in the player also changes this.",
+  "nl": "Het audiospoor dat wordt afgespeeld als een titel er meerdere heeft. ‘Origineel’ behoudt het hoofdspoor van het bestand. Een spoor kiezen in de speler wijzigt dit ook."
+ },
+ "The download is too large.": {
+  "en": "The download is too large.",
+  "nl": "De download is te groot."
+ },
+ "The download was cut short": {
+  "en": "The download was cut short",
+  "nl": "De download is afgebroken"
+ },
+ "The downloaded file didn't match the server's copy": {
+  "en": "The downloaded file didn't match the server's copy",
+  "nl": "Het gedownloade bestand kwam niet overeen met het exemplaar op de server"
+ },
+ "The file is no longer on the server": {
+  "en": "The file is no longer on the server",
+  "nl": "Het bestand staat niet meer op de server"
+ },
+ "The files will be deleted from %@. This cannot be undone.": {
+  "en": "The files will be deleted from %@. This cannot be undone.",
+  "nl": "De bestanden worden verwijderd van %@. Dit kan niet ongedaan worden gemaakt."
+ },
+ "The filter will stop muting this word.": {
+  "en": "The filter will stop muting this word.",
+  "nl": "Het filter stopt met het dempen van dit woord."
+ },
+ "The guide doesn't identify this programme well enough to record it.": {
+  "en": "The guide doesn't identify this programme well enough to record it.",
+  "nl": "De gids beschrijft dit programma niet goed genoeg om het op te nemen."
+ },
+ "The guide is too large": {
+  "en": "The guide is too large",
+  "nl": "De gids is te groot"
+ },
+ "The hero shows Trending only, with no playlists.": {
+  "en": "The hero goes back to Automatic, with no playlists.",
+  "nl": "De hero gaat terug naar Automatisch, zonder afspeellijsten."
+ },
+ "The language subtitles are shown in.": {
+  "en": "The language subtitles are shown in.",
+  "nl": "De taal waarin ondertiteling wordt getoond."
+ },
+ "The name of a Dispatcharr channel profile, to show only its channels. Leave it empty for every channel.": {
+  "en": "The name of a Dispatcharr channel profile, to show only its channels. Leave it empty for every channel.",
+  "nl": "De naam van een Dispatcharr-zenderprofiel, om alleen die zenders te tonen. Laat leeg voor alle zenders."
+ },
+ "The password your provider gave you. Remedia keeps it in the Keychain.": {
+  "en": "The password your provider gave you. Remedia keeps it in the Keychain.",
+  "nl": "Het wachtwoord dat je provider je gaf. Remedia bewaart het in de sleutelhanger."
+ },
+ "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.": {
+  "en": "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.",
+  "nl": "De afspeellijstlink die je IPTV-provider je gaf, zoals http://provider.example/playlist.m3u."
+ },
+ "The report is saved and will be sent with your next attempt.": {
+  "en": "The report is saved and will be sent with your next attempt.",
+  "nl": "Het rapport is bewaard en wordt bij je volgende poging verstuurd."
+ },
+ "The request did not go through": {
+  "en": "The request did not go through",
+  "nl": "De aanvraag is niet doorgekomen"
+ },
+ "The server didn't accept that username and password.": {
+  "en": "The server didn't accept that username and password.",
+  "nl": "De server accepteerde die gebruikersnaam en dat wachtwoord niet."
+ },
+ "The server didn't accept the sign-in.": {
+  "en": "The server didn't accept the sign-in.",
+  "nl": "De server accepteerde het inloggen niet."
+ },
+ "The server didn't accept the sign-in; sign in again, then retry": {
+  "en": "The server didn't accept the sign-in; sign in again, then retry",
+  "nl": "De server accepteerde het inloggen niet; log opnieuw in en probeer het dan opnieuw"
+ },
+ "The server didn't accept your sign-in.": {
+  "en": "The server didn't accept your sign-in.",
+  "nl": "De server accepteerde je login niet."
+ },
+ "The server didn't answer as expected.": {
+  "en": "The server didn't answer as expected.",
+  "nl": "De server antwoordde niet zoals verwacht."
+ },
+ "The server doesn't have that.": {
+  "en": "The server doesn't have that.",
+  "nl": "De server heeft dat niet."
+ },
+ "The server is not letting this user in at the moment.": {
+  "en": "The server is not letting this user in at the moment.",
+  "nl": "De server laat deze gebruiker op dit moment niet toe."
+ },
+ "The server no longer has this item.": {
+  "en": "The server no longer has this item.",
+  "nl": "De server heeft dit onderdeel niet meer."
+ },
+ "The server no longer has this playlist.": {
+  "en": "The server no longer has this playlist.",
+  "nl": "De server heeft deze afspeellijst niet meer."
+ },
+ "The server offered no way to record this programme.": {
+  "en": "The server offered no way to record this programme.",
+  "nl": "De server bood geen manier om dit programma op te nemen."
+ },
+ "The server refused the download (HTTP %lld)": {
+  "en": "The server refused the download (HTTP %lld)",
+  "nl": "De server weigerde de download (HTTP %lld)"
+ },
+ "The server said: %@": {
+  "en": "The server said: %@",
+  "nl": "De server zei: %@"
+ },
+ "The stream couldn't be loaded. Check that your server is running and reachable.": {
+  "en": "The stream couldn't be loaded. Check that your server is running and reachable.",
+  "nl": "De stream kon niet worden geladen. Controleer of je server draait en bereikbaar is."
+ },
+ "The stream from your server couldn't be played. The server may still be preparing the video.": {
+  "en": "The stream from your server couldn't be played. The server may still be preparing the video.",
+  "nl": "De stream van je server kon niet worden afgespeeld. Mogelijk bereidt de server de video nog voor."
+ },
+ "The top row of the Apple TV Home Screen. Posters shows a row of posters. Full Screen fills it with artwork from what you are watching.": {
+  "en": "The top row of the Apple TV Home Screen. Cards shows what you are watching, then what is new, as large cards. Full Screen fills it with artwork from what you are watching.",
+  "nl": "De bovenste rij van het beginscherm van de Apple TV. ‘Kaarten’ toont wat je kijkt en daarna wat nieuw is, als grote kaarten. ‘Volledig scherm’ vult de rij met artwork van wat je kijkt."
+ },
+ "The username your provider gave you.": {
+  "en": "The username your provider gave you.",
+  "nl": "De gebruikersnaam die je provider je gaf."
+ },
+ "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.": {
+  "en": "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.",
+  "nl": "Dit zijn de eigen zenders van je server. ‘Uit’ verbergt ze in Live-tv. De bibliotheken van de server blijven."
+ },
+ "Things That Go Bump": {
+  "en": "Things That Go Bump",
+  "nl": "Geluiden in de nacht"
+ },
+ "Thinking Machines": {
+  "en": "Thinking Machines",
+  "nl": "Denkende machines"
+ },
+ "This Apple TV Only": {
+  "en": "This Apple TV Only",
+  "nl": "Alleen deze Apple TV"
+ },
+ "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
+  "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
+  "nl": "Deze Apple TV vergeet de Seerr-server. Wat je hebt aangevraagd, blijft in Seerr."
+ },
+ "This Device Only": {
+  "en": "This Device Only",
+  "nl": "Alleen dit apparaat"
+ },
+ "This Dolby Vision file has no fallback layer this Apple TV can decode.": {
+  "en": "This Dolby Vision file has no fallback layer this Apple TV can decode.",
+  "nl": "Dit Dolby Vision-bestand heeft geen terugvallaag die deze Apple TV kan decoderen."
+ },
+ "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.": {
+  "en": "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.",
+  "nl": "Deze Seerr-server is gekoppeld aan een andere Jellyfin-server dan die waarbij je hier bent ingelogd."
+ },
+ "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.": {
+  "en": "This Seerr server isn't linked to a Jellyfin server, so your Jellyfin sign-in can't be used with it.",
+  "nl": "Deze Seerr-server is niet gekoppeld aan een Jellyfin-server, dus je Jellyfin-login kan er niet mee worden gebruikt."
+ },
+ "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.": {
+  "en": "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.",
+  "nl": "Deze Seerr-server is nog niet ingesteld. Rond de configuratie af in een browser en verbind dan hier."
+ },
+ "This Tvheadend server needs a username and password.": {
+  "en": "This Tvheadend server needs a username and password.",
+  "nl": "Deze Tvheadend-server vereist een gebruikersnaam en wachtwoord."
+ },
+ "This Tvheadend user can't record.": {
+  "en": "This Tvheadend user can't record.",
+  "nl": "Deze Tvheadend-gebruiker kan niet opnemen."
+ },
+ "This account has expired. Contact your provider to renew it.": {
+  "en": "This account has expired. Contact your provider to renew it.",
+  "nl": "Dit account is verlopen. Neem contact op met je provider om het te verlengen."
+ },
+ "This account is turned off. Contact your provider.": {
+  "en": "This account is turned off. Contact your provider.",
+  "nl": "Dit account is uitgeschakeld. Neem contact op met je provider."
+ },
+ "This account isn't allowed to download from the server": {
+  "en": "This account isn't allowed to download from the server",
+  "nl": "Dit account mag niet downloaden van de server"
+ },
+ "This clears the metadata cache and reloads your libraries from all your servers.": {
+  "en": "This clears the metadata cache and reloads your libraries from all your servers.",
+  "nl": "Dit wist de metadatacache en laadt je bibliotheken opnieuw van al je servers."
+ },
+ "This collection is empty.": {
+  "en": "This collection is empty.",
+  "nl": "Deze collectie is leeg."
+ },
+ "This folder is empty": {
+  "en": "This folder is empty",
+  "nl": "Deze map is leeg"
+ },
+ "This item has no downloadable file": {
+  "en": "This item has no downloadable file",
+  "nl": "Dit onderdeel heeft geen downloadbaar bestand"
+ },
+ "This library could not be loaded.": {
+  "en": "This library could not be loaded.",
+  "nl": "Deze bibliotheek kon niet worden geladen."
+ },
+ "This library is empty.": {
+  "en": "This library is empty.",
+  "nl": "Deze bibliotheek is leeg."
+ },
+ "This playlist is empty.": {
+  "en": "This playlist is empty.",
+  "nl": "Deze afspeellijst is leeg."
+ },
+ "This programme has already ended.": {
+  "en": "This programme has already ended.",
+  "nl": "Dit programma is al afgelopen."
+ },
+ "This removes the channel from your favorites. You can add it again by holding Select on it in What's On or the guide.": {
+  "en": "This removes the channel from your favorites. You can add it again by holding Select on it in the guide.",
+  "nl": "Dit verwijdert de zender uit je favorieten. Je kunt hem weer toevoegen door in de gids de selectieknop erop ingedrukt te houden."
+ },
+ "This removes the playlist from your server. The titles stay in your library.": {
+  "en": "This removes the playlist from your server. The titles stay in your library.",
+  "nl": "Dit verwijdert de afspeellijst van je server. De titels blijven in je bibliotheek."
+ },
+ "This request wasn’t completed. Wait a moment and try again.": {
+  "en": "This request wasn’t completed. Wait a moment and try again.",
+  "nl": "Dit verzoek is niet voltooid. Wacht even en probeer het opnieuw."
+ },
+ "This server can't stream this title to Apple TV.": {
+  "en": "This server can't stream this title to Apple TV.",
+  "nl": "Deze server kan deze titel niet naar Apple TV streamen."
+ },
+ "This server can't stream this title to this device.": {
+  "en": "This server can't stream this title to this device.",
+  "nl": "Deze server kan deze titel niet naar dit apparaat streamen."
+ },
+ "This server runs Jellyfin %@. Remedia needs %lld.%lld or newer.": {
+  "en": "This server runs Jellyfin %1$@. Remedia needs %2$lld.%3$lld or newer.",
+  "nl": "Deze server draait Jellyfin %1$@. Remedia heeft %2$lld.%3$lld of nieuwer nodig."
+ },
+ "This server's HTTPS certificate isn't trusted. Try its http:// address.": {
+  "en": "This server's HTTPS certificate isn't trusted. Use the address the certificate was made for, or the server's local address when you're at home.",
+  "nl": "Het HTTPS-certificaat van deze server wordt niet vertrouwd. Gebruik het adres waarvoor het certificaat is gemaakt, of thuis het lokale adres van de server."
+ },
+ "This source can't record.": {
+  "en": "This source can't record.",
+  "nl": "Deze bron kan niet opnemen."
+ },
+ "This source has changed or is no longer here. Go back to Live TV Sources and start again.": {
+  "en": "This source has changed or is no longer here. Go back to Live TV Sources and start again.",
+  "nl": "Deze bron is gewijzigd of is er niet meer. Ga terug naar Live-tv-bronnen en begin opnieuw."
+ },
+ "This source is still being saved. Try again in a moment.": {
+  "en": "This source is still being saved. Try again in a moment.",
+  "nl": "De wijzigingen aan deze bron worden nog bewaard. Probeer het zo opnieuw."
+ },
+ "This trailer plays in the YouTube app.": {
+  "en": "This trailer plays in the YouTube app.",
+  "nl": "Deze trailer speelt af in de YouTube-app."
+ },
+ "This video couldn't be loaded. Please check your connection and try again.": {
+  "en": "This video couldn't be loaded. Please check your connection and try again.",
+  "nl": "Deze video kon niet worden geladen. Controleer je verbinding en probeer het opnieuw."
+ },
+ "This video couldn't be played. Please try again.": {
+  "en": "This video couldn't be played. Please try again.",
+  "nl": "Deze video kon niet worden afgespeeld. Probeer het opnieuw."
+ },
+ "This video couldn't be played. The link may be invalid.": {
+  "en": "This video couldn't be played. The link may be invalid.",
+  "nl": "Deze video kon niet worden afgespeeld. Mogelijk is de link ongeldig."
+ },
+ "This video format isn't supported on this device.": {
+  "en": "This video format isn't supported on this device.",
+  "nl": "Dit videoformaat wordt niet ondersteund op dit apparaat."
+ },
+ "This will remove \"%@\" and all its channels from Live TV.": {
+  "en": "This will remove \"%@\" and all its channels from Live TV.",
+  "nl": "Dit verwijdert ‘%@’ en alle zenders ervan uit Live-tv."
+ },
+ "Those did not match. Choose a PIN": {
+  "en": "Those did not match. Choose a PIN",
+  "nl": "Die kwamen niet overeen. Kies een pincode"
+ },
+ "Thought-Provoking": {
+  "en": "Thought-Provoking",
+  "nl": "Stof tot nadenken"
+ },
+ "Threadfin": {
+  "en": "Threadfin",
+  "nl": "Threadfin"
+ },
+ "Thriller": {
+  "en": "Thriller",
+  "nl": "Thriller"
+ },
+ "Throughput": {
+  "en": "Throughput",
+  "nl": "Doorvoer"
+ },
+ "Time Machine": {
+  "en": "Time Machine",
+  "nl": "Tijdmachine"
+ },
+ "Title": {
+  "en": "Title",
+  "nl": "Titel"
+ },
+ "Title A-Z": {
+  "en": "Title A-Z",
+  "nl": "Titel A-Z"
+ },
+ "Title Z-A": {
+  "en": "Title Z-A",
+  "nl": "Titel Z-A"
+ },
+ "Titles": {
+  "en": "Titles",
+  "nl": "Titels"
+ },
+ "Tomatometer, critics": {
+  "en": "Tomatometer, critics",
+  "nl": "Tomatometer, critici"
+ },
+ "Too many sign-in attempts. Wait a minute and try again.": {
+  "en": "Too many sign-in attempts. Wait a minute and try again.",
+  "nl": "Te veel inlogpogingen. Wacht een minuut en probeer het opnieuw."
+ },
+ "Top 10": {
+  "en": "Top 10",
+  "nl": "Top 10"
+ },
+ "Top Rated": {
+  "en": "Top Rated",
+  "nl": "Best beoordeeld"
+ },
+ "Top Rated Movies": {
+  "en": "Top Rated Movies",
+  "nl": "Best beoordeelde films"
+ },
+ "Top Rated TV": {
+  "en": "Top Rated TV",
+  "nl": "Best beoordeeld op tv"
+ },
+ "Top Rated from %@": {
+  "en": "Top Rated from %@",
+  "nl": "Best beoordeeld van %@"
+ },
+ "Top Rated on %@": {
+  "en": "Top Rated on %@",
+  "nl": "Best beoordeeld op %@"
+ },
+ "Top Shelf": {
+  "en": "Top Shelf",
+  "nl": "Top Shelf"
+ },
+ "Top Unwatched Movies": {
+  "en": "Top Unwatched Movies",
+  "nl": "Beste onbekeken films"
+ },
+ "Top Unwatched Shows": {
+  "en": "Top Unwatched Shows",
+  "nl": "Beste onbekeken series"
+ },
+ "Track %@": {
+  "en": "Track %@",
+  "nl": "Spoor %@"
+ },
+ "Track %lld": {
+  "en": "Track %lld",
+  "nl": "Spoor %lld"
+ },
+ "Trailer": {
+  "en": "Trailer",
+  "nl": "Trailer"
+ },
+ "Trailers": {
+  "en": "Trailers",
+  "nl": "Trailers"
+ },
+ "Transcode": {
+  "en": "Transcode",
+  "nl": "Transcodering"
+ },
+ "Transferred": {
+  "en": "Transferred",
+  "nl": "Overgedragen"
+ },
+ "Transition": {
+  "en": "Transition",
+  "nl": "Overgang"
+ },
+ "Trending": {
+  "en": "Automatic",
+  "nl": "Automatisch"
+ },
+ "Trending Movies": {
+  "en": "Trending Movies",
+  "nl": "Trending films"
+ },
+ "Trending TV": {
+  "en": "Trending TV",
+  "nl": "Trending op tv"
+ },
+ "Trivia": {
+  "en": "Trivia",
+  "nl": "Weetjes"
+ },
+ "True Stories": {
+  "en": "True Stories",
+  "nl": "Waargebeurd"
+ },
+ "Try Again": {
+  "en": "Try Again",
+  "nl": "Probeer opnieuw"
+ },
+ "Try a different title or check your spelling.": {
+  "en": "Try a different title or check your spelling.",
+  "nl": "Probeer een andere titel of controleer je spelling."
+ },
+ "Try again in %lld seconds": {
+  "en": "Try again in %lld seconds",
+  "nl": "Probeer het over %lld seconden opnieuw"
+ },
+ "Try again in 1 second": {
+  "en": "Try again in 1 second",
+  "nl": "Probeer het over 1 seconde opnieuw"
+ },
+ "Try again in a moment.": {
+  "en": "Try again in a moment.",
+  "nl": "Probeer het zo opnieuw."
+ },
+ "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.": {
+  "en": "Turn the ring or move left or right. Select to enter a year. Move up to browse titles.",
+  "nl": "Draai aan de ring of ga naar links of rechts. Druk op de selectieknop om een jaar in te voeren. Ga omhoog om door de titels te bladeren."
+ },
+ "Turns the content filter on, muting and skipping by the categories below. A player button pauses it for the current title.": {
+  "en": "Turns the content filter on, muting and skipping by the categories below. A player button pauses it for the current title.",
+  "nl": "Zet het inhoudsfilter aan, dat dempt en overslaat volgens de categorieën hieronder. Een knop in de speler pauzeert het voor de huidige titel."
+ },
+ "Tvheadend": {
+  "en": "Tvheadend",
+  "nl": "Tvheadend"
+ },
+ "Tvheadend didn't accept that username and password.": {
+  "en": "Tvheadend didn't accept that username and password.",
+  "nl": "Tvheadend accepteerde die gebruikersnaam en dat wachtwoord niet."
+ },
+ "Tvheadend didn't give Remedia a stream for this user. Check its streaming rights, or update Tvheadend.": {
+  "en": "Tvheadend didn't give Remedia a stream for this user. Check its streaming rights, or update Tvheadend.",
+  "nl": "Tvheadend gaf Remedia geen stream voor deze gebruiker. Controleer de streamingrechten, of werk Tvheadend bij."
+ },
+ "Tvheadend refused this user. Check its password and rights in Tvheadend.": {
+  "en": "Tvheadend refused this user. Check its password and rights in Tvheadend.",
+  "nl": "Tvheadend weigerde deze gebruiker. Controleer het wachtwoord en de rechten in Tvheadend."
+ },
+ "Type a word or a short phrase to mute. Capitals and punctuation don't matter.": {
+  "en": "Type a word or a short phrase to mute. Capitals and punctuation don't matter.",
+  "nl": "Typ een woord of korte zin om te dempen. Hoofdletters en leestekens maken niet uit."
+ },
+ "Unable to Load": {
+  "en": "Unable to Load",
+  "nl": "Kan niet laden"
+ },
+ "Unauthorized - check Dispatcharr authentication": {
+  "en": "Unauthorized - check Dispatcharr authentication",
+  "nl": "Niet geautoriseerd - controleer de Dispatcharr-authenticatie"
+ },
+ "Undo Favorite": {
+  "en": "Undo Favorite",
+  "nl": "Maak favoriet ongedaan"
+ },
+ "Unfavorite": {
+  "en": "Unfavorite",
+  "nl": "Verwijder uit favorieten"
+ },
+ "Unknown": {
+  "en": "Unknown",
+  "nl": "Onbekend"
+ },
+ "Unknown Artist": {
+  "en": "Unknown Artist",
+  "nl": "Onbekende artiest"
+ },
+ "Unknown Language": {
+  "en": "Unknown Language",
+  "nl": "Onbekende taal"
+ },
+ "Unknown Place": {
+  "en": "Unknown Place",
+  "nl": "Onbekende plaats"
+ },
+ "Untitled": {
+  "en": "Untitled",
+  "nl": "Naamloos"
+ },
+ "Unwatched": {
+  "en": "Unwatched",
+  "nl": "Onbekeken"
+ },
+ "Unwatched Only": {
+  "en": "Unwatched Only",
+  "nl": "Alleen onbekeken"
+ },
+ "Unwatched and ready to play.": {
+  "en": "Unwatched and ready to play.",
+  "nl": "Nog niet bekeken en klaar om af te spelen."
+ },
+ "Up Next": {
+  "en": "Up Next",
+  "nl": "Volgende"
+ },
+ "Up to %lld minutes": {
+  "en": "Up to %lld minutes",
+  "nl": "Tot %lld minuten"
+ },
+ "Upcoming": {
+  "en": "Upcoming",
+  "nl": "Binnenkort"
+ },
+ "Upcoming Movies": {
+  "en": "Upcoming Movies",
+  "nl": "Verwachte films"
+ },
+ "Upcoming Series": {
+  "en": "Upcoming Series",
+  "nl": "Verwachte series"
+ },
+ "Updated %lld min ago": {
+  "en": "Updated %lld min ago",
+  "nl": "%lld min geleden bijgewerkt"
+ },
+ "Upscale SD and 720p": {
+  "en": "Upscale SD and 720p",
+  "nl": "Schaal SD en 720p op"
+ },
+ "Upscaling": {
+  "en": "Upscaling",
+  "nl": "Opschalen"
+ },
+ "Use English Subtitles": {
+  "en": "Use English Subtitles",
+  "nl": "Gebruik Engelse ondertiteling"
+ },
+ "Use Password": {
+  "en": "Use Password",
+  "nl": "Gebruik wachtwoord"
+ },
+ "Used once, to fetch your Dispatcharr API key. Remedia keeps the key, not the password.": {
+  "en": "Used once, to fetch your Dispatcharr API key. Remedia keeps the key, not the password.",
+  "nl": "Eén keer gebruikt, om je Dispatcharr-API-sleutel op te halen. Remedia bewaart de sleutel, niet het wachtwoord."
+ },
+ "Used once, to sign in. Remedia keeps the access token Jellyfin returns, not the password.": {
+  "en": "Used once, to sign in. Remedia keeps the access token Jellyfin returns, not the password.",
+  "nl": "Eén keer gebruikt, om in te loggen. Remedia bewaart het toegangstoken dat Jellyfin teruggeeft, niet het wachtwoord."
+ },
+ "User": {
+  "en": "User",
+  "nl": "Gebruiker"
+ },
+ "Username": {
+  "en": "Username",
+  "nl": "Gebruikersnaam"
+ },
+ "Users": {
+  "en": "Users",
+  "nl": "Gebruikers"
+ },
+ "VIDEO": {
+  "en": "VIDEO",
+  "nl": "VIDEO"
+ },
+ "Valentine's Day": {
+  "en": "Valentine's Day",
+  "nl": "Valentijnsdag"
+ },
+ "Version": {
+  "en": "Version",
+  "nl": "Versie"
+ },
+ "Video only (audio dropped)": {
+  "en": "Video only (audio dropped)",
+  "nl": "Alleen video (audio weggelaten)"
+ },
+ "Videos": {
+  "en": "Videos",
+  "nl": "Video’s"
+ },
+ "Violence & Gore": {
+  "en": "Violence & Gore",
+  "nl": "Geweld en bloed"
+ },
+ "Visual": {
+  "en": "Visual",
+  "nl": "Visueel"
+ },
+ "War & History": {
+  "en": "War & History",
+  "nl": "Oorlog en geschiedenis"
+ },
+ "Watch": {
+  "en": "Watch",
+  "nl": "Kijk"
+ },
+ "Watch %@": {
+  "en": "Watch %@",
+  "nl": "Kijk %@"
+ },
+ "Watch Now": {
+  "en": "Watch Now",
+  "nl": "Kijk nu"
+ },
+ "Watch from Beginning": {
+  "en": "Watch from Beginning",
+  "nl": "Kijk vanaf begin"
+ },
+ "Watch in Multiview": {
+  "en": "Watch in Multiview",
+  "nl": "Kijk in Multiview"
+ },
+ "Watch with Scores": {
+  "en": "Watch with Scores",
+  "nl": "Kijk met standen"
+ },
+ "Watched": {
+  "en": "Watched",
+  "nl": "Bekeken"
+ },
+ "Watching": {
+  "en": "Watching",
+  "nl": "Speelt nu"
+ },
+ "Watching Now": {
+  "en": "Watching Now",
+  "nl": "Kijkt nu"
+ },
+ "We Are Not Alone": {
+  "en": "We Are Not Alone",
+  "nl": "We zijn niet alleen"
+ },
+ "Weekdays": {
+  "en": "Weekdays",
+  "nl": "Doordeweeks"
+ },
+ "Weekends": {
+  "en": "Weekends",
+  "nl": "In het weekend"
+ },
+ "Welcome to Remedia": {
+  "en": "Welcome to Remedia",
+  "nl": "Welkom bij Remedia"
+ },
+ "Western": {
+  "en": "Western",
+  "nl": "Western"
+ },
+ "What are you in the mood for?": {
+  "en": "What are you in the mood for?",
+  "nl": "Waar heb je zin in?"
+ },
+ "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button. Markers come from the community database below.": {
+  "en": "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button.",
+  "nl": "Wat er gebeurt als een terugblik begint. ‘Handmatig’ toont ‘Sla terugblik over’, ‘Automatisch’ slaat die over, en ‘Uit’ toont de knop nooit."
+ },
+ "What happens when an ad break starts. Manual shows Skip Ad, Automatic skips it after a short countdown, and Off never shows the button.": {
+  "en": "What happens when an ad break starts. Manual shows Skip Ad, Automatic skips it after a short countdown, and Off never shows the button.",
+  "nl": "Wat er gebeurt als een reclameblok begint. ‘Handmatig’ toont ‘Sla reclame over’, ‘Automatisch’ slaat het na een korte aftelling over, en ‘Uit’ toont de knop nooit."
+ },
+ "What happens when an intro starts. Manual shows Skip Intro, Automatic skips it after a short countdown, and Off never shows the button.": {
+  "en": "What happens when an intro starts. Manual shows Skip Intro, Automatic skips it after a short countdown, and Off never shows the button.",
+  "nl": "Wat er gebeurt als een intro begint. ‘Handmatig’ toont ‘Sla intro over’, ‘Automatisch’ slaat die na een korte aftelling over, en ‘Uit’ toont de knop nooit."
+ },
+ "What this source is called in Live TV. Optional.": {
+  "en": "What this source is called in Live TV. Optional.",
+  "nl": "Hoe deze bron heet in Live-tv. Optioneel."
+ },
+ "What would you like to play?": {
+  "en": "What would you like to play?",
+  "nl": "Wat wil je afspelen?"
+ },
+ "What would you like to watch?": {
+  "en": "What would you like to watch?",
+  "nl": "Wat wil je kijken?"
+ },
+ "What's On": {
+  "en": "What's On",
+  "nl": "Nu op tv"
+ },
+ "When Nature Strikes": {
+  "en": "When Nature Strikes",
+  "nl": "Als de natuur toeslaat"
+ },
+ "When the App Opens": {
+  "en": "When the App Opens",
+  "nl": "Bij openen van de app"
+ },
+ "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
+  "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
+  "nl": "Bij de aftiteling opent ‘Volgende’ de kaart van de volgende aflevering, toont ‘Overslaknop’ alleen ‘Sla aftiteling over’ en wacht ‘Uit’ op het einde. ‘Aftelling’ bepaalt of die vanzelf start."
+ },
+ "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide or What's On. Select it again to return to full screen.": {
+  "en": "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide. Select it again to return to full screen.",
+  "nl": "Als je teruggaat vanaf een live zender, blijft die met geluid spelen in de hoek van de gids. Selecteer hem opnieuw om terug te gaan naar volledig scherm."
+ },
+ "Whodunit": {
+  "en": "Whodunit",
+  "nl": "Wie heeft het gedaan?"
+ },
+ "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.": {
+  "en": "Whoever is being added signs in to Jellyfin on a phone or computer, opens Settings, Quick Connect there, and enters this code.",
+  "nl": "Degene die wordt toegevoegd, logt op een telefoon of computer in bij Jellyfin, opent daar Instellingen, Quick Connect en voert deze code in."
+ },
+ "Who’s Watching?": {
+  "en": "Who’s Watching?",
+  "nl": "Wie kijkt er?"
+ },
+ "With %@": {
+  "en": "With %@",
+  "nl": "Met %@"
+ },
+ "Word or Phrase": {
+  "en": "Word or Phrase",
+  "nl": "Woord of zin"
+ },
+ "Writer": {
+  "en": "Writer",
+  "nl": "Scenario"
+ },
+ "Wrong PIN. Try again": {
+  "en": "Wrong PIN. Try again",
+  "nl": "Onjuiste pincode. Probeer opnieuw"
+ },
+ "Xtream Codes": {
+  "en": "Xtream Codes",
+  "nl": "Xtream Codes"
+ },
+ "Year": {
+  "en": "Year",
+  "nl": "Jaar"
+ },
+ "Yearly picks": {
+  "en": "Yearly picks",
+  "nl": "Films per jaar"
+ },
+ "You May Also Like": {
+  "en": "You May Also Like",
+  "nl": "Misschien vind je dit ook leuk"
+ },
+ "You asked for it": {
+  "en": "You asked for it",
+  "nl": "Door jou aangevraagd"
+ },
+ "You watched %@ in %@": {
+  "en": "You watched %1$@ in %2$@",
+  "nl": "Je zag %1$@ in %2$@"
+ },
+ "You watched mostly": {
+  "en": "You watched mostly",
+  "nl": "Je keek vooral naar"
+ },
+ "You watched mostly %@, then %@ and %@.": {
+  "en": "You watched mostly %1$@, then %2$@ and %3$@.",
+  "nl": "Je keek vooral naar %1$@, daarna %2$@ en %3$@."
+ },
+ "You watched mostly %@, then %@.": {
+  "en": "You watched mostly %1$@, then %2$@.",
+  "nl": "Je keek vooral naar %1$@, daarna %2$@."
+ },
+ "You watched mostly %@.": {
+  "en": "You watched mostly %@.",
+  "nl": "Je keek vooral naar %@."
+ },
+ "You've watched all available episodes": {
+  "en": "You've watched all available episodes",
+  "nl": "Je hebt alle beschikbare afleveringen bekeken"
+ },
+ "YouTube Isn't Installed": {
+  "en": "YouTube Isn't Installed",
+  "nl": "YouTube is niet geïnstalleerd"
+ },
+ "Your %@": {
+  "en": "Your %@",
+  "nl": "Jouw %@"
+ },
+ "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr password, needed to record. Away from home, that user's XC password. Leave it empty to just watch at home.",
+  "nl": "Je Dispatcharr-wachtwoord, nodig om op te nemen. Buitenshuis het XC-wachtwoord van die gebruiker. Laat leeg om thuis alleen te kijken."
+ },
+ "Your Dispatcharr password. Only needed to record; leave it empty to just watch.": {
+  "en": "Your Dispatcharr password. Only needed to record; leave it empty to just watch.",
+  "nl": "Je Dispatcharr-wachtwoord. Alleen nodig om op te nemen; laat leeg om alleen te kijken."
+ },
+ "Your Dispatcharr server's address on your network, with its port. Dispatcharr uses 9191 unless you changed it.": {
+  "en": "Your Dispatcharr server's address on your network, with its port. Dispatcharr uses 9191 unless you changed it.",
+  "nl": "Het adres van je Dispatcharr-server op je netwerk, met de poort. Dispatcharr gebruikt 9191, tenzij je dat hebt gewijzigd."
+ },
+ "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in.": {
+  "en": "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in.",
+  "nl": "Je Dispatcharr-server. Remedia laadt de zenders en gids ervan, en neemt ermee op als je inlogt."
+ },
+ "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.": {
+  "en": "Your Dispatcharr server. Remedia loads its channels and guide, and records through it if you sign in. Away from home, sign in with a user's XC login.",
+  "nl": "Je Dispatcharr-server. Remedia laadt de zenders en gids en neemt erdoor op als je inlogt. Buitenshuis log je in met de XC-login van een gebruiker."
+ },
+ "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.": {
+  "en": "Your Dispatcharr username, needed to record. Away from home, a user's XC username. Leave it empty to just watch at home.",
+  "nl": "Je Dispatcharr-gebruikersnaam, nodig om op te nemen. Buitenshuis de XC-gebruikersnaam van een gebruiker. Laat leeg om thuis alleen te kijken."
+ },
+ "Your Dispatcharr username. Only needed to record; leave it empty to just watch.": {
+  "en": "Your Dispatcharr username. Only needed to record; leave it empty to just watch.",
+  "nl": "Je Dispatcharr-gebruikersnaam. Alleen nodig om op te nemen; laat leeg om alleen te kijken."
+ },
+ "Your Jellyfin server did not answer. Try again in a moment.": {
+  "en": "Your Jellyfin server did not answer. Try again in a moment.",
+  "nl": "Je Jellyfin-server antwoordde niet. Probeer het zo opnieuw."
+ },
+ "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.": {
+  "en": "Your Jellyfin server didn't answer, and Seerr signs you in through it. Try again in a moment.",
+  "nl": "Je Jellyfin-server antwoordde niet, en Seerr logt je daarmee in. Probeer het zo opnieuw."
+ },
+ "Your Jellyfin server didn't take the log (HTTP %lld).": {
+  "en": "Your Jellyfin server didn't take the log (HTTP %lld).",
+  "nl": "Je Jellyfin-server nam het log niet aan (HTTP %lld)."
+ },
+ "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.": {
+  "en": "Your Jellyfin server has client log upload switched off. It is AllowClientLogUpload in the server's system.xml.",
+  "nl": "Op je Jellyfin-server staat het uploaden van clientlogs uit. Dat is AllowClientLogUpload in system.xml van de server."
+ },
+ "Your Jellyfin server is taking too long to prepare the video. Please try again.": {
+  "en": "Your Jellyfin server is taking too long to prepare the video. Please try again.",
+  "nl": "Je Jellyfin-server doet er te lang over om de video voor te bereiden. Probeer het opnieuw."
+ },
+ "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.": {
+  "en": "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.",
+  "nl": "Je Jellyfin-server accepteert de login van deze Apple TV niet meer. Log er opnieuw in en verbind dan hier."
+ },
+ "Your Jellyfin server saved it as\n%@": {
+  "en": "Your Jellyfin server saved it as\n%@",
+  "nl": "Je Jellyfin-server heeft het bewaard als\n%@"
+ },
+ "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.": {
+  "en": "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.",
+  "nl": "Het adres van je Jellyfin-server met de poort, zoals http://192.168.1.100:8096."
+ },
+ "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?": {
+  "en": "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?",
+  "nl": "Je Jellyfin-login wordt gedeeld via iCloud. Alleen op dit apparaat uitloggen, of op elk apparaat?"
+ },
+ "Your Jellyfin username.": {
+  "en": "Your Jellyfin username.",
+  "nl": "Je Jellyfin-gebruikersnaam."
+ },
+ "Your Seerr server's address with its port, like http://192.168.1.100:5055.": {
+  "en": "Your Seerr server's address with its port, like http://192.168.1.100:5055.",
+  "nl": "Het adres van je Seerr-server met de poort, zoals http://192.168.1.100:5055."
+ },
+ "Your Server": {
+  "en": "Your Server",
+  "nl": "Jouw server"
+ },
+ "Your Threadfin server's address on your network, with its port. Threadfin uses 34400 unless you changed it.": {
+  "en": "Your Threadfin server's address on your network, with its port. Threadfin uses 34400 unless you changed it.",
+  "nl": "Het adres van je Threadfin-server op je netwerk, met de poort. Threadfin gebruikt 34400, tenzij je dat hebt gewijzigd."
+ },
+ "Your Threadfin server. Remedia loads its playlist and guide from the address.": {
+  "en": "Your Threadfin server. Remedia loads its playlist and guide from the address.",
+  "nl": "Je Threadfin-server. Remedia laadt de afspeellijst en gids vanaf het adres."
+ },
+ "Your Tvheadend server's address on your network, with its port. Tvheadend uses 9981 unless you changed it.": {
+  "en": "Your Tvheadend server's address on your network, with its port. Tvheadend uses 9981 unless you changed it.",
+  "nl": "Het adres van je Tvheadend-server op je netwerk, met de poort. Tvheadend gebruikt 9981, tenzij je dat hebt gewijzigd."
+ },
+ "Your Tvheadend server. Remedia loads its channels and guide, and records through it if you sign in.": {
+  "en": "Your Tvheadend server. Remedia loads its channels and guide, and records through it if you sign in.",
+  "nl": "Je Tvheadend-server. Remedia laadt de zenders en gids ervan, en neemt ermee op als je inlogt."
+ },
+ "Your account there may not be allowed to request, or has used up its quota.": {
+  "en": "Your account there may not be allowed to request, or has used up its quota.",
+  "nl": "Mogelijk mag je account daar niets aanvragen, of is het quotum op."
+ },
+ "Your best films about a crime and whoever works it out.": {
+  "en": "Your best films about a crime and whoever works it out.",
+  "nl": "Je beste films over een misdaad en wie die oplost."
+ },
+ "Your best films about coming of age.": {
+  "en": "Your best films about coming of age.",
+  "nl": "Je beste films over volwassen worden."
+ },
+ "Your best films about creatures that should not exist.": {
+  "en": "Your best films about creatures that should not exist.",
+  "nl": "Je beste films over wezens die niet zouden mogen bestaan."
+ },
+ "Your best films about disasters and surviving them.": {
+  "en": "Your best films about disasters and surviving them.",
+  "nl": "Je beste films over rampen en overleven."
+ },
+ "Your best films about getting even.": {
+  "en": "Your best films about getting even.",
+  "nl": "Je beste films over wraak."
+ },
+ "Your best films about getting in the car and going.": {
+  "en": "Your best films about getting in the car and going.",
+  "nl": "Je beste films over instappen en wegrijden."
+ },
+ "Your best films about ghosts and haunted houses.": {
+  "en": "Your best films about ghosts and haunted houses.",
+  "nl": "Je beste films over geesten en spookhuizen."
+ },
+ "Your best films about going out there.": {
+  "en": "Your best films about going out there.",
+  "nl": "Je beste films over de reis de ruimte in."
+ },
+ "Your best films about hackers and worlds inside the machine.": {
+  "en": "Your best films about hackers and worlds inside the machine.",
+  "nl": "Je beste films over hackers en werelden in de machine."
+ },
+ "Your best films about heroes with powers.": {
+  "en": "Your best films about heroes with powers.",
+  "nl": "Je beste films over helden met superkrachten."
+ },
+ "Your best films about hunting down a killer.": {
+  "en": "Your best films about hunting down a killer.",
+  "nl": "Je beste films over de jacht op een moordenaar."
+ },
+ "Your best films about kings, queens and their courts.": {
+  "en": "Your best films about kings, queens and their courts.",
+  "nl": "Je beste films over koningen, koninginnen en hun hof."
+ },
+ "Your best films about machines that think for themselves.": {
+  "en": "Your best films about machines that think for themselves.",
+  "nl": "Je beste films over machines die zelf denken."
+ },
+ "Your best films about magic, quests and dragons.": {
+  "en": "Your best films about magic, quests and dragons.",
+  "nl": "Je beste films over magie, queesten en draken."
+ },
+ "Your best films about martial arts and those who master them.": {
+  "en": "Your best films about martial arts and those who master them.",
+  "nl": "Je beste films over vechtkunst en haar meesters."
+ },
+ "Your best films about musicians and the music they make.": {
+  "en": "Your best films about musicians and the music they make.",
+  "nl": "Je beste films over muzikanten en hun muziek."
+ },
+ "Your best films about one last job.": {
+  "en": "Your best films about one last job.",
+  "nl": "Je beste films over één laatste klus."
+ },
+ "Your best films about outlaws and the frontier.": {
+  "en": "Your best films about outlaws and the frontier.",
+  "nl": "Je beste films over vogelvrijen en de grens."
+ },
+ "Your best films about prison and getting out.": {
+  "en": "Your best films about prison and getting out.",
+  "nl": "Je beste films over de gevangenis en ontsnappen."
+ },
+ "Your best films about reporters chasing a story.": {
+  "en": "Your best films about reporters chasing a story.",
+  "nl": "Je beste films over verslaggevers op jacht naar een verhaal."
+ },
+ "Your best films about ships and the sea.": {
+  "en": "Your best films about ships and the sea.",
+  "nl": "Je beste films over schepen en de zee."
+ },
+ "Your best films about spies and the secrets they keep.": {
+  "en": "Your best films about spies and the secrets they keep.",
+  "nl": "Je beste films over spionnen en hun geheimen."
+ },
+ "Your best films about sport and playing to win.": {
+  "en": "Your best films about sport and playing to win.",
+  "nl": "Je beste films over sport en de wil om te winnen."
+ },
+ "Your best films about sports and playing to win.": {
+  "en": "Your best films about sports and playing to win.",
+  "nl": "Je beste films over sport en de wil om te winnen."
+ },
+ "Your best films about staying alive when nothing helps.": {
+  "en": "Your best films about staying alive when nothing helps.",
+  "nl": "Je beste films over overleven als niets meer helpt."
+ },
+ "Your best films about the animals we love.": {
+  "en": "Your best films about the animals we love.",
+  "nl": "Je beste films over de dieren waar we van houden."
+ },
+ "Your best films about the mob and what it costs.": {
+  "en": "Your best films about the mob and what it costs.",
+  "nl": "Je beste films over de maffia en wat die kost."
+ },
+ "Your best films about the world after it went wrong.": {
+  "en": "Your best films about the world after it went wrong.",
+  "nl": "Je beste films over de wereld nadat het misging."
+ },
+ "Your best films about time that will not stay put.": {
+  "en": "Your best films about time that will not stay put.",
+  "nl": "Je beste films over tijd die niet stil blijft staan."
+ },
+ "Your best films about trials and those who argue them.": {
+  "en": "Your best films about trials and those who argue them.",
+  "nl": "Je beste films over rechtszaken en wie ze bepleit."
+ },
+ "Your best films about visitors from other worlds.": {
+  "en": "Your best films about visitors from other worlds.",
+  "nl": "Je beste films over bezoekers uit andere werelden."
+ },
+ "Your best films about war and those sent to fight it.": {
+  "en": "Your best films about war and those sent to fight it.",
+  "nl": "Je beste films over oorlog en wie erheen gestuurd wordt."
+ },
+ "Your best films about zombies, vampires and the undead.": {
+  "en": "Your best films about zombies, vampires and the undead.",
+  "nl": "Je beste films over zombies, vampiers en ondoden."
+ },
+ "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.": {
+  "en": "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page.",
+  "nl": "Je beste films over een thema, in de volgorde waarin ze zijn gemaakt. Aan: een rij onder Films. Uit: een rij op de zoekpagina."
+ },
+ "Your code is %@. Include it in your GitHub issue or message so the report can be found.": {
+  "en": "Your code is %@. Include it in your GitHub issue or message so the report can be found.",
+  "nl": "Je code is %@. Vermeld die in je GitHub-issue of bericht, zodat het rapport kan worden gevonden."
+ },
+ "Your library appears to be empty.": {
+  "en": "Your library appears to be empty.",
+  "nl": "Je bibliotheek lijkt leeg te zijn."
+ },
+ "Your own words to mute, such as \"shut up\". Muted whenever the filter is on. A word matches only on its own, never inside another.": {
+  "en": "Your own words to mute, such as \"shut up\". Muted whenever the filter is on. A word matches only on its own, never inside another.",
+  "nl": "Je eigen woorden om te dempen, zoals ‘shut up’. Gedempt zolang het filter aanstaat. Een woord telt alleen op zichzelf, nooit binnen een ander woord."
+ },
+ "Your picks": {
+  "en": "Your picks",
+  "nl": "Je kijktips"
+ },
+ "Your provider has blocked this account.": {
+  "en": "Your provider has blocked this account.",
+  "nl": "Je provider heeft dit account geblokkeerd."
+ },
+ "Your provider's server address with its port, like http://provider.example:8080. A single link with your login in it works too.": {
+  "en": "Your provider's server address with its port, like http://provider.example:8080. A single link with your login in it works too.",
+  "nl": "Het serveradres van je provider met de poort, zoals http://provider.example:8080. Eén link met je login erin werkt ook."
+ },
+ "Your server couldn't prepare this video for playback. It may be busy with other streams.": {
+  "en": "Your server couldn't prepare this video for playback. It may be busy with other streams.",
+  "nl": "Je server kon deze video niet voorbereiden voor afspelen. Mogelijk is hij bezig met andere streams."
+ },
+ "Your server is refusing new streams right now. Wait a moment and try again.": {
+  "en": "Your server is refusing new streams right now. Wait a moment and try again.",
+  "nl": "Je server weigert nu nieuwe streams. Wacht even en probeer het opnieuw."
+ },
+ "Your server refused this video. It may have moved, or your access to it may have changed.": {
+  "en": "Your server refused this video. It may have moved, or your access to it may have changed.",
+  "nl": "Je server weigerde deze video. Mogelijk is hij verplaatst of is je toegang gewijzigd."
+ },
+ "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.": {
+  "en": "Your server's own Live TV, listed because you are signed in to it. Select to show or hide it.",
+  "nl": "De eigen Live-tv van je server. Die staat hier omdat je bij de server bent ingelogd. Selecteer om die te tonen of te verbergen."
+ },
+ "Your sign-in to %@ is in iCloud.": {
+  "en": "Your sign-in to %@ is in iCloud.",
+  "nl": "Je login bij %@ staat in iCloud."
+ },
+ "Your top mood": {
+  "en": "Your top mood",
+  "nl": "Je topstemming"
+ },
+ "Your top show": {
+  "en": "Your top show",
+  "nl": "Je topserie"
+ },
+ "Z to A": {
+  "en": "Z to A",
+  "nl": "Z tot A"
+ },
+ "Z-A": {
+  "en": "Z-A",
+  "nl": "Z-A"
+ },
+ "about %lld hours": {
+  "en": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hour"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "about %lld hours"
+      }
+     }
+    }
+   }
+  },
+  "nl": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "ongeveer %lld uur"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "ongeveer %lld uur"
+      }
+     }
+    }
+   }
+  }
+ },
+ "age %@": {
+  "en": "age %@",
+  "nl": "vanaf %@"
+ },
+ "as %@": {
+  "en": "as %@",
+  "nl": "als %@"
+ },
+ "discover.trending": {
+  "en": "Trending",
+  "nl": "Trending"
+ },
+ "iCloud Sync": {
+  "en": "iCloud Sync",
+  "nl": "iCloud-synchronisatie"
+ },
+ "postVideo.playNext": {
+  "en": "Play Next",
+  "nl": "Speel volgende af"
+ },
+ "siri.playing": {
+  "en": "Playing %@",
+  "nl": "%@ wordt afgespeeld"
+ },
+ "source.changedIn": {
+  "en": "In %@",
+  "nl": "In %@"
+ },
+ "streaming.home": {
+  "en": "Home",
+  "nl": "Thuis"
+ },
+ "then %@": {
+  "en": "then %@",
+  "nl": "daarna %@"
+ },
+ "then %@ and %@": {
+  "en": "then %1$@ and %2$@",
+  "nl": "daarna %1$@ en %2$@"
+ },
+ "tmdb.nowPlaying": {
+  "en": "Now Playing",
+  "nl": "Nu in de bioscoop"
+ },
+ "▶ LIVE": {
+  "en": "▶ LIVE",
+  "nl": "▶ LIVE"
+ },
+ "● REC": {
+  "en": "● REC",
+  "nl": "● REC"
+ }
+}

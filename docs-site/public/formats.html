@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Picture and sound formats · Remedia Docs</title>
+<meta name="description" content="The HDR, Dolby Vision, video and audio formats Remedia plays on Apple TV, the Apple TV settings they need, and how streaming quality is chosen.">
+<link rel="canonical" href="https://docs.remediatv.com/formats">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats" aria-current="page">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Watching</p>
+<h1>Picture and sound formats</h1>
+<p class="lead">When your Apple TV can play a file, Remedia plays it as it is. Nothing is converted on the way.</p>
+
+<h2>HDR and Dolby Vision</h2>
+<p>Remedia plays HDR10, HDR10+, HLG and Dolby Vision, on a TV that supports them.</p>
+<div class="table"><table>
+<tr><th>Dolby Vision in the file</th><th>How it plays</th></tr>
+<tr><td>Profile 5</td><td>Dolby Vision.</td></tr>
+<tr><td>Profile 8</td><td>Dolby Vision. On a TV without it, the file's HDR10 or HLG picture.</td></tr>
+<tr><td>Profile 7</td><td>Dolby Vision, converted as it plays to the single-layer kind an Apple TV shows. From a disc with a full enhancement layer, that layer's brightness is carried into the picture and its fine detail is not. On a TV without Dolby Vision, HDR10.</td></tr>
+</table></div>
+
+<h3>The Apple TV settings that matter</h3>
+<p>For the TV to switch into HDR or Dolby Vision for a title, the Apple TV has to be allowed to. In the Apple TV's own Settings, open Video and Audio, then Match Content, and switch on <span class="on-tv">Match Dynamic Range</span>. <span class="on-tv">Match Frame Rate</span> is worth switching on too.</p>
+
+<h2>Video</h2>
+<ul>
+  <li>H.264 and HEVC, up to 4K, are decoded by the Apple TV's own hardware.</li>
+  <li>AV1, VP9, MPEG-2, VC-1 and MPEG-4 Part 2 are decoded by Remedia itself.</li>
+</ul>
+
+<h2>Sound</h2>
+<ul>
+  <li>Dolby Atmos is passed to your sound system when it is carried in Dolby Digital Plus, which is how streaming services and most downloads carry it.</li>
+  <li>Dolby TrueHD and DTS-HD Master Audio are decoded by Remedia and stay lossless, up to 7.1. No Apple TV app is allowed to pass them to a receiver untouched, so the receiver shows PCM.</li>
+  <li>The height channels of Atmos in TrueHD, and of DTS:X, are not played. Those tracks play as their 5.1 or 7.1 sound.</li>
+</ul>
+
+<h2>Checking what is playing</h2>
+<p>The badges on a title's page (4K, HDR, Dolby Vision) are what your server says about the file. To see what is happening in the player, open the <span class="on-tv">Details</span> pane while the title plays. It shows whether the file is played directly or converted, the picture format and what it is playing as, and each audio track.</p>
+<figure class="shot"><img src="/shots/player-details.webp" width="1600" height="900" loading="lazy" alt="The Details pane: columns headed Video, Audio, Decode / Stream and Buffer / Network, each with a few values."><figcaption>The Details pane. This picture is from a simulator, which decodes video itself; an Apple TV names its own decoder there.</figcaption></figure>
+
+<h2>Streaming quality</h2>
+<p>In <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, under Streaming Quality, there are two choices: <span class="on-tv">Home</span>, for your home network, and <span class="on-tv">Away</span>, for anywhere else.</p>
+<ul>
+  <li><span class="on-tv">Original</span> plays the file untouched. It is the default at home.</li>
+  <li><span class="on-tv">Auto</span> asks your server to convert only when your connection needs it. It is the default away.</li>
+  <li>A fixed rate, from 20 Mbps 1080p down to 720 kbps, converts anything above it. A converted picture has no HDR and its sound no Atmos.</li>
+</ul>
+<p>Converting is done by your Jellyfin server, so it needs a server allowed and able to transcode.</p>
+
+<h2>Sharpening older video</h2>
+<p><span class="on-tv">Upscale SD and 720p</span>, in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, sharpens low-resolution video with Apple's upscaler. It uses more power, and stops by itself if the Apple TV cannot keep up. HDR, Dolby Vision and Live TV are left alone.</p>
+<p class="next">Next: <a href="/subtitles">Subtitles</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

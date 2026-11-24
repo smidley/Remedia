@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Privacy · Remedia Docs</title>
+<meta name="description" content="The Remedia app does not collect any data. What the app connects to, what it keeps on your Apple TV, what Send Log sends, and what Remedia's websites count.">
+<link rel="canonical" href="https://docs.remediatv.com/privacy">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy" aria-current="page">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Reference</p>
+<h1>Privacy</h1>
+<p class="lead">The Remedia app does not collect any data. There is no Remedia account, and the app has no analytics, no advertising and no crash reporting. Nothing about you or what you watch is sent to the developer.</p>
+
+<h2>What the app connects to</h2>
+<ul>
+  <li><strong>Your Jellyfin server</strong>, at the address you give, and the addresses that server gives for your media. A picture you choose for a profile can also be sent to it, to become that user's picture on the server, where other Jellyfin apps show it. It is sent with that user's own sign-in, and only when it is chosen right after the user is added or after the profile's PIN was typed. See <a href="/profiles#picture-server">Profiles</a>.</li>
+  <li><strong>Devices on your home network</strong>, on the screen where you add a Jellyfin server. The app asks the network one short question, whether any device is a Jellyfin server, and repeats it every two seconds for ten seconds. Each answer names an address. Only a private address, the kind a home network uses, is followed up: the app asks it, with no sign-in, whether it is a Jellyfin server, and reads its name, id and version. At most sixteen addresses are asked in one search, and an answer that names a public address is ignored. Nothing about you is sent. The search runs only while that screen is open: on a new install, after you sign out, or from Settings with no server signed in.</li>
+  <li><strong>Your Seerr server</strong>, if you connect one. Connecting signs you in to it as your Jellyfin user. The app approves a sign-in code for it on your Jellyfin server, and your Seerr server can then act as you there, so connect only a Seerr server you trust. Where a code cannot be used, the app asks for your Jellyfin password and sends it, with your user name, to your Seerr server once. Other users of the Apple TV can be signed in the same way with nothing pressed, each as itself: see <a href="/requests#users">More than one user</a>. What you type in Search is sent to it, and your Seerr server passes it on to The Movie Database (TMDB) to find titles. Requests you make are sent to it.</li>
+  <li><strong>TMDB's picture site</strong> (image.tmdb.org), only with a Seerr server connected that does not pass pictures along itself. Posters and artwork of titles your library does not have are then loaded from there. These are picture files and nothing else. As with any request on the internet, that site sees your network address and which picture was asked for.</li>
+  <li><strong>Live TV sources</strong> you add yourself.</li>
+  <li><strong>A filter list address</strong>, if you set one for Content Filtering.</li>
+  <li><strong>Hugging Face</strong> (huggingface.co and its download servers under hf.co), for a speech model. The app needs that model with Content Filtering or Generated Subtitles switched on, or when you pick generated subtitles in the player. It asks Apple for the model first. Apple does not have it for any build so far, so the app downloads it from Hugging Face, a company that hosts such models. The model is about 230 MB and the same for everyone. It is downloaded once and kept; if the Apple TV clears it to make room, it is downloaded again when next needed. As with any request on the internet, Hugging Face sees your network address and that the model was asked for. The speech itself is read on the Apple TV and goes nowhere.</li>
+  <li><strong>Apple</strong>, in three cases. With iCloud Sync on, your settings are kept in your own iCloud account, and so are the first user's Jellyfin sign-in, your Seerr server's address and your Live TV sources, those three encrypted. The Seerr address is kept there when an administrator of your Jellyfin server or the first user of the Apple TV connected it, or when it was connected before build 21. One that another user connects stays on that Apple TV. No other user's sign-in is kept there. When Remedia's first screen opens with nobody signed in, it can look in your own iCloud account for a Jellyfin sign-in to offer you, even with iCloud Sync off. That look only reads, and changes nothing there. If you select the card it shows, you are signed in and iCloud Sync is switched on for that Apple TV. And when the app needs the speech model, it asks Apple for it first, as the entry above says.</li>
+</ul>
+
+<h2>What is kept on your Apple TV</h2>
+<ul>
+  <li>Your server's address and the access token it gave when you signed in, one for each <a href="/profiles">user on the Apple TV</a>. No password is kept.</li>
+  <li>For each user: a PIN if you set one, which picture was chosen, and the limits your server gave for that user when it was last asked.</li>
+  <li>Your Seerr server's address and each user's session there, if you connected one.</li>
+  <li>Your settings.</li>
+  <li>A mark, in the Apple TV's Keychain, that Remedia has been signed in on this Apple TV. It says nothing else and never leaves the Apple TV. It stays when the app is deleted, so that Remedia installed again is not offered a sign-in from iCloud.</li>
+  <li>Copies of pictures and details, so screens load quickly. <span class="on-tv">Settings</span>, <span class="on-tv">Cache &amp; Storage</span> clears them.</li>
+  <li>What Home last showed: your libraries, Continue Watching and what was added lately. Remedia keeps it so Home is there at once when it next opens, and deletes it when you sign out. A profile with limits has no such copy.</li>
+</ul>
+
+<h2>Send Log</h2>
+<p>If you choose <span class="on-tv">Settings</span>, <span class="on-tv">About</span>, <span class="on-tv">Send Log</span>, the app sends its recent log and setup to your own Jellyfin server and nowhere else. Tokens, server addresses and the private parts of web addresses are taken out first, and so is the user name, password or key of a Live TV source you added. A Jellyfin server deletes such a log after three days unless its settings say otherwise.</p>
+
+<h2>Your servers</h2>
+<p>Your Jellyfin server keeps your watch history, and your Seerr server keeps your requests. What they record and who can see it is up to whoever runs them.</p>
+
+<h2>Test builds</h2>
+<p>While Remedia is in testing, it is installed through Apple's TestFlight. TestFlight is Apple's, with Apple's own terms: it can share crash reports, and feedback you choose to send, with the developer.</p>
+
+<h2 id="websites">Remedia's websites</h2>
+<p>This part is about Remedia's two websites, remediatv.com and these documentation pages, not about the app. Both are served by Cloudflare. As with any website, the company that serves it sees your network address and which page you asked for, and it shows the developer totals of that traffic. If your browser cannot reach one of the websites, it may report that failure to Cloudflare, which uses such reports to find network faults.</p>
+<ul>
+  <li><strong>remediatv.com</strong> also uses Cloudflare Web Analytics, which counts visits and measures how quickly pages load. A script of Cloudflare's runs in your browser for that. For each page opened it records the page, the page that linked to it, how long it took to load, the country the request came from, and the kind of device, browser and operating system. Cloudflare says it uses no cookies and does not track visitors over time. The developer sees totals, such as how many visits a page had, and nothing that says who you are.</li>
+  <li><strong>These documentation pages</strong>, docs.remediatv.com, load no scripts, so Web Analytics does not run here.</li>
+</ul>
+<p>The app has none of this. It has no analytics, and it does not contact either website.</p>
+
+<h2>Questions</h2>
+<p>Ask on Remedia's repository on GitHub. See <a href="/support">Support</a>.</p>
+
+<h2>Changes</h2>
+<p>If any of this changes, this page will say so before the change reaches the app. Last updated 18 November 2026.</p>
+<p>A correction, made on 16 November 2026: until then this page said the speech model is downloaded from Apple. In every build so far it has been downloaded from Hugging Face.</p>
+<p>A change, made on 16 November 2026 ahead of build 20: the entry for Apple says what iCloud Sync keeps, now with your Seerr server's address, and that a first screen can look in your iCloud account for a sign-in to offer. The list of what is kept on your Apple TV gains the mark.</p>
+<p>A change, made on 16 November 2026 with build 20: the entry for your Jellyfin server says that a picture chosen for a profile can be sent to it, and the part on Send Log says that a Live TV source's user name, password or key is taken out.</p>
+<p>A change, made on 18 November 2026 with build 21: the entry for your Seerr server says how connecting signs you in, which was so before and was not said here. The entry for Apple says which Seerr address is kept in iCloud. The list of what is kept on your Apple TV gains what Home last showed.</p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy" aria-current="page">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>

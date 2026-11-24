@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Subtitles · Remedia Docs</title>
+<meta name="description" content="Choosing subtitles in Remedia, how styled and picture subtitles are drawn, searching for subtitles, and subtitles written from a title's dialogue.">
+<link rel="canonical" href="https://docs.remediatv.com/subtitles">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- shell:top -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
+  <span class="tag">Docs</span>
+  <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <a class="pages-link" href="#pages">All pages ↓</a>
+</header>
+<div class="shell">
+<nav class="side" id="pages" aria-label="All pages">
+  <h2>Start here</h2>
+  <a href="/">Welcome</a>
+  <a href="/connect">Connect your Jellyfin server</a>
+  <a href="/profiles">Profiles</a>
+  <h2>Browsing</h2>
+  <a href="/home">Home</a>
+  <a href="/libraries">Libraries and collections</a>
+  <a href="/time-machine">Time Machine</a>
+  <a href="/journeys">Journeys</a>
+  <a href="/discover">Discover and search</a>
+  <a href="/networks">Networks</a>
+  <a href="/requests">Requesting a title</a>
+  <h2>Watching</h2>
+  <a href="/player">The player</a>
+  <a href="/formats">Picture and sound formats</a>
+  <a href="/subtitles" aria-current="page">Subtitles</a>
+  <a href="/live-tv">Live TV</a>
+  <a href="/top-shelf">Top Shelf</a>
+  <h2>Reference</h2>
+  <a href="/settings">Settings</a>
+  <a href="/troubleshooting">Troubleshooting</a>
+  <a href="/support">Support</a>
+  <a href="/privacy">Privacy</a>
+</nav>
+<div class="content">
+<!-- /shell:top -->
+<main id="main">
+<p class="kicker">Watching</p>
+<h1>Subtitles</h1>
+<p class="lead">Subtitles follow the choice you make once in Settings, and can be changed for any title from the player.</p>
+
+<h2>Your usual choice</h2>
+<p>In <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, under Audio &amp; Subtitles:</p>
+<ul>
+  <li><span class="on-tv">Subtitles</span>: <span class="on-tv">Off</span>, <span class="on-tv">Foreign Audio</span> (only when a title is not in your language), or <span class="on-tv">Always</span>.</li>
+  <li><span class="on-tv">Subtitle Language</span>: the language to show them in. It starts as your Apple TV's language.</li>
+  <li><span class="on-tv">SDH Subtitles</span>: prefer subtitles that also describe sounds and name who is speaking.</li>
+  <li><span class="on-tv">Audio Language</span>: <span class="on-tv">Jellyfin Account</span> plays the track your server picks for your account, <span class="on-tv">Original</span> keeps the file's main track, or pick a language.</li>
+</ul>
+
+<h2>In the player</h2>
+<p>Press <span class="key">Up</span> and select the <span class="on-tv">Subtitles</span> button. Its menu has:</p>
+<ul>
+  <li><span class="on-tv">On</span> and <span class="on-tv">Off</span>.</li>
+  <li><span class="on-tv">Language</span>, the list of the title's subtitle tracks. A row says the track's language, with its format in a small badge, such as <span class="on-tv">SRT</span> or <span class="on-tv">PGS</span>. A second line says <span class="on-tv">Forced</span> or <span class="on-tv">SDH</span> for a track that is one, and what the track's own name adds. See <a href="/player#tracks">The player</a>.</li>
+  <li><span class="on-tv">Style</span>, when your Apple TV has more than one caption style.</li>
+  <li><span class="on-tv">Delay</span>, for subtitles that run early or late, and <span class="on-tv">Height</span>, to lift them higher on the screen. Both are adjusted with <span class="key">Left</span> and <span class="key">Right</span>.</li>
+  <li><span class="on-tv">Search for Subtitles</span>. See below.</li>
+</ul>
+<figure class="shot"><img src="/shots/subtitles-menu.webp" width="1600" height="900" loading="lazy" alt="The Subtitles menu: On, Off with a tick, Language English, Style, Delay and Height."><figcaption>The Subtitles menu</figcaption></figure>
+<p>Holding the <span class="on-tv">Subtitles</span> button switches them on or off without opening the menu.</p>
+<p>By voice, hold the remote's microphone button and say "Turn on subtitles" or "Turn off subtitles". See <a href="/player#voice">By voice</a>.</p>
+
+<h2>Styled subtitles</h2>
+<p>Subtitles in the ASS and SSA formats, common with anime, are drawn as their author made them: their own fonts, colours, positions and moving signs.</p>
+<p>The look of plain subtitles is your Apple TV's caption style, set in the Apple TV's Settings under Accessibility, Subtitles and Captioning. If you have made a style there that overrides the video's own, styled subtitles are drawn in your style too, keeping their positions.</p>
+
+<h2>Picture subtitles</h2>
+<p>Subtitles stored as pictures, as on Blu-ray and DVD (PGS and VobSub), are shown as they are.</p>
+
+<h2>Searching for subtitles</h2>
+<p><span class="on-tv">Search for Subtitles</span> asks your Jellyfin server to find a subtitle for the title. It is offered when your server has a subtitle provider set up and your account is allowed to manage subtitles.</p>
+
+<h2>Generated subtitles</h2>
+<p>For a title with no subtitles in your language, Remedia can write English subtitles from the dialogue, on the Apple TV itself.</p>
+<ul>
+  <li>Switch on <span class="on-tv">Generated Subtitles (English)</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, or pick the last entry in the player's <span class="on-tv">Language</span> list, marked <span class="on-tv">Generated</span>.</li>
+  <li>The first use downloads a speech model of about 230 MB.</li>
+  <li>English only for now.</li>
+</ul>
+<p class="next">Next: <a href="/live-tv">Live TV</a></p>
+</main>
+<!-- shell:bottom -->
+<footer class="foot">
+  <p>Remedia is free, and is not affiliated with the Jellyfin project. <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="https://remediatv.com">remediatv.com</a></p>
+  <p>© 2026 Scott Brant</p>
+</footer>
+</div>
+</div>
+<!-- /shell:bottom -->
+</body>
+</html>
