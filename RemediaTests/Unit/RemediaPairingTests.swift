@@ -314,6 +314,529 @@ final class RemediaPairingTests: XCTestCase {
     func test_theSwitch_isOff() {
         XCTAssertFalse(RemediaScope.pairing)
     }
+
+    // MARK: what is kept, and the flow
+
+    private typealias Session = RemediaPairingSession
+    private let sessionTestProviderID = "jellyfin:session-test"
+    private var existingAccount: Data?
+
+    override func setUp() async throws {
+        try await super.setUp()
+        existingAccount = UserDefaults.standard.data(forKey: JellyfinSession.accountKey)
+    }
+
+    override func tearDown() async throws {
+        Session.forget()
+        if JellyfinSession.account?.providerID == sessionTestProviderID {
+            await JellyfinSession.signOut()
+        }
+        await CredentialRegistry.shared.clearToken(for: .server(providerID: sessionTestProviderID))
+        if let existingAccount {
+            UserDefaults.standard.set(existingAccount, forKey: JellyfinSession.accountKey)
+            MediaProviderRegistry.shared.populateFromCurrentAuth()
+        }
+        try await super.tearDown()
+    }
+
+    private func eventually(within seconds: TimeInterval = 10, _ arrived: () -> Bool) async {
+        let end = Date().addingTimeInterval(seconds)
+        while !arrived(), Date() < end { try? await Task.sleep(for: .milliseconds(20)) }
+    }
+
+    /// A moment, before a test says that nothing happened.
+    private func aMoment() async { try? await Task.sleep(for: .milliseconds(200)) }
+
+    private var vectorSetup: RemediaPairing.Setup { RemediaPairing.setup(from: PairingVectors.a.package)! }
+
+    private func shown(_ state: Session.State) -> Session.Shown? {
+        if case .code(let shown) = state { return shown }
+        return nil
+    }
+
+    private func takes(_ desk: PairingDesk) -> Int { desk.asked.filter { $0.name == "take" }.count }
+    private func opens(_ desk: PairingDesk) -> [String] {
+        desk.asked.filter { $0.name == "open" }.compactMap { $0.body["id"] as? String }
+    }
+
+    /// A stepping bench whose session shows a code, looking and waiting for a step.
+    private func shownCode() async throws -> (PairingBench, Session) {
+        let bench = PairingBench()
+        bench.stepping = true
+        let session = bench.session()
+        session.appear()
+        await eventually { self.shown(session.state) != nil }
+        XCTAssertNotNil(bench.kept?.code)
+        return (bench, session)
+    }
+
+    /// Puts `json` sealed to the kept code, and lets one look take it.
+    private func send(_ json: String, _ bench: PairingBench) throws {
+        let code = try XCTUnwrap(bench.kept?.code)
+        bench.desk.put(try PairingLock.seal(json, to: code.publicKey))
+        bench.step()
+    }
+
+    /// A session asking about the vector's setup.
+    private func asked() async throws -> (PairingBench, Session) {
+        let (bench, session) = try await shownCode()
+        try send(PairingVectors.a.package, bench)
+        await eventually { session.state == .question(self.vectorSetup) }
+        XCTAssertEqual(session.state, .question(vectorSetup))
+        return (bench, session)
+    }
+
+    func test_aCode_isShown_onlyOnceTheServiceSaidYes_andIsKeptFirst() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.desk.held = true
+        let session = bench.session()
+        session.appear()
+        XCTAssertEqual(session.state, .opening)
+        await aMoment()
+        XCTAssertEqual(session.state, .opening)
+        XCTAssertNil(bench.kept)
+        let start = bench.clock
+        bench.desk.held = false
+        await eventually { self.shown(session.state) != nil }
+        let shown = try XCTUnwrap(self.shown(session.state))
+        XCTAssertEqual(shown.link.count, 117)
+        XCTAssertTrue(shown.link.hasPrefix("https://pair.remediatv.com/#1."))
+        XCTAssertEqual(shown.number.count, 4)
+        XCTAssertTrue(shown.number.allSatisfy(\.isNumber))
+        XCTAssertEqual(shown.deadline, start + 86_400)
+        XCTAssertTrue(shown.looking)
+        let kept = try XCTUnwrap(bench.kept)
+        XCTAssertEqual(kept.code?.link(), shown.link)
+        XCTAssertEqual(kept.count, 0)
+        XCTAssertEqual(kept.opened, start)
+    }
+
+    func test_aServiceThatDoesNotSayYes_showsNoCode_andKeepsNothing() async throws {
+        let failing = PairingBench()
+        failing.desk.failing = URLError(.timedOut)
+        let quiet = failing.session()
+        quiet.appear()
+        await eventually { quiet.state == .unavailable }
+        XCTAssertEqual(quiet.state, .unavailable)
+        XCTAssertNil(failing.kept)
+
+        // A failed open keeps its pair for the next try.
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.desk.answer = { $0 == "open" ? (503, "<html>Busy</html>") : nil }
+        let session = bench.session()
+        session.appear()
+        await eventually { session.state == .unavailable }
+        XCTAssertEqual(session.state, .unavailable)
+        XCTAssertNil(bench.kept)
+        bench.desk.answer = nil
+        session.openAgain()
+        await eventually { self.shown(session.state) != nil }
+        let ids = opens(bench.desk)
+        XCTAssertEqual(ids.count, 2)
+        XCTAssertEqual(ids.first, ids.last)
+        XCTAssertEqual(bench.kept?.code?.id, ids.first)
+
+        // A pair the service says is somebody else's is not tried again.
+        let taken = PairingBench()
+        taken.stepping = true
+        taken.desk.answer = { $0 == "open" ? (409, #"{"error":"taken"}"#) : nil }
+        let other = taken.session()
+        other.appear()
+        await eventually { other.state == .unavailable }
+        XCTAssertEqual(other.state, .unavailable)
+        taken.desk.answer = nil
+        other.openAgain()
+        await eventually { self.shown(other.state) != nil }
+        let both = opens(taken.desk)
+        XCTAssertEqual(both.count, 2)
+        XCTAssertNotEqual(both.first, both.last)
+    }
+
+    func test_aCodeThatCannotBeKept_isNotShown() async {
+        let bench = PairingBench()
+        bench.saves = false
+        let session = bench.session()
+        session.appear()
+        await eventually { session.state == .unavailable && bench.desk.isClosed }
+        XCTAssertEqual(session.state, .unavailable)
+        XCTAssertTrue(bench.desk.isClosed)
+        XCTAssertNil(bench.kept)
+    }
+
+    func test_aSetupThatArrives_isAsked_andNoServerIsAskedBeforeConnect() async throws {
+        let (bench, session) = try await asked()
+        let kept = try XCTUnwrap(bench.kept)
+        XCTAssertEqual(kept.setup, vectorSetup)
+        XCTAssertFalse(kept.tried)
+        XCTAssertEqual(kept.count, 1)
+        let looked = takes(bench.desk)
+        bench.step()
+        bench.step()
+        await aMoment()
+        XCTAssertTrue(bench.signIns.isEmpty)
+        XCTAssertEqual(takes(bench.desk), looked)
+        XCTAssertEqual(session.state, .question(vectorSetup))
+        XCTAssertTrue(RemediaLogSecrets.shared.known.contains("correct horse battery"))
+    }
+
+    func test_connect_signsInAtTheURLTheQuestionShows_closesTheCode_andKeepsNothing() async throws {
+        let (bench, session) = try await asked()
+        session.connect()
+        await eventually { session.state == .connected && bench.desk.isClosed }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(bench.signIns.count, 1)
+        let signIn = try XCTUnwrap(bench.signIns.first)
+        XCTAssertEqual(signIn.url.absoluteString, "https://jellyfin.example.com")
+        XCTAssertEqual(signIn.url.host(), vectorSetup.serverLine)
+        XCTAssertEqual(signIn.username, "Pat")
+        XCTAssertEqual(signIn.password, "correct horse battery")
+        XCTAssertNil(bench.kept)
+        XCTAssertTrue(bench.desk.isClosed)
+        await aMoment()
+        XCTAssertEqual(bench.desk.asked.filter { $0.name == "close" }.count, 1)
+    }
+
+    func test_connect_withTheAppsOwnSignIn_signsInAtAStandInServer() async throws {
+        let server = FakeJellyfinServer()
+        server.respond("/System/Info/Public", body: JellyfinFixtures.publicInfo(id: "session-test"))
+        server.respond("/Users/AuthenticateByName",
+                       body: #"{"AccessToken":"tok-1","ServerId":"session-test","User":{"Id":"user-1","Name":"bain"}}"#)
+        let bench = PairingBench()
+        bench.stepping = true
+        let session = bench.session(signIn: {
+            _ = try await JellyfinSession.signIn(serverURL: $0, username: $1, password: $2, transport: server.transport)
+        })
+        session.appear()
+        await eventually { self.shown(session.state) != nil }
+        try send(#"{"v":1,"jellyfin":{"address":"127.0.0.1:9","username":"bain","password":"pw"}}"#, bench)
+        await eventually { if case .question = session.state { return true }; return false }
+        session.connect()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(JellyfinSession.account?.serverURL.absoluteString, "http://127.0.0.1:9")
+        XCTAssertTrue(server.requests.contains { $0.url!.path.hasSuffix("/Users/AuthenticateByName") })
+    }
+
+    func test_dontConnect_closesTheCode_keepsNothing_andSignsNobodyIn() async throws {
+        let (bench, session) = try await asked()
+        session.decline()
+        XCTAssertEqual(session.state, .declined)
+        XCTAssertNil(bench.kept)
+        await eventually { bench.desk.isClosed }
+        XCTAssertTrue(bench.desk.isClosed)
+        await aMoment()
+        XCTAssertTrue(bench.signIns.isEmpty)
+    }
+
+    func test_menuOnTheQuestion_keepsEverything() async throws {
+        let (bench, session) = try await asked()
+        let before = bench.kept
+        session.setAside()
+        XCTAssertEqual(session.state, .idle)
+        await aMoment()
+        XCTAssertEqual(bench.kept, before)
+        XCTAssertFalse(bench.desk.isClosed)
+        XCTAssertEqual(session.standing, .ready)
+        let again = bench.session()
+        again.appear()
+        XCTAssertEqual(again.state, .question(vectorSetup))
+    }
+
+    func test_whatCannotBeRead_changesNothing_andItGoesOnLooking() async throws {
+        let (bench, session) = try await shownCode()
+        let unreadable: (Session.State) -> Bool = { state in
+            guard let shown = self.shown(state) else { return false }
+            return shown.note == .unreadable && shown.looking
+        }
+        try send(#"{"v":1,"jellyfin":{"address":"pat:secret@jellyfin.example.com","username":"Pat","password":"x"}}"#, bench)
+        await eventually { unreadable(session.state) && bench.kept?.count == 1 }
+        XCTAssertTrue(unreadable(session.state))
+        XCTAssertNil(bench.kept?.setup)
+        XCTAssertEqual(bench.kept?.count, bench.desk.count)
+
+        bench.desk.put(Data((0..<8285).map { _ in UInt8.random(in: .min ... .max) }))
+        bench.step()
+        await eventually { bench.kept?.count == 2 }
+        XCTAssertTrue(unreadable(session.state))
+        XCTAssertNil(bench.kept?.setup)
+        XCTAssertEqual(bench.kept?.count, bench.desk.count)
+
+        try send(PairingVectors.a.package, bench)
+        await eventually { session.state == .question(self.vectorSetup) }
+        XCTAssertEqual(session.state, .question(vectorSetup))
+    }
+
+    func test_aSignInThatFails_keepsTheCodeAndTheSetup_andOffersItAgain() async throws {
+        let failed = Session.Note.failed("Jellyfin didn't accept that username and password.")
+        let (bench, session) = try await asked()
+        bench.signInFails = MediaProviderError.unauthorized
+        session.connect()
+        await eventually { self.shown(session.state)?.note == failed }
+        let shown = try XCTUnwrap(self.shown(session.state))
+        XCTAssertTrue(shown.retry)
+        XCTAssertEqual(shown.note, failed)
+        XCTAssertEqual(bench.kept?.setup, vectorSetup)
+        XCTAssertEqual(bench.kept?.tried, true)
+        XCTAssertFalse(bench.desk.isClosed)
+        XCTAssertEqual(session.standing, .waiting)
+
+        session.leave()
+        session.appear()
+        XCTAssertEqual(self.shown(session.state)?.note, failed)
+        XCTAssertEqual(self.shown(session.state)?.retry, true)
+
+        bench.signInFails = nil
+        session.connectAgain()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(bench.signIns.count, 2)
+
+        // A corrected package after a failure is asked about anew.
+        let (second, other) = try await asked()
+        second.signInFails = MediaProviderError.unauthorized
+        other.connect()
+        await eventually { self.shown(other.state)?.note == failed }
+        let corrected = #"{"v":1,"jellyfin":{"address":"jellyfin.example.com","username":"Pat","password":"right this time"}}"#
+        try send(corrected, second)
+        let fixed = try XCTUnwrap(RemediaPairing.setup(from: corrected))
+        await eventually { other.state == .question(fixed) }
+        XCTAssertEqual(other.state, .question(fixed))
+        XCTAssertEqual(second.kept?.setup, fixed)
+        XCTAssertEqual(second.kept?.tried, false)
+    }
+
+    func test_aSignInUnderWay_isNotStartedTwice() async throws {
+        let (bench, session) = try await asked()
+        bench.signInHeld = true
+        session.connect()
+        await eventually { bench.signIns.count == 1 }
+        session.leave()
+        session.appear()
+        session.connect()
+        session.connectAgain()
+        await aMoment()
+        XCTAssertEqual(session.state, .connecting)
+        XCTAssertEqual(bench.signIns.count, 1)
+        bench.signInHeld = false
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(bench.signIns.count, 1)
+    }
+
+    func test_aCodeTheServiceNoLongerKnows_isDropped_andASavedSetupStays() async throws {
+        let bench = PairingBench()
+        bench.desk.answer = { $0 == "take" ? (404, #"{"error":"unavailable"}"#) : nil }
+        bench.kept = Session.Kept(code: RemediaPairing.Code(), count: 1, setup: vectorSetup, tried: true,
+                                  opened: bench.clock, deadline: bench.clock + 86_400)
+        let session = bench.session()
+        session.appear()
+        await eventually { if case .gone = session.state { return true }; return false }
+        guard case .gone(let retry, _) = session.state else { return XCTFail("not gone: \(session.state)") }
+        XCTAssertTrue(retry)
+        XCTAssertEqual(bench.kept?.setup, vectorSetup)
+        XCTAssertNil(bench.kept?.code)
+        XCTAssertEqual(bench.kept?.count, 0)
+        session.connectAgain()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(bench.signIns.count, 1)
+        await aMoment()
+        XCTAssertFalse(bench.desk.asked.contains { $0.name == "close" })
+
+        let bare = PairingBench()
+        bare.desk.answer = { $0 == "take" ? (404, #"{"error":"unavailable"}"#) : nil }
+        bare.kept = Session.Kept(code: RemediaPairing.Code(), opened: bare.clock, deadline: bare.clock + 86_400)
+        let other = bare.session()
+        other.appear()
+        await eventually { other.state == .gone(retry: false, note: nil) }
+        XCTAssertEqual(other.state, .gone(retry: false, note: nil))
+        XCTAssertNil(bare.kept)
+    }
+
+    func test_looking_stopsAfterFifteenMinutes_orFiveFailures() async throws {
+        let bench = PairingBench()
+        let session = bench.session()
+        session.appear()
+        await eventually { self.shown(session.state)?.looking == false }
+        XCTAssertEqual(self.shown(session.state)?.looking, false)
+        XCTAssertEqual(takes(bench.desk), 108)
+        session.lookAgain()
+        await eventually { self.takes(bench.desk) > 108 }
+        XCTAssertGreaterThan(takes(bench.desk), 108)
+
+        let (failing, other) = try await shownCode()
+        failing.desk.failing = URLError(.timedOut)
+        failing.stepping = false
+        await eventually { self.shown(other.state)?.looking == false }
+        XCTAssertEqual(self.shown(other.state)?.looking, false)
+        let unanswered = failing.notes.filter { $0.hasPrefix("Pairing: the service did not answer: ") }
+        XCTAssertEqual(unanswered.count, 5)
+        XCTAssertTrue(unanswered.allSatisfy { $0.hasSuffix("NSURLErrorDomain -1001") })
+    }
+
+    func test_aSetupPastItsDeadline_isDeleted_andADeadlineTheServiceStretches_isNotKept() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.kept = Session.Kept(code: RemediaPairing.Code(), count: 1, setup: vectorSetup,
+                                  opened: bench.clock, deadline: bench.clock + 100)
+        bench.clock += 100
+        let session = bench.session()
+        XCTAssertEqual(session.standing, .nothing)
+        XCTAssertNil(bench.kept)
+        session.appear()
+        await eventually { self.shown(session.state) != nil }
+        XCTAssertEqual(opens(bench.desk).count, 1)
+        XCTAssertNil(bench.kept?.setup)
+
+        let (late, asking) = try await asked()
+        late.clock = try XCTUnwrap(late.kept?.deadline)
+        asking.connect()
+        await aMoment()
+        XCTAssertTrue(late.signIns.isEmpty)
+        XCTAssertNil(late.kept)
+        XCTAssertEqual(asking.state, .gone(retry: false, note: nil))
+
+        let stretched = PairingBench()
+        stretched.desk.clock = (now: 1_000, expires: 987_400)
+        let open = stretched.session()
+        open.appear()
+        await eventually { self.shown(open.state)?.looking == false }
+        let kept = try XCTUnwrap(stretched.kept)
+        XCTAssertEqual(takes(stretched.desk), 108)
+        XCTAssertEqual(kept.deadline, kept.opened + 86_400)
+        XCTAssertEqual(self.shown(open.state)?.deadline, kept.opened + 86_400)
+    }
+
+    func test_somebodySignedIn_endsPairing() async throws {
+        let bench = PairingBench()
+        bench.kept = Session.Kept(code: RemediaPairing.Code(), count: 1, setup: vectorSetup,
+                                  opened: bench.clock, deadline: bench.clock + 86_400)
+        bench.signedIn = true
+        XCTAssertEqual(bench.session().standing, .nothing)
+        XCTAssertNil(bench.kept)
+
+        let (other, session) = try await asked()
+        other.signedIn = true
+        session.connect()
+        await aMoment()
+        XCTAssertTrue(other.signIns.isEmpty)
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertNil(other.kept)
+    }
+
+    func test_aRestart_picksUpWhereItWas() async throws {
+        let (bench, session) = try await shownCode()
+        let link = try XCTUnwrap(shown(session.state)?.link)
+        bench.desk.put(Data(count: 8285))
+        bench.step()
+        await eventually { bench.kept?.count == 1 }
+        session.leave()
+        let looked = takes(bench.desk)
+
+        let again = bench.session()
+        again.appear()
+        XCTAssertEqual(shown(again.state)?.link, link)
+        bench.step()
+        await eventually { self.takes(bench.desk) > looked }
+        XCTAssertEqual(bench.desk.asked.last { $0.name == "take" }?.body["have"] as? Int, 1)
+        XCTAssertEqual(opens(bench.desk).count, 1)
+    }
+
+    func test_aNewCode_closesTheOld_andDeletesWhatWasKept() async throws {
+        let (bench, session) = try await shownCode()
+        let first = try XCTUnwrap(bench.kept?.code)
+        bench.kept?.setup = vectorSetup
+        bench.kept?.tried = true
+        // The stand-in service holds one code; a second open is answered as the service would.
+        bench.desk.answer = { $0 == "open" ? (201, #"{"now":1000,"expires":87400}"#) : nil }
+        session.newCode()
+        await eventually { self.shown(session.state).map { $0.link != first.link() } == true && bench.desk.isClosed }
+        let closes = bench.desk.asked.filter { $0.name == "close" }
+        XCTAssertEqual(closes.count, 1)
+        XCTAssertEqual(closes.first?.body["id"] as? String, first.id)
+        XCTAssertNotEqual(shown(session.state)?.link, first.link())
+        XCTAssertNotEqual(bench.kept?.code, first)
+        XCTAssertNil(bench.kept?.setup)
+    }
+
+    func test_aLookFromTheFirstScreen_keepsWhatArrived() async throws {
+        let (bench, session) = try await shownCode()
+        session.leave()
+        let code = try XCTUnwrap(bench.kept?.code)
+        bench.desk.put(try PairingLock.seal(PairingVectors.a.package, to: code.publicKey))
+        let first = bench.session()
+        XCTAssertEqual(first.state, .idle)
+        await first.peek()
+        XCTAssertEqual(first.standing, .ready)
+        XCTAssertEqual(takes(bench.desk), 1)
+        XCTAssertEqual(first.state, .idle)
+
+        let empty = PairingBench()
+        await empty.session().peek()
+        XCTAssertTrue(empty.desk.asked.isEmpty)
+    }
+
+    func test_theLogsLines_holdNothingOfAPackage() async throws {
+        let (bench, session) = try await asked()
+        let code = try XCTUnwrap(bench.kept?.code)
+        bench.signInFails = MediaProviderError.unauthorized
+        session.connect()
+        await eventually { self.shown(session.state)?.retry == true }
+        session.decline()
+        XCTAssertGreaterThanOrEqual(bench.notes.count, 4)
+        for line in bench.notes {
+            XCTAssertTrue(line.hasPrefix("Pairing: "), line)
+            for secret in ["jellyfin.example.com", "Pat", "correct horse battery", code.id, code.number] {
+                XCTAssertFalse(line.contains(secret), line)
+            }
+        }
+    }
+
+    func test_theKeychainsItem_staysOnThisDevice() throws {
+        let kept = Session.Kept(code: RemediaPairing.Code(), count: 2, setup: vectorSetup, tried: true,
+                                opened: Date(timeIntervalSince1970: 1_800_000_000),
+                                deadline: Date(timeIntervalSince1970: 1_800_086_400))
+        XCTAssertTrue(Session.Store.keychain.save(kept))
+        XCTAssertEqual(Session.Store.keychain.load(), kept)
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: KeychainHelper.service,
+            kSecAttrAccount as String: "remediaPairing",
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var result: AnyObject?
+        XCTAssertEqual(SecItemCopyMatching(query as CFDictionary, &result), errSecSuccess)
+        let attributes = try XCTUnwrap(result as? [String: Any])
+        XCTAssertEqual(attributes[kSecAttrAccessible as String] as? String,
+                       kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String)
+        Session.forget()
+        XCTAssertNil(Session.Store.keychain.load())
+
+        XCTAssertTrue(KeychainHelper.set("{}", forKey: "remediaPairing"))
+        XCTAssertNil(Session.Store.keychain.load())
+        XCTAssertNil(KeychainHelper.get("remediaPairing"))
+    }
+
+    func test_aSignIn_orAPassedDeadline_deletesWhatPairingKept() {
+        func kept(deadline: Date) -> Session.Kept {
+            Session.Kept(code: RemediaPairing.Code(), opened: deadline - 86_400, deadline: deadline)
+        }
+        XCTAssertTrue(Session.Store.keychain.save(kept(deadline: Date() + 3_600)))
+        RemediaLinks.serversChanged(signedIn: true, links: DeepLinkHandler())
+        XCTAssertNil(Session.Store.keychain.load())
+
+        let waiting = kept(deadline: Date() + 3_600)
+        XCTAssertTrue(Session.Store.keychain.save(waiting))
+        RemediaLinks.serversChanged(signedIn: false, links: DeepLinkHandler())
+        XCTAssertEqual(Session.Store.keychain.load(), waiting)
+
+        XCTAssertTrue(Session.Store.keychain.save(kept(deadline: Date() - 1)))
+        RemediaLinks.serversChanged(signedIn: false, links: DeepLinkHandler())
+        XCTAssertNil(Session.Store.keychain.load())
+    }
 }
 
 /// A value a `@Sendable` transport can set.

@@ -27,6 +27,8 @@ enum RemediaLinks {
         // An Apple TV that holds a sign-in is marked as one that had one. Deleted and installed
         // again, Remedia is then not offered the sign-in iCloud holds (`RemediaCloud.signInOnOffer`).
         if JellyfinSession.account != nil { RemediaCloud.signedInHere.set() }
+        // A sign-in ends a setup that waited from a phone, and one past its deadline is deleted whenever the app runs.
+        RemediaPairingSession.tidy(signedIn: signedIn)
         Task {
             await RemediaProfiles.refreshActive()
             // The server's rating table may have been read too: Seerr's titles are judged by it. And a

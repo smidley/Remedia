@@ -121,13 +121,16 @@ nonisolated enum KeychainHelper {
     }
 
     @discardableResult
-    static func add(_ data: Data, account: String, in service: String) -> Bool {
+    static func add(_ data: Data, account: String, in service: String,
+                    // Remedia: an item that leaves this device in no backup and no transfer (pairing's code and setup)
+                    thisDeviceOnly: Bool = false) -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
             kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
+            // Remedia: on this device only when asked
+            kSecAttrAccessible as String: thisDeviceOnly ? kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly : kSecAttrAccessibleAfterFirstUnlock
         ]
         return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
     }

@@ -1,0 +1,477 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+//
+//  RemediaPairingSession.swift
+//  Remedia
+//
+//  The Apple TV's side of setting up from a phone, as one object the screens follow: open a code,
+//  look for what a phone sent to it, ask before connecting, sign in, decline. What it keeps is one
+//  Keychain item on this device only, deleted once somebody is signed in or a day has passed
+//  since the service first said yes. No Jellyfin server is asked anything before Connect.
+//
+
+import Foundation
+
+@MainActor
+final class RemediaPairingSession {
+    /// The one item pairing keeps, in the Keychain, on this device only.
+    nonisolated struct Kept: Codable, Equatable {
+        var code: RemediaPairing.Code?          // the code that waits; nil once the service no longer knows it
+        var count = 0                           // how many packages it has seen
+        var setup: RemediaPairing.Setup?        // what arrived, opened
+        var tried = false                       // the setup's sign-in was tried and failed
+        var opened: Date                        // this Apple TV's clock when the service first said yes
+        var deadline: Date                      // by this Apple TV's clock
+    }
+
+    @MainActor
+    struct Store {
+        var load: () -> Kept?
+        var save: (Kept?) -> Bool               // nil deletes; false: it could not be kept
+
+        private static let key = "remediaPairing"
+
+        static let keychain = Store(
+            load: {
+                guard let text = KeychainHelper.get(key) else { return nil }
+                guard let kept = try? JSONDecoder().decode(Kept.self, from: Data(text.utf8)) else {
+                    // An item that is no Kept is deleted and read as nothing.
+                    KeychainHelper.delete(key)
+                    return nil
+                }
+                return kept
+            },
+            save: { kept in
+                guard let kept else {
+                    let deleted = KeychainHelper.delete(key)
+                    if deleted { RemediaPairingSession.keptNothing = true }
+                    return deleted
+                }
+                guard let data = try? JSONEncoder().encode(kept) else { return false }
+                KeychainHelper.delete(key)
+                RemediaPairingSession.keptNothing = false
+                return KeychainHelper.add(data, account: key, in: KeychainHelper.service, thisDeviceOnly: true)
+            })
+    }
+
+    nonisolated enum Standing: Equatable { case nothing, waiting, ready }   // for the first screen's card
+    nonisolated enum Note: Equatable { case unreadable, failed(String) }
+
+    nonisolated struct Shown: Equatable {
+        let link: String
+        let number: String
+        let deadline: Date
+        var looking: Bool                       // false: it stopped; Look Again
+        var retry: Bool                         // a setup whose sign-in failed can be tried again
+        var note: Note?
+    }
+
+    nonisolated enum State: Equatable {
+        case idle, opening, unavailable
+        case code(Shown)
+        case gone(retry: Bool, note: Note?)     // the code is no longer good
+        case question(RemediaPairing.Setup)
+        case connecting, connected, declined
+    }
+
+    private(set) var state: State = .idle {
+        didSet { if state != oldValue { onChange?(state) } }
+    }
+    var onChange: ((State) -> Void)?
+    /// One line of the log. A line holds counts and an error's domain and code, never a field of a package.
+    var note: (String) -> Void = { DiagLog.notice(.auth, $0) }
+
+    private let service: RemediaPairingService
+    private let store: Store
+    private let signIn: (URL, String, String) async throws -> Void
+    private let signedIn: () -> Bool
+    private let now: () -> Date
+    private let sleep: (TimeInterval) async throws -> Void
+
+    /// A pair whose open was not answered with a yes, kept in memory only for `openAgain`.
+    private var pending: RemediaPairing.Code?
+    private var opener: Task<Void, Never>?
+    private var looker: Task<Void, Never>?
+    private var inFront = false
+    private var signingIn = false
+    private var ranOutNoted = false
+    /// What the last sign-in that failed said; it goes with the tried setup while the app runs.
+    private var failedNote: Note?
+    private var lookStarted = Date.distantPast
+    private var failures = 0
+
+    init(service: RemediaPairingService = .live, store: Store = .keychain,
+         signIn: @escaping (URL, String, String) async throws -> Void = { _ = try await JellyfinSession.signIn(serverURL: $0, username: $1, password: $2) },
+         signedIn: @escaping () -> Bool = { JellyfinSession.account != nil },
+         now: @escaping () -> Date = Date.init,
+         sleep: @escaping (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
+        self.service = service
+        self.store = store
+        self.signIn = signIn
+        self.signedIn = signedIn
+        self.now = now
+        self.sleep = sleep
+    }
+
+    isolated deinit {
+        opener?.cancel()
+        looker?.cancel()
+    }
+
+    var standing: Standing {
+        tidy()
+        guard let kept = store.load() else { return .nothing }
+        return kept.setup != nil && !kept.tried ? .ready : .waiting
+    }
+
+    // MARK: what the screens call
+
+    /// The code's screen is in front.
+    func appear() {
+        inFront = true
+        guard !signingIn, state != .opening else { return }
+        tidy()
+        guard let kept = store.load() else { return open(RemediaPairing.Code()) }
+        if let setup = kept.setup, !kept.tried {
+            teach(setup)
+            stopLooking()
+            state = .question(setup)
+        } else if kept.code != nil {
+            show(kept, note: kept.tried ? failedNote : nil)
+            startLooking()
+        } else {
+            state = .gone(retry: true, note: failedNote)
+        }
+    }
+
+    /// It is not: looking stops, everything is kept.
+    func leave() {
+        inFront = false
+        stopLooking()
+    }
+
+    func lookAgain() {
+        if tidy() { state = .gone(retry: false, note: nil); return }
+        guard case .code = state else { return }
+        startLooking()
+    }
+
+    /// From unavailable: ask the service again, with the same pair.
+    func openAgain() {
+        guard state == .unavailable else { return }
+        open(pending ?? RemediaPairing.Code())
+    }
+
+    /// Closes this code, deletes what is kept, opens another.
+    func newCode() {
+        guard !signingIn else { return }
+        opener?.cancel()
+        stopLooking()
+        dropEverything()
+        pending = nil
+        state = .idle
+        appear()
+    }
+
+    func connect() {
+        guard case .question(let setup) = state else { return }
+        begin(setup)
+    }
+
+    /// A setup whose sign-in failed, once more, without the question.
+    func connectAgain() {
+        guard !signingIn else { return }
+        if let ended = ended() { state = ended; return }
+        guard let kept = store.load(), let setup = kept.setup, kept.tried else { return }
+        begin(setup)
+    }
+
+    /// Don't Connect.
+    func decline() {
+        guard !signingIn else { return }
+        stopLooking()
+        dropEverything()
+        note("Pairing: declined")
+        state = .declined
+    }
+
+    /// Menu on the question: everything is kept.
+    func setAside() {
+        stopLooking()
+        state = .idle
+    }
+
+    /// The first screen: one look, when a code waits.
+    func peek() async {
+        tidy()
+        guard state == .idle, let kept = store.load(), let code = kept.code else { return }
+        let taken: RemediaPairingService.Taken
+        do {
+            taken = try await service.take(code, have: kept.count)
+        } catch RemediaPairingService.Failure.gone {
+            guard state == .idle, var current = store.load(), current.code == code else { return }
+            drop(code: &current)
+            return
+        } catch {
+            return
+        }
+        guard state == .idle, var current = store.load(), current.code == code,
+              let package = taken.package, let setup = opened(package, with: code) else { return }
+        current.count = taken.count
+        arrived(setup, in: &current)
+    }
+
+    // MARK: what is kept
+
+    /// Deletes what pairing kept once somebody is signed in, or once its deadline has passed.
+    /// Cheap to call often: after it found nothing it reads the Keychain again only once something was saved there.
+    static func tidy(signedIn: Bool, now: Date = Date()) {
+        guard !keptNothing else { return }
+        guard let kept = Store.keychain.load() else { keptNothing = true; return }
+        if signedIn || now >= kept.deadline { _ = Store.keychain.save(nil) }
+    }
+
+    /// Deletes the Keychain's item.
+    static func forget() {
+        _ = Store.keychain.save(nil)
+    }
+
+    /// True once the Keychain was found to hold nothing, until something is saved there.
+    fileprivate static var keptNothing = false
+
+    /// Deletes what is kept when somebody is signed in or its deadline has passed. True when it deleted.
+    @discardableResult
+    private func tidy() -> Bool {
+        guard let kept = store.load() else { return false }
+        if signedIn() {
+            _ = store.save(nil)
+            return true
+        }
+        guard now() >= kept.deadline else { return false }
+        _ = store.save(nil)
+        if !ranOutNoted {
+            ranOutNoted = true
+            note("Pairing: the code ran out")
+        }
+        return true
+    }
+
+    /// What `connect` and `connectAgain` end in when the tidy deleted what was kept.
+    private func ended() -> State? {
+        guard tidy() else { return nil }
+        return signedIn() ? .connected : .gone(retry: false, note: nil)
+    }
+
+    /// Closes the kept code at the service, without waiting for it, and deletes what is kept.
+    private func dropEverything() {
+        if let code = store.load()?.code { close(code) }
+        _ = store.save(nil)
+        failedNote = nil
+    }
+
+    private func close(_ code: RemediaPairing.Code) {
+        let service = service
+        Task { try? await service.close(code) }
+    }
+
+    /// The service no longer knows the code: it goes from what is kept, and the whole item with it when no setup is kept.
+    private func drop(code: inout Kept) {
+        code.code = nil
+        code.count = 0
+        _ = store.save(code.setup == nil ? nil : code)
+    }
+
+    private func teach(_ setup: RemediaPairing.Setup) {
+        if !setup.password.isEmpty { RemediaLogSecrets.shared.learn([setup.password]) }
+    }
+
+    private func opened(_ package: Data, with code: RemediaPairing.Code) -> RemediaPairing.Setup? {
+        (try? RemediaPairing.unlock(package, with: code)).flatMap(RemediaPairing.setup(from:))
+    }
+
+    private func arrived(_ setup: RemediaPairing.Setup, in kept: inout Kept) {
+        teach(setup)
+        kept.setup = setup
+        kept.tried = false
+        failedNote = nil
+        _ = store.save(kept)
+        note("Pairing: a setup arrived and was read")
+    }
+
+    // MARK: the code
+
+    private func open(_ code: RemediaPairing.Code) {
+        pending = code
+        state = .opening
+        let service = service
+        opener = Task { [weak self] in
+            do {
+                let times = try await service.open(code)
+                guard !Task.isCancelled, let self, state == .opening else { return }
+                pending = nil
+                let opened = now()
+                guard let deadline = RemediaPairing.deadline(opened: opened, answered: opened, now: times.now, expires: times.expires),
+                      store.save(Kept(code: code, opened: opened, deadline: deadline)) else {
+                    close(code)
+                    state = .unavailable
+                    return
+                }
+                note("Pairing: a code was shown")
+                show(Kept(code: code, opened: opened, deadline: deadline), note: nil)
+                startLooking()
+            } catch {
+                guard !Task.isCancelled, let self, state == .opening else { return }
+                switch error {
+                case RemediaPairingService.Failure.taken:
+                    pending = nil
+                case RemediaPairingService.Failure.unavailable(let text):
+                    note("Pairing: the service did not answer: \(text)")
+                default:
+                    let e = error as NSError
+                    note("Pairing: the service did not answer: \(e.domain) \(e.code)")
+                }
+                state = .unavailable
+            }
+        }
+    }
+
+    private func show(_ kept: Kept, note: Note?) {
+        guard let code = kept.code else { return }
+        state = .code(Shown(link: code.link(), number: code.number, deadline: kept.deadline,
+                            looking: looker != nil, retry: kept.setup != nil && kept.tried, note: note))
+    }
+
+    private func setLooking(_ looking: Bool) {
+        guard case .code(var shown) = state else { return }
+        shown.looking = looking
+        state = .code(shown)
+    }
+
+    // MARK: looking
+
+    private func startLooking() {
+        stopLooking()
+        guard inFront, store.load()?.code != nil else { return }
+        lookStarted = now()
+        failures = 0
+        let sleep = sleep
+        looker = Task { [weak self] in
+            while true {
+                guard let wait = self?.nextWait() else { return }
+                do { try await sleep(wait) } catch { return }
+                guard !Task.isCancelled, let self, await look() else { return }
+            }
+        }
+        setLooking(true)
+    }
+
+    private func stopLooking() {
+        looker?.cancel()
+        looker = nil
+    }
+
+    /// How long to wait before the next look, or nil: looking stopped, and the screen says so.
+    private func nextWait() -> TimeInterval? {
+        guard let wait = RemediaPairing.wait(elapsed: now().timeIntervalSince(lookStarted), failures: failures) else {
+            looker = nil
+            setLooking(false)
+            return nil
+        }
+        return wait
+    }
+
+    /// One look. False: looking ends here.
+    private func look() async -> Bool {
+        guard let kept = store.load(), let code = kept.code else {
+            looker = nil
+            setLooking(false)
+            return false
+        }
+        if tidy() {
+            looker = nil
+            state = .gone(retry: false, note: nil)
+            return false
+        }
+        let taken: RemediaPairingService.Taken
+        do {
+            taken = try await service.take(code, have: kept.count)
+        } catch {
+            guard !Task.isCancelled, var current = store.load(), current.code == code else { return false }
+            switch error {
+            case RemediaPairingService.Failure.gone:
+                drop(code: &current)
+                note("Pairing: the code ran out")
+                looker = nil
+                state = .gone(retry: current.setup != nil, note: current.setup != nil ? failedNote : nil)
+                return false
+            case RemediaPairingService.Failure.unavailable(let text):
+                note("Pairing: the service did not answer: \(text)")
+            default:
+                let e = error as NSError
+                note("Pairing: the service did not answer: \(e.domain) \(e.code)")
+            }
+            failures += 1
+            return true
+        }
+        guard !Task.isCancelled, var current = store.load(), current.code == code else { return false }
+        failures = 0
+        // Never past a day from the first yes; a service that says it is over has the next look delete it.
+        current.deadline = RemediaPairing.deadline(opened: current.opened, answered: now(),
+                                                   now: taken.times.now, expires: taken.times.expires) ?? now()
+        guard let package = taken.package else {
+            _ = store.save(current)
+            return true
+        }
+        current.count = taken.count
+        if let setup = opened(package, with: code) {
+            arrived(setup, in: &current)
+            looker = nil
+            state = .question(setup)
+            return false
+        }
+        _ = store.save(current)
+        note("Pairing: what arrived could not be read")
+        show(current, note: .unreadable)
+        return true
+    }
+
+    // MARK: the sign-in
+
+    private func begin(_ setup: RemediaPairing.Setup) {
+        guard !signingIn else { return }
+        if let ended = ended() { state = ended; return }
+        signingIn = true
+        stopLooking()
+        state = .connecting
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await signIn(setup.url, setup.username, setup.password)
+                signingIn = false
+                if let code = store.load()?.code { close(code) }
+                _ = store.save(nil)
+                failedNote = nil
+                note("Pairing: connected")
+                state = .connected
+            } catch {
+                signingIn = false
+                let e = error as NSError
+                note("Pairing: the sign-in failed: \(e.domain) \(e.code)")
+                failedNote = .failed(JellyfinSession.failureMessage(for: error))
+                guard var kept = store.load() else {
+                    state = .gone(retry: false, note: nil)
+                    return
+                }
+                kept.setup = setup
+                kept.tried = true
+                _ = store.save(kept)
+                if kept.code != nil {
+                    show(kept, note: failedNote)
+                    startLooking()
+                } else {
+                    state = .gone(retry: true, note: failedNote)
+                }
+            }
+        }
+    }
+}

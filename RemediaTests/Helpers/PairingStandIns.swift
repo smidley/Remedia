@@ -180,3 +180,51 @@ final class PairingDesk: @unchecked Sendable {
         }
     }
 }
+
+/// A session over a desk, with everything else a stand-in the test can read and set.
+@MainActor final class PairingBench {
+    let desk = PairingDesk()
+    var kept: RemediaPairingSession.Kept?          // what the store holds
+    var saves = true                               // false: the store refuses
+    var signIns: [(url: URL, username: String, password: String)] = []
+    var signInFails: Error?                        // thrown by the sign-in while set
+    var signInHeld = false                         // the sign-in waits while true
+    var signedIn = false
+    var clock = Date(timeIntervalSince1970: 1_800_000_000)   // moved on by each sleep, and by the test
+    var notes: [String] = []
+    /// While true, each sleep waits for a `step()`, so looking stands still between two events.
+    var stepping = false
+    private var steps = 0
+
+    /// Lets one waiting sleep return.
+    func step() { steps += 1 }
+
+    /// A new one over the same desk and store: a restart. `signIn` replaces the stand-in's own.
+    func session(signIn: ((URL, String, String) async throws -> Void)? = nil) -> RemediaPairingSession {
+        let store = RemediaPairingSession.Store(
+            load: { [weak self] in self?.kept },
+            save: { [weak self] new in
+                guard let self, saves else { return false }
+                kept = new
+                return true
+            })
+        let session = RemediaPairingSession(
+            service: desk.service, store: store,
+            signIn: signIn ?? { [weak self] url, username, password in
+                guard let self else { return }
+                signIns.append((url, username, password))
+                while signInHeld { try await Task.sleep(for: .milliseconds(5)) }
+                if let signInFails { throw signInFails }
+            },
+            signedIn: { [weak self] in self?.signedIn ?? false },
+            now: { [weak self] in self?.clock ?? Date() },
+            sleep: { [weak self] seconds in
+                guard let self else { throw CancellationError() }
+                clock += seconds
+                while stepping, steps == 0 { try await Task.sleep(for: .milliseconds(5)) }
+                if stepping { steps -= 1 }
+            })
+        session.note = { [weak self] in self?.notes.append($0) }
+        return session
+    }
+}
