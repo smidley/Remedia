@@ -10049,7 +10049,8 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertEqual(library.list.contentOffset.y, -library.list.adjustedContentInset.top, accuracy: aPixel, "the page is at its top")
     }
 
-    /// The page opens once. Focus that has come to its list since stays there when the page's rows are read again.
+    /// Rows that are on the page send focus nowhere when they are read again: focus that has come to the list since
+    /// stays there. Only rows that land above a list that was the page's first row take it.
     func test_aLibrarysPageThatHasOpened_leavesFocusOnItsList_whenItsRowsAreReadAgain() async throws {
         let library = try await openedLibrary(.movies, backdrops: false, focusBeforeRows: { _, _ in })
         let row = await firstRowInFocus(of: library)
@@ -10063,10 +10064,12 @@ final class RemediaScopeTests: XCTestCase {
         }
         XCTAssertTrue(focusIsOnTheList(of: library), "premise: focus is on the list")
 
-        let applies = library.page.remediaPageApplies
+        // The next read brings a Collections row as well: once that row is on the page, the rows have been read again.
+        let server = try XCTUnwrap(MediaProviderRegistry.shared.provider(for: "jellyfin:library-rows") as? StubMediaProvider)
+        server.collectionsByLibrary["lib"] = [JellyfinFixtures.mediaItem("collection-0", kind: .collection, providerID: server.id)]
         NotificationCenter.default.post(name: .watchStateChanged, object: nil)
-        await eventually { library.page.remediaPageApplies > applies }
-        XCTAssertGreaterThan(library.page.remediaPageApplies, applies, "premise: the page's rows were read again")
+        await eventually { self.sections(of: library.list).contains("collections") }
+        XCTAssertTrue(sections(of: library.list).contains("collections"), "premise: the page's rows were read again")
         try await Task.sleep(for: .milliseconds(300))   // a focus move would have been made by now
 
         XCTAssertTrue(focusIsOnTheList(of: library), "focus is on \(inFocus(on: library)), taken off the list")
