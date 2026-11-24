@@ -859,7 +859,8 @@ hours at most.
 - `Scripts/pair-deploy.sh` publishes the service, and stops while the docs' privacy page
   has no part on pairing (`id="pairing"`). What that page still needs on the day a build
   shows the card is listed in `docs-site/drafts/privacy-pairing.html`.
-  Only the maintainer publishes.
+  Only the maintainer publishes. The part says that the service runs, so the docs and the
+  service go out in one sitting, the docs first.
 
 **The Apple TV's side is in the tree and switched off** (`RemediaScope.pairing`, false): no
 card, no code, and no request to the service. With the switch on, the first screen has a card

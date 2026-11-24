@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0c14">
 <title>Privacy · Remedia Docs</title>
-<meta name="description" content="The Remedia app does not collect any data. What the app connects to, what it keeps on your Apple TV, what Send Log sends, and what Remedia's websites count.">
+<meta name="description" content="The Remedia app does not collect any data. What the app connects to, what it keeps on your Apple TV, what Send Log sends, what Remedia's websites count, and what the page for setting up an Apple TV from a phone keeps.">
 <link rel="canonical" href="https://docs.remediatv.com/privacy">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="stylesheet" href="/styles.css">
@@ -85,7 +85,7 @@
 <p>While Remedia is in testing, it is installed through Apple's TestFlight. TestFlight is Apple's, with Apple's own terms: it can share crash reports, and feedback you choose to send, with the developer.</p>
 
 <h2 id="websites">Remedia's websites</h2>
-<p>This part is about Remedia's two websites, remediatv.com and these documentation pages, not about the app. Both are served by Cloudflare. As with any website, the company that serves it sees your network address and which page you asked for. It shows the developer totals of that traffic and, for about a month, a sample of single requests, each with the page asked for, its network address, its country and the kind of browser. If your browser cannot reach one of the websites, it may report that failure to Cloudflare, which uses such reports to find network faults.</p>
+<p>This part is about Remedia's two websites, remediatv.com and these documentation pages, not about the app. Both are served by Cloudflare. As with any website, the company that serves it sees your network address and which page you asked for. It shows the developer totals of that traffic and, for about a month, single requests too, or a sample of them when there are many, each with the page asked for, its network address, its country and the kind of browser. If your browser cannot reach one of the websites, it may report that failure to Cloudflare, which uses such reports to find network faults.</p>
 <ul>
   <li><strong>remediatv.com</strong> also uses Cloudflare Web Analytics, which counts visits and measures how quickly pages load. A script of Cloudflare's runs in your browser for that. For each page opened it records the page, the page that linked to it, how long it took to load, the country the request came from, and the kind of device, browser and operating system. Cloudflare says it uses no cookies and does not track visitors over time. The developer sees totals, such as how many visits a page had, and nothing that says who you are.</li>
   <li><strong>These documentation pages</strong>, docs.remediatv.com, load no scripts, so Web Analytics does not run here.</li>
@@ -97,11 +97,12 @@
 <ul>
   <li>What is entered there is locked in the browser before it leaves. Only the Apple TV whose code was scanned can open it. The service passes the locked package on and cannot read it, and neither can the developer.</li>
   <li>The locking is done by the page itself, so the page has to be trusted while you use it, like any page you type a password into. The developer publishes it, and Cloudflare serves it.</li>
+  <li>The link in the QR code holds that Apple TV's public key and no secret. Until the code ends, whoever has the link can send that Apple TV a setup, and can see whether one was sent and picked up. The Apple TV shows which server and user a setup names, and asks before it connects.</li>
   <li>For each code the service keeps an id and a proof made from random numbers, the locked package once one is sent, the code's state, how many packages were sent and which of them the Apple TV last took, and when the code ends. It keeps no server address, no user name and no password it can read, and no network address.</li>
-  <li>A code is refused after 24 hours, or once the Apple TV has told the service that it has finished with it. The service then deletes the package. After 24 hours it deletes everything it kept for the code. Should that deleting ever fail, what is left is refused all the same, and is still locked.</li>
+  <li>A code is refused after 24 hours, or once the Apple TV has told the service that it has finished with it. The service then deletes the package. If the Apple TV cannot reach the service at that moment, the package stays, still locked, until the 24 hours are over. After 24 hours the service deletes everything it kept for the code. Should that deleting ever fail, what is left is refused all the same, and is still locked.</li>
   <li>The service runs on Cloudflare, which keeps what it needs to put the service's storage back as it was at any time in the past 30 days. So what the service has deleted is not gone from Cloudflare for that long. Put back, it is still locked, and only that Apple TV can open it.</li>
-  <li>The page and the service are served by Cloudflare, like the websites above. Cloudflare sees the network address of whoever opens the page or sends from it, and of the Apple TV, and when. As for the websites, it shows the developer totals of those requests and, for about a month, a sample of single ones, each with its network address, its country, the kind of device and whether it opened the page, sent a setup or asked for one, but not what was sent. It turns away an address that sends very many requests within a few seconds. The service itself keeps no log.</li>
-  <li>The page has no analytics, loads nothing from anywhere else, and keeps nothing in the browser. Your browser may offer to save the password you typed, as it can on any page. The page asks it not to.</li>
+  <li>The page and the service are served by Cloudflare, like the websites above. Cloudflare sees the network address of whoever opens the page or sends from it, and of the Apple TV, and when. It shows the developer totals of those requests, and single ones too, as they arrive and for about a month afterwards (a sample of them when there are many): each with its network address, its country, the kind of device and browser and its language, and what kind of request it was, such as opening the page, sending a setup or asking whether one has arrived, but not what was sent. The service itself keeps no log.</li>
+  <li>The page has no analytics, loads nothing from anywhere else, and stores nothing in the browser. Your browser keeps the page's link in its history, as for any page, and may offer to save the password you typed. The page asks it not to, which a browser is free to ignore.</li>
 </ul>
 <p>The app does not use this service yet: no build so far shows such a code.</p>
 
@@ -115,7 +116,7 @@
 <p>A change, made on 16 November 2026 with build 20: the entry for your Jellyfin server says that a picture chosen for a profile can be sent to it, and the part on Send Log says that a Live TV source's user name, password or key is taken out.</p>
 <p>A change, made on 18 November 2026 with build 21: the entry for your Seerr server says how connecting signs you in, which was so before and was not said here. The entry for Apple says which Seerr address is kept in iCloud. The list of what is kept on your Apple TV gains what Home last showed.</p>
 <p>A change, made on 24 November 2026: a part on <a href="#pairing">setting up an Apple TV from a phone</a>, a page and service the app does not use yet.</p>
-<p>A correction, made on 24 November 2026: until then the part on Remedia's websites said that Cloudflare shows the developer totals of their traffic. It can also show a sample of single requests, each with its network address.</p>
+<p>A correction, made on 24 November 2026: until then the part on Remedia's websites said that Cloudflare shows the developer totals of their traffic. It also shows single requests, each with its network address.</p>
 </main>
 <!-- shell:bottom -->
 <footer class="foot">
