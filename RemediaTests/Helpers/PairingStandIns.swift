@@ -192,6 +192,7 @@ final class PairingDesk: @unchecked Sendable {
     var signedIn = false
     var clock = Date(timeIntervalSince1970: 1_800_000_000)   // moved on by each sleep, and by the test
     var notes: [String] = []
+    var site = RemediaPairing.site                 // the site the stand-in service is asked at
     /// While true, each sleep waits for a `step()`, so looking stands still between two events.
     var stepping = false
     private var steps = 0
@@ -209,7 +210,7 @@ final class PairingDesk: @unchecked Sendable {
                 return true
             })
         let session = RemediaPairingSession(
-            service: desk.service, store: store,
+            service: RemediaPairingService(site: site, transport: desk.transport), store: store,
             signIn: signIn ?? { [weak self] url, username, password in
                 guard let self else { return }
                 signIns.append((url, username, password))

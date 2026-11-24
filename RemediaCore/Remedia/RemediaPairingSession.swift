@@ -121,7 +121,7 @@ final class RemediaPairingSession {
     var standing: Standing {
         tidy()
         guard let kept = store.load() else { return .nothing }
-        return kept.setup != nil && !kept.tried ? .ready : .waiting
+        return kept.setup != nil && !triedHere(kept) ? .ready : .waiting
     }
 
     // MARK: what the screens call
@@ -131,8 +131,12 @@ final class RemediaPairingSession {
         inFront = true
         guard !signingIn, state != .opening else { return }
         tidy()
-        guard let kept = store.load() else { return open(RemediaPairing.Code()) }
-        if let setup = kept.setup, !kept.tried {
+        guard var kept = store.load() else { return open(RemediaPairing.Code()) }
+        if let setup = kept.setup, !triedHere(kept) {
+            if kept.tried {
+                kept.tried = false
+                _ = store.save(kept)
+            }
             teach(setup)
             stopLooking()
             state = .question(setup)
@@ -211,6 +215,7 @@ final class RemediaPairingSession {
         } catch RemediaPairingService.Failure.gone {
             guard !inFront, !signingIn, var current = store.load(), current.code == code else { return }
             drop(code: &current)
+            note("Pairing: the code ran out")
             return
         } catch {
             return
@@ -291,6 +296,12 @@ final class RemediaPairingSession {
         _ = store.save(code.setup == nil ? nil : code)
     }
 
+    /// A setup whose sign-in failed in this run: one tried in an earlier run has no word of why it failed here,
+    /// and is asked about again, so the screen never offers Try Again for a server it does not name.
+    private func triedHere(_ kept: Kept) -> Bool {
+        kept.tried && failedNote != nil
+    }
+
     private func teach(_ setup: RemediaPairing.Setup) {
         if !setup.password.isEmpty { RemediaLogSecrets.shared.learn([setup.password]) }
     }
@@ -347,7 +358,7 @@ final class RemediaPairingSession {
 
     private func show(_ kept: Kept, note: Note?) {
         guard let code = kept.code else { return }
-        state = .code(Shown(link: code.link(), number: code.number, deadline: kept.deadline,
+        state = .code(Shown(link: code.link(at: service.site), number: code.number, deadline: kept.deadline,
                             looking: looker != nil, retry: kept.setup != nil && kept.tried, note: note))
     }
 
@@ -450,6 +461,8 @@ final class RemediaPairingSession {
 
     /// Signs in with a setup `usable` read from what is kept.
     private func begin(_ setup: RemediaPairing.Setup) {
+        // A setup kept by an earlier run was never heard by this run's scrubber.
+        teach(setup)
         // The app's own sign-in deletes what is kept before it returns, so the code to close is read first.
         let code = store.load()?.code
         signingIn = true

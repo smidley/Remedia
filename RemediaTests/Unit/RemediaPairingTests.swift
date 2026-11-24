@@ -117,7 +117,8 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertNil(RemediaPairing.setup(from: "not json"))
 
         for address in ["", String(repeating: "a", count: 301), "pat:secret@jellyfin.example.com", "jelly fin.example.com",
-                        "a\u{202E}b.example.com", "jellyfin.example.com\nUser: admin"] {
+                        "a\u{202E}b.example.com", "jellyfin.example.com\nUser: admin",
+                        "jellyfin.example.com/a \u{301}b", "jellyfin.example.com/a@\u{301}b"] {
             XCTAssertNil(setup(address: address), "address \(address.prefix(20))")
         }
         for name in ["", String(repeating: "a", count: 101), "Pat\u{202E}", "Pat\nServer: evil.example", "Pa\u{00A0}t"] {
@@ -172,6 +173,7 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertNil(RemediaPairing.deadline(opened: t, answered: t, now: 1_000, expires: 1_000))
         XCTAssertNil(RemediaPairing.deadline(opened: t, answered: t, now: 1_000, expires: 999))
         XCTAssertEqual(RemediaPairing.deadline(opened: t, answered: t + 10, now: 1_000, expires: 1_600), t + 610)
+        XCTAssertEqual(RemediaPairing.deadline(opened: t, answered: t, now: .min, expires: .max), t + 86_400)
     }
 
     func test_looking_isEveryThreeSeconds_thenFifteen_thenStops() {
@@ -478,7 +480,82 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertTrue(bench.signIns.isEmpty)
         XCTAssertEqual(takes(bench.desk), looked)
         XCTAssertEqual(session.state, .question(vectorSetup))
-        XCTAssertTrue(RemediaLogSecrets.shared.known.contains("correct horse battery"))
+    }
+
+    func test_aSetupThatArrives_isTaughtToTheLogsScrubber_beforeItsLineIsWritten() async throws {
+        let (bench, session) = try await shownCode()
+        let password = UUID().uuidString
+        var knownAtTheLine: Bool?
+        session.note = { [weak bench] line in
+            bench?.notes.append(line)
+            if line == "Pairing: a setup arrived and was read" {
+                knownAtTheLine = RemediaLogSecrets.shared.known.contains(password)
+            }
+        }
+        try send(package(["address": "jellyfin.example.com", "username": "Pat", "password": password]), bench)
+        await eventually { knownAtTheLine != nil }
+        XCTAssertEqual(knownAtTheLine, true)
+    }
+
+    func test_aSignIn_teachesTheLogsScrubber_beforeTheServerIsAsked() async throws {
+        let password = UUID().uuidString
+        let setup = try XCTUnwrap(RemediaPairing.setup(
+            from: package(["address": "jellyfin.example.com", "username": "Pat", "password": password])))
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.kept = Session.Kept(code: RemediaPairing.Code(), count: 1, setup: setup, tried: true,
+                                  opened: bench.clock, deadline: bench.clock + 86_400)
+        var knownAtTheSignIn: Bool?
+        let session = bench.session(signIn: { _, _, _ in
+            knownAtTheSignIn = RemediaLogSecrets.shared.known.contains(password)
+        })
+        session.connectAgain()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(knownAtTheSignIn, true)
+    }
+
+    func test_theLink_namesTheSiteTheServiceIsAskedAt() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.site = URL(string: "http://127.0.0.1:8787")!
+        let session = bench.session()
+        session.appear()
+        await eventually { self.shown(session.state) != nil }
+        let link = try XCTUnwrap(shown(session.state)?.link)
+        XCTAssertTrue(link.hasPrefix("http://127.0.0.1:8787/#1."), link)
+    }
+
+    func test_aSetupWhoseSignInFailedInAnEarlierRun_isAskedAboutAgain() async throws {
+        let (bench, session) = try await asked()
+        bench.signInFails = MediaProviderError.unauthorized
+        session.connect()
+        await eventually { self.shown(session.state)?.retry == true }
+        XCTAssertEqual(bench.kept?.tried, true)
+        session.leave()
+
+        let again = bench.session()
+        XCTAssertEqual(again.standing, .ready)
+        again.appear()
+        XCTAssertEqual(again.state, .question(vectorSetup))
+        XCTAssertEqual(bench.kept?.tried, false)
+        await aMoment()
+        XCTAssertEqual(bench.signIns.count, 1)
+        bench.signInFails = nil
+        again.connect()
+        await eventually { again.state == .connected }
+        XCTAssertEqual(again.state, .connected)
+        XCTAssertEqual(bench.signIns.count, 2)
+    }
+
+    func test_aLookFromTheFirstScreen_thatFindsTheCodeGone_saysSoInTheLog() async throws {
+        let (bench, session) = try await shownCode()
+        session.leave()
+        bench.desk.answer = { $0 == "take" ? (404, #"{"error":"unavailable"}"#) : nil }
+        let first = bench.session()
+        await first.peek()
+        XCTAssertNil(bench.kept)
+        XCTAssertTrue(bench.notes.contains("Pairing: the code ran out"), "\(bench.notes)")
     }
 
     func test_connect_signsInAtTheURLTheQuestionShows_closesTheCode_andKeepsNothing() async throws {
@@ -626,12 +703,14 @@ final class RemediaPairingTests: XCTestCase {
     }
 
     func test_aCodeTheServiceNoLongerKnows_isDropped_andASavedSetupStays() async throws {
-        let bench = PairingBench()
+        // A setup whose sign-in failed in this session, then a look the service answers with "no such code".
+        let (bench, session) = try await asked()
+        bench.signInFails = MediaProviderError.unauthorized
+        session.connect()
+        await eventually { self.shown(session.state)?.retry == true }
+        bench.signInFails = nil
         bench.desk.answer = { $0 == "take" ? (404, #"{"error":"unavailable"}"#) : nil }
-        bench.kept = Session.Kept(code: RemediaPairing.Code(), count: 1, setup: vectorSetup, tried: true,
-                                  opened: bench.clock, deadline: bench.clock + 86_400)
-        let session = bench.session()
-        session.appear()
+        bench.step()
         await eventually { if case .gone = session.state { return true }; return false }
         guard case .gone(let retry, _) = session.state else { return XCTFail("not gone: \(session.state)") }
         XCTAssertTrue(retry)
@@ -641,7 +720,7 @@ final class RemediaPairingTests: XCTestCase {
         session.connectAgain()
         await eventually { session.state == .connected }
         XCTAssertEqual(session.state, .connected)
-        XCTAssertEqual(bench.signIns.count, 1)
+        XCTAssertEqual(bench.signIns.count, 2)
         await aMoment()
         XCTAssertFalse(bench.desk.asked.contains { $0.name == "close" })
 

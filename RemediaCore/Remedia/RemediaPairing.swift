@@ -150,7 +150,7 @@ nonisolated enum RemediaPairing {
               (1...300).contains(address.utf16.count),
               (1...100).contains(username.utf16.count),
               password.utf16.count <= 200,
-              !address.contains(" "), !address.contains("@"),
+              !address.unicodeScalars.contains(" "), !address.unicodeScalars.contains("@"),
               isPlain(address), isPlain(username),
               let typed = RemediaServerAddress.url(typed: address),
               typed.user == nil, typed.password == nil,
@@ -177,7 +177,8 @@ nonisolated enum RemediaPairing {
     /// first yes by this Apple TV's clock. Nil when the service says it is over already.
     static func deadline(opened: Date, answered: Date, now: Int, expires: Int) -> Date? {
         guard expires > now else { return nil }
-        return min(answered.addingTimeInterval(TimeInterval(expires - now)), opened.addingTimeInterval(day))
+        // As TimeIntervals: two whole numbers from the service could overflow when subtracted.
+        return min(answered.addingTimeInterval(TimeInterval(expires) - TimeInterval(now)), opened.addingTimeInterval(day))
     }
 
     /// How long to wait before the next look: 3 seconds for 3 minutes, 15 seconds until 15
