@@ -9867,6 +9867,119 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertEqual(artwork.filter { $0.maxX <= screen.maxX }.count, 4, "whole cards")
     }
 
+    // MARK: - A page with no top picture starts under the sidebar's pill
+
+    /// Where a page's first row starts on the screen, its name included.
+    private func topOfTheFirstRow(of list: UICollectionView, in window: UIWindow) -> CGFloat? {
+        list.layoutIfNeeded()
+        let first = IndexPath(item: 0, section: 0)
+        let name = list.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: first)
+        return [name, list.cellForItem(at: first)].compactMap { $0.map { $0.convert($0.bounds, to: window).minY } }.min()
+    }
+
+    /// A top picture needs a title with a wide picture. With the hero on and no such title, Home has no top picture,
+    /// and its first row starts under the sidebar's pill, as it does with the hero switched off. Pins the line marked
+    /// "Remedia:" in `updateContentTopInset`: without it the row starts at the top of the screen, behind the pill.
+    func test_homeWithNoTopPicture_startsItsFirstRowUnderTheSidebarsPill() async throws {
+        let home = try await openedHome()   // no title here has a wide picture
+        XCTAssertTrue(HeroSources.isEnabled, "premise: the hero is on, as it is unless switched off")
+        XCTAssertFalse(sections(of: home.list).contains("hero"), "premise: Home has no top picture")
+        let clearance = ShellPillMetrics.contentClearance
+        await eventually { (self.topOfTheFirstRow(of: home.list, in: home.window) ?? 0) >= clearance }
+
+        XCTAssertEqual(home.list.contentInset.top, clearance, "the room a page with no top picture leaves over its first row")
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(topOfTheFirstRow(of: home.list, in: home.window)), clearance,
+                                    "the first row is behind the sidebar's pill")
+    }
+
+    /// A top picture still reaches the top of the screen: the room is for a page that has none.
+    func test_homeWithATopPicture_leavesNoRoomOverIt() async throws {
+        let home = try await openedHome(artwork: true)   // its newest films have wide pictures
+        XCTAssertEqual(sections(of: home.list).first, "hero", "premise: Home has a top picture")
+        let picture = try XCTUnwrap(views(HeroOverlayCell.self, in: home.list).first)
+
+        XCTAssertEqual(home.list.contentInset.top, 0, "no room over a top picture")
+        XCTAssertLessThanOrEqual(picture.convert(picture.bounds, to: home.window).minY, 0, "the top picture starts at the top of the screen")
+    }
+
+    /// A library's page is given its room by the same line, so it does the same.
+    func test_aLibrarysPageWithNoTopPicture_startsItsFirstRowUnderTheSidebarsPill() async throws {
+        let library = try await openedLibrary(.movies, backdrops: false)   // none of its newest titles has a wide picture
+        XCTAssertFalse(sections(of: library.list).contains("hero"), "premise: the page has no top picture")
+        let clearance = ShellPillMetrics.contentClearance
+        await eventually { (self.topOfTheFirstRow(of: library.list, in: library.window) ?? 0) >= clearance }
+
+        XCTAssertEqual(library.list.contentInset.top, clearance, "the room a page with no top picture leaves over its first row")
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(topOfTheFirstRow(of: library.list, in: library.window)), clearance,
+                                    "the first row is behind the sidebar's pill")
+    }
+
+    /// A library's page is made before its rows are read, so it has no top picture yet and leaves the room. Its top
+    /// picture comes with the rows, and the room goes then. Pins the line marked "Remedia:" at the end of
+    /// `applySnapshot`: without it the room stays over the top picture until the page next works its room out, which
+    /// it does whenever a setting is written. So the room is read as the top picture arrives, with no wait before it.
+    func test_aLibrarysPage_whoseTopPictureComesWithItsRows_leavesNoRoomOverIt() async throws {
+        let library = try await openedLibrary(.movies)   // its newest titles have wide pictures
+        await eventually { self.sections(of: library.list).first == "hero" }
+        XCTAssertEqual(sections(of: library.list).first, "hero", "premise: the page has a top picture")
+
+        XCTAssertEqual(library.list.contentInset.top, 0, "no room over a top picture")
+    }
+
+    /// And the other way: when a read of the rows brings no top picture where there was one, the room is back, and
+    /// the first row is clear of the pill once focus is on it. The same line.
+    func test_aLibrarysPage_whoseTopPictureGoes_startsItsFirstRowUnderTheSidebarsPill() async throws {
+        let library = try await openedLibrary(.movies)
+        await eventually { self.sections(of: library.list).first == "hero" }
+        XCTAssertEqual(library.list.contentInset.top, 0, "premise: a top picture, and no room over it")
+        // The library's newest titles are now ones with no wide picture, and the page reads its rows again.
+        let server = try XCTUnwrap(MediaProviderRegistry.shared.provider(for: "jellyfin:library-rows") as? StubMediaProvider)
+        server.hubsByLibrary["lib"] = [MediaHub(id: "lib.recentlyAdded", providerID: server.id, title: "Recently Added in Films",
+                                                style: .shelf, items: server.libraryItems.filter { $0.artwork.backdrop == nil })]
+        NotificationCenter.default.post(name: .watchStateChanged, object: nil)
+        let clearance = ShellPillMetrics.contentClearance
+        await eventually { !self.sections(of: library.list).contains("hero") }
+
+        XCTAssertFalse(sections(of: library.list).contains("hero"), "premise: the top picture has gone")
+        XCTAssertEqual(library.list.contentInset.top, clearance, "the room a page with no top picture leaves over its first row")
+        // UIKit leaves a page where it is when room comes over it: the page takes its place as focus lands on its
+        // first row. Focus is sent there, so the test does not hang on where the top picture's buttons left it.
+        library.list.layoutIfNeeded()
+        let row = try XCTUnwrap(library.list.cellForItem(at: IndexPath(item: 0, section: 0)) as? ShelfRowCell, "the first row is on the page")
+        await focus(row, section: 0, of: library)
+        await eventually { (self.topOfTheFirstRow(of: library.list, in: library.window) ?? 0) >= clearance }
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(topOfTheFirstRow(of: library.list, in: library.window)), clearance,
+                                    "the first row is behind the sidebar's pill")
+    }
+
+    /// A page opened from a tile is over another page, where the shell shows no pill. A network's page with no top
+    /// picture starts at the top of the screen, as it did: the same line leaves such a page as it was.
+    func test_aNetworksPageWithNoTopPicture_startsAtTheTopOfTheScreen_asItDid() async throws {
+        let opened = try await openedNetworkPage(shows: listed(8, of: "HBO"))   // none of them has a wide picture
+        XCTAssertFalse(hasTopPicture(opened), "premise: the page has no top picture")
+
+        XCTAssertEqual(opened.list.contentInset.top, 0, "no pill is over a page opened from a tile")
+    }
+
+    /// With nothing in progress a holiday's section is Home's first row. On a Home with no top picture it starts under
+    /// the pill too while its large card has focus: a first row rests with the page at its top.
+    func test_theHolidaysSection_firstOnAHomeWithNoTopPicture_startsUnderTheSidebarsPill() async throws {
+        inSeason(RemediaSeasons.thanksgiving)
+        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        networkServer.respond("/UserItems/Resume", body: itemsAnswer([]))   // nothing in progress
+        try await signInToNetworkServer(["HBO", "Netflix", "Hulu"].flatMap { listed(3, of: $0) })   // none of them has a wide picture
+        await RemediaNetworkStore.shared.refresh(force: true)
+        let home = try onScreen(HomeViewController(mode: .home))
+        await eventually { self.homeSections(of: home).first == "season" && !home.list.isHidden }
+        XCTAssertEqual(homeSections(of: home).first, "season", "premise: no top picture, and the holiday's section first")
+        home.list.layoutIfNeeded()   // the page's top row is on screen as it is, so nothing else lays its card out before focus is sent there
+        await focus(try featuredRow(of: home), section: 0, of: home)   // its large card in focus
+        try await Task.sleep(for: .milliseconds(600))   // and the page at rest: a slide to where the section rests under a top picture, its name 60 pt down, would be over
+
+        let name = try XCTUnwrap(home.list.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: 0)))
+        XCTAssertGreaterThanOrEqual(onScreen(name).minY, ShellPillMetrics.contentClearance, "the holiday's name is behind the sidebar's pill")
+    }
+
     /// Writes pictures of Home's row: at rest under the hero, with its first card in focus, and
     /// moved on one card. Skipped unless a folder is named:
     /// TEST_RUNNER_REMEDIA_PICTURES=<folder> xcodebuild test ... -only-testing:RemediaTests/RemediaScopeTests/test_homeRow_pictures

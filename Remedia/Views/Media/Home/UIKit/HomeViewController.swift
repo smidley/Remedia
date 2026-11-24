@@ -1675,7 +1675,10 @@ final class HomeViewController: UIViewController {
         // pill; Search hides the pill instead.
         var noHeroTop = ShellPillMetrics.contentClearance
         if case .search = mode { noHeroTop = view.safeAreaInsets.top }
-        let topInset: CGFloat = showHomeHero ? 0 : noHeroTop
+        // Remedia: the hero's switch says a top picture is wanted, not that the page has one. With the switch on and no
+        // title that has a wide picture there is none, and the first row clears the sidebar's pill as it does with the
+        // switch off. A page opened over another (a collection's, a network's) is under no pill and starts where it did.
+        let topInset: CGFloat = showHomeHero && (isDrillInPage || heroSectionIndex != nil) ? 0 : noHeroTop
         if collectionView.contentInset.top != topInset {
             collectionView.contentInset.top = topInset
         }
@@ -2776,7 +2779,7 @@ final class HomeViewController: UIViewController {
         // refresh inside a row must be pushed to the visible cells by hand.
         updateVisibleShelfRows()
         updateAmbientIfNeeded()
-        if RemediaDiscoverPage.isDiscover(providerLibrary) { updateContentTopInset() }   // Remedia: a top picture comes and goes with the page's rows, and the room for the keys with it
+        updateContentTopInset()   // Remedia: a top picture comes and goes with the page's rows, and with it the room over the first row (the room for the keys, on the Search page)
         // Cold launch: the hero cell materializes only after this apply's
         // layout pass — re-assert the launch focus once it exists.
         DispatchQueue.main.async { [weak self] in
