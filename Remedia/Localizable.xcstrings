@@ -12278,7 +12278,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diesen Apple TV verbinden?"
+            "value" : "Dieses Apple TV verbinden?"
           }
         },
         "el" : {
@@ -12296,13 +12296,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecter cet Apple TV ?"
+            "value" : "Connecter cette Apple TV ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collegare questo Apple TV?"
+            "value" : "Connettere questa Apple TV?"
           }
         },
         "nl" : {
@@ -12532,7 +12532,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega solo se te lo aspettavi."
+            "value" : "Connetti solo se te lo aspettavi."
           }
         },
         "nl" : {
@@ -17236,7 +17236,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non collegare"
+            "value" : "Non connettere"
           }
         },
         "nl" : {
@@ -36020,7 +36020,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apunta la cámara del móvil al código."
+            "value" : "Apunta la cámara del teléfono al código."
           }
         },
         "fr" : {
@@ -37400,7 +37400,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR-Code. Richte die Kamera eines Handys darauf, um diesen Apple TV einzurichten."
+            "value" : "QR-Code. Richte die Kamera eines Handys darauf, um dieses Apple TV einzurichten."
           }
         },
         "el" : {
@@ -37412,19 +37412,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Código QR. Apunta la cámara de un móvil para configurar este Apple TV."
+            "value" : "Código QR. Apunta la cámara de un teléfono para configurar este Apple TV."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code QR. Pointez l'appareil photo d'un téléphone dessus pour configurer cet Apple TV."
+            "value" : "Code QR. Pointez l'appareil photo d'un téléphone dessus pour configurer cette Apple TV."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codice QR. Inquadralo con la fotocamera di un telefono per configurare questo Apple TV."
+            "value" : "Codice QR. Inquadralo con la fotocamera di un telefono per configurare questa Apple TV."
           }
         },
         "nl" : {
@@ -37792,7 +37792,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pronto per il collegamento"
+            "value" : "Pronto per la connessione"
           }
         },
         "nl" : {
@@ -44920,7 +44920,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configurar con el móvil"
+            "value" : "Configurar con el teléfono"
           }
         },
         "fr" : {
@@ -45018,7 +45018,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configurar con un móvil no está disponible ahora."
+            "value" : "Configurar con un teléfono no está disponible ahora."
           }
         },
         "fr" : {
@@ -53110,7 +53110,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Apple TV"
+            "value" : "Dieses Apple TV"
           }
         },
         "el" : {
@@ -53128,13 +53128,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet Apple TV"
+            "value" : "Cette Apple TV"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo Apple TV"
+            "value" : "Questa Apple TV"
           }
         },
         "nl" : {
@@ -53202,7 +53202,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den Rest erledigt dieser Apple TV."
+            "value" : "Den Rest erledigt dieses Apple TV."
           }
         },
         "el" : {
@@ -53220,13 +53220,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet Apple TV fait le reste."
+            "value" : "Cette Apple TV fait le reste."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al resto pensa questo Apple TV."
+            "value" : "Al resto pensa questa Apple TV."
           }
         },
         "nl" : {
@@ -58518,7 +58518,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In attesa del setup"
+            "value" : "In attesa di configurazione"
           }
         },
         "nl" : {
@@ -58552,7 +58552,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esperando tu móvil…"
+            "value" : "Esperando tu teléfono…"
           }
         },
         "fr" : {

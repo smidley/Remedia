@@ -273,7 +273,7 @@
  },
  "Connect This Apple TV?": {
   "en": "Connect This Apple TV?",
-  "fr": "Connecter cet Apple TV ?"
+  "fr": "Connecter cette Apple TV ?"
  },
  "Connect Your Jellyfin Server": {
   "en": "Connect Your Jellyfin Server",
@@ -801,7 +801,7 @@
  },
  "QR code. Point a phone's camera at it to set up this Apple TV.": {
   "en": "QR code. Point a phone's camera at it to set up this Apple TV.",
-  "fr": "Code QR. Pointez l'appareil photo d'un téléphone dessus pour configurer cet Apple TV."
+  "fr": "Code QR. Pointez l'appareil photo d'un téléphone dessus pour configurer cette Apple TV."
  },
  "Ready to Connect": {
   "en": "Ready to Connect",
@@ -1145,7 +1145,7 @@
  },
  "This Apple TV": {
   "en": "This Apple TV",
-  "fr": "Cet Apple TV"
+  "fr": "Cette Apple TV"
  },
  "This Apple TV Only": {
   "en": "This Apple TV Only",
@@ -1153,7 +1153,7 @@
  },
  "This Apple TV does the rest.": {
   "en": "This Apple TV does the rest.",
-  "fr": "Cet Apple TV fait le reste."
+  "fr": "Cette Apple TV fait le reste."
  },
  "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
   "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
