@@ -26,7 +26,7 @@ The principle behind every screen: fewer choices on screen, but better choices a
 - **Seerr** (Settings → Seerr): connects to your own Seerr server with the Jellyfin sign-in the app holds. With it, Search and the pages of a network, a genre and a mood also list titles you do not have, each with a plus, or a clock once it is asked for, and a page of its own with Request.
 - **Jellyfin only.** There is no Plex or Emby support in any of the three apps.
 - **No music and no photo libraries.** Remedia is a video app: a server's music and photo libraries are not listed.
-- **No backend of its own.** Extra review scores, trivia and live sports scores each need one, so they are off until Remedia has its own, and the settings that only a backend answers are hidden.
+- **No content backend of its own.** Extra review scores, trivia and live sports scores each need one, so they are off until Remedia has its own, and the settings that only a backend answers are hidden.
 - **Send Log** (Settings → About): sends the app's setup and recent log to your own Jellyfin server. `Scripts/fetch-log.sh` fetches it on the Mac, by the name the Apple TV shows once it is sent.
 
 How Remedia compares with Infuse, Moonfin, Neptune and Zuno, feature by feature and in the player, is in [Docs/FEATURE_PARITY.md](Docs/FEATURE_PARITY.md).
