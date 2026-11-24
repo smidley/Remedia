@@ -128,6 +128,9 @@ final class StubMediaProvider: MediaProvider, @unchecked Sendable {
         if failingHubLibraries.contains(library.id) { throw MediaProviderError.unreachable }
         return hubsByLibrary[library.id] ?? []
     }
+    /// What `collections(in:)` answers, by library id.
+    var collectionsByLibrary: [String: [MediaItem]] = [:]
+    func collections(in library: MediaLibrary) async throws -> [MediaItem] { collectionsByLibrary[library.id] ?? [] }
     func resolveStream(for itemRef: MediaItemRef, sourceID: String?, maxBitrate: Int?) async throws -> StreamInfo {
         recordCall("stream(\(itemRef.itemID),\(sourceID ?? "nil"))")
         callLock.withLock { recordedBitrates.append(maxBitrate) }

@@ -893,7 +893,16 @@ final class HomeViewController: UIViewController {
             homeUIKitLog.debug("[Library] provider collections fetch failed: \(error.localizedDescription, privacy: .public)")
         }
         if heroChanged { heroCurrentIndex = 0 }
+        let listWasFirst = sectionsSnapshot.first?.kind == .sortHeader   // Remedia: read before the apply, for the lines after it
         applySnapshotKeepingFocusedRowStill()
+        // Remedia: with no top picture a page opens on its first row. A library's list comes before its rows, so the
+        // page's first focus is on the list or its header. The rows then land above it: focus went down the page with
+        // the list, or the page was moved down to keep it still. Focus the viewer has not moved goes to the first row.
+        if listWasFirst, needsInitialHeroFocus, heroSectionIndex == nil, sectionsSnapshot.first?.kind != .sortHeader, focusedSectionForHandoff != nil {
+            aimFocusAtTopRow()
+            setNeedsFocusUpdate()
+            updateFocusIfNeeded()
+        }
         if collectionsChanged { refreshSortHeaderCount() }
         // The hero cell's item id is constant, so the apply above never
         // re-vends it; without this it keeps the first list while the
