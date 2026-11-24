@@ -284,6 +284,17 @@ final class RemediaPairingTests: XCTestCase {
         let g2 = await failure { try await goneBody.close(code) }
         XCTAssertEqual(g1, .gone)
         XCTAssertEqual(g2, .gone)
+        for body in ["<html>Not Found</html>", "", #"{"error":"taken"}"#] {
+            let notOurs = reply(404, body)
+            let t = await failure { _ = try await notOurs.take(code, have: 0) }
+            let c = await failure { try await notOurs.close(code) }
+            XCTAssertEqual(t, .unavailable("HTTP 404"))
+            XCTAssertEqual(c, .unavailable("HTTP 404"))
+        }
+        for body in ["<html>Conflict</html>", #"{"error":"unavailable"}"#] {
+            let o = await failure { _ = try await self.reply(409, body).open(code) }
+            XCTAssertEqual(o, .unavailable("HTTP 409"))
+        }
         let g3 = await failure { _ = try await goneBody.open(code) }
         guard case .unavailable = g3 else { return XCTFail("open 404: \(String(describing: g3))") }
     }

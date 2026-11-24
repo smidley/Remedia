@@ -87,8 +87,10 @@ nonisolated struct RemediaPairingService: Sendable {
             throw Failure.unavailable("\(e.domain) \(e.code)")
         }
         guard let http = response as? HTTPURLResponse else { throw Failure.unavailable("not the service's answer") }
-        if http.statusCode == 404, name != "open" { throw Failure.gone }
-        if http.statusCode == 409, name == "open" { throw Failure.taken }
+        // A 404 or a 409 counts only when the body is the service's own: anything else in front of it can say them too.
+        let said = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["error"] as? String
+        if http.statusCode == 404, name != "open", said == "unavailable" { throw Failure.gone }
+        if http.statusCode == 409, name == "open", said == "taken" { throw Failure.taken }
         guard http.statusCode == status else { throw Failure.unavailable("HTTP \(http.statusCode)") }
         guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let now = object["now"] as? Int, let expires = object["expires"] as? Int else {
