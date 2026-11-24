@@ -101,6 +101,112 @@ final class RemediaPairingScreenTests: XCTestCase {
         held.signInHeld = false
     }
 
+    func test_theStepsNumbers_keepTheirWidth_andTheWordsStartAtOneEdge() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        await eventually { self.code(bench) != nil }
+        let long = steps.map { String(repeating: $0 + " ", count: 5) }
+        var words: [UILabel] = []
+        var numbers: [UILabel] = []
+        for (step, text) in zip(steps, long) {
+            let label = try XCTUnwrap(views(screen.view).compactMap { $0 as? UILabel }.first { $0.text == step }, step)
+            let stack = try XCTUnwrap(label.superview as? UIStackView)
+            let number = try XCTUnwrap(stack.arrangedSubviews.first as? UILabel)
+            label.text = text
+            words.append(label)
+            numbers.append(number)
+        }
+        screen.view.setNeedsLayout()
+        screen.view.layoutIfNeeded()
+        for (label, number) in zip(words, numbers) {
+            let lines = label.bounds.height / label.font.lineHeight
+            XCTAssertGreaterThanOrEqual(lines, 2.5, "premise: \(label.text?.prefix(20) ?? "") wraps to three lines")
+            let fitting = number.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)).width
+            XCTAssertGreaterThanOrEqual(number.bounds.width, fitting - 0.5, "number \(number.text ?? "")")
+        }
+        let edges = Set(words.map { $0.convert($0.bounds, to: nil).minX.rounded() })
+        XCTAssertEqual(edges.count, 1, "\(edges)")
+    }
+
+    func test_theColumn_standsFromItsTop_andLongWordsPushTheRowDown() async throws {
+        func titleY(in screen: Screen) throws -> CGFloat {
+            let title = try XCTUnwrap(views(screen.view).compactMap { $0 as? UILabel }.first { $0.text == "Set Up with Your Phone" })
+            return title.convert(title.bounds, to: nil).minY
+        }
+        let (bench, _, screen) = try await shownScreen()
+        await eventually { self.code(bench) != nil && self.words(in: screen.view).contains(self.code(bench)!.number) }
+        let failing = PairingBench()
+        failing.desk.failing = URLError(.timedOut)
+        let (_, down) = try await shownScreen(failing)
+        await eventually { self.row(of: down) == ["Try Again", "Set Up Here Instead"] }
+        screen.view.layoutIfNeeded()
+        down.view.layoutIfNeeded()
+        XCTAssertEqual(try titleY(in: screen), try titleY(in: down), accuracy: 0.5)
+
+        // Words three times as long: no label is cut, and the row stands under the column and the tile.
+        let labels = views(screen.view).compactMap { $0 as? UILabel }
+        for step in steps {
+            let label = try XCTUnwrap(labels.first { $0.text == step }, step)
+            label.text = String(repeating: step + " ", count: 3)
+        }
+        let line = try XCTUnwrap(labels.first { $0.text == "Waiting for your phone…" })
+        line.text = String(repeating: "Waiting for your phone… ", count: 3)
+        screen.view.setNeedsLayout()
+        screen.view.layoutIfNeeded()
+        let title = try XCTUnwrap(labels.first { $0.text == "Set Up with Your Phone" })
+        let column = try XCTUnwrap(title.superview)
+        for label in views(column).compactMap({ $0 as? UILabel }) where !label.isHidden && !(label.text ?? "").isEmpty {
+            let needs = label.sizeThatFits(CGSize(width: label.bounds.width, height: .greatestFiniteMagnitude)).height
+            XCTAssertGreaterThanOrEqual(label.bounds.height, needs - 0.5, "\(label.text?.prefix(30) ?? "") is cut")
+        }
+        let tile = try XCTUnwrap(views(screen.view).first {
+            $0.accessibilityLabel == "QR code. Point a phone's camera at it to set up this Apple TV."
+        })
+        let buttons = try XCTUnwrap(views(screen.view).compactMap { $0 as? UIStackView }
+            .first { $0.arrangedSubviews.contains { $0 is UIButton } })
+        let rowTop = buttons.convert(buttons.bounds, to: nil).minY
+        XCTAssertGreaterThanOrEqual(rowTop, column.convert(column.bounds, to: nil).maxY + 40 - 0.5)
+        XCTAssertGreaterThanOrEqual(rowTop, tile.convert(tile.bounds, to: nil).maxY + 40 - 0.5)
+    }
+
+    func test_aTileWithNoCode_isFaint_andIsNoElementForVoiceOver() async throws {
+        func tile(of screen: Screen) throws -> UIView {
+            try XCTUnwrap(views(screen.view).first {
+                $0.accessibilityLabel == "QR code. Point a phone's camera at it to set up this Apple TV."
+            })
+        }
+        let (bench, _, screen) = try await shownScreen()
+        await eventually { self.code(bench) != nil && self.row(of: screen).count == 2 }
+        XCTAssertEqual(try tile(of: screen).alpha, 1)
+        XCTAssertTrue(try tile(of: screen).isAccessibilityElement)
+
+        // The service away.
+        let failing = PairingBench()
+        failing.desk.failing = URLError(.timedOut)
+        let (_, down) = try await shownScreen(failing)
+        await eventually { self.row(of: down) == ["Try Again", "Set Up Here Instead"] }
+        XCTAssertEqual(try tile(of: down).alpha, 0.08, accuracy: 0.001)
+        XCTAssertFalse(try tile(of: down).isAccessibilityElement)
+
+        // Under the question.
+        let asking = PairingBench()
+        asking.stepping = true
+        let (_, questioned) = try await shownScreen(asking)
+        _ = try await asked(asking, on: questioned)
+        XCTAssertEqual(try tile(of: questioned).alpha, 0.08, accuracy: 0.001)
+        XCTAssertFalse(try tile(of: questioned).isAccessibilityElement)
+
+        // A code the service no longer knows.
+        let gone = PairingBench()
+        gone.stepping = true
+        let (_, dead) = try await shownScreen(gone)
+        await eventually { self.code(gone) != nil }
+        gone.desk.answer = { $0 == "take" ? (404, #"{"error":"unavailable"}"#) : nil }
+        gone.step()
+        await eventually { self.words(in: dead.view).contains("This code is no longer good.") }
+        XCTAssertEqual(try tile(of: dead).alpha, 0.08, accuracy: 0.001)
+        XCTAssertFalse(try tile(of: dead).isAccessibilityElement)
+    }
+
     // MARK: the question
 
     func test_aSetupThatArrives_isAskedAbout_byServerAndUser() async throws {
@@ -144,6 +250,7 @@ final class RemediaPairingScreenTests: XCTestCase {
             for value in values {
                 XCTAssertGreaterThanOrEqual(edge(value), column, "\(value.text ?? "")")
                 XCTAssertEqual(value.numberOfLines, 0)
+                XCTAssertTrue(value.clipsToBounds, "\(value.text ?? "")")
             }
             XCTAssertEqual(Set(values.compactMap(\.text)), [address, username])
             let card = try XCTUnwrap(question.view.subviews.first)
@@ -358,6 +465,35 @@ final class RemediaPairingScreenTests: XCTestCase {
         XCTAssertEqual(prompt(card), "Ready to Connect")
         XCTAssertGreaterThan(bench.desk.asked.filter { $0.name == "take" }.count, before)
         XCTAssertTrue(offer.focus === card)
+    }
+
+    func test_aSetupThatArrivesWhileTheFirstScreenIsUp_asksForFocus_once() async throws {
+        let bench = PairingBench()
+        let code = try await codeKept(bench)
+        offered { bench.session() }
+        let page = FocusCountingPage()
+        let (_, row) = try onAPage(page)
+        let card = phoneCard()
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
+        let takes = { bench.desk.asked.filter { $0.name == "take" }.count }
+        await eventually { takes() == 1 }
+        await aMoment()
+        XCTAssertEqual(prompt(card), "Waiting for Setup")
+        let before = page.focusUpdates
+        bench.desk.put(try PairingLock.seal(package(), to: code.publicKey))
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        await eventually { self.prompt(card) == "Ready to Connect" }
+        XCTAssertEqual(prompt(card), "Ready to Connect")
+        XCTAssertEqual(page.focusUpdates, before + 1)
+        XCTAssertTrue(offer.focus === card)
+
+        // A look that brings nothing new asks for none.
+        let looked = takes()
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        await eventually { takes() > looked }
+        await aMoment()
+        XCTAssertGreaterThan(takes(), looked)
+        XCTAssertEqual(page.focusUpdates, before + 1)
     }
 
     func test_connectFromTheCard_leavesTheFirstScreen() async throws {
@@ -704,7 +840,8 @@ final class RemediaPairingScreenTests: XCTestCase {
                 button.configuration?.title = said(key)
                 return ceil(button.sizeThatFits(CGSize(width: 2000, height: 200)).width)
             }
-            let needed = row.reduce(0, +) + 3 * 24
+            // The screen draws every button of the row as wide as the widest.
+            let needed = 4 * (row.max() ?? 0) + 3 * 24
             XCTAssertLessThanOrEqual(needed, 1464, "\(lang): the fullest row needs \(needed) \(row)")
         }
     }

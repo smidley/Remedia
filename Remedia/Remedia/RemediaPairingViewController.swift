@@ -94,6 +94,8 @@ final class RemediaPairingViewController: UIViewController {
             shown.textColor = .white
             shown.numberOfLines = 0
             shown.textAlignment = .natural
+            // Stacked marks in a name are letters to the rules, and must not draw over the other line.
+            shown.clipsToBounds = true
             let row = UIView()
             for view in [label, shown] {
                 view.translatesAutoresizingMaskIntoConstraints = false
@@ -129,7 +131,6 @@ final class RemediaPairingViewController: UIViewController {
         tile.backgroundColor = .white
         tile.layer.cornerRadius = 28
         tile.layer.cornerCurve = .continuous
-        tile.isAccessibilityElement = true
         tile.accessibilityLabel = String(localized: "QR code. Point a phone's camera at it to set up this Apple TV.")
         picture.contentMode = .scaleAspectFit
         picture.layer.magnificationFilter = .nearest
@@ -146,7 +147,10 @@ final class RemediaPairingViewController: UIViewController {
                      String(localized: "This Apple TV does the rest.")]
         let steps = UIStackView(arrangedSubviews: lines.enumerated().map { index, text in
             let count = label("\(index + 1)", size: 29, weight: .semibold, alpha: 0.85)
+            // Digits of one width, never squeezed by the wrapping words: the three steps' words start at one edge.
+            count.font = .monospacedDigitSystemFont(ofSize: 29, weight: .semibold)
             count.setContentHuggingPriority(.required, for: .horizontal)
+            count.setContentCompressionResistancePriority(.required, for: .horizontal)
             let words = label(text, size: 29, alpha: 0.85)
             words.numberOfLines = 0
             let step = UIStackView(arrangedSubviews: [count, words])
@@ -188,6 +192,9 @@ final class RemediaPairingViewController: UIViewController {
         for view in [block, tile, column, row] { view.translatesAutoresizingMaskIntoConstraints = false }
         view.addSubview(block)
         for view in [tile, column, row] { block.addSubview(view) }
+        let under = row.topAnchor.constraint(equalTo: tile.bottomAnchor, constant: 40)
+        // Below the labels' own resistance to being squeezed: words that need room push the row down.
+        under.priority = .defaultLow
         NSLayoutConstraint.activate([
             block.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             block.centerYAnchor.constraint(equalTo: view.centerYAnchor),
@@ -206,10 +213,13 @@ final class RemediaPairingViewController: UIViewController {
             column.leadingAnchor.constraint(equalTo: tile.trailingAnchor, constant: 80),
             column.widthAnchor.constraint(equalToConstant: 760),
             column.trailingAnchor.constraint(equalTo: block.trailingAnchor),
-            column.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
-            column.topAnchor.constraint(greaterThanOrEqualTo: block.topAnchor),
+            // From its top, at the code's own top edge: its words stand still while the number comes and goes.
+            column.topAnchor.constraint(equalTo: picture.topAnchor),
 
-            row.topAnchor.constraint(equalTo: tile.bottomAnchor, constant: 40),
+            // 40 under the lower of the tile and the column.
+            row.topAnchor.constraint(greaterThanOrEqualTo: tile.bottomAnchor, constant: 40),
+            row.topAnchor.constraint(greaterThanOrEqualTo: column.bottomAnchor, constant: 40),
+            under,
             row.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
             row.trailingAnchor.constraint(lessThanOrEqualTo: block.trailingAnchor),
             row.bottomAnchor.constraint(equalTo: block.bottomAnchor),
@@ -253,13 +263,11 @@ final class RemediaPairingViewController: UIViewController {
         var buttons: [UIButton] = [setUpHere]
         var words: String?
         var code: RemediaPairingSession.Shown?
-        var dim = false
         var spinning = false
         switch state {
         case .opening:
             spinning = true
         case .unavailable:
-            dim = true
             words = String(localized: "Setting up with a phone isn't available right now.")
             buttons = [tryAgain, setUpHere]
         case .code(let shown):
@@ -271,7 +279,6 @@ final class RemediaPairingViewController: UIViewController {
             if shown.retry { buttons.append(tryAgain) }
             if !shown.looking { buttons.append(lookAgain) }
         case .gone(let retry, let note):
-            dim = true
             words = note.map(Self.words) ?? String(localized: "This code is no longer good.")
             buttons = [newCode, setUpHere]
             if retry { buttons.append(tryAgain) }
@@ -281,7 +288,9 @@ final class RemediaPairingViewController: UIViewController {
             break
         }
 
-        tile.alpha = dim ? 0.5 : 1
+        // A tile with nothing in it is drawn faint, and is read out only while it holds a code.
+        tile.alpha = code != nil || spinning ? 1 : 0.08
+        tile.isAccessibilityElement = code != nil
         if spinning { spinner.startAnimating() } else { spinner.stopAnimating() }
         if let code {
             if shownLink != code.link { picture.image = Self.qr(of: code.link, side: 552); shownLink = code.link }
@@ -292,6 +301,9 @@ final class RemediaPairingViewController: UIViewController {
         } else {
             picture.image = nil
             shownLink = nil
+        }
+        if let words, line.text != words {
+            UIAccessibility.post(notification: .announcement, argument: words)
         }
         line.text = words
         // Only a change: a stack view counts each isHidden set inside an animation, so a repeat sticks.
