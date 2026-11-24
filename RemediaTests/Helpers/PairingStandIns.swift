@@ -11,6 +11,7 @@
 
 import CryptoKit
 import Foundation
+@testable import Remedia
 
 enum PairingVectors {
     struct Vector {
@@ -93,5 +94,89 @@ enum PairingLock {
 
     static func hex(_ data: Data) -> String {
         data.map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// The pairing service, in memory: one code, by the service's own table of states. Safe to ask from any thread.
+final class PairingDesk: @unchecked Sendable {
+    private let lock = NSLock()
+    private var proof: String?
+    private var closed = false
+    private var package: Data?
+    private var log: [(name: String, url: URL, body: [String: Any])] = []
+    private var _count = 0
+    private var _clock = (now: 1_000, expires: 87_400)
+    private var _answer: (@Sendable (String) -> (status: Int, body: String)?)?
+    private var _failing: Error?
+    private var _held = false
+
+    var clock: (now: Int, expires: Int) {
+        get { lock.withLock { _clock } }
+        set { lock.withLock { _clock = newValue } }
+    }
+    var answer: (@Sendable (String) -> (status: Int, body: String)?)? {
+        get { lock.withLock { _answer } }
+        set { lock.withLock { _answer = newValue } }
+    }
+    var failing: Error? {
+        get { lock.withLock { _failing } }
+        set { lock.withLock { _failing = newValue } }
+    }
+    var held: Bool {
+        get { lock.withLock { _held } }
+        set { lock.withLock { _held = newValue } }
+    }
+    var asked: [(name: String, url: URL, body: [String: Any])] { lock.withLock { log } }
+    var isClosed: Bool { lock.withLock { closed } }
+    var count: Int { lock.withLock { _count } }
+
+    /// As the page's put: the count goes up by one.
+    func put(_ envelope: Data) {
+        lock.withLock { package = envelope; _count += 1 }
+    }
+
+    var transport: JellyfinClient.Transport {
+        { [self] request in
+            while held { try await Task.sleep(for: .milliseconds(10)) }
+            if let error = failing { throw error }
+            let (status, body) = respond(to: request)
+            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+            return (Data(body.utf8), response)
+        }
+    }
+
+    var service: RemediaPairingService { RemediaPairingService(site: RemediaPairing.site, transport: transport) }
+
+    private func respond(to request: URLRequest) -> (status: Int, body: String) {
+        let url = request.url!
+        let name = url.lastPathComponent
+        let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] ?? [:]
+        return lock.withLock {
+            log.append((name, url, body))
+            if let own = _answer?(name) { return own }
+            let gone = (404, #"{"error":"unavailable"}"#)
+            let (now, expires) = _clock
+            let times = #""now":\#(now),"expires":\#(expires)"#
+            switch name {
+            case "open":
+                guard let shown = body["proof"] as? String else { return (400, #"{"error":"bad"}"#) }
+                if closed || (proof != nil && proof != shown) { return (409, #"{"error":"taken"}"#) }
+                proof = shown
+                return (201, "{\(times)}")
+            case "take", "close":
+                guard !closed, let proof, let secret = body["secret"] as? String,
+                      PairingLock.hex(Data(SHA256.hash(data: PairingLock.unhex(secret)))) == proof else { return gone }
+                if name == "close" {
+                    closed = true
+                    package = nil
+                    return (200, "{\(times)}")
+                }
+                var more = ""
+                if let package, _count > (body["have"] as? Int ?? 0) { more = #","package":"\#(package.base64EncodedString())""# }
+                return (200, #"{"state":"\#(_count > 0 ? "sent" : "open")","count":\#(_count)\#(more),\#(times)}"#)
+            default:
+                return gone
+            }
+        }
     }
 }

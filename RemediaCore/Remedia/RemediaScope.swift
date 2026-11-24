@@ -47,6 +47,9 @@ nonisolated enum RemediaScope {
     /// every press on screen, and Run Input Test. Off: neither row is listed,
     /// and a diagnostics switch an older build left on shows nothing.
     static let inputDiagnostics = false
+    /// The card on the first screen that sets an Apple TV up from a phone, through the pairing
+    /// service. Off: no card, no code, and no request to that service.
+    static let pairing = false
 
     /// The libraries the app lists, out of a server's.
     static func listed(_ libraries: [MediaLibrary]) -> [MediaLibrary] {

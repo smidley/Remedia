@@ -186,4 +186,132 @@ final class RemediaPairingTests: XCTestCase {
         while let next = RemediaPairing.wait(elapsed: elapsed, failures: 0) { waits += 1; elapsed += next }
         XCTAssertEqual(waits, 108)
     }
+
+    // MARK: the service's three requests
+
+    private typealias Service = RemediaPairingService
+
+    private func reply(_ status: Int, _ body: String) -> Service {
+        Service(transport: { request in
+            (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        })
+    }
+
+    private func failure(_ work: () async throws -> Void) async -> Service.Failure? {
+        do { try await work(); return nil } catch { return error as? Service.Failure }
+    }
+
+    func test_openTakeAndClose_areAskedAsTheServiceReadsThem() async throws {
+        let desk = PairingDesk()
+        let service = desk.service
+        let code = try vectorCode(PairingVectors.a)
+        let times = try await service.open(code)
+        XCTAssertEqual(times, Service.Times(now: 1_000, expires: 87_400))
+        let open = try XCTUnwrap(desk.asked.first)
+        XCTAssertEqual(open.name, "open")
+        XCTAssertEqual(open.url.absoluteString, "https://pair.remediatv.com/api/open")
+        XCTAssertEqual(open.body["v"] as? Int, 1)
+        XCTAssertEqual(open.body["id"] as? String, code.id)
+        XCTAssertEqual(open.body["proof"] as? String, code.proof)
+
+        var seen = try await service.take(code, have: 0)
+        XCTAssertEqual(seen.count, 0)
+        XCTAssertNil(seen.package)
+        let sent = try PairingLock.seal(package(["address": "a.example", "username": "Pat", "password": "pw"]), to: code.publicKey)
+        desk.put(sent)
+        seen = try await service.take(code, have: 0)
+        XCTAssertEqual(seen.count, 1)
+        XCTAssertEqual(seen.package, sent)
+        let take = try XCTUnwrap(desk.asked.last)
+        XCTAssertEqual(take.body["secret"] as? String, code.secretText)
+        XCTAssertEqual(take.body["have"] as? Int, 0)
+        seen = try await service.take(code, have: 1)
+        XCTAssertEqual(seen.count, 1)
+        XCTAssertNil(seen.package)
+
+        try await service.close(code)
+        XCTAssertTrue(desk.isClosed)
+        let after = await failure { _ = try await service.take(code, have: 0) }
+        XCTAssertEqual(after, .gone)
+    }
+
+    func test_aRequest_isAJSONPost() async throws {
+        let seen = LockedBox<URLRequest?>(nil)
+        let service = Service(transport: { request in
+            seen.value = request
+            return (Data(#"{"now":1,"expires":2}"#.utf8), HTTPURLResponse(url: request.url!, statusCode: 201, httpVersion: nil, headerFields: nil)!)
+        })
+        _ = try await service.open(try vectorCode(PairingVectors.a))
+        let request = try XCTUnwrap(seen.value)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+    }
+
+    func test_aSecondOpen_ofTheSameCode_isAnsweredAsTheFirst() async throws {
+        let service = PairingDesk().service
+        let code = try vectorCode(PairingVectors.a)
+        let first = try await service.open(code)
+        let second = try await service.open(code)
+        XCTAssertEqual(first, second)
+    }
+
+    func test_anAnswerThatIsNotTheServices_isUnavailable() async throws {
+        let code = try vectorCode(PairingVectors.a)
+        let timeout = Service(transport: { _ in throw URLError(.timedOut) })
+        for work in [{ _ = try await timeout.open(code) }, { _ = try await timeout.take(code, have: 0) }] as [() async throws -> Void] {
+            let f = await failure(work)
+            guard case .unavailable(let text) = f else { return XCTFail("not unavailable: \(String(describing: f))") }
+            XCTAssertEqual(text, "NSURLErrorDomain -1001")
+        }
+        let portal = reply(200, "<html>Sign in to the network</html>")
+        let busy = reply(429, "<html>Too many</html>")
+        let f429 = await failure { _ = try await busy.open(code) }
+        XCTAssertEqual(f429, .unavailable("HTTP 429"))
+        let badOpens = [portal, reply(503, #"{"error":"busy"}"#), reply(201, #"{"now":"soon","expires":87400}"#), reply(201, "")]
+        for service in badOpens {
+            let f = await failure { _ = try await service.open(code) }
+            guard case .unavailable = f else { return XCTFail("open: \(String(describing: f))") }
+        }
+        let noCount = reply(200, #"{"now":1,"expires":2}"#)
+        for service in [portal, noCount] {
+            let f = await failure { _ = try await service.take(code, have: 0) }
+            guard case .unavailable = f else { return XCTFail("take: \(String(describing: f))") }
+        }
+        let taken = await failure { _ = try await self.reply(409, #"{"error":"taken"}"#).open(code) }
+        XCTAssertEqual(taken, .taken)
+        let goneBody = reply(404, #"{"error":"unavailable"}"#)
+        let g1 = await failure { _ = try await goneBody.take(code, have: 0) }
+        let g2 = await failure { try await goneBody.close(code) }
+        XCTAssertEqual(g1, .gone)
+        XCTAssertEqual(g2, .gone)
+        let g3 = await failure { _ = try await goneBody.open(code) }
+        guard case .unavailable = g3 else { return XCTFail("open 404: \(String(describing: g3))") }
+    }
+
+    func test_aPackageThatIsNotBase64_arrivesEmpty() async throws {
+        let service = reply(200, #"{"state":"sent","count":1,"package":"***","now":1,"expires":2}"#)
+        let taken = try await service.take(try vectorCode(PairingVectors.a), have: 0)
+        XCTAssertEqual(taken.package, Data())
+    }
+
+    func test_inATestRun_theRealServiceIsNotAsked() async {
+        XCTAssertNil(RemediaPairing.walkSite)
+        let f = await failure { _ = try await Service.live.open(RemediaPairing.Code()) }
+        guard case .unavailable = f else { return XCTFail("not unavailable: \(String(describing: f))") }
+    }
+
+    func test_theSwitch_isOff() {
+        XCTAssertFalse(RemediaScope.pairing)
+    }
+}
+
+/// A value a `@Sendable` transport can set.
+private final class LockedBox<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: T
+    init(_ value: T) { stored = value }
+    var value: T {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
 }
