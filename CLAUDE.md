@@ -860,6 +860,34 @@ hours at most.
   has no part on pairing; that part's draft is `docs-site/drafts/privacy-pairing.html`.
   Only the maintainer publishes.
 
+**The Apple TV's side is in the tree and switched off** (`RemediaScope.pairing`, false): no
+card, no code, and no request to the service. With the switch on, the first screen has a card
+after the Jellyfin card, which opens a screen with a QR code and a four-digit number. What a
+phone sends is asked about, with the server and the user it names, before any server is asked
+anything, and Connect signs in with the app's own sign-in.
+
+- `RemediaCore/Remedia/RemediaPairing.swift` is the code an Apple TV shows, the opening of
+  what the page locked to it (CryptoKit alone) and the rules a setup is held to.
+  `RemediaPairingService.swift` is the three requests an Apple TV makes (open, take, close).
+  `RemediaPairingSession.swift` is what is kept, and the flow from a code to a sign-in. The
+  screens are `Remedia/Remedia/RemediaPairingViewController.swift` and
+  `RemediaPairingOffer.swift`, the first screen's card, behind three marked lines of
+  `SetupLandingViewController`.
+- What is kept is one Keychain item, on this device only (`KeychainHelper.add` with
+  `thisDeviceOnly`): the code, a setup once one has arrived, and a deadline at most a day
+  after the service first answered. A sign-in, Don't Connect and a passed deadline delete it
+  (`RemediaPairingSession.tidy(signedIn:)`, which `RemediaLinks.serversChanged` calls at
+  every read of the servers).
+- A log line of pairing is a fixed sentence with at most an error's domain and code. A
+  password that arrives is taught to `RemediaLogSecrets` before its line is written, and
+  again before every sign-in.
+- A debug build started with `REMEDIA_PAIRING_SITE` shows the card and asks that service
+  instead, for a walk on one Mac: the variable is read only when its host is 127.0.0.1. A
+  release build does not read it, and a test run asks no service unless a test hands it one.
+- `RemediaPairingTests` holds the lock's two vectors (`PairingVectors`, in
+  `RemediaTests/Helpers/PairingStandIns.swift`). A change to the lock changes
+  `pair-site/public/lock.js`, this code and both sets of vectors together.
+
 ## Common Tasks
 
 ### UI text and localization
