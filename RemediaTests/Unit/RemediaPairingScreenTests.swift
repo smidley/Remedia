@@ -275,6 +275,338 @@ final class RemediaPairingScreenTests: XCTestCase {
         XCTAssertEqual(bench.signIns.count, 1)
     }
 
+    // MARK: the card on the first screen
+
+    func test_theFirstScreen_offersThePhonesCard_afterJellyfin_andFocusStaysOnJellyfin() async {
+        let bench = PairingBench()
+        offered { bench.session() }
+        let landing = SetupLandingViewController()
+        landing.loadViewIfNeeded()
+        XCTAssertEqual(titles(in: landing.view), ["Jellyfin", "QR Code"])
+        XCTAssertEqual(prompt(phoneCard(in: landing.view)), "Set Up with Your Phone")
+        XCTAssertEqual((landing.preferredFocusEnvironments.first as? UIButton)?.configuration?.title, "Jellyfin")
+        await aMoment()
+        XCTAssertTrue(bench.desk.asked.isEmpty, "\(bench.desk.asked.map(\.name))")
+    }
+
+    func test_whereItIsNotOffered_theFirstScreenIsAsItWas() async {
+        let bench = PairingBench()
+        let made = offered(false) { bench.session() }
+        let landing = SetupLandingViewController()
+        landing.loadViewIfNeeded()
+        XCTAssertEqual(titles(in: landing.view), ["Jellyfin"])
+        await aMoment()
+        XCTAssertTrue(bench.desk.asked.isEmpty)
+        XCTAssertEqual(made(), 0)
+    }
+
+    func test_withSomebodySignedIn_thereIsNoCard() async throws {
+        let bench = PairingBench()
+        offered { bench.session() }
+        try await signedIn()
+        let (_, row) = try onAPage()
+        let offer = RemediaPairingOffer(on: UIViewController(), card: phoneCard(), cards: row, setUpHere: {}, done: {})
+        XCTAssertTrue(row.arrangedSubviews.isEmpty)
+        XCTAssertNil(offer.focus)
+    }
+
+    func test_theCardsLine_followsWhatIsKept_andAReadySetupTakesFocus() async throws {
+        let waiting = PairingBench()
+        try await codeKept(waiting)
+        offered { waiting.session() }
+        let first = SetupLandingViewController()
+        first.loadViewIfNeeded()
+        XCTAssertEqual(prompt(phoneCard(in: first.view)), "Waiting for Setup")
+        XCTAssertEqual((first.preferredFocusEnvironments.first as? UIButton)?.configuration?.title, "Jellyfin")
+
+        let ready = PairingBench()
+        try await codeKept(ready, ready: true)
+        offered { ready.session() }
+        let second = SetupLandingViewController()
+        second.loadViewIfNeeded()
+        XCTAssertEqual(prompt(phoneCard(in: second.view)), "Ready to Connect")
+        XCTAssertEqual((second.preferredFocusEnvironments.first as? UIButton)?.configuration?.title, "QR Code")
+    }
+
+    func test_choosingTheCard_showsTheCodesScreen() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
+        card.sendActions(for: .primaryActionTriggered)
+        await eventually { page.presentedViewController is RemediaPairingViewController }
+        XCTAssertTrue(page.presentedViewController is RemediaPairingViewController)
+        XCTAssertEqual(page.presentedViewController?.modalPresentationStyle, .fullScreen)
+        withExtendedLifetime(offer) {}
+    }
+
+    func test_aLookWhenTheAppComesToTheFront_findsASetupThatArrived() async throws {
+        let bench = PairingBench()
+        let code = try await codeKept(bench)
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
+        await eventually { bench.desk.asked.contains { $0.name == "take" } }
+        XCTAssertEqual(prompt(card), "Waiting for Setup")
+        bench.desk.put(try PairingLock.seal(package(), to: code.publicKey))
+        let before = bench.desk.asked.filter { $0.name == "take" }.count
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        await eventually { self.prompt(card) == "Ready to Connect" }
+        XCTAssertEqual(prompt(card), "Ready to Connect")
+        XCTAssertGreaterThan(bench.desk.asked.filter { $0.name == "take" }.count, before)
+        XCTAssertTrue(offer.focus === card)
+    }
+
+    func test_connectFromTheCard_leavesTheFirstScreen() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        try await codeKept(bench, ready: true)
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        var done = 0
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: { done += 1 })
+        card.sendActions(for: .primaryActionTriggered)
+        let question = try await questionOver(page)
+        try press("Connect", in: question)
+        await eventually { done == 1 && page.presentedViewController == nil }
+        await aMoment()
+        XCTAssertEqual(done, 1)
+        XCTAssertNil(page.presentedViewController)
+        XCTAssertEqual(bench.signIns.count, 1)
+        withExtendedLifetime(offer) {}
+    }
+
+    func test_setUpHereInstead_closesTheScreen_thenOpensTheOtherWay() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        var setUpHere = 0
+        var wasUp = true
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {
+            setUpHere += 1
+            wasUp = page.presentedViewController != nil
+        }, done: {})
+        card.sendActions(for: .primaryActionTriggered)
+        await eventually { page.presentedViewController is RemediaPairingViewController }
+        let screen = try XCTUnwrap(page.presentedViewController as? RemediaPairingViewController)
+        await eventually { bench.kept?.code != nil && self.row(of: screen).count == 2 }
+        try button("Set Up Here Instead", in: screen).sendActions(for: .primaryActionTriggered)
+        await eventually { setUpHere == 1 }
+        await aMoment()
+        XCTAssertEqual(setUpHere, 1)
+        XCTAssertFalse(wasUp, "set up here began before the screen was dismissed")
+        XCTAssertNil(page.presentedViewController)
+        XCTAssertNotNil(bench.kept?.code)
+        withExtendedLifetime(offer) {}
+    }
+
+    func test_aSignInAnotherWay_takesTheCardAway_andDeletesWhatWasKept() async throws {
+        let bench = PairingBench()
+        try await codeKeptInTheKeychain(bench)
+        offered { RemediaPairingSession(service: bench.desk.service, store: .keychain) }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
+        XCTAssertTrue(row.arrangedSubviews.contains(card), "premise: the card is on the row")
+        try await signedIn()
+        await eventually { card.superview == nil }
+        XCTAssertFalse(row.arrangedSubviews.contains(card))
+        XCTAssertNil(card.superview)
+        XCTAssertNil(RemediaPairingSession.Store.keychain.load())
+        XCTAssertNil(offer.focus)
+    }
+
+    func test_aCardPutInFront_leavesThePhonesCardLast() throws {
+        let bench = PairingBench()
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        row.addArrangedSubview(UIButton(configuration: titled("Jellyfin")))
+        let offer = RemediaPairingOffer(on: page, card: phoneCard(), cards: row, setUpHere: {}, done: {})
+        row.insertArrangedSubview(UIButton(configuration: titled("iCloud")), at: 0)
+        XCTAssertEqual(row.arrangedSubviews.compactMap { ($0 as? UIButton)?.configuration?.title }, ["iCloud", "Jellyfin", "QR Code"])
+        withExtendedLifetime(offer) {}
+    }
+
+    func test_aSignInThatLandsAfterTheScreenWasClosed_leavesTheFirstScreen() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.signInHeld = true
+        try await codeKept(bench, ready: true)
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        var done = 0
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: { done += 1 })
+        card.sendActions(for: .primaryActionTriggered)
+        let screen = try XCTUnwrap(page.presentedViewController as? RemediaPairingViewController)
+        try press("Connect", in: try await questionOver(page))
+        await eventually { bench.signIns.count == 1 }
+        await eventually { screen.presentedViewController == nil }
+        screen.dismiss(animated: false)
+        await eventually { page.presentedViewController == nil && screen.viewIfLoaded?.window == nil }
+        await aMoment()
+        XCTAssertNil(page.presentedViewController)
+        XCTAssertEqual(done, 0)
+        bench.signInHeld = false
+        await eventually { done == 1 }
+        await aMoment()
+        XCTAssertEqual(done, 1)
+        withExtendedLifetime(offer) {}
+    }
+
+    func test_aSignInThatFailsAfterTheScreenWasClosed_putsTheCardBackToWaiting() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.signInHeld = true
+        bench.signInFails = MediaProviderError.unauthorized
+        try await codeKept(bench, ready: true)
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        var done = 0
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: { done += 1 })
+        card.sendActions(for: .primaryActionTriggered)
+        let screen = try XCTUnwrap(page.presentedViewController as? RemediaPairingViewController)
+        try press("Connect", in: try await questionOver(page))
+        await eventually { bench.signIns.count == 1 }
+        await eventually { screen.presentedViewController == nil }
+        screen.dismiss(animated: false)
+        await eventually { page.presentedViewController == nil && screen.viewIfLoaded?.window == nil }
+        bench.signInHeld = false
+        await eventually { self.prompt(card) == "Waiting for Setup" }
+        await aMoment()
+        XCTAssertEqual(prompt(card), "Waiting for Setup")
+        XCTAssertNil(offer.focus)
+        XCTAssertEqual(done, 0)
+    }
+
+    func test_aSignInAnotherWay_madeWhileTheScreenIsUp_isSettledWhenItCloses() async throws {
+        let bench = PairingBench()
+        try await codeKeptInTheKeychain(bench)
+        offered { RemediaPairingSession(service: bench.desk.service, store: .keychain) }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
+        card.sendActions(for: .primaryActionTriggered)
+        await eventually { page.presentedViewController is RemediaPairingViewController }
+        let screen = try XCTUnwrap(page.presentedViewController as? RemediaPairingViewController)
+        await eventually { screen.viewIfLoaded?.window != nil }
+        try await signedIn()
+        await aMoment()
+        XCTAssertTrue(row.arrangedSubviews.contains(card), "the card was settled while its screen was up")
+        screen.dismiss(animated: false)
+        await eventually { card.superview == nil }
+        XCTAssertFalse(row.arrangedSubviews.contains(card))
+        XCTAssertNil(RemediaPairingSession.Store.keychain.load())
+        withExtendedLifetime(offer) {}
+    }
+
+    // MARK: the card's helpers
+
+    /// Offers the card for this test, with sessions made by `make`. Returns how many were made.
+    @discardableResult
+    private func offered(_ isOffered: Bool = true, _ make: @escaping () -> RemediaPairingSession) -> () -> Int {
+        let wasOffered = RemediaPairingOffer.isOffered, wasMade = RemediaPairingOffer.makeSession
+        var made = 0
+        RemediaPairingOffer.isOffered = { isOffered }
+        RemediaPairingOffer.makeSession = { made += 1; return make() }
+        addTeardownBlock { @MainActor in
+            RemediaPairingOffer.isOffered = wasOffered
+            RemediaPairingOffer.makeSession = wasMade
+        }
+        return { made }
+    }
+
+    /// A code the desk said yes to, kept by the bench; with an untried setup when `ready`.
+    @discardableResult
+    private func codeKept(_ bench: PairingBench, ready: Bool = false) async throws -> RemediaPairing.Code {
+        let code = RemediaPairing.Code()
+        _ = try await bench.desk.service.open(code)
+        let setup = ready ? RemediaPairing.setup(from: package()) : nil
+        bench.kept = .init(code: code, setup: setup, opened: bench.clock, deadline: bench.clock.addingTimeInterval(3600))
+        return code
+    }
+
+    /// A code the desk said yes to, kept in the Keychain as the app keeps one.
+    private func codeKeptInTheKeychain(_ bench: PairingBench) async throws {
+        let code = RemediaPairing.Code()
+        _ = try await bench.desk.service.open(code)
+        let now = Date()
+        XCTAssertTrue(RemediaPairingSession.Store.keychain.save(.init(code: code, opened: now, deadline: now.addingTimeInterval(3600))))
+    }
+
+    /// A Jellyfin sign-in as the app keeps one, with no server asked, put back after the test.
+    private func signedIn() async throws {
+        let account = JellyfinSession.Account(serverURL: URL(string: "http://127.0.0.1:9")!, serverID: "pairing-tests",
+                                              serverName: "Den", userID: "u1", userName: "alex")
+        let scope = CredentialScope.server(providerID: account.providerID)
+        let accountWas = UserDefaults.standard.data(forKey: JellyfinSession.accountKey)
+        try await CredentialRegistry.shared.setToken("a-token", for: scope)
+        UserDefaults.standard.set(try JSONEncoder().encode(account), forKey: JellyfinSession.accountKey)
+        addTeardownBlock { @MainActor in
+            await CredentialRegistry.shared.clearToken(for: scope)
+            UserDefaults.standard.set(accountWas, forKey: JellyfinSession.accountKey)
+        }
+    }
+
+    /// A plain page with an empty row of cards, the root of a window of the test's own, torn down after the test.
+    private func onAPage() throws -> (UIViewController, UIStackView) {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let wasKey = scene.windows.first(where: \.isKeyWindow)
+        let window = UIWindow(windowScene: scene)
+        window.frame = scene.screen.bounds
+        let page = UIViewController()
+        let row = UIStackView()
+        page.view.addSubview(row)
+        window.rootViewController = page
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in
+            await Self.settled()
+            page.dismiss(animated: false)
+            await Self.settled()
+            window.isHidden = true
+            wasKey?.makeKey()
+            await Self.settled()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        return (page, row)
+    }
+
+    /// The question the card's screen asks, once a ready setup is shown.
+    private func questionOver(_ page: UIViewController) async throws -> ConfirmationPopupViewController {
+        await eventually { (page.presentedViewController?.presentedViewController as? ConfirmationPopupViewController)?.viewIfLoaded?.window != nil }
+        return try XCTUnwrap(page.presentedViewController?.presentedViewController as? ConfirmationPopupViewController)
+    }
+
+    private func titled(_ title: String) -> UIButton.Configuration {
+        var config = UIButton.Configuration.plain()
+        config.title = title
+        return config
+    }
+
+    /// A card as the first screen makes it, as far as the offer reads one.
+    private func phoneCard() -> UIButton { UIButton(configuration: titled("QR Code")) }
+
+    /// The first screen's cards, from the left.
+    private func titles(in view: UIView) -> [String] {
+        let row = views(view).compactMap { $0 as? UIStackView }
+            .first { $0.arrangedSubviews.contains { ($0 as? UIButton)?.configuration?.image != nil } }
+        return row?.arrangedSubviews.compactMap { ($0 as? UIButton)?.configuration?.title } ?? []
+    }
+
+    private func phoneCard(in view: UIView) -> UIButton? {
+        views(view).compactMap { $0 as? UIButton }.first { $0.configuration?.title == "QR Code" }
+    }
+
+    /// A card's line.
+    private func prompt(_ card: UIButton?) -> String? { card?.configuration?.attributedSubtitle.map { String($0.characters) } }
+
     // MARK: helpers
 
     /// A stepping bench's session, with its screen shown: looking waits for a step.

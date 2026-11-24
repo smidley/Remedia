@@ -32,6 +32,7 @@ final class SetupLandingViewController: UIViewController {
     private let checkingLabel = UILabel()
     private var cardsRevealed = true
     private var remediaOffer: RemediaCloudOffer?   // Remedia: a sign-in found in iCloud, offered on a card of its own
+    private var remediaPairing: RemediaPairingOffer?   // Remedia: setting up from a phone, on a card of its own after the Jellyfin card
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -91,6 +92,8 @@ final class SetupLandingViewController: UIViewController {
         awaitICloud()
         // Remedia: a new Apple TV looks in iCloud for a sign-in, and offers the one it finds in front of the Jellyfin card.
         remediaOffer = RemediaCloudOffer(on: self, card: Self.makeCard(title: "iCloud", symbol: "icloud"), cards: cardRow, subtitle: subtitle)
+        // Remedia: where setting up from a phone is offered, its card stands after the Jellyfin card.
+        remediaPairing = RemediaPairingOffer(on: self, card: Self.makeCard(title: String(localized: "QR Code"), symbol: "qrcode"), cards: cardRow, setUpHere: { [weak self] in self?.connectJellyfin() }, done: { [weak self] in self?.onDone?() })
     }
 
     /// A new Apple TV may be about to get its sign-ins from iCloud: show "Checking iCloud" for a few
@@ -132,6 +135,7 @@ final class SetupLandingViewController: UIViewController {
     private var focusesDone = false
 
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
+        if let ready = remediaPairing?.focus { return [ready] }   // Remedia: a setup that arrived from a phone takes focus
         if let offered = remediaOffer?.focus { return [offered] }   // Remedia: focus starts on the sign-in from iCloud
         return focusesDone && doneButton.isEnabled ? [doneButton] : [jellyfinCard]
     }
