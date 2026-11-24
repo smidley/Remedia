@@ -664,6 +664,62 @@ final class RemediaPairingScreenTests: XCTestCase {
         withExtendedLifetime(offer) {}
     }
 
+    func test_aSignInFromThePhone_thatLandsUnderAnotherScreen_drawsTheFirstScreensCardsAgain() async throws {
+        let (landing, other, left) = try await signedInUnderAnotherScreen()
+        XCTAssertEqual(prompt(firstScreenButton("Jellyfin", on: landing)), "✓ Den")
+        XCTAssertEqual(firstScreenButton("Start Watching", on: landing)?.isEnabled, true)
+        XCTAssertNil(phoneCard(in: landing.view), "the phone's card is still on the first screen")
+        XCTAssertTrue(landing.presentedViewController === other, "the other screen was closed")
+        XCTAssertEqual(left(), 0)
+    }
+
+    func test_afterASignInThatLandedUnderAnotherScreen_theFirstScreenStaysUntilItIsLeft() async throws {
+        let (landing, other, left) = try await signedInUnderAnotherScreen()
+        other.dismiss(animated: false)
+        await eventually { landing.presentedViewController == nil }
+        // The card hears every later write to the settings.
+        let scratch = "remediaPairingOfferTests.scratch"
+        addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: scratch) }
+        UserDefaults.standard.set(1, forKey: scratch)
+        await aMoment()
+        XCTAssertEqual(left(), 0, "the first screen left by itself")
+    }
+
+    /// The first screen once the phone's sign-in has landed under another screen: Connect was chosen, the
+    /// code's screen was closed while it connected, and another screen was opened over the first screen.
+    /// Returns the first screen, that other screen, and how often the first screen was left.
+    private func signedInUnderAnotherScreen() async throws -> (SetupLandingViewController, UIViewController, () -> Int) {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.signInHeld = true
+        try await codeKept(bench, ready: true)
+        offered { bench.session() }
+        let landing = SetupLandingViewController()
+        var left = 0
+        landing.onDone = { left += 1 }
+        _ = try onAPage(landing)
+        try XCTUnwrap(phoneCard(in: landing.view)).sendActions(for: .primaryActionTriggered)
+        let screen = try XCTUnwrap(landing.presentedViewController as? RemediaPairingViewController)
+        try press("Connect", in: try await questionOver(landing))
+        await eventually { bench.signIns.count == 1 }
+        await eventually { screen.presentedViewController == nil }
+        screen.dismiss(animated: false)
+        await eventually { landing.presentedViewController == nil && screen.viewIfLoaded?.window == nil }
+        let other = UIViewController()
+        other.modalPresentationStyle = .fullScreen
+        landing.present(other, animated: false)
+        await eventually { other.viewIfLoaded?.window != nil }
+        XCTAssertEqual(prompt(firstScreenButton("Jellyfin", on: landing)), "Sign In", "premise: nobody is signed in yet")
+        XCTAssertEqual(firstScreenButton("Start Watching", on: landing)?.isEnabled, false, "premise")
+        // As the app's own sign-in: the account is kept before the sign-in returns.
+        try await signedIn()
+        bench.signedIn = true
+        bench.signInHeld = false
+        await eventually { bench.kept == nil }
+        await aMoment()
+        return (landing, other, { left })
+    }
+
     // MARK: the card's helpers
 
     /// Offers the card for this test, with sessions made by `make`. Returns how many were made.
@@ -758,6 +814,11 @@ final class RemediaPairingScreenTests: XCTestCase {
 
     private func phoneCard(in view: UIView) -> UIButton? {
         views(view).compactMap { $0 as? UIButton }.first { $0.configuration?.title == "QR Code" }
+    }
+
+    /// One of the first screen's cards, or its Start Watching button, by its title.
+    private func firstScreenButton(_ title: String, on landing: UIViewController) -> UIButton? {
+        views(landing.view).compactMap { $0 as? UIButton }.first { $0.configuration?.title == title }
     }
 
     /// A card's line.

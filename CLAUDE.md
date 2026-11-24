@@ -878,6 +878,12 @@ anything, and Connect signs in with the app's own sign-in.
   after the service first answered. A sign-in, Don't Connect and a passed deadline delete it
   (`RemediaPairingSession.tidy(signedIn:)`, which `RemediaLinks.serversChanged` calls at
   every read of the servers).
+- The card leaves the first screen when its own sign-in lands with nothing, or its own
+  screen, presented. With another screen over the first screen it has the first screen draw
+  its cards again (`refresh`, on the marked line that makes the card) and stays until Start
+  Watching. Do not move that call to where the card is taken away: an ordinary sign-in
+  through the Jellyfin card passes there before `flowFinished()`, which then no longer moves
+  focus to Start Watching.
 - A log line of pairing is a fixed sentence with at most an error's domain and code. A
   password that arrives is taught to `RemediaLogSecrets` before its line is written, and
   again before every sign-in.

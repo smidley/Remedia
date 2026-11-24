@@ -93,7 +93,7 @@ final class SetupLandingViewController: UIViewController {
         // Remedia: a new Apple TV looks in iCloud for a sign-in, and offers the one it finds in front of the Jellyfin card.
         remediaOffer = RemediaCloudOffer(on: self, card: Self.makeCard(title: "iCloud", symbol: "icloud"), cards: cardRow, subtitle: subtitle)
         // Remedia: where setting up from a phone is offered, its card stands after the Jellyfin card.
-        remediaPairing = RemediaPairingOffer(on: self, card: Self.makeCard(title: String(localized: "QR Code"), symbol: "qrcode"), cards: cardRow, setUpHere: { [weak self] in self?.connectJellyfin() }, done: { [weak self] in self?.onDone?() })
+        remediaPairing = RemediaPairingOffer(on: self, card: Self.makeCard(title: String(localized: "QR Code"), symbol: "qrcode"), cards: cardRow, setUpHere: { [weak self] in self?.connectJellyfin() }, refresh: { [weak self] in self?.refresh() }, done: { [weak self] in self?.onDone?() })
     }
 
     /// A new Apple TV may be about to get its sign-ins from iCloud: show "Checking iCloud" for a few

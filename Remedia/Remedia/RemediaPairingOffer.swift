@@ -12,7 +12,8 @@
 //
 //  With none of its screens up the card follows the session itself: a look when the app comes to
 //  the front, a sign-in that lands after its screen was closed, and a sign-in made another way,
-//  which takes the card away and deletes what pairing kept.
+//  which takes the card away and deletes what pairing kept. Its own sign-in that lands while another
+//  screen stands over the first screen has the first screen draw its cards again, and stay.
 //
 //  Three marked lines in `SetupLandingViewController`: the property, the line that makes this in
 //  `viewDidLoad`, and the first line of `preferredFocusEnvironments`.
@@ -31,6 +32,7 @@ final class RemediaPairingOffer {
     private weak var cards: UIStackView?
     private let card: UIButton
     private let setUpHere: () -> Void
+    private let refresh: () -> Void
     private let done: () -> Void
     /// One session for the card's life: every screen it opens is handed this one.
     private let session: RemediaPairingSession?
@@ -45,11 +47,12 @@ final class RemediaPairingOffer {
     nonisolated(unsafe) private var signInsElsewhere: NSObjectProtocol?
 
     init(on landing: UIViewController, card: UIButton, cards: UIStackView,
-         setUpHere: @escaping () -> Void, done: @escaping () -> Void) {
+         setUpHere: @escaping () -> Void, refresh: @escaping () -> Void = {}, done: @escaping () -> Void) {
         self.landing = landing
         self.cards = cards
         self.card = card
         self.setUpHere = setUpHere
+        self.refresh = refresh
         self.done = done
         guard Self.isOffered(), JellyfinSession.account == nil else {
             session = nil
@@ -91,11 +94,13 @@ final class RemediaPairingOffer {
     /// Everything the card shows and does, from where the session and the sign-in stand.
     private func settle() {
         guard let session, !screenUp, !left, let landing else { return }
-        let presented = landing.presentedViewController
-        if session.state == .connected, presented == nil || presented === screen {
+        if session.state == .connected {
             left = true
-            done()
-            return
+            let presented = landing.presentedViewController
+            guard presented != nil, presented !== screen else { return done() }
+            // Another screen stands over the first screen, which stays: its cards say who is signed in,
+            // and Start Watching leaves it.
+            refresh()
         }
         if JellyfinSession.account != nil {
             // Once: the notice comes for every write to the settings, and each focus request would move focus back.
