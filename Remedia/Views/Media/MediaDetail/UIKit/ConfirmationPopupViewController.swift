@@ -25,6 +25,7 @@ final class ConfirmationPopupViewController: UIViewController {
     private var confirmButton: PopupPillButton!
     private var cancelButton: PopupPillButton?
     var opensOnCancel = false   // Remedia: a question whose yes is not taken back opens on Cancel, without the red of `destructive`
+    var detail: UIView?   // Remedia: a view of the caller's own between the message and the buttons (the server and the user a setup from a phone names)
 
     init(title: String,
          message: String,
@@ -102,6 +103,7 @@ final class ConfirmationPopupViewController: UIViewController {
         stack.alignment = .fill
         stack.spacing = 18
         stack.setCustomSpacing(36, after: messageLabel)
+        if let detail { stack.insertArrangedSubview(detail, at: 2); stack.setCustomSpacing(36, after: detail) }   // Remedia: the caller's view stands over the buttons
         stack.translatesAutoresizingMaskIntoConstraints = false
         blur.contentView.addSubview(stack)
 
