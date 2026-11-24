@@ -219,10 +219,13 @@ final class PairingDesk: @unchecked Sendable {
             signedIn: { [weak self] in self?.signedIn ?? false },
             now: { [weak self] in self?.clock ?? Date() },
             sleep: { [weak self] seconds in
+                // As Task.sleep: a cancelled sleep throws, and takes no step and moves no clock.
+                try Task.checkCancellation()
                 guard let self else { throw CancellationError() }
-                clock += seconds
                 while stepping, steps == 0 { try await Task.sleep(for: .milliseconds(5)) }
+                try Task.checkCancellation()
                 if stepping { steps -= 1 }
+                clock += seconds
             })
         session.note = { [weak self] in self?.notes.append($0) }
         return session

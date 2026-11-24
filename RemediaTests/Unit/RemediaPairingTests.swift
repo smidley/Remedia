@@ -871,6 +871,20 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertEqual(late.state, .gone(retry: false, note: nil))
     }
 
+    func test_aLookerThatWasStopped_takesNoStep_andMovesNoClock() async throws {
+        let (bench, session) = try await shownCode()
+        session.leave()
+        let clock = bench.clock
+        let looked = takes(bench.desk)
+        session.appear()
+        session.leave()          // a looker made and stopped before it ran
+        bench.step()
+        session.appear()
+        await eventually(within: 2) { self.takes(bench.desk) > looked }
+        XCTAssertEqual(takes(bench.desk), looked + 1)
+        XCTAssertEqual(bench.clock.timeIntervalSince(clock), 3)
+    }
+
     func test_theLogsLines_holdNothingOfAPackage() async throws {
         let (bench, session) = try await asked()
         let code = try XCTUnwrap(bench.kept?.code)
