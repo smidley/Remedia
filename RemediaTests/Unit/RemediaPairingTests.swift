@@ -579,7 +579,7 @@ final class RemediaPairingTests: XCTestCase {
         let server = FakeJellyfinServer()
         server.respond("/System/Info/Public", body: JellyfinFixtures.publicInfo(id: "session-test"))
         server.respond("/Users/AuthenticateByName",
-                       body: #"{"AccessToken":"tok-1","ServerId":"session-test","User":{"Id":"user-1","Name":"bain"}}"#)
+                       body: #"{"AccessToken":"tok-1","ServerId":"session-test","User":{"Id":"user-1","Name":"Pat"}}"#)
         let bench = PairingBench()
         bench.stepping = true
         let session = bench.session(signIn: {
@@ -587,7 +587,7 @@ final class RemediaPairingTests: XCTestCase {
         })
         session.appear()
         await eventually { self.shown(session.state) != nil }
-        try send(#"{"v":1,"jellyfin":{"address":"127.0.0.1:9","username":"bain","password":"pw"}}"#, bench)
+        try send(#"{"v":1,"jellyfin":{"address":"127.0.0.1:9","username":"Pat","password":"pw"}}"#, bench)
         await eventually { if case .question = session.state { return true }; return false }
         session.connect()
         await eventually { session.state == .connected }
