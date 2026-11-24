@@ -1411,6 +1411,10 @@
   "en": "Connect",
   "pt-BR": "Conectar"
  },
+ "Connect This Apple TV?": {
+  "en": "Connect This Apple TV?",
+  "pt-BR": "Conectar esta Apple TV?"
+ },
  "Connect Your Jellyfin Server": {
   "en": "Connect Your Jellyfin Server",
   "pt-BR": "Conecte seu servidor Jellyfin"
@@ -1426,6 +1430,10 @@
  "Connect a server to manage the sidebar": {
   "en": "Connect a server to manage the sidebar",
   "pt-BR": "Conecte um servidor para gerenciar a barra lateral"
+ },
+ "Connect only if you were expecting this.": {
+  "en": "Connect only if you were expecting this.",
+  "pt-BR": "Conecte somente se você estava esperando por isso."
  },
  "Connect to your Jellyfin server in Settings.": {
   "en": "Connect to your Jellyfin server in Settings.",
@@ -1827,6 +1835,10 @@
   "en": "Dolby Vision, TV not confirmed",
   "pt-BR": "Dolby Vision, TV não confirmada"
  },
+ "Don't Connect": {
+  "en": "Don't Connect",
+  "pt-BR": "Não conectar"
+ },
  "Done": {
   "en": "Done",
   "pt-BR": "OK"
@@ -2179,6 +2191,10 @@
   "en": "File missing",
   "pt-BR": "Arquivo ausente"
  },
+ "Fill in your server, or send the page to whoever runs it.": {
+  "en": "Fill in your server, or send the page to whoever runs it.",
+  "pt-BR": "Informe seu servidor ou envie a página para quem o administra."
+ },
  "Filter List URL": {
   "en": "Filter List URL",
   "pt-BR": "URL da lista de filtros"
@@ -2360,6 +2376,10 @@
  "Go to Show": {
   "en": "Go to Show",
   "pt-BR": "Ir para a série"
+ },
+ "Good until %@": {
+  "en": "Good until %@",
+  "pt-BR": "Válido até %@"
  },
  "Goof": {
   "en": "Goof",
@@ -2766,6 +2786,10 @@
  "Long press to re-arrange items": {
   "en": "Long press to re-arrange items",
   "pt-BR": "Pressione e segure para reorganizar os itens"
+ },
+ "Look Again": {
+  "en": "Look Again",
+  "pt-BR": "Buscar de novo"
  },
  "Lore": {
   "en": "Lore",
@@ -3495,6 +3519,10 @@
   "en": "Please sign in to Remedia first",
   "pt-BR": "Primeiro entre no Remedia"
  },
+ "Point your phone's camera at the code.": {
+  "en": "Point your phone's camera at the code.",
+  "pt-BR": "Aponte a câmera do celular para o código."
+ },
  "Popcornmeter, audience": {
   "en": "Popcornmeter, audience",
   "pt-BR": "Popcornmeter, público"
@@ -3599,6 +3627,14 @@
   "en": "Put the hero back to Automatic, with no playlists.",
   "pt-BR": "Volta o destaque para Automático, sem playlists."
  },
+ "QR Code": {
+  "en": "QR Code",
+  "pt-BR": "Código QR"
+ },
+ "QR code. Point a phone's camera at it to set up this Apple TV.": {
+  "en": "QR code. Point a phone's camera at it to set up this Apple TV.",
+  "pt-BR": "Código QR. Aponte a câmera de um celular para configurar esta Apple TV."
+ },
  "Quality": {
   "en": "Quality",
   "pt-BR": "Qualidade"
@@ -3646,6 +3682,10 @@
  "Ratings": {
   "en": "Ratings",
   "pt-BR": "Avaliações"
+ },
+ "Ready to Connect": {
+  "en": "Ready to Connect",
+  "pt-BR": "Pronto para conectar"
  },
  "Recap": {
   "en": "Recap",
@@ -4267,9 +4307,21 @@
   "en": "Set PIN",
   "pt-BR": "Definir PIN"
  },
+ "Set Up Here Instead": {
+  "en": "Set Up Here Instead",
+  "pt-BR": "Configurar aqui"
+ },
+ "Set Up with Your Phone": {
+  "en": "Set Up with Your Phone",
+  "pt-BR": "Configurar com o celular"
+ },
  "Set the order of your favorite channels. To add one, hold Select on a channel in What's On or the guide.": {
   "en": "Set the order of your favorite channels. To add one, hold Select on a channel in the guide.",
   "pt-BR": "Defina a ordem dos seus canais favoritos. Para adicionar um, segure Selecionar em um canal do guia."
+ },
+ "Setting up with a phone isn't available right now.": {
+  "en": "Setting up with a phone isn't available right now.",
+  "pt-BR": "A configuração pelo celular não está disponível agora."
  },
  "Settings": {
   "en": "Settings",
@@ -4302,6 +4354,10 @@
  "Show": {
   "en": "Show",
   "pt-BR": "Série"
+ },
+ "Show a New Code": {
+  "en": "Show a New Code",
+  "pt-BR": "Novo código"
  },
  "Show in Live TV": {
   "en": "Show in Live TV",
@@ -4606,6 +4662,10 @@
  "Stopped": {
   "en": "Stopped",
   "pt-BR": "Parado"
+ },
+ "Stopped looking. Choose Look Again once the page has been sent.": {
+  "en": "Stopped looking. Choose Look Again once the page has been sent.",
+  "pt-BR": "A busca parou. Escolha “Buscar de novo” depois de enviar a página."
  },
  "Stream": {
   "en": "Stream",
@@ -4963,9 +5023,17 @@
   "en": "Thinking Machines",
   "pt-BR": "Máquinas pensantes"
  },
+ "This Apple TV": {
+  "en": "This Apple TV",
+  "pt-BR": "Esta Apple TV"
+ },
  "This Apple TV Only": {
   "en": "This Apple TV Only",
   "pt-BR": "Só esta Apple TV"
+ },
+ "This Apple TV does the rest.": {
+  "en": "This Apple TV does the rest.",
+  "pt-BR": "Esta Apple TV faz o resto."
  },
  "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
   "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
@@ -5014,6 +5082,10 @@
  "This clears the metadata cache and reloads your libraries from all your servers.": {
   "en": "This clears the metadata cache and reloads your libraries from all your servers.",
   "pt-BR": "Isso limpa o cache de metadados e recarrega suas bibliotecas de todos os servidores."
+ },
+ "This code is no longer good.": {
+  "en": "This code is no longer good.",
+  "pt-BR": "Este código não é mais válido."
  },
  "This collection is empty.": {
   "en": "This collection is empty.",
@@ -5423,6 +5495,14 @@
   "en": "Visual",
   "pt-BR": "Visual"
  },
+ "Waiting for Setup": {
+  "en": "Waiting for Setup",
+  "pt-BR": "Aguardando configuração"
+ },
+ "Waiting for your phone…": {
+  "en": "Waiting for your phone…",
+  "pt-BR": "Aguardando seu celular…"
+ },
  "War & History": {
   "en": "War & History",
   "pt-BR": "Guerra e história"
@@ -5502,6 +5582,10 @@
  "What this source is called in Live TV. Optional.": {
   "en": "What this source is called in Live TV. Optional.",
   "pt-BR": "Como esta fonte se chama na TV ao vivo. Opcional."
+ },
+ "What was sent couldn't be read. Send it again from the page.": {
+  "en": "What was sent couldn't be read. Send it again from the page.",
+  "pt-BR": "Não foi possível ler o que foi enviado. Envie de novo pela página."
  },
  "What would you like to play?": {
   "en": "What would you like to play?",

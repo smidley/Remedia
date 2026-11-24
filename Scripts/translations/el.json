@@ -401,9 +401,17 @@
   "en": "Connect",
   "el": "Σύνδεση"
  },
+ "Connect This Apple TV?": {
+  "en": "Connect This Apple TV?",
+  "el": "Σύνδεση αυτού του Apple TV;"
+ },
  "Connect Your Jellyfin Server": {
   "en": "Connect Your Jellyfin Server",
   "el": "Σύνδεση διακομιστή Jellyfin"
+ },
+ "Connect only if you were expecting this.": {
+  "en": "Connect only if you were expecting this.",
+  "el": "Συνδέστε μόνο αν το περιμένατε."
  },
  "Connect your Seerr server to see titles you don't have yet, and to request them.": {
   "en": "Connect your Seerr server to see titles you don't have yet, and to request them.",
@@ -529,6 +537,10 @@
   "en": "Documentary",
   "el": "Ντοκιμαντέρ"
  },
+ "Don't Connect": {
+  "en": "Don't Connect",
+  "el": "Να μη γίνει σύνδεση"
+ },
  "Drama": {
   "en": "Drama",
   "el": "Δράμα"
@@ -629,6 +641,10 @@
   "en": "Feel-Good",
   "el": "Για καλή διάθεση"
  },
+ "Fill in your server, or send the page to whoever runs it.": {
+  "en": "Fill in your server, or send the page to whoever runs it.",
+  "el": "Συμπληρώστε τον διακομιστή σας ή στείλτε τη σελίδα σε όποιον τον διαχειρίζεται."
+ },
  "Find something to watch": {
   "el": "Βρείτε κάτι να δείτε",
   "en": "Find something to watch"
@@ -664,6 +680,10 @@
  "Genre: %@": {
   "en": "Genre: %@",
   "el": "Είδος: %@"
+ },
+ "Good until %@": {
+  "en": "Good until %@",
+  "el": "Ισχύει έως %@"
  },
  "Growing Up": {
   "en": "Growing Up",
@@ -788,6 +808,10 @@
  "Log Sent": {
   "en": "Log Sent",
   "el": "Το αρχείο καταγραφής στάλθηκε"
+ },
+ "Look Again": {
+  "en": "Look Again",
+  "el": "Νέα αναζήτηση"
  },
  "Manage your Jellyfin server connection.": {
   "en": "Manage your Jellyfin server connection.",
@@ -1053,6 +1077,10 @@
   "en": "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.",
   "el": "Παίζει ολόκληρο κάθε βίντεο όταν η παρουσίαση φτάσει σε αυτό και συνεχίζει με την επόμενη φωτογραφία. Ανενεργό, οι παρουσιάσεις τα παραλείπουν."
  },
+ "Point your phone's camera at the code.": {
+  "en": "Point your phone's camera at the code.",
+  "el": "Στρέψτε την κάμερα του κινητού σας στον κωδικό."
+ },
  "Popular Series": {
   "en": "Popular Series",
   "el": "Δημοφιλείς σειρές"
@@ -1081,6 +1109,14 @@
   "en": "Put the hero back to Automatic, with no playlists.",
   "el": "Επαναφέρει την κεντρική προβολή στο «Αυτόματο», χωρίς λίστες αναπαραγωγής."
  },
+ "QR Code": {
+  "en": "QR Code",
+  "el": "Κωδικός QR"
+ },
+ "QR code. Point a phone's camera at it to set up this Apple TV.": {
+  "en": "QR code. Point a phone's camera at it to set up this Apple TV.",
+  "el": "Κωδικός QR. Στρέψτε την κάμερα ενός κινητού για να ρυθμίσετε αυτό το Apple TV."
+ },
  "Quality away from home. Auto converts only when your connection needs it.": {
   "en": "Quality away from home. Auto converts only when your connection needs it.",
   "el": "Ποιότητα εκτός σπιτιού. Το «Αυτόματο» μετατρέπει μόνο όταν το απαιτεί η σύνδεσή σου."
@@ -1092,6 +1128,10 @@
  "Quality, audio, subtitles, skipping and autoplay.": {
   "en": "Quality, audio, subtitles, skipping and autoplay.",
   "el": "Ποιότητα, ήχος, υπότιτλοι, παράλειψη και αυτόματη αναπαραγωγή."
+ },
+ "Ready to Connect": {
+  "en": "Ready to Connect",
+  "el": "Έτοιμο για σύνδεση"
  },
  "Record…": {
   "en": "Record…",
@@ -1321,9 +1361,21 @@
   "en": "Set PIN",
   "el": "Ορισμός PIN"
  },
+ "Set Up Here Instead": {
+  "en": "Set Up Here Instead",
+  "el": "Ρύθμιση εδώ"
+ },
+ "Set Up with Your Phone": {
+  "en": "Set Up with Your Phone",
+  "el": "Ρύθμιση με το κινητό"
+ },
  "Set the order of your favorite channels. To add one, hold Select on a channel in What's On or the guide.": {
   "en": "Set the order of your favorite channels. To add one, hold Select on a channel in the guide.",
   "el": "Όρισε τη σειρά των αγαπημένων σου καναλιών. Για προσθήκη, κράτησε πατημένο το Επιλογή σε κανάλι του οδηγού."
+ },
+ "Setting up with a phone isn't available right now.": {
+  "en": "Setting up with a phone isn't available right now.",
+  "el": "Η ρύθμιση με κινητό δεν είναι διαθέσιμη αυτήν τη στιγμή."
  },
  "Settle In": {
   "en": "Settle In",
@@ -1344,6 +1396,10 @@
  "Show": {
   "el": "Σειρά",
   "en": "Show"
+ },
+ "Show a New Code": {
+  "en": "Show a New Code",
+  "el": "Νέος κωδικός"
  },
  "Shows a banner of featured titles at the top of each library.": {
   "en": "Shows a banner of featured titles at the top of each library.",
@@ -1460,6 +1516,10 @@
  "Stop the Presses": {
   "en": "Stop the Presses",
   "el": "Σταματήστε τα πιεστήρια"
+ },
+ "Stopped looking. Choose Look Again once the page has been sent.": {
+  "en": "Stopped looking. Choose Look Again once the page has been sent.",
+  "el": "Η αναζήτηση σταμάτησε. Επιλέξτε «Νέα αναζήτηση» αφού σταλεί η σελίδα."
  },
  "Studios": {
   "en": "Studios",
@@ -1589,9 +1649,17 @@
   "en": "Thinking Machines",
   "el": "Μηχανές που σκέφτονται"
  },
+ "This Apple TV": {
+  "en": "This Apple TV",
+  "el": "Αυτό το Apple TV"
+ },
  "This Apple TV Only": {
   "en": "This Apple TV Only",
   "el": "Μόνο αυτό το Apple TV"
+ },
+ "This Apple TV does the rest.": {
+  "en": "This Apple TV does the rest.",
+  "el": "Τα υπόλοιπα τα αναλαμβάνει αυτό το Apple TV."
  },
  "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
   "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
@@ -1620,6 +1688,10 @@
  "This clears the metadata cache and reloads your libraries from all your servers.": {
   "en": "This clears the metadata cache and reloads your libraries from all your servers.",
   "el": "Εκκαθαρίζει την προσωρινή μνήμη μεταδεδομένων και φορτώνει ξανά τις βιβλιοθήκες σου από όλους τους διακομιστές."
+ },
+ "This code is no longer good.": {
+  "en": "This code is no longer good.",
+  "el": "Αυτός ο κωδικός δεν ισχύει πια."
  },
  "This server can't stream this title to this device.": {
   "en": "This server can't stream this title to this device.",
@@ -1749,6 +1821,14 @@
   "en": "Videos",
   "el": "Βίντεο"
  },
+ "Waiting for Setup": {
+  "en": "Waiting for Setup",
+  "el": "Αναμονή ρύθμισης"
+ },
+ "Waiting for your phone…": {
+  "en": "Waiting for your phone…",
+  "el": "Αναμονή για το κινητό σας…"
+ },
  "War & History": {
   "en": "War & History",
   "el": "Πόλεμος και ιστορία"
@@ -1776,6 +1856,10 @@
  "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button. Markers come from the community database below.": {
   "en": "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button.",
   "el": "Τι συμβαίνει στην αρχή ανακεφαλαίωσης. «Χειροκίνητο» εμφανίζει «Παράλειψη ανακεφαλαίωσης», «Αυτόματο» την παραλείπει και «Ανενεργό» δεν εμφανίζει ποτέ το πλήκτρο."
+ },
+ "What was sent couldn't be read. Send it again from the page.": {
+  "en": "What was sent couldn't be read. Send it again from the page.",
+  "el": "Αυτό που στάλθηκε δεν ήταν δυνατό να διαβαστεί. Στείλτε το ξανά από τη σελίδα."
  },
  "What would you like to watch?": {
   "el": "Τι θα θέλατε να δείτε;",

@@ -271,9 +271,17 @@
   "en": "Connect",
   "fr": "Se connecter"
  },
+ "Connect This Apple TV?": {
+  "en": "Connect This Apple TV?",
+  "fr": "Connecter cet Apple TV ?"
+ },
  "Connect Your Jellyfin Server": {
   "en": "Connect Your Jellyfin Server",
   "fr": "Connectez votre serveur Jellyfin"
+ },
+ "Connect only if you were expecting this.": {
+  "en": "Connect only if you were expecting this.",
+  "fr": "Ne connectez que si vous l'attendiez."
  },
  "Connect your Seerr server to see titles you don't have yet, and to request them.": {
   "en": "Connect your Seerr server to see titles you don't have yet, and to request them.",
@@ -367,6 +375,10 @@
   "en": "Documentary",
   "fr": "Documentaire"
  },
+ "Don't Connect": {
+  "en": "Don't Connect",
+  "fr": "Ne pas connecter"
+ },
  "Drama": {
   "en": "Drama",
   "fr": "Drame"
@@ -451,6 +463,10 @@
   "en": "Feel-Good",
   "fr": "Bonne humeur"
  },
+ "Fill in your server, or send the page to whoever runs it.": {
+  "en": "Fill in your server, or send the page to whoever runs it.",
+  "fr": "Renseignez votre serveur ou envoyez la page à la personne qui l'administre."
+ },
  "Find something to watch": {
   "en": "Find something to watch",
   "fr": "Trouvez quoi regarder"
@@ -470,6 +486,10 @@
  "Genre: %@": {
   "en": "Genre: %@",
   "fr": "Genre : %@"
+ },
+ "Good until %@": {
+  "en": "Good until %@",
+  "fr": "Valable jusqu'à %@"
  },
  "Growing Up": {
   "en": "Growing Up",
@@ -566,6 +586,10 @@
  "Log Sent": {
   "en": "Log Sent",
   "fr": "Journal envoyé"
+ },
+ "Look Again": {
+  "en": "Look Again",
+  "fr": "Chercher encore"
  },
  "Mind-Bending": {
   "en": "Mind-Bending",
@@ -747,6 +771,10 @@
   "en": "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds.",
   "fr": "Lit la bande-annonce et la vidéo thème d’un titre dans la grande image en haut d’une page, dès que vous restez dessus trois secondes."
  },
+ "Point your phone's camera at the code.": {
+  "en": "Point your phone's camera at the code.",
+  "fr": "Pointez l'appareil photo de votre téléphone vers le code."
+ },
  "Popular Series": {
   "en": "Popular Series",
   "fr": "Séries populaires"
@@ -766,6 +794,18 @@
  "Production studio · %@": {
   "en": "Production studio · %@",
   "fr": "Studio de production · %@"
+ },
+ "QR Code": {
+  "en": "QR Code",
+  "fr": "Code QR"
+ },
+ "QR code. Point a phone's camera at it to set up this Apple TV.": {
+  "en": "QR code. Point a phone's camera at it to set up this Apple TV.",
+  "fr": "Code QR. Pointez l'appareil photo d'un téléphone dessus pour configurer cet Apple TV."
+ },
+ "Ready to Connect": {
+  "en": "Ready to Connect",
+  "fr": "Prêt à connecter"
  },
  "Remove %@?": {
   "en": "Remove %@?",
@@ -915,6 +955,18 @@
   "en": "Set PIN",
   "fr": "Définir un code PIN"
  },
+ "Set Up Here Instead": {
+  "en": "Set Up Here Instead",
+  "fr": "Configurer ici"
+ },
+ "Set Up with Your Phone": {
+  "en": "Set Up with Your Phone",
+  "fr": "Configurer par téléphone"
+ },
+ "Setting up with a phone isn't available right now.": {
+  "en": "Setting up with a phone isn't available right now.",
+  "fr": "La configuration avec un téléphone n'est pas disponible pour le moment."
+ },
  "Settle In": {
   "en": "Settle In",
   "fr": "Films-fleuves"
@@ -930,6 +982,10 @@
  "Show": {
   "en": "Show",
   "fr": "Série"
+ },
+ "Show a New Code": {
+  "en": "Show a New Code",
+  "fr": "Nouveau code"
  },
  "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.": {
   "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
@@ -990,6 +1046,10 @@
  "Stop the Presses": {
   "en": "Stop the Presses",
   "fr": "Arrêtez les rotatives"
+ },
+ "Stopped looking. Choose Look Again once the page has been sent.": {
+  "en": "Stopped looking. Choose Look Again once the page has been sent.",
+  "fr": "La recherche s'est arrêtée. Choisissez « Chercher encore » une fois la page envoyée."
  },
  "Studios": {
   "en": "Studios",
@@ -1083,9 +1143,17 @@
   "en": "Thinking Machines",
   "fr": "Machines pensantes"
  },
+ "This Apple TV": {
+  "en": "This Apple TV",
+  "fr": "Cet Apple TV"
+ },
  "This Apple TV Only": {
   "en": "This Apple TV Only",
   "fr": "Cette Apple TV seulement"
+ },
+ "This Apple TV does the rest.": {
+  "en": "This Apple TV does the rest.",
+  "fr": "Cet Apple TV fait le reste."
  },
  "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
   "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
@@ -1102,6 +1170,10 @@
  "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.": {
   "en": "This Seerr server isn't set up yet. Finish its setup in a browser, then connect here.",
   "fr": "Ce serveur Seerr n’est pas encore configuré. Terminez sa configuration dans un navigateur, puis connectez-vous ici."
+ },
+ "This code is no longer good.": {
+  "en": "This code is no longer good.",
+  "fr": "Ce code n'est plus valable."
  },
  "This source has changed or is no longer here. Go back to Live TV Sources and start again.": {
   "en": "This source has changed or is no longer here. Go back to Live TV Sources and start again.",
@@ -1195,6 +1267,14 @@
   "en": "Valentine's Day",
   "fr": "Saint-Valentin"
  },
+ "Waiting for Setup": {
+  "en": "Waiting for Setup",
+  "fr": "En attente de configuration"
+ },
+ "Waiting for your phone…": {
+  "en": "Waiting for your phone…",
+  "fr": "En attente de votre téléphone…"
+ },
  "War & History": {
   "en": "War & History",
   "fr": "Guerre et histoire"
@@ -1214,6 +1294,10 @@
  "What are you in the mood for?": {
   "en": "What are you in the mood for?",
   "fr": "Quelle ambiance vous tente ?"
+ },
+ "What was sent couldn't be read. Send it again from the page.": {
+  "en": "What was sent couldn't be read. Send it again from the page.",
+  "fr": "Impossible de lire ce qui a été envoyé. Renvoyez-le depuis la page."
  },
  "What would you like to watch?": {
   "en": "What would you like to watch?",

@@ -627,6 +627,88 @@ final class RemediaPairingScreenTests: XCTestCase {
     /// A card's line.
     private func prompt(_ card: UIButton?) -> String? { card?.configuration?.attributedSubtitle.map { String($0.characters) } }
 
+    // MARK: the words
+
+    /// The words of the screens and the card; each is a String Catalog key as written.
+    private static let newWords = [
+        "QR Code", "Set Up with Your Phone", "Waiting for Setup", "Ready to Connect",
+        "Point your phone's camera at the code.",
+        "Fill in your server, or send the page to whoever runs it.",
+        "This Apple TV does the rest.",
+        "This Apple TV", "Good until %@",
+        "Set Up Here Instead", "Show a New Code", "Look Again", "Try Again",
+        "Waiting for your phone…",
+        "Stopped looking. Choose Look Again once the page has been sent.",
+        "Setting up with a phone isn't available right now.",
+        "What was sent couldn't be read. Send it again from the page.",
+        "This code is no longer good.", "Connecting…",
+        "Connect This Apple TV?", "Connect only if you were expecting this.",
+        "Server", "User", "Connect", "Don't Connect",
+        "QR code. Point a phone's camera at it to set up this Apple TV.",
+    ]
+
+    /// Words that no language leaves as the English.
+    private static let translated = [
+        "Point your phone's camera at the code.",
+        "Fill in your server, or send the page to whoever runs it.",
+        "This Apple TV does the rest.",
+        "Connect This Apple TV?", "Connect only if you were expecting this.", "Don't Connect",
+    ]
+
+    /// The text of `key` in `bundle`, nil where the bundle has none.
+    private func text(_ key: String, in bundle: Bundle) -> String? {
+        let miss = "\u{0}"
+        let found = bundle.localizedString(forKey: key, value: miss, table: nil)
+        return found == miss ? nil : found
+    }
+
+    private func width(_ text: String, _ font: UIFont) -> CGFloat {
+        (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+    }
+
+    func test_theWords_areInEveryLanguage_andTheCardsFitTheCard() throws {
+        let offer = offered { PairingBench().session() }
+        _ = offer
+        let landing = SetupLandingViewController()
+        landing.loadViewIfNeeded()
+        let insets = try XCTUnwrap(phoneCard(in: landing.view)?.configuration?.contentInsets)
+        let room = 384 - insets.leading - insets.trailing
+        let languages = Bundle.main.localizations.filter { $0 != "Base" }
+        XCTAssertGreaterThanOrEqual(languages.count, 8, "\(languages)")
+        for lang in languages {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"), lang)
+            let bundle = try XCTUnwrap(Bundle(path: path), lang)
+            for key in Self.newWords {
+                // English is the source: a catalog key is its own English text.
+                let words = try XCTUnwrap(text(key, in: bundle) ?? (lang == "en" ? key : nil), "\(lang) has no \(key)")
+                XCTAssertFalse(words.isEmpty, "\(lang) \(key)")
+                if lang != "en", Self.translated.contains(key) {
+                    XCTAssertNotEqual(words, key, "\(lang) leaves \(key) in English")
+                }
+            }
+            func said(_ key: String) -> String { text(key, in: bundle) ?? key }
+
+            // The card: its title at 34 semibold, its line at 25 medium.
+            let title = width(said("QR Code"), .systemFont(ofSize: 34, weight: .semibold))
+            XCTAssertLessThanOrEqual(title, room, "\(lang): QR Code")
+            for key in ["Set Up with Your Phone", "Waiting for Setup", "Ready to Connect"] {
+                let line = width(said(key), .systemFont(ofSize: 25, weight: .medium))
+                XCTAssertLessThanOrEqual(line, room, "\(lang): \(key) is \(line), the card has \(room)")
+            }
+
+            // The screen: its title on one line in the column, and its fullest row of buttons in the block.
+            let screenTitle = width(said("Set Up with Your Phone"), .systemFont(ofSize: 48, weight: .bold))
+            XCTAssertLessThanOrEqual(screenTitle, 760, "\(lang): the screen's title")
+            let row = ["Set Up Here Instead", "Show a New Code", "Try Again", "Look Again"].map { key -> CGFloat in
+                let button = UIButton(configuration: .glass())
+                button.configuration?.title = said(key)
+                return ceil(button.sizeThatFits(CGSize(width: 2000, height: 200)).width)
+            }
+            let needed = row.reduce(0, +) + 3 * 24
+            XCTAssertLessThanOrEqual(needed, 1464, "\(lang): the fullest row needs \(needed) \(row)")
+        }
+    }
+
     // MARK: helpers
 
     /// A stepping bench's session, with its screen shown: looking waits for a step.
