@@ -1,35 +1,23 @@
 <!--
   A DRAFT. Nothing serves or publishes this file: the docs site is docs-site/public/ alone.
 
-  It is the privacy page's part about pair.remediatv.com, kept here until the pairing service
-  is published. On that day, before the service is published:
+  The privacy page's part on pair.remediatv.com is on the page (id="pairing"). This file lists
+  what that page still needs on the day a build shows the card that sets an Apple TV up from a
+  phone, before that build is uploaded:
 
-  1. Paste the first block below into docs-site/public/privacy.html, after the paragraph of
-     "Remedia's websites" that ends "it does not contact either website." and before
-     <h2>Questions</h2>.
-  2. Paste the second block as the last line of the "Changes" part there, with the day's date in
-     place of the square brackets, and set "Last updated" on that page to the same day.
-  3. Read the paragraph above the new part again: it says "Remedia's two websites".
-  4. See that id="pairing" is in the page (the pairing page's Privacy link ends in #pairing), run
-     python3 Scripts/docs-site.py, and publish the docs first. Scripts/pair-deploy.sh stops while
-     the page has no such part.
+  1. In the part with id="pairing", delete the last paragraph ("The app does not use this
+     service yet").
+  2. "What the app connects to" gains an entry for the pairing service: when the app asks it (a
+     code is opened, looked for while its screen is up and when the first screen comes to the
+     front, and closed) and what it sends (an id and a proof made from random numbers, and the
+     secret the proof was made from; nothing about the viewer, the server or what is watched).
+  3. "What is kept on your Apple TV" gains what pairing keeps: the code, and a setup once one has
+     arrived, with its server address, user name and password, until it is connected or declined
+     and for a day at most, in the Keychain, on that Apple TV only. The first entry there says
+     "No password is kept": it then needs the exception.
+  4. A line in "Changes", and "Last updated".
+  5. The docs' page on connecting a server gains the way in from a phone.
 
-  Every sentence here is a public promise in the maintainer's name: read each against pair-site/
-  again on that day. The last paragraph of the first block goes once a build shows a code.
+  Every sentence of that page is a public promise in the maintainer's name: write each against the
+  app's code as it is on that day, and read the part with id="pairing" against pair-site/ again.
 -->
-
-<h2 id="pairing">Setting up an Apple TV from a phone</h2>
-<p>pair.remediatv.com is a page and a small service I run for setting up an Apple TV from another device, for example when the person who runs the Jellyfin server is far away. The Apple TV shows a QR code. Whoever scans it opens the page and enters a Jellyfin server's address, a user name and a password.</p>
-<ul>
-  <li>What is entered there is locked in the browser before it leaves. Only the Apple TV whose code was scanned can open it. The service passes the locked package on and cannot read it, and neither can I.</li>
-  <li>The locking is done by the page itself, so the page has to be trusted while you use it, like any page you type a password into. I publish it, and Cloudflare serves it.</li>
-  <li>For each code the service keeps an id and a proof made from random numbers, the locked package once one is sent, the code's state, how many packages were sent and which of them the Apple TV last took, and when the code ends. It keeps no server address, no user name and no password it can read, and no network address.</li>
-  <li>A code is refused after 24 hours, or once the Apple TV has finished with it. When the Apple TV has finished, the service deletes the package. After 24 hours it deletes everything it kept for the code.</li>
-  <li>The service runs on Cloudflare, which can restore its storage to how it was at any time in the past 30 days. What is restored is still locked, and only that Apple TV can open it.</li>
-  <li>The page is served by Cloudflare like the websites above. As for any website, Cloudflare sees the network address of whoever opens it or sends from it, and when. The service itself keeps no log.</li>
-  <li>The page has no analytics, loads nothing from anywhere else, and keeps nothing in the browser. Your browser may offer to save the password you typed, as it can on any page. The page asks it not to.</li>
-</ul>
-<p>The app does not use this service yet: no build so far shows such a code.</p>
-
-<!-- The second block: the last line of the page's "Changes" part. -->
-<p>A change, made on [DATE NOT SET: the day this part is published]: a part on <a href="#pairing">setting up an Apple TV from a phone</a>, a page and service the app does not use yet.</p>

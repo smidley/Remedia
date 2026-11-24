@@ -857,7 +857,8 @@ hours at most.
 - The lock's two test vectors are `pair-site/test/unit/vectors.js`. Any other
   implementation of the lock has to give the same bytes.
 - `Scripts/pair-deploy.sh` publishes the service, and stops while the docs' privacy page
-  has no part on pairing; that part's draft is `docs-site/drafts/privacy-pairing.html`.
+  has no part on pairing (`id="pairing"`). What that page still needs on the day a build
+  shows the card is listed in `docs-site/drafts/privacy-pairing.html`.
   Only the maintainer publishes.
 
 **The Apple TV's side is in the tree and switched off** (`RemediaScope.pairing`, false): no

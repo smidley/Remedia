@@ -1,9 +1,9 @@
 #!/bin/sh
 # Publishes the pairing service and its page. Only the maintainer publishes, and only after the
-# privacy page's part about it is live: docs-site/drafts/privacy-pairing.html says what to do.
+# privacy page's part about it (id="pairing" in docs-site/public/privacy.html) is live.
 set -eu
 cd "$(dirname "$0")/.."
-grep -q 'id="pairing"' docs-site/public/privacy.html || { echo "The privacy page has no part on pairing yet. See docs-site/drafts/privacy-pairing.html."; exit 1; }
+grep -q 'id="pairing"' docs-site/public/privacy.html || { echo "The privacy page (docs-site/public/privacy.html) has no part on pairing."; exit 1; }
 python3 Scripts/pair-site.py
 (cd pair-site && node --test "test/unit/*.test.js")
 (cd pair-site && lockf -k /tmp/remedia-tests.lock node --test --test-concurrency=1 "test/live/*.test.js")
