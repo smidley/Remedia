@@ -778,6 +778,99 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertTrue(empty.desk.asked.isEmpty)
     }
 
+    func test_connect_withNothingKept_signsNobodyIn() async throws {
+        let (bench, session) = try await asked()
+        bench.kept = nil
+        session.connect()
+        await aMoment()
+        XCTAssertTrue(bench.signIns.isEmpty)
+        XCTAssertEqual(session.state, .gone(retry: false, note: nil))
+
+        let (other, again) = try await asked()
+        other.kept = nil
+        other.signedIn = true
+        again.connect()
+        await aMoment()
+        XCTAssertTrue(other.signIns.isEmpty)
+        XCTAssertEqual(again.state, .connected)
+    }
+
+    func test_aSignInThatEmptiesWhatIsKept_stillClosesTheCode() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        let session = bench.session(signIn: { [weak bench] _, _, _ in bench?.kept = nil })
+        session.appear()
+        await eventually { self.shown(session.state) != nil }
+        try send(PairingVectors.a.package, bench)
+        await eventually { session.state == .question(self.vectorSetup) }
+        session.connect()
+        await eventually { session.state == .connected && bench.desk.isClosed }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertTrue(bench.desk.isClosed)
+        XCTAssertEqual(bench.desk.asked.filter { $0.name == "close" }.count, 1)
+    }
+
+    func test_aLookFromTheFirstScreen_alsoAfterTheCodesScreenWasShown() async throws {
+        let (bench, session) = try await shownCode()
+        session.leave()
+        let code = try XCTUnwrap(bench.kept?.code)
+        bench.desk.put(try PairingLock.seal(PairingVectors.a.package, to: code.publicKey))
+        let before = takes(bench.desk)
+        await session.peek()
+        XCTAssertEqual(session.standing, .ready)
+        XCTAssertEqual(takes(bench.desk), before + 1)
+        session.appear()
+        XCTAssertEqual(session.state, .question(vectorSetup))
+
+        let (held, front) = try await shownCode()
+        let looked = takes(held.desk)
+        await front.peek()
+        XCTAssertEqual(takes(held.desk), looked)
+    }
+
+    func test_aCodeWhoseItemIsGone_isNoLongerGood() async throws {
+        // A look that finds nothing kept before its take.
+        let (bench, session) = try await shownCode()
+        let looked = takes(bench.desk)
+        bench.kept = nil
+        bench.step()
+        await eventually { session.state == .gone(retry: false, note: nil) }
+        XCTAssertEqual(session.state, .gone(retry: false, note: nil))
+        XCTAssertEqual(takes(bench.desk), looked)
+
+        // Look Again, with looking stopped.
+        let (stopped, idle) = try await shownCode()
+        stopped.desk.failing = URLError(.timedOut)
+        stopped.stepping = false
+        await eventually { self.shown(idle.state)?.looking == false }
+        stopped.desk.failing = nil
+        stopped.kept = nil
+        idle.lookAgain()
+        XCTAssertEqual(idle.state, .gone(retry: false, note: nil))
+
+        // Try Again, after a failed sign-in.
+        let (failed, again) = try await asked()
+        failed.signInFails = MediaProviderError.unauthorized
+        again.connect()
+        await eventually { self.shown(again.state)?.retry == true }
+        failed.kept = nil
+        again.connectAgain()
+        await aMoment()
+        XCTAssertEqual(again.state, .gone(retry: false, note: nil))
+        XCTAssertEqual(failed.signIns.count, 1)
+
+        // A look that finds nothing kept after its take.
+        let (held, late) = try await shownCode()
+        let before = takes(held.desk)
+        held.desk.held = true
+        held.step()
+        await eventually { self.takes(held.desk) > before }
+        held.kept = nil
+        held.desk.held = false
+        await eventually { late.state == .gone(retry: false, note: nil) }
+        XCTAssertEqual(late.state, .gone(retry: false, note: nil))
+    }
+
     func test_theLogsLines_holdNothingOfAPackage() async throws {
         let (bench, session) = try await asked()
         let code = try XCTUnwrap(bench.kept?.code)

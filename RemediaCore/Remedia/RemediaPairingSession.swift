@@ -151,7 +151,8 @@ final class RemediaPairingSession {
     }
 
     func lookAgain() {
-        if tidy() { state = .gone(retry: false, note: nil); return }
+        tidy()
+        guard store.load() != nil else { return end() }
         guard case .code = state else { return }
         startLooking()
     }
@@ -174,15 +175,13 @@ final class RemediaPairingSession {
     }
 
     func connect() {
-        guard case .question(let setup) = state else { return }
+        guard case .question(let setup) = state, let setup = usable(setup, tried: false) else { return }
         begin(setup)
     }
 
     /// A setup whose sign-in failed, once more, without the question.
     func connectAgain() {
-        guard !signingIn else { return }
-        if let ended = ended() { state = ended; return }
-        guard let kept = store.load(), let setup = kept.setup, kept.tried else { return }
+        guard let setup = usable(nil, tried: true) else { return }
         begin(setup)
     }
 
@@ -201,21 +200,22 @@ final class RemediaPairingSession {
         state = .idle
     }
 
-    /// The first screen: one look, when a code waits.
+    /// The first screen: one look, when a code waits and the code's screen is not in front.
+    /// The state is left as it is: the next `appear` reads what is kept.
     func peek() async {
         tidy()
-        guard state == .idle, let kept = store.load(), let code = kept.code else { return }
+        guard !inFront, !signingIn, let kept = store.load(), let code = kept.code else { return }
         let taken: RemediaPairingService.Taken
         do {
             taken = try await service.take(code, have: kept.count)
         } catch RemediaPairingService.Failure.gone {
-            guard state == .idle, var current = store.load(), current.code == code else { return }
+            guard !inFront, !signingIn, var current = store.load(), current.code == code else { return }
             drop(code: &current)
             return
         } catch {
             return
         }
-        guard state == .idle, var current = store.load(), current.code == code,
+        guard !inFront, !signingIn, var current = store.load(), current.code == code,
               let package = taken.package, let setup = opened(package, with: code) else { return }
         current.count = taken.count
         arrived(setup, in: &current)
@@ -256,10 +256,20 @@ final class RemediaPairingSession {
         return true
     }
 
-    /// What `connect` and `connectAgain` end in when the tidy deleted what was kept.
-    private func ended() -> State? {
-        guard tidy() else { return nil }
-        return signedIn() ? .connected : .gone(retry: false, note: nil)
+    /// Where pairing ends once nothing is kept, or it was deleted: looking stops.
+    private func end() {
+        stopLooking()
+        state = signedIn() ? .connected : .gone(retry: false, note: nil)
+    }
+
+    /// The setup to sign in with, read from what is kept, never from the screen: nil when there is none to try,
+    /// after ending pairing when somebody is signed in or nothing is kept.
+    private func usable(_ asked: RemediaPairing.Setup?, tried: Bool) -> RemediaPairing.Setup? {
+        guard !signingIn else { return nil }
+        tidy()
+        guard !signedIn(), let kept = store.load() else { end(); return nil }
+        guard let setup = kept.setup, kept.tried == tried, asked == nil || asked == setup else { return nil }
+        return setup
     }
 
     /// Closes the kept code at the service, without waiting for it, and deletes what is kept.
@@ -382,21 +392,20 @@ final class RemediaPairingSession {
 
     /// One look. False: looking ends here.
     private func look() async -> Bool {
-        guard let kept = store.load(), let code = kept.code else {
+        tidy()
+        guard let kept = store.load() else { end(); return false }
+        guard let code = kept.code else {
             looker = nil
             setLooking(false)
-            return false
-        }
-        if tidy() {
-            looker = nil
-            state = .gone(retry: false, note: nil)
             return false
         }
         let taken: RemediaPairingService.Taken
         do {
             taken = try await service.take(code, have: kept.count)
         } catch {
-            guard !Task.isCancelled, var current = store.load(), current.code == code else { return false }
+            guard !Task.isCancelled else { return false }
+            guard var current = store.load() else { end(); return false }
+            guard current.code == code else { return false }
             switch error {
             case RemediaPairingService.Failure.gone:
                 drop(code: &current)
@@ -413,7 +422,9 @@ final class RemediaPairingSession {
             failures += 1
             return true
         }
-        guard !Task.isCancelled, var current = store.load(), current.code == code else { return false }
+        guard !Task.isCancelled else { return false }
+        guard var current = store.load() else { end(); return false }
+        guard current.code == code else { return false }
         failures = 0
         // Never past a day from the first yes; a service that says it is over has the next look delete it.
         current.deadline = RemediaPairing.deadline(opened: current.opened, answered: now(),
@@ -437,9 +448,10 @@ final class RemediaPairingSession {
 
     // MARK: the sign-in
 
+    /// Signs in with a setup `usable` read from what is kept.
     private func begin(_ setup: RemediaPairing.Setup) {
-        guard !signingIn else { return }
-        if let ended = ended() { state = ended; return }
+        // The app's own sign-in deletes what is kept before it returns, so the code to close is read first.
+        let code = store.load()?.code
         signingIn = true
         stopLooking()
         state = .connecting
@@ -448,7 +460,7 @@ final class RemediaPairingSession {
             do {
                 try await signIn(setup.url, setup.username, setup.password)
                 signingIn = false
-                if let code = store.load()?.code { close(code) }
+                if let code { close(code) }
                 _ = store.save(nil)
                 failedNote = nil
                 note("Pairing: connected")
