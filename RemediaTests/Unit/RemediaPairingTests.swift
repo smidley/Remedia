@@ -123,6 +123,12 @@ final class RemediaPairingTests: XCTestCase {
         for name in ["", String(repeating: "a", count: 101), "Pat\u{202E}", "Pat\nServer: evil.example", "Pa\u{00A0}t"] {
             XCTAssertNil(setup(username: name), "user name \(name.prefix(20))")
         }
+        for address in ["user%40jellyfin.example.com", "jellyfin.example.com%2Fevil.example",
+                        "jellyfin.example.com%20User%3A%20admin", "%6aellyfin.example.com"] {
+            XCTAssertNil(setup(address: address), "address \(address)")
+        }
+        let pathEscape = try XCTUnwrap(setup(address: "jellyfin.example.com/a%20b"))
+        XCTAssertEqual(pathEscape.serverLine, "jellyfin.example.com")
         XCTAssertNil(setup(password: String(repeating: "a", count: 201)))
         XCTAssertNil(RemediaPairing.setup(from: package(["address": "a.example.com", "username": "p", "password": 5])))
 
@@ -149,10 +155,13 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertEqual(try line("https://jellyfin.example.com:8920"), "jellyfin.example.com:8920")
         XCTAssertEqual(try line("http://192.168.1.100:8096"), "http://192.168.1.100:8096")
         XCTAssertEqual(try line("http://nas"), "http://nas")
-        // A host that is not ASCII is either refused or shown as its xn-- form, never as itself.
-        let umlaut = setup(address: "bücher.example")
-        XCTAssertTrue(umlaut.map { $0.serverLine.allSatisfy(\.isASCII) } ?? true)
-        if let umlaut { XCTAssertTrue(umlaut.serverLine.hasPrefix("xn--")) }
+        XCTAssertEqual(try line("HTTP://192.168.1.100:8096"), "http://192.168.1.100:8096")
+        XCTAssertEqual(try line("HTTPS://jellyfin.example.com"), "jellyfin.example.com")
+        // A host that is not ASCII is shown in its ASCII form.
+        XCTAssertEqual(try line("bücher.example"), "xn--bcher-kva.example")
+        let lookAlike = try line("j\u{0435}llyfin.example.com")
+        XCTAssertTrue(lookAlike.hasPrefix("xn--"))
+        XCTAssertTrue(lookAlike.allSatisfy(\.isASCII))
     }
 
     func test_theDeadline_isCounted_andNeverPastADayFromTheFirstYes() {

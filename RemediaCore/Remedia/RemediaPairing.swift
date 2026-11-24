@@ -135,7 +135,7 @@ nonisolated enum RemediaPairing {
             var host = url.host(percentEncoded: false) ?? ""
             if host.contains(":") { host = "[\(host)]" }
             if let port = url.port { host += ":\(port)" }
-            return url.scheme == "http" ? "http://" + host : host
+            return url.scheme?.lowercased() == "http" ? "http://" + host : host
         }
     }
 
@@ -157,6 +157,8 @@ nonisolated enum RemediaPairing {
               let host = typed.host(percentEncoded: false), !host.isEmpty, host.allSatisfy(\.isASCII)
         else { return nil }
         let setup = Setup(url: JellyfinSession.normalizedServerURL(typed), username: username, password: password)
+        // A name needs no percent escape, and one would show decoded in the server line.
+        guard !(setup.url.host(percentEncoded: true) ?? "").contains("%") else { return nil }
         return isPlain(setup.serverLine) ? setup : nil
     }
 
