@@ -23,8 +23,8 @@ import UIKit
 
 @MainActor
 final class RemediaPairingOffer {
-    /// Whether the first screen offers setting up from a phone: the switch, or a walk's own service. A test replaces it.
-    static var isOffered: () -> Bool = { RemediaScope.pairing || RemediaPairing.walkSite != nil }
+    /// Whether the first screen offers setting up from a phone. A test replaces it.
+    static var isOffered: () -> Bool = { RemediaPairingSession.isOffered() }
     /// The session a card works with. A test hands it one of its own.
     static var makeSession: () -> RemediaPairingSession = { RemediaPairingSession() }
 

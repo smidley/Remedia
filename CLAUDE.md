@@ -878,6 +878,12 @@ anything, and Connect signs in with the app's own sign-in.
   after the service first answered. A sign-in, Don't Connect and a passed deadline delete it
   (`RemediaPairingSession.tidy(signedIn:)`, which `RemediaLinks.serversChanged` calls at
   every read of the servers).
+- A code that still waits when somebody signs in is closed at the service as it is deleted,
+  once, so the page stops promising that the Apple TV will pick a setup up. Every deletion
+  made for a sign-in goes through `RemediaPairingSession.forget()`, or through the session's
+  own `tidy()`, and the sign-in the question starts closes only what is still kept when it
+  returns. `forget()` asks nothing where setting up from a phone is not offered: an item an
+  earlier build left is deleted with no request.
 - The card leaves the first screen when its own sign-in lands with nothing, or its own
   screen, presented. With another screen over the first screen it has the first screen draw
   its cards again (`refresh`, on the marked line that makes the card) and stays until Start

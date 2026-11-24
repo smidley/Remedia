@@ -558,6 +558,25 @@ final class RemediaPairingScreenTests: XCTestCase {
         XCTAssertNil(offer.focus)
     }
 
+    func test_aSignInAnotherWay_closesTheCodeThatWaited_once() async throws {
+        let bench = PairingBench()
+        try await codeKeptInTheKeychain(bench)
+        pairingWithNoSession(closesAt: bench.desk)
+        offered { RemediaPairingSession(service: bench.desk.service, store: .keychain) }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: {})
+        try await signedIn()
+        await eventually { card.superview == nil && bench.desk.isClosed }
+        XCTAssertNil(card.superview)
+        XCTAssertTrue(bench.desk.isClosed)
+        // The read of the servers that follows a sign-in finds nothing kept, and asks nothing.
+        RemediaPairingSession.tidy(signedIn: true)
+        await aMoment()
+        XCTAssertEqual(bench.desk.asked.filter { $0.name == "close" }.count, 1)
+        withExtendedLifetime(offer) {}
+    }
+
     func test_afterTheCardWasTakenAway_aWriteToTheSettings_asksForNoFocusUpdate() async throws {
         let bench = PairingBench()
         offered { bench.session() }

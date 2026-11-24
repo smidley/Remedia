@@ -7,7 +7,8 @@
 //  The Apple TV's side of setting up from a phone, as one object the screens follow: open a code,
 //  look for what a phone sent to it, ask before connecting, sign in, decline. What it keeps is one
 //  Keychain item on this device only, deleted once somebody is signed in or a day has passed
-//  since the service first said yes. No Jellyfin server is asked anything before Connect.
+//  since the service first said yes. A code that still waits when somebody signs in is closed at
+//  the service as it is deleted. No Jellyfin server is asked anything before Connect.
 //
 
 import Foundation
@@ -228,16 +229,24 @@ final class RemediaPairingSession {
 
     // MARK: what is kept
 
+    /// Whether setting up from a phone is offered here: the switch, or a walk's own service. A test replaces it.
+    static var isOffered: () -> Bool = { RemediaScope.pairing || RemediaPairing.walkSite != nil }
+    /// The service a code is closed at when no session holds it. A test hands it its own.
+    static var liveService: () -> RemediaPairingService = { .live }
+
     /// Deletes what pairing kept once somebody is signed in, or once its deadline has passed.
     /// Cheap to call often: after it found nothing it reads the Keychain again only once something was saved there.
     static func tidy(signedIn: Bool, now: Date = Date()) {
         guard !keptNothing else { return }
         guard let kept = Store.keychain.load() else { keptNothing = true; return }
-        if signedIn || now >= kept.deadline { _ = Store.keychain.save(nil) }
+        if signedIn { forget() } else if now >= kept.deadline { _ = Store.keychain.save(nil) }
     }
 
-    /// Deletes the Keychain's item.
+    /// Somebody is signed in: closes the code that still waits at the service, without waiting for it, and
+    /// deletes the Keychain's item. Where setting up from a phone is not offered the item is deleted and
+    /// nothing is asked.
     static func forget() {
+        if isOffered(), let code = Store.keychain.load()?.code { close(code, at: liveService()) }
         _ = Store.keychain.save(nil)
     }
 
@@ -249,7 +258,7 @@ final class RemediaPairingSession {
     private func tidy() -> Bool {
         guard let kept = store.load() else { return false }
         if signedIn() {
-            _ = store.save(nil)
+            dropEverything()
             return true
         }
         guard now() >= kept.deadline else { return false }
@@ -285,7 +294,10 @@ final class RemediaPairingSession {
     }
 
     private func close(_ code: RemediaPairing.Code) {
-        let service = service
+        Self.close(code, at: service)
+    }
+
+    private static func close(_ code: RemediaPairing.Code, at service: RemediaPairingService) {
         Task { try? await service.close(code) }
     }
 
@@ -463,8 +475,6 @@ final class RemediaPairingSession {
     private func begin(_ setup: RemediaPairing.Setup) {
         // A setup kept by an earlier run was never heard by this run's scrubber.
         teach(setup)
-        // The app's own sign-in deletes what is kept before it returns, so the code to close is read first.
-        let code = store.load()?.code
         signingIn = true
         stopLooking()
         state = .connecting
@@ -473,9 +483,9 @@ final class RemediaPairingSession {
             do {
                 try await signIn(setup.url, setup.username, setup.password)
                 signingIn = false
-                if let code { close(code) }
-                _ = store.save(nil)
-                failedNote = nil
+                // The app's own sign-in has closed the code and deleted what was kept by now: only what is
+                // still kept is closed here, so the service is asked once.
+                dropEverything()
                 note("Pairing: connected")
                 state = .connected
             } catch {

@@ -357,6 +357,10 @@ final class RemediaPairingTests: XCTestCase {
     }
 
     private func takes(_ desk: PairingDesk) -> Int { desk.asked.filter { $0.name == "take" }.count }
+    /// The ids of the codes the desk was asked to close, in order.
+    private func closes(_ desk: PairingDesk) -> [String] {
+        desk.asked.filter { $0.name == "close" }.compactMap { $0.body["id"] as? String }
+    }
     private func opens(_ desk: PairingDesk) -> [String] {
         desk.asked.filter { $0.name == "open" }.compactMap { $0.body["id"] as? String }
     }
@@ -790,19 +794,25 @@ final class RemediaPairingTests: XCTestCase {
 
     func test_somebodySignedIn_endsPairing() async throws {
         let bench = PairingBench()
-        bench.kept = Session.Kept(code: RemediaPairing.Code(), count: 1, setup: vectorSetup,
+        let code = RemediaPairing.Code()
+        bench.kept = Session.Kept(code: code, count: 1, setup: vectorSetup,
                                   opened: bench.clock, deadline: bench.clock + 86_400)
         bench.signedIn = true
         XCTAssertEqual(bench.session().standing, .nothing)
         XCTAssertNil(bench.kept)
+        await eventually { !self.closes(bench.desk).isEmpty }
+        XCTAssertEqual(closes(bench.desk), [code.id])
 
         let (other, session) = try await asked()
         other.signedIn = true
         session.connect()
+        await eventually { other.desk.isClosed }
         await aMoment()
         XCTAssertTrue(other.signIns.isEmpty)
         XCTAssertEqual(session.state, .connected)
         XCTAssertNil(other.kept)
+        XCTAssertTrue(other.desk.isClosed)
+        XCTAssertEqual(closes(other.desk).count, 1)
     }
 
     func test_aRestart_picksUpWhereItWas() async throws {
@@ -872,21 +882,6 @@ final class RemediaPairingTests: XCTestCase {
         await aMoment()
         XCTAssertTrue(other.signIns.isEmpty)
         XCTAssertEqual(again.state, .connected)
-    }
-
-    func test_aSignInThatEmptiesWhatIsKept_stillClosesTheCode() async throws {
-        let bench = PairingBench()
-        bench.stepping = true
-        let session = bench.session(signIn: { [weak bench] _, _, _ in bench?.kept = nil })
-        session.appear()
-        await eventually { self.shown(session.state) != nil }
-        try send(PairingVectors.a.package, bench)
-        await eventually { session.state == .question(self.vectorSetup) }
-        session.connect()
-        await eventually { session.state == .connected && bench.desk.isClosed }
-        XCTAssertEqual(session.state, .connected)
-        XCTAssertTrue(bench.desk.isClosed)
-        XCTAssertEqual(bench.desk.asked.filter { $0.name == "close" }.count, 1)
     }
 
     func test_aLookFromTheFirstScreen_alsoAfterTheCodesScreenWasShown() async throws {
@@ -1022,6 +1017,73 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertTrue(Session.Store.keychain.save(kept(deadline: Date() - 1)))
         RemediaLinks.serversChanged(signedIn: false, links: DeepLinkHandler())
         XCTAssertNil(Session.Store.keychain.load())
+    }
+
+    // MARK: a code that waits when somebody signs in another way
+
+    /// A code the desk said yes to, kept in the Keychain as the app keeps one.
+    @discardableResult
+    private func keptInTheKeychain(at desk: PairingDesk, setup: RemediaPairing.Setup? = nil,
+                                   deadline: Date = Date() + 3_600) async throws -> RemediaPairing.Code {
+        let code = RemediaPairing.Code()
+        _ = try await desk.service.open(code)
+        XCTAssertTrue(Session.Store.keychain.save(.init(code: code, setup: setup, opened: deadline - 86_400, deadline: deadline)))
+        return code
+    }
+
+    func test_aSignInMadeAnotherWay_closesTheCodeThatWaited_once() async throws {
+        let desk = PairingDesk()
+        pairingWithNoSession(closesAt: desk)
+        let code = try await keptInTheKeychain(at: desk)
+        Session.tidy(signedIn: true)
+        XCTAssertNil(Session.Store.keychain.load())
+        await eventually { desk.isClosed }
+        XCTAssertTrue(desk.isClosed)
+        // Later reads of the servers find nothing kept, and ask nothing.
+        Session.tidy(signedIn: true)
+        Session.forget()
+        await aMoment()
+        XCTAssertEqual(closes(desk), [code.id])
+    }
+
+    func test_whereSettingUpFromAPhoneIsNotOffered_aKeptCodeIsDeleted_andTheServiceIsAskedNothing() async throws {
+        let desk = PairingDesk()
+        pairingWithNoSession(closesAt: desk, offered: false)
+        try await keptInTheKeychain(at: desk)
+        let before = desk.asked.count
+        Session.tidy(signedIn: true)
+        XCTAssertNil(Session.Store.keychain.load())
+        await aMoment()
+        XCTAssertEqual(desk.asked.count, before, "\(desk.asked.map(\.name))")
+        XCTAssertFalse(desk.isClosed)
+    }
+
+    func test_aPassedDeadline_deletesWhatIsKept_andTheServiceIsAskedNothing() async throws {
+        let desk = PairingDesk()
+        pairingWithNoSession(closesAt: desk)
+        try await keptInTheKeychain(at: desk, deadline: Date() - 1)
+        let before = desk.asked.count
+        Session.tidy(signedIn: false)
+        XCTAssertNil(Session.Store.keychain.load())
+        await aMoment()
+        XCTAssertEqual(desk.asked.count, before, "\(desk.asked.map(\.name))")
+    }
+
+    func test_theAppsOwnSignIn_whichClosesTheCodeBeforeItReturns_leavesItClosedOnce() async throws {
+        let desk = PairingDesk()
+        pairingWithNoSession(closesAt: desk)
+        let code = try await keptInTheKeychain(at: desk, setup: vectorSetup)
+        // As the app's own sign-in: the servers are read, and what pairing kept goes, before it returns.
+        let session = Session(service: desk.service, store: .keychain,
+                              signIn: { _, _, _ in Session.tidy(signedIn: true) }, signedIn: { false })
+        session.appear()
+        XCTAssertEqual(session.state, .question(vectorSetup))
+        session.connect()
+        await eventually { session.state == .connected && desk.isClosed }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertNil(Session.Store.keychain.load())
+        await aMoment()
+        XCTAssertEqual(closes(desk), [code.id])
     }
 }
 

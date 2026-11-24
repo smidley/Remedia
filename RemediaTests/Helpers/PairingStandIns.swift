@@ -11,6 +11,7 @@
 
 import CryptoKit
 import Foundation
+import XCTest
 @testable import Remedia
 
 enum PairingVectors {
@@ -177,6 +178,19 @@ final class PairingDesk: @unchecked Sendable {
             default:
                 return gone
             }
+        }
+    }
+}
+
+@MainActor extension XCTestCase {
+    /// For this test: setting up from a phone is offered, or not, and a code that no session holds is closed at `desk`.
+    func pairingWithNoSession(closesAt desk: PairingDesk, offered: Bool = true) {
+        let wasOffered = RemediaPairingSession.isOffered, wasService = RemediaPairingSession.liveService
+        RemediaPairingSession.isOffered = { offered }
+        RemediaPairingSession.liveService = { desk.service }
+        addTeardownBlock { @MainActor in
+            RemediaPairingSession.isOffered = wasOffered
+            RemediaPairingSession.liveService = wasService
         }
     }
 }
