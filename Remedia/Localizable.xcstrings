@@ -12526,7 +12526,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne connectez que si vous l'attendiez."
+            "value" : "Ne connectez que si vous l’attendiez."
           }
         },
         "it" : {
@@ -21330,7 +21330,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renseignez votre serveur ou envoyez la page à la personne qui l'administre."
+            "value" : "Renseignez votre serveur ou envoyez la page à la personne qui l’administre."
           }
         },
         "it" : {
@@ -23180,7 +23180,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valable jusqu'à %@"
+            "value" : "Valable jusqu’à %@"
           }
         },
         "it" : {
@@ -36026,7 +36026,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pointez l'appareil photo de votre téléphone vers le code."
+            "value" : "Pointez l’appareil photo de votre téléphone vers le code."
           }
         },
         "it" : {
@@ -37418,7 +37418,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code QR. Pointez l'appareil photo d'un téléphone dessus pour configurer cette Apple TV."
+            "value" : "Code QR. Pointez l’appareil photo d’un téléphone dessus pour configurer cette Apple TV."
           }
         },
         "it" : {
@@ -45024,7 +45024,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La configuration avec un téléphone n'est pas disponible pour le moment."
+            "value" : "La configuration avec un téléphone n’est pas disponible pour le moment."
           }
         },
         "it" : {
@@ -48946,25 +48946,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se detuvo la búsqueda. Elige «Buscar de nuevo» cuando se haya enviado la página."
+            "value" : "Se detuvo la búsqueda. Elige “Buscar de nuevo” cuando se haya enviado la página."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La recherche s'est arrêtée. Choisissez « Chercher encore » une fois la page envoyée."
+            "value" : "La recherche s’est arrêtée. Choisissez « Chercher encore » une fois la page envoyée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ricerca si è fermata. Scegli «Cerca ancora» dopo aver inviato la pagina."
+            "value" : "La ricerca si è fermata. Scegli “Cerca ancora” dopo aver inviato la pagina."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het zoeken is gestopt. Kies 'Opnieuw zoeken' zodra de pagina is verstuurd."
+            "value" : "Het zoeken is gestopt. Kies ‘Opnieuw zoeken’ zodra de pagina is verstuurd."
           }
         },
         "pt-BR" : {
@@ -53726,7 +53726,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce code n'est plus valable."
+            "value" : "Ce code n’est plus valable."
           }
         },
         "it" : {
