@@ -1016,6 +1016,10 @@ final class AetherPlayer: PlayerProtocol {
         options.audioDelaySeconds = AudioSync.seconds()
         // Read ahead as far as the engine's disk budget allows; live sizes its own window.
         if !isLive { options.forwardBufferSegments = .max }
+        // Remedia: a file's fonts are read as it opens, not after its first frame, which is the
+        // engine's way unless a load says so. A track is handed to libass once, with the fonts the
+        // engine has by then (`refreshASSTrack`): read later, they would never reach it.
+        options.readsContainerAttachmentsAtOpen = true
         // Remedia: the engine decodes a track itself only while it shapes it. A cap is the shaping.
         if remakesSound { options.audioShaping = AudioShaping(maxChannels: RemediaPlaybackRescue.soundChannels) }
         // New content, so the previous item's aspect ratio describes nothing.
@@ -1093,7 +1097,8 @@ final class AetherPlayer: PlayerProtocol {
             return
         }
         if let current = assTrack, current.trackId == track.id, current.header == header { return }
-        // Remedia: the file's fonts as the engine has them, set with its tracks.
+        // Remedia: the file's fonts as the engine has them, set with its tracks (a load reads them
+        // as the file opens: `readsContainerAttachmentsAtOpen` in `loadFile`).
         let fonts = engine.fontAttachments.map { LibassRenderer.Font(name: $0.filename, data: $0.data) }
         assTrack = ASSTrackSource(trackId: track.id, header: header, fonts: fonts)
     }

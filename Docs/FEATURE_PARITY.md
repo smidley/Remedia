@@ -69,7 +69,7 @@ The full list of what to build is in [What to build, in order](#what-to-build-in
 | iPhone and iPad | iOS 26 | iOS 18 | iOS 18 | TestFlight only | iOS 18 |
 | Mac | macOS 26 | macOS 15 | macOS 15 | No | macOS 15, Apple silicon |
 | Elsewhere | No | Android, Android TV, Fire TV, Windows, Linux, web | Vision Pro | No | Vision Pro as the iPad app |
-| Player on Apple TV | AetherEngine 7.71.2 | AetherEngine | Its own | Its own, called Trident | Its own |
+| Player on Apple TV | AetherEngine 7.75.0 | AetherEngine | Its own | Its own, called Trident | Its own |
 
 Each app has one player. Remedia's is AetherEngine, the same engine Moonfin uses on Apple TV. The other names you may see are parts, not players. Inside the engine, FFmpeg opens the file and decodes what Apple's hardware cannot, Apple's AVPlayer puts the picture on the TV for most files, and libdovi rewrites Dolby Vision metadata. libass draws styled subtitles and sits in the app, beside the engine. Infuse, Neptune and Zuno each built their own player, also on FFmpeg.
 

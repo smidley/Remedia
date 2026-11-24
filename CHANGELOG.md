@@ -3,6 +3,21 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
+## Next build
+
+- The video engine is AetherEngine 7.75.0. VC-1 video is decoded on several cores, interlaced channels and
+  files are deinterlaced by a better method, and a file whose fonts carry the newer label starts sooner.
+- A film or a filmed series from an NTSC DVD (film inside interlaced MPEG-2) plays as film, in its own
+  frames at 23.976 frames a second, where it was deinterlaced. The TV is asked for that rate.
+- Fixed: a title that was resumed and then rewound to before its resume point fetched the rest of its file
+  a second time.
+- Fixed: on a title the Apple TV decodes in software, Dolby Digital sound was quieter than on other titles,
+  and some subtitles from before the resume point could be missing after a rewind.
+- Fixed: a resumed title whose start had to be tried again could begin at 0:00, and a full disk at a
+  title's start left it standing at 0:00.
+- Fixed: lossless sound in 7.1 wide and other unusual speaker layouts played some channels on the wrong
+  speakers.
+
 ## Build 34 (2026-11-23)
 
 - A title's Cast & Crew row: more space between the cast and the crew, and a taller, clearer line between them.

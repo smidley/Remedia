@@ -4,6 +4,16 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+Playback (the video engine is new: AetherEngine 7.75.0)
+- Play a few titles of different kinds that you know well: a 4K film, an older episode, a Live TV channel. Each should start, play, skip and stop as before.
+- Play a title with styled subtitles (ASS, as most anime has). The lines should look as before, in their own fonts and places.
+- Resume a title part way through, then skip back to before the point you resumed from. It should carry on after a short wait, and skipping forward again should be quick.
+- If you have VC-1 video (many older Blu-ray rips are), play one and skip around. The picture should stay smooth.
+- On an interlaced Live TV channel (1080i or 576i), moving edges should be clean, with no comb pattern.
+- If you have a film or a filmed series ripped from an NTSC DVD (MPEG-2), play it. Motion should be even, without a repeated frame several times a second, and with Match Frame Rate on the TV switches to 24 Hz.
+
 ## Build 34 (2026-11-23)
 
 A title's page

@@ -41,7 +41,7 @@ The video player is **AetherPlayer**, an adapter around AetherEngine (FFmpeg dem
 - **Language**: Swift 6
 - **UI Framework**: UIKit for the primary surfaces (see above); SwiftUI for the rest
 - **Video Player**: AetherPlayer for VOD and Live TV; AVPlayer only for the `hls` route (a Jellyfin conversion, when there is no direct-play URL or after an Aether failure).
-- **AetherEngine**: a SwiftPM dependency (`superuser404notfound/AetherEngine`), pinned `exactVersion` (7.71.2), with one optional package trait, `DolbyVisionFelCurves` (P7 FEL curve fold), set in `project.pbxproj`; the other four stay off: the engine marks them as possibly subject to third-party patent licensing. **There is no fork**: engine fixes need a release of the engine or a host-side workaround; do not propose editing engine sources. A bump is made by hand: edit the version in `project.pbxproj`, resolve the packages, check that the lock file's engine entry is all that changed, and name the new version on the legal screen. FFmpeg + libdovi arrive **only transitively through Aether**; there is no app-level FFmpeg layer and no direct FFmpegBuild dependency. Since FFmpegBuild 2.0.0 the FFmpeg libs ship as **embedded dynamic frameworks** in `Remedia.app/Frameworks/`: their `MinimumOSVersion` (26.0) must stay >= `TVOS_DEPLOYMENT_TARGET` (26.0), so do not raise the deployment target.
+- **AetherEngine**: a SwiftPM dependency (`superuser404notfound/AetherEngine`), pinned `exactVersion` (7.75.0), with one optional package trait, `DolbyVisionFelCurves` (P7 FEL curve fold), set in `project.pbxproj`; the other four stay off: the engine marks them as possibly subject to third-party patent licensing. **There is no fork**: engine fixes need a release of the engine or a host-side workaround; do not propose editing engine sources. A bump is made by hand: edit the version in `project.pbxproj`, resolve the packages, check that the lock file's engine entry is all that changed (with FFmpegBuild's, where the engine moves it), and name the new version on the legal screen. FFmpeg + libdovi arrive **only transitively through Aether**; there is no app-level FFmpeg layer and no direct FFmpegBuild dependency. Since FFmpegBuild 2.0.0 the FFmpeg libs ship as **embedded dynamic frameworks** in `Remedia.app/Frameworks/`: their `MinimumOSVersion` (26.0) must stay >= `TVOS_DEPLOYMENT_TARGET` (26.0), so do not raise the deployment target.
 - **Design**: see "Design Philosophy" below.
 - **Commit messages**: short and plain. They say what changed, name no person and quote nobody.
 
@@ -522,7 +522,10 @@ Key components:
     slower; never judge subtitle performance on Debug.
   - **libass is built off the main thread, once a track.** `ASSOverlayView`
     asks `LibassRenderer.built(header:fonts:)` and takes the renderer up when it
-    is ready; `AetherPlayer` hands a track over once, with the engine's fonts. Never build a `LibassRenderer` on the main thread.
+    is ready; `AetherPlayer` hands a track over once, with the engine's fonts. The engine reads a
+    file's fonts after its first frame unless a load says otherwise, so `loadFile` sets
+    `readsContainerAttachmentsAtOpen`: without it a track is handed over with no fonts. Never build a
+    `LibassRenderer` on the main thread.
   - **Bumping libass** is a new tag of LibassBuild (built by its `build.sh`, tagged
     `<libass>-<rev>`, pinned `0.17.5-2` today), never a moved one, because SwiftPM
     records each tag's revision and refuses one that changes. The module map stays in
