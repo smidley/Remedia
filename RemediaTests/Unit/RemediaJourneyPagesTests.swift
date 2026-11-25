@@ -110,7 +110,7 @@ final class RemediaJourneyPagesTests: XCTestCase {
         let rows = SettingsContent.remediaRows(for: .appearance)
         let place = try XCTUnwrap(rows.firstIndex { $0.id == "journeysInSidebar" }, "Appearance lists the row: \(rows.map(\.id))")
         XCTAssertEqual(rows[place].title, "Journeys in Sidebar")
-        XCTAssertEqual(rows[place - 1].id, "newTitleCards", "after New Title Cards, in the page's first group")
+        XCTAssertEqual(rows[place - 1].id, "timeMachineInSidebar", "last of the sidebar's three switches, in the page's first group")
         XCTAssertNotNil(SettingsDescriptorStore.remediaDescriptor(for: "journeysInSidebar"), "the left panel says what it does")
     }
 

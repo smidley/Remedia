@@ -819,6 +819,14 @@
   "en": "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.",
   "es": "Una carpeta o URL con archivos MCF o EDL por título. En una carpeta se busca por nombre del archivo de video, ID de IMDb y luego clave (rating key) de Jellyfin. Una URL puede usar {file}, {imdb}, {tmdb}, {tvdb} o {id}."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
+  "es": "Las colecciones de una biblioteca de películas, como fila bajo la biblioteca. Desactivado: sin fila ahí. La página de la biblioteca muestra sus colecciones de todos modos."
+ },
+ "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
+  "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
+  "es": "Las películas de una biblioteca por década y por año, como fila bajo la biblioteca. Desactivado: sin fila ahí, y la Máquina del tiempo no se ofrece."
+ },
  "A source you added. Select to change or remove it.": {
   "en": "A source you added. Select to change or remove it.",
   "es": "Una fuente que añadiste. Selecciona para editarla o quitarla."
@@ -1382,6 +1390,10 @@
  "Collections": {
   "en": "Collections",
   "es": "Colecciones"
+ },
+ "Collections in Sidebar": {
+  "en": "Collections in Sidebar",
+  "es": "Colecciones en barra lateral"
  },
  "College Football": {
   "en": "College Football",
@@ -5222,6 +5234,10 @@
  "Time Machine": {
   "en": "Time Machine",
   "es": "Máquina del tiempo"
+ },
+ "Time Machine in Sidebar": {
+  "en": "Time Machine in Sidebar",
+  "es": "Máquina del tiempo en barra"
  },
  "Title": {
   "en": "Title",

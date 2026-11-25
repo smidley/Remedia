@@ -819,6 +819,14 @@
   "en": "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.",
   "nl": "Een map of URL met MCF- of EDL-bestanden per titel. Een map wordt doorzocht op videobestandsnaam, IMDb-ID en dan Jellyfin-ratingkey. Een URL kan {file}, {imdb}, {tmdb}, {tvdb} of {id} bevatten."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
+  "nl": "De collecties van een filmbibliotheek, als rij onder de bibliotheek. Uit: daar geen rij. De pagina van de bibliotheek toont haar collecties hoe dan ook."
+ },
+ "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
+  "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
+  "nl": "De films van een filmbibliotheek per decennium en per jaar, als rij onder de bibliotheek. Uit: daar geen rij, en de Tijdmachine wordt niet aangeboden."
+ },
  "A source you added. Select to change or remove it.": {
   "en": "A source you added. Select to change or remove it.",
   "nl": "Een bron die je hebt toegevoegd. Selecteer om die te wijzigen of te verwijderen."
@@ -1382,6 +1390,10 @@
  "Collections": {
   "en": "Collections",
   "nl": "Collecties"
+ },
+ "Collections in Sidebar": {
+  "en": "Collections in Sidebar",
+  "nl": "Collecties in zijbalk"
  },
  "College Football": {
   "en": "College Football",
@@ -5222,6 +5234,10 @@
  "Time Machine": {
   "en": "Time Machine",
   "nl": "Tijdmachine"
+ },
+ "Time Machine in Sidebar": {
+  "en": "Time Machine in Sidebar",
+  "nl": "Tijdmachine in zijbalk"
  },
  "Title": {
   "en": "Title",

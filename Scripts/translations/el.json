@@ -197,6 +197,14 @@
   "el": "Λίγες επιλογές και μετά οι προτάσεις σας.",
   "en": "A few choices, then your picks."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
+  "el": "Οι συλλογές μιας βιβλιοθήκης ταινιών, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί. Η σελίδα της βιβλιοθήκης δείχνει τις συλλογές της σε κάθε περίπτωση."
+ },
+ "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
+  "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
+  "el": "Οι ταινίες μιας βιβλιοθήκης ανά δεκαετία και έτος, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί, και η Μηχανή του χρόνου δεν προσφέρεται."
+ },
  "A source you added. Select to change or remove it.": {
   "en": "A source you added. Select to change or remove it.",
   "el": "Μια πηγή που πρόσθεσες. Επίλεξε για επεξεργασία ή αφαίρεση."
@@ -392,6 +400,10 @@
  "Cloak and Dagger": {
   "en": "Cloak and Dagger",
   "el": "Μυστικές αποστολές"
+ },
+ "Collections in Sidebar": {
+  "en": "Collections in Sidebar",
+  "el": "Συλλογές στην πλαϊνή στήλη"
  },
  "Comedy": {
   "en": "Comedy",
@@ -1744,6 +1756,10 @@
  "Time Machine": {
   "en": "Time Machine",
   "el": "Μηχανή του χρόνου"
+ },
+ "Time Machine in Sidebar": {
+  "en": "Time Machine in Sidebar",
+  "el": "Μηχανή του χρόνου στο πλάι"
  },
  "Top Rated": {
   "en": "Top Rated",

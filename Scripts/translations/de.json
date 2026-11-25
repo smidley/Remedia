@@ -119,6 +119,14 @@
   "de": "Ein paar Entscheidungen, dann deine Tipps.",
   "en": "A few choices, then your picks."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
+  "de": "Die Sammlungen einer Filmmediathek, als Zeile unter der Mediathek. Aus: dort keine Zeile. Die eigene Seite der Mediathek zeigt ihre Sammlungen in jedem Fall."
+ },
+ "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
+  "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
+  "de": "Die Filme einer Filmmediathek nach Jahrzehnt und Jahr, als Zeile unter der Mediathek. Aus: dort keine Zeile, und die Zeitmaschine wird nicht angeboten."
+ },
  "A source you added. Select to change or remove it.": {
   "en": "A source you added. Select to change or remove it.",
   "de": "Eine Quelle, die du hinzugefügt hast. Wähle sie aus, um sie zu bearbeiten oder zu entfernen."
@@ -266,6 +274,10 @@
  "Cloak and Dagger": {
   "en": "Cloak and Dagger",
   "de": "Im Verborgenen"
+ },
+ "Collections in Sidebar": {
+  "en": "Collections in Sidebar",
+  "de": "Sammlungen in der Seitenleiste"
  },
  "Comedy": {
   "en": "Comedy",
@@ -1218,6 +1230,10 @@
  "Time Machine": {
   "en": "Time Machine",
   "de": "Zeitmaschine"
+ },
+ "Time Machine in Sidebar": {
+  "en": "Time Machine in Sidebar",
+  "de": "Zeitmaschine in der Seitenleiste"
  },
  "Top Rated": {
   "en": "Top Rated",

@@ -8130,6 +8130,81 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertFalse(rows().contains("Collections"), "and its row with it")
     }
 
+    /// Puts the three switches of the rows under a movie library back on, as the app comes.
+    private func sidebarSwitchesBackOn() {
+        addTeardownBlock { @MainActor in
+            for one in [RemediaSidebarSwitch.collections, RemediaSidebarSwitch.timeMachine] {
+                one.isOn = true
+                UserDefaults.standard.removeObject(forKey: one.key)
+            }
+            RemediaJourneyPlace.shared.inSidebar = true
+            UserDefaults.standard.removeObject(forKey: RemediaJourneyPlace.key)
+        }
+    }
+
+    /// The open sidebar's rows on screen, from the top: a row the list has put away is not among them.
+    private func rowsOnScreen(of sidebar: ShellSidebarViewController) -> [UICollectionViewCell] {
+        sidebar.view.layoutIfNeeded()
+        guard let list = views(UICollectionView.self, in: sidebar.view).first else { return [] }
+        return list.indexPathsForVisibleItems.sorted().compactMap { list.cellForItem(at: $0) }
+    }
+
+    /// A row switched off in Settings, Appearance is under no library, at once, and is back at once when
+    /// it is switched on. The line that joins a library to its rows ends at the last row that remains,
+    /// and a library left with no row has no line.
+    func test_theAppsSidebar_listsNoRowThatIsSwitchedOff_atOnce_andItsLineEndsAtTheLastRowThatRemains() async throws {
+        let (_, sidebar, _) = try await appShellWithACollectionsRow()
+        sidebarSwitchesBackOn()
+        let collections = RemediaSidebarSwitch.collections, timeMachine = RemediaSidebarSwitch.timeMachine
+        let libraries = [ShellSidebarSection(title: nil, items: ["films", "shows"].map {
+            ShellSidebarItem(tab: .providerLibrary(providerID: "jellyfin:scope-test", libraryID: $0), title: $0, icon: "film")
+        })]
+        // The rows as the app hands them to the sidebar, each with where it stands on its library's line.
+        func listed() -> [String] {
+            RemediaCollectionsRow.added(to: libraries).flatMap(\.items).map { "\($0.title) \($0.remediaBranch.map { "\($0.part)" } ?? "-")" }
+        }
+        // The rows set in that the app's own sidebar shows, and how many of its rows show a part of a line.
+        let all = ["Collections", "Time Machine", "Journeys"]
+        func shown() -> [String] {
+            rowsOnScreen(of: sidebar).flatMap { views(UILabel.self, in: $0).compactMap(\.text) }.filter(all.contains)
+        }
+        func lines() -> Int {
+            rowsOnScreen(of: sidebar).flatMap { views(RemediaSidebarBranch.Line.self, in: $0) }.filter { !$0.isHidden }.count
+        }
+        await eventually { shown() == all }
+        XCTAssertEqual(shown(), all, "premise: the library has its three rows")
+        XCTAssertEqual(listed(), ["films start", "Collections through", "Time Machine through", "Journeys end", "shows -"], "premise")
+        XCTAssertEqual(lines(), 4, "premise: the library's own row and its three rows")
+
+        collections.isOn = false
+        await eventually { shown() == ["Time Machine", "Journeys"] }
+        XCTAssertEqual(shown(), ["Time Machine", "Journeys"], "the app's sidebar, with Collections switched off")
+        XCTAssertEqual(listed(), ["films start", "Time Machine through", "Journeys end", "shows -"])
+
+        collections.isOn = true
+        timeMachine.isOn = false
+        await eventually { shown() == ["Collections", "Journeys"] }
+        XCTAssertEqual(shown(), ["Collections", "Journeys"], "Collections is back, and the Time Machine is gone")
+        XCTAssertEqual(listed(), ["films start", "Collections through", "Journeys end", "shows -"])
+
+        RemediaJourneyPlace.shared.inSidebar = false
+        await eventually { shown() == ["Collections"] && lines() == 2 }
+        XCTAssertEqual(listed(), ["films start", "Collections end", "shows -"], "the line ends at the one row that remains")
+        XCTAssertEqual(lines(), 2, "the library's own row and its one row")
+
+        collections.isOn = false
+        await eventually { shown().isEmpty && lines() == 0 }
+        XCTAssertEqual(shown(), [], "every row switched off")
+        XCTAssertEqual(listed(), ["films -", "shows -"])
+        XCTAssertEqual(lines(), 0, "a library with no row under it has no line")
+
+        timeMachine.isOn = true
+        await eventually { shown() == ["Time Machine"] && lines() == 2 }
+        XCTAssertEqual(shown(), ["Time Machine"], "back at once")
+        XCTAssertEqual(listed(), ["films start", "Time Machine end", "shows -"])
+        XCTAssertEqual(lines(), 2, "with its line")
+    }
+
     /// A library can gain its first collection, or lose its last, while the app stays open,
     /// which an Apple TV app does for days. Its server is asked again once an answer is ten
     /// minutes old, the next time the sidebar is built. Not each time: it is built many times over.

@@ -7,7 +7,8 @@
 //  The sidebar's Collections row, under a movie library that has collections. The sidebar
 //  builds its rows as before. `added` puts ours under its library's where
 //  the rows reach the sidebar, and `page` is what the row opens: the app's library page over
-//  the library's collections (`RemediaLibraryCollections`).
+//  the library's collections (`RemediaLibraryCollections`). The row, and the Time Machine's
+//  beside it, can each be switched off in Settings (`RemediaSidebarSwitch`).
 //
 
 import Observation
@@ -68,6 +69,31 @@ final class RemediaCollectionsStore {
     }
 }
 
+/// Whether a row set in under a movie library is listed in the sidebar: Settings, Appearance,
+/// Collections in Sidebar and Time Machine in Sidebar. The Apple TV's, not a user's, and not
+/// carried by iCloud. The journeys have a switch of their own (`RemediaJourneyPlace`), since
+/// theirs also says where else they are reached from.
+@MainActor
+@Observable
+final class RemediaSidebarSwitch {
+    static let collections = RemediaSidebarSwitch(key: "remediaCollectionsInSidebar")
+    static let timeMachine = RemediaSidebarSwitch(key: "remediaTimeMachineInSidebar")
+
+    let key: String
+    /// On unless switched off. Its reader is where the sidebar's rows are made (`RemediaCollectionsRow.added`),
+    /// which the root view does as it draws itself: a change draws the sidebar again at once.
+    var isOn: Bool {
+        didSet { if isOn != oldValue { defaults.set(isOn, forKey: key) } }
+    }
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(key: String, defaults: UserDefaults = .standard) {
+        self.key = key
+        self.defaults = defaults
+        isOn = defaults.object(forKey: key) as? Bool ?? true
+    }
+}
+
 @MainActor
 enum RemediaCollectionsRow {
     static let icon = "square.stack"
@@ -83,11 +109,15 @@ enum RemediaCollectionsRow {
         let movies = Set(visible.filter { $0.kind == .movies }.map(\.settingsKey))
         // The journeys are made of every film library the sidebar shows, and their row stands under the first.
         let journeys = RemediaJourneyPlace.shared.inSidebar ? visible.first { $0.kind == .movies }?.settingsKey : nil
-        return added(to: sections, under: store.having, timeMachineLibraries: movies, journeysLibrary: journeys)
+        // A row that is switched off stands under no library. The servers are still asked which libraries have
+        // collections, so the row is back at once when it is switched on.
+        return added(to: sections, under: RemediaSidebarSwitch.collections.isOn ? store.having : [],
+                     timeMachineLibraries: RemediaSidebarSwitch.timeMachine.isOn ? movies : [], journeysLibrary: journeys)
     }
 
     /// Child rows follow their parent through reordering and hiding. Collections keeps the first slot, and the
-    /// Journeys row, while the journeys are in the sidebar (`RemediaJourneyPlace`), the last.
+    /// Journeys row, while the journeys are in the sidebar (`RemediaJourneyPlace`), the last. The line that joins
+    /// a library to its rows is worked out from the rows that are listed, so it is right with any of them left out.
     static func added(to sections: [ShellSidebarSection], under libraries: Set<String>,
                       timeMachineLibraries: Set<String> = [], journeysLibrary: String? = nil) -> [ShellSidebarSection] {
         guard !libraries.isEmpty || !timeMachineLibraries.isEmpty || journeysLibrary != nil else { return sections }

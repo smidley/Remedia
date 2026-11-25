@@ -22,7 +22,7 @@ extension SettingsContent {
         // Before the lines below, so a row one of them adds only beside a row this takes away is not added either.
         rows = heldFromLiveTVSources(rows, on: page)
         if page == .homeRows { rows = withNetworksSwitch(rows) }
-        if page == .appearance { rows = withTeaserSwitches(withJourneysSwitch(withNewTitleCardsSwitch(rows))) }
+        if page == .appearance { rows = withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(rows))) }
         if page == .jellyfin { rows = withProfiles(rows) }
         // A Live TV source of the user's own can be changed: a row on its page, and its form's last row.
         // A server's own cannot, and its page ends by saying where it is.
@@ -117,19 +117,25 @@ extension SettingsContent {
         return rows
     }
 
-    /// Where the journeys are reached from: a switch, which is on until it is
-    /// switched off. On, a Journeys row under Movies in the
-    /// sidebar; off, a Journeys row of cards on the Search page. After New Title Cards, in the page's
-    /// first group. A journey is made of a Jellyfin server's films, so with none signed in there is no
-    /// row. Its readers are where the sidebar's rows are made (`RemediaCollectionsRow.added`) and where
-    /// the Search page lists its rows (`RemediaGenreRow.inserted`).
-    private static func withJourneysSwitch(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
+    /// Which rows stand under a movie library in the sidebar: a switch for each, in the sidebar's own
+    /// order, each on until it is switched off. After New Title Cards, in the page's first group. The
+    /// rows are a Jellyfin server's, so with none signed in there are no switches. Off, Collections and
+    /// the Time Machine have no row (`RemediaSidebarSwitch`), and the journeys have a row of cards on the
+    /// Search page instead (`RemediaJourneyPlace`). Their reader is where the sidebar's rows are made
+    /// (`RemediaCollectionsRow.added`); the journeys' is also read where the Search page lists its rows
+    /// (`RemediaGenreRow.inserted`).
+    private static func withSidebarSwitches(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
         guard JellyfinSession.account != nil else { return rows }
         var rows = rows
         let after = rows.firstIndex { $0.id == "newTitleCards" }.map { $0 + 1 }
-        rows.insert(SettingsRowItem(id: "journeysInSidebar", title: "Journeys in Sidebar", kind: .toggle(
-            get: { RemediaJourneyPlace.shared.inSidebar }, set: { RemediaJourneyPlace.shared.inSidebar = $0 })),
-                    at: after ?? rows.firstIndex(where: \.isHeader) ?? rows.count)
+        rows.insert(contentsOf: [
+            SettingsRowItem(id: "collectionsInSidebar", title: "Collections in Sidebar", kind: .toggle(
+                get: { RemediaSidebarSwitch.collections.isOn }, set: { RemediaSidebarSwitch.collections.isOn = $0 })),
+            SettingsRowItem(id: "timeMachineInSidebar", title: "Time Machine in Sidebar", kind: .toggle(
+                get: { RemediaSidebarSwitch.timeMachine.isOn }, set: { RemediaSidebarSwitch.timeMachine.isOn = $0 })),
+            SettingsRowItem(id: "journeysInSidebar", title: "Journeys in Sidebar", kind: .toggle(
+                get: { RemediaJourneyPlace.shared.inSidebar }, set: { RemediaJourneyPlace.shared.inSidebar = $0 })),
+        ], at: after ?? rows.firstIndex(where: \.isHeader) ?? rows.count)
         return rows
     }
 
@@ -227,6 +233,14 @@ extension SettingsDescriptorStore {
         "teasersBackdrop": SettingDescriptor(
             icon: "play.rectangle",
             description: "Plays a title's trailer and theme video behind its own page."
+        ),
+        "collectionsInSidebar": SettingDescriptor(
+            icon: "square.stack",
+            description: "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way."
+        ),
+        "timeMachineInSidebar": SettingDescriptor(
+            icon: "clock.arrow.circlepath",
+            description: "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered."
         ),
         "journeysInSidebar": SettingDescriptor(
             icon: "point.topleft.down.to.point.bottomright.curvepath",

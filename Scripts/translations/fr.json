@@ -119,6 +119,14 @@
   "en": "A few choices, then your picks.",
   "fr": "Quelques choix, puis vos suggestions."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
+  "fr": "Les collections d’une bibliothèque de films, sur une ligne sous la bibliothèque. Désactivé : pas de ligne. La page de la bibliothèque liste ses collections dans tous les cas."
+ },
+ "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
+  "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
+  "fr": "Les films d’une bibliothèque par décennie et par année, sur une ligne sous la bibliothèque. Désactivé : pas de ligne, et la Machine à voyager dans le temps n’est pas proposée."
+ },
  "A source you added. Select to change or remove it.": {
   "en": "A source you added. Select to change or remove it.",
   "fr": "Une source que vous avez ajoutée. Sélectionnez pour la modifier ou la supprimer."
@@ -266,6 +274,10 @@
  "Cloak and Dagger": {
   "en": "Cloak and Dagger",
   "fr": "De cape et d’épée"
+ },
+ "Collections in Sidebar": {
+  "en": "Collections in Sidebar",
+  "fr": "Collections en barre latérale"
  },
  "Comedy": {
   "en": "Comedy",
@@ -1218,6 +1230,10 @@
  "Time Machine": {
   "en": "Time Machine",
   "fr": "Machine à voyager dans le temps"
+ },
+ "Time Machine in Sidebar": {
+  "en": "Time Machine in Sidebar",
+  "fr": "Machine temporelle en barre"
  },
  "Top Rated": {
   "en": "Top Rated",

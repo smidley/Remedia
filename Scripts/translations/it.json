@@ -819,6 +819,14 @@
   "en": "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.",
   "it": "Una cartella o un URL con file MCF o EDL per titolo. In una cartella si cerca per nome del file video, ID IMDb, poi chiave Jellyfin. Un URL può usare {file}, {imdb}, {tmdb}, {tvdb} o {id}."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
+  "it": "Le collezioni di una libreria di film, come riga sotto la libreria. No: nessuna riga lì. La pagina della libreria elenca comunque le sue collezioni."
+ },
+ "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
+  "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
+  "it": "I film di una libreria per decennio e per anno, come riga sotto la libreria. No: nessuna riga lì, e la Macchina del tempo non viene proposta."
+ },
  "A source you added. Select to change or remove it.": {
   "en": "A source you added. Select to change or remove it.",
   "it": "Una sorgente che hai aggiunto. Seleziona per modificarla o rimuoverla."
@@ -1382,6 +1390,10 @@
  "Collections": {
   "en": "Collections",
   "it": "Collezioni"
+ },
+ "Collections in Sidebar": {
+  "en": "Collections in Sidebar",
+  "it": "Collezioni nella barra laterale"
  },
  "College Football": {
   "en": "College Football",
@@ -5222,6 +5234,10 @@
  "Time Machine": {
   "en": "Time Machine",
   "it": "Macchina del tempo"
+ },
+ "Time Machine in Sidebar": {
+  "en": "Time Machine in Sidebar",
+  "it": "Macchina del tempo nella barra laterale"
  },
  "Title": {
   "en": "Title",

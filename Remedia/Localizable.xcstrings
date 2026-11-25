@@ -5343,6 +5343,98 @@
         }
       }
     },
+    "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sammlungen einer Filmmediathek, als Zeile unter der Mediathek. Aus: dort keine Zeile. Die eigene Seite der Mediathek zeigt ihre Sammlungen in jedem Fall."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι συλλογές μιας βιβλιοθήκης ταινιών, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί. Η σελίδα της βιβλιοθήκης δείχνει τις συλλογές της σε κάθε περίπτωση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las colecciones de una biblioteca de películas, como fila bajo la biblioteca. Desactivado: sin fila ahí. La página de la biblioteca muestra sus colecciones de todos modos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les collections d’une bibliothèque de films, sur une ligne sous la bibliothèque. Désactivé : pas de ligne. La page de la bibliothèque liste ses collections dans tous les cas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le collezioni di una libreria di film, come riga sotto la libreria. No: nessuna riga lì. La pagina della libreria elenca comunque le sue collezioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De collecties van een filmbibliotheek, als rij onder de bibliotheek. Uit: daar geen rij. De pagina van de bibliotheek toont haar collecties hoe dan ook."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As coleções de uma biblioteca de filmes, como linha abaixo da biblioteca. Desativado: sem linha ali. A página da biblioteca lista suas coleções de qualquer forma."
+          }
+        }
+      }
+    },
+    "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Filme einer Filmmediathek nach Jahrzehnt und Jahr, als Zeile unter der Mediathek. Aus: dort keine Zeile, und die Zeitmaschine wird nicht angeboten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ταινίες μιας βιβλιοθήκης ανά δεκαετία και έτος, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί, και η Μηχανή του χρόνου δεν προσφέρεται."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las películas de una biblioteca por década y por año, como fila bajo la biblioteca. Desactivado: sin fila ahí, y la Máquina del tiempo no se ofrece."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les films d’une bibliothèque par décennie et par année, sur une ligne sous la bibliothèque. Désactivé : pas de ligne, et la Machine à voyager dans le temps n’est pas proposée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I film di una libreria per decennio e per anno, come riga sotto la libreria. No: nessuna riga lì, e la Macchina del tempo non viene proposta."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De films van een filmbibliotheek per decennium en per jaar, als rij onder de bibliotheek. Uit: daar geen rij, en de Tijdmachine wordt niet aangeboden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os filmes de uma biblioteca por década e por ano, como linha abaixo da biblioteca. Desativado: sem linha ali, e a Máquina do tempo não é oferecida."
+          }
+        }
+      }
+    },
     "A source you added. Select to change or remove it." : {
       "localizations" : {
         "de" : {
@@ -11447,6 +11539,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar cache"
+          }
+        }
+      }
+    },
+    "Collections in Sidebar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammlungen in der Seitenleiste"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συλλογές στην πλαϊνή στήλη"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colecciones en barra lateral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collections en barre latérale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collezioni nella barra laterale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collecties in zijbalk"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleções na barra lateral"
           }
         }
       }
@@ -55287,6 +55425,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Máquina do tempo"
+          }
+        }
+      }
+    },
+    "Time Machine in Sidebar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitmaschine in der Seitenleiste"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μηχανή του χρόνου στο πλάι"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máquina del tiempo en barra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Machine temporelle en barre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macchina del tempo nella barra laterale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijdmachine in zijbalk"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máquina do tempo na barra"
           }
         }
       }
