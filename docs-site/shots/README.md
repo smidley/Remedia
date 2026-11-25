@@ -133,3 +133,13 @@ After either, put the episodes' watch state on the server back (`DELETE /UserPla
 - **HDR and Dolby Vision.** The library's videos are plain 1080p and 720p.
 
 When the app changes what a pictured screen looks like, take the picture again: a picture that shows an older build is a page that says something untrue.
+
+## Setting up from a phone
+
+These four pictures are of an app that is signed in to nothing, and of the pairing page in a browser. Nothing in them is real: the code leads to this Mac's loopback, and the server and the user are made up.
+
+1. Start the pairing service on loopback: `(cd pair-site && sh wrangler.sh dev --ip 127.0.0.1 --port <port>)`.
+2. On a simulator with no sign-in, start a debug build as a test run that names that service: `SIMCTL_CHILD_XCTestConfigurationFilePath=/dev/null SIMCTL_CHILD_REMEDIA_LAUNCH_CLIP=off SIMCTL_CHILD_REMEDIA_PAIRING_SITE=http://127.0.0.1:<port> xcrun simctl launch <simulator> com.smidley.remedia`. Started so, the app asks no other pairing service, and the search for a server refuses. The first screen is `welcome.webp`.
+3. Right, then Select on the QR Code card, opens the code's screen (`phone-code.webp`). Leave the Jellyfin card and Set Up Here Instead alone: both open the screen that finds a server.
+4. Read the link from that screenshot's QR code, and open it in headless Chrome at a phone's size (390 by 844, three device pixels to one, with a scratch profile). Fill in `https://jellyfin.example.com`, `Pat` and any password, open Also set up Seerr or Live TV and fill in `https://requests.example.com`, `https://tv.example.com`, `pat` and any password, and take the picture: `web.py <shot.png> phone-page 780` makes `phone-page.webp`, which its page shows in a `<figure class="shot phone">`. Then send.
+5. Within fifteen seconds the Apple TV asks (`phone-question.webp`). Choose Don't Connect: Connect would ask the made-up addresses.

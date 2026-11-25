@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0c14">
 <title>Connect your Jellyfin server · Remedia Docs</title>
-<meta name="description" content="Sign in to your Jellyfin server from Remedia on Apple TV, with a password or with Quick Connect, and what each sign-in message means.">
+<meta name="description" content="Sign in to your Jellyfin server from Remedia on Apple TV: with a password, with Quick Connect, or from a phone with a QR code, and what each sign-in message means.">
 <link rel="canonical" href="https://docs.remediatv.com/connect">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="stylesheet" href="/styles.css">
@@ -50,7 +50,7 @@
 <main id="main">
 <p class="kicker">Start here</p>
 <h1>Connect your Jellyfin server</h1>
-<p class="lead">Remedia needs one thing to start: your Jellyfin server. This page covers the first screen, how Remedia finds your server, both ways to sign in, and what the messages mean.</p>
+<p class="lead">Remedia needs one thing to start: your Jellyfin server. This page covers the first screen, how Remedia finds your server, both ways to sign in, setting an Apple TV up from a phone, and what the messages mean.</p>
 
 <h2>Before you start</h2>
 <ul>
@@ -60,7 +60,7 @@
 </ul>
 
 <h2>Find your server</h2>
-<figure class="shot"><img src="/shots/welcome.webp" width="1600" height="900" loading="lazy" alt="The Welcome to Remedia screen, with one card: Jellyfin, Sign In."><figcaption>The first screen offers one thing: your Jellyfin server</figcaption></figure>
+<figure class="shot"><img src="/shots/welcome.webp" width="1600" height="900" loading="lazy" alt="The Welcome to Remedia screen, with two cards: Jellyfin, Sign In, and QR Code, Set Up with Your Phone."><figcaption>The first screen: your Jellyfin server, or a phone to set the Apple TV up with</figcaption></figure>
 <ol>
   <li>On <span class="on-tv">Welcome to Remedia</span>, select the <span class="on-tv">Jellyfin</span> card. <span class="on-tv">Connect Your Jellyfin Server</span> opens and looks for servers on your home network by itself. It says <span class="on-tv">Searching your network…</span> for ten seconds, and lists servers as they answer.</li>
   <li>Each server it finds is listed by its name, with its address under it. The first one found is in focus, so one press of Select chooses it. A server that answers at two addresses is listed once for each: choose the address you want to use.</li>
@@ -103,6 +103,49 @@
   <li>Remedia checks every few seconds and signs in once the code is approved.</li>
 </ol>
 <div class="note"><p>Quick Connect has to be switched on in the server's dashboard, under General. If it is off, Remedia says so.</p></div>
+
+<h2 id="phone">Set up from a phone</h2>
+<p>For an Apple TV that is far from whoever knows the server, a relative's for example, or when typing on the TV is a chore. Nobody types an address or a password on the Apple TV. A phone does it: yours, or the phone or computer of whoever runs the server.</p>
+<ol>
+  <li>On <span class="on-tv">Welcome to Remedia</span>, select the <span class="on-tv">QR Code</span> card. <span class="on-tv">Set Up with Your Phone</span> opens with a QR code and, under <span class="on-tv">THIS APPLE TV</span>, a four-digit number.</li>
+  <li>Point a phone's camera at the code and open the link. The page is headed <strong>Set up Apple TV</strong> with the same number, so you can tell it is this Apple TV's.</li>
+  <li>On the page, enter the server's address, a user name and its password. To set up requests or Live TV in the same go, open <strong>Also set up Seerr or Live TV</strong> and fill in what you have: see <a href="#phone-more">Seerr and Live TV in the same setup</a>. Then choose <strong>Send to the Apple TV</strong>. If someone else runs the server, choose <strong>Send This Page</strong> and send them the link. They fill it in, wherever they are.</li>
+  <li>The Apple TV asks <span class="on-tv">Connect This Apple TV?</span> and shows the server and the user that were sent, with the Seerr and Live TV servers if the page named them. Choose <span class="on-tv">Connect</span> only if you were expecting this. Remedia signs in, adds Seerr and Live TV where they were sent, and opens Home.</li>
+</ol>
+<figure class="shot"><img src="/shots/phone-code.webp" width="1600" height="900" loading="lazy" alt="Set Up with Your Phone: a QR code, three steps, THIS APPLE TV 8115, Good until Wednesday 6:55 PM and Waiting for your phone. Under the code are Set Up Here Instead and Show a New Code."><figcaption>The code's screen. The code in this picture is an example and leads nowhere.</figcaption></figure>
+<figure class="shot phone"><img src="/shots/phone-page.webp" width="780" height="3872" loading="lazy" alt="The page on a phone: Set up Apple TV 8115, This code is good until Wednesday 6:55 PM, Send This Page, then Server address, User name and Password. Under Also set up Seerr or Live TV are a Seerr address, and a Live TV address, user name and password. Every field holds a made-up value. Send to the Apple TV is at the foot."><figcaption>The page the code opens, with its optional part open, filled in with made-up values</figcaption></figure>
+<figure class="shot"><img src="/shots/phone-question.webp" width="1600" height="900" loading="lazy" alt="Connect This Apple TV? Connect only if you were expecting this. Server jellyfin.example.com, User Pat, Seerr requests.example.com, Live TV tv.example.com as pat, and the buttons Don't Connect and Connect, with Connect in focus."><figcaption>The Apple TV shows what was sent, and asks before it connects</figcaption></figure>
+<ul>
+  <li>A code is good for 24 hours, and the screen says until when. The Apple TV does not have to stay on that screen. If the page is sent later, the <span class="on-tv">QR Code</span> card says <span class="on-tv">Ready to Connect</span>, and has focus, the next time Remedia's first screen opens or Remedia comes back to the front.</li>
+  <li>The address has to work from where the Apple TV is. For an Apple TV in another home, that is the address your server has on the internet, not the one it has at home.</li>
+  <li>The page advises an account made for that viewer, never the administrator's.</li>
+  <li><span class="on-tv">Don't Connect</span> throws away what was sent and ends the code: to set up again, select the card for a new code. Back leaves the question for later: the card then says <span class="on-tv">Ready to Connect</span>.</li>
+  <li><span class="on-tv">Set Up Here Instead</span> closes the screen and opens <span class="on-tv">Connect Your Jellyfin Server</span>, as the <span class="on-tv">Jellyfin</span> card does.</li>
+  <li><span class="on-tv">Show a New Code</span> ends this code and shows another. Nothing sent to the old code's link reaches this Apple TV.</li>
+</ul>
+<div class="table"><table>
+<tr><th>The screen says</th><th>What it means</th></tr>
+<tr><td>Waiting for your phone…</td><td>The code is ready, and the Apple TV looks every few seconds for what the page sends.</td></tr>
+<tr><td>Stopped looking. Choose Look Again once the page has been sent.</td><td>After fifteen minutes, or when the service did not answer five times in a row, the Apple TV stops looking. The code is still good: select <span class="on-tv">Look Again</span>, or come back later.</td></tr>
+<tr><td>This code is no longer good.</td><td>Its 24 hours are over, or the service no longer knows it. Select <span class="on-tv">Show a New Code</span>.</td></tr>
+<tr><td>Setting up with a phone isn't available right now.</td><td>The Apple TV could not reach the service that passes the setup on. Select <span class="on-tv">Try Again</span>, or <span class="on-tv">Set Up Here Instead</span>.</td></tr>
+<tr><td>What was sent couldn't be read. Send it again from the page.</td><td>Something arrived that this Apple TV could not open. Send again from the page.</td></tr>
+<tr><td>One of the sign-in messages below</td><td>The Apple TV tried to sign in with what was sent, and it did not work. Correct it on the page and send again, or select <span class="on-tv">Try Again</span>.</td></tr>
+<tr><td>Seerr Wasn't Connected<br>Live TV Wasn't Added<br>Seerr and Live TV Weren't Added</td><td>This Apple TV is signed in to Jellyfin, and that part of the setup did not work: a wrong address or login, or a server that did not answer. Select <span class="on-tv">OK</span>, and add it in <span class="on-tv">Settings</span> when you can.</td></tr>
+</table></div>
+
+<h3 id="phone-more">Seerr and Live TV in the same setup</h3>
+<p>Under the page's three fields, <strong>Also set up Seerr or Live TV</strong> opens four more. Each can be left empty.</p>
+<ul>
+  <li><strong>Seerr address</strong>: your Seerr server, for <a href="/requests">requests</a>. The page asks for no Seerr password. The Apple TV connects Seerr with the Jellyfin sign-in. That needs Quick Connect switched on on the Jellyfin server, Jellyfin sign-in switched on in Seerr's settings, and Seerr 3.4 or newer.</li>
+  <li><strong>Live TV address</strong>, <strong>Live TV user name</strong> and <strong>Live TV password</strong>: a Dispatcharr server or an Xtream Codes login. Enter the user name and the password together, or leave both empty where the server asks for none. A playlist link or a Tvheadend server is added on the Apple TV: see <a href="/live-tv">Live TV</a>.</li>
+  <li>A Seerr or Live TV address typed with no <strong>http://</strong> in front is taken as <strong>https://</strong>, unless it is an address at home. For a server with no https, type <strong>http://</strong> in front.</li>
+  <li>The page reads each address as you send, and says so when one does not read as a server's address: a letter in a port, for example. Correct it there.</li>
+  <li>The Apple TV's question shows each server by its name and port. What follows a slash in an address is used, and not shown.</li>
+  <li>The Apple TV signs in to Jellyfin first, then connects Seerr and adds the Live TV source. Meanwhile the screen says <span class="on-tv">Connecting…</span>, until both have been tried. A Live TV source sends its channels and guide first, which can take a while.</li>
+  <li>If Seerr or Live TV cannot be added, or the Apple TV cannot read its address, the Jellyfin sign-in stands, and a card names what was not added. If you pressed Back while it said <span class="on-tv">Connecting…</span> and went on to another screen, no card comes: look in <span class="on-tv">Settings</span> for what was added. Nothing of it is tried again: add it later in <span class="on-tv">Settings</span>, as on <a href="/requests">Requests</a> and <a href="/live-tv">Live TV</a>.</li>
+</ul>
+<p>What you enter is locked on the phone, and only that Apple TV can open it. What the page sends, what the service in between keeps and for how long is on the <a href="/privacy#pairing">Privacy</a> page.</p>
 
 <h2>How the address is read</h2>
 <ul>

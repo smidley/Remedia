@@ -73,7 +73,7 @@ def faults(root):
             yield say("no description")
         if len(re.findall(r"<h1[ >]", html)) != 1:
             yield say("wants exactly one h1")
-        if re.search(r'<figure class="shot"><img [^>]*alt=""', html):
+        if re.search(r'<figure class="shot[^"]*"><img [^>]*alt=""', html):
             yield say("a picture has no description (alt)")
         if "<script" in html.lower():
             yield say("has a script")
