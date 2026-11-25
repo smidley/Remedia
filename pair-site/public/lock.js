@@ -49,11 +49,14 @@ const UNUSABLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|(?! )\p{Zs}/u;
 
 // Whether an address reads as a server's: after http or https and its marks, which the Apple TV
 // mends when they slip, a name or a bracketed number, and at most one port. A name needs no
-// percent escape. What does not read here the Apple TV could not read, or no server could answer
-// at, and there nobody could correct it. Nothing is asked of the address: it is only read.
+// percent escape, and holds none of the marks a URL has no place for in a name. A colon is
+// followed by a port: a colon alone is what another scheme leaves (rtsp, say, with its marks),
+// which the Apple TV would read as a machine of the scheme's name. What does not read here the
+// Apple TV could not read, would read as another machine, or no server could answer at, and
+// there nobody could correct it. Nothing is asked of the address: it is only read.
 const reads = (address) => {
   const [, server] = /^(?:https?[:;/\\|]+)?([^/?#]*)/i.exec(address);
-  const at = /^(?:\[[0-9a-f:.]+\]|[^:[\]%\\]+)(?::(\d*))?$/i.exec(server);
+  const at = /^(?:\[[0-9a-f:.]+\]|[^:[\]%\\"<>^`{|}]+)(?::(\d+))?$/i.exec(server);
   return at !== null && Number(at[1] ?? 0) <= 65535;
 };
 

@@ -867,8 +867,9 @@ package until the Apple TV takes it, for 24 hours at most. The iPhone and Mac ap
   A new part is added the same way, on both sides at once: an Apple TV leaves out an
   optional part it cannot hold to a rule, and says that it was not added.
 - The page reads each address before it sends (`reads` in `lock.js`): one that does not read
-  as a server's address (a letter in a port, two ports, a percent escape in the name) is said
-  on the phone as `addressShape`, where it can still be corrected. `ADDRESSES` in
+  as a server's address (a letter in a port, two ports, a colon and no port, a percent escape
+  or a mark such as `|` in the name, another scheme than http or https) is said on the phone
+  as `addressShape`, where it can still be corrected. `ADDRESSES` in
   `pair-site/test/unit/vectors.js` lists addresses the page sends and addresses it says, and
   `PairingVectors.sentAddresses` and `refusedAddresses` hold the same two lists for the
   Apple TV's rules: change both together. The check puts no address together, and must not:
@@ -907,8 +908,8 @@ there is no card, no code, and no request to the service.
   sign-in form reads one (https, unless `http://` is typed or the server is at home) and
   keeps no query and no fragment. A Live TV user name and password are both there or both
   empty.
-- The question shows each server by its host and port (`RemediaPairing.line(of:)`). What
-  follows a slash in an address is used and not shown: a Live TV address that ends in
+- The question shows each server by its host and port (`RemediaPairing.line(of:)`). A path
+  in an address is used and not shown: a Live TV address that ends in
   `/output/m3u/<profile>` is asked for that Dispatcharr channel profile. The rows are set in
   the question's own 24 points, and smaller (`RemediaPairingViewController.rowType`) only as
   far as rows as long as the rules allow need to stand whole on the card: what is asked about

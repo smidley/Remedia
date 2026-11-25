@@ -13,9 +13,10 @@ export const FULL = '{"v":1,"jellyfin":{"address":"jellyfin.example.com","userna
 export const ADDRESSES = {
   sent: ['jellyfin.example.com', 'jellyfin.example.com:8920', 'https://jellyfin.example.com/', 'http://192.168.1.100:8096',
     '192.168.1.100:8096', 'nas:5055', 'nas.local', 'HTTPS://Jellyfin.Example.com', 'jellyfin.example.com/jellyfin',
-    '[fd00::1]:8096', 'bücher.example', 'http:\\\\nas:5055', 'tv.example.com/output/m3u/Kids', 'requests.example.com/seerr?next=1#top'],
+    '[fd00::1]:8096', 'bücher.example', 'http:\\\\nas:5055', 'tv.example.com/output/m3u/Kids', 'requests.example.com/seerr?next=1#top',
+    '[192.168.1.100]:8096'],
   refused: ['requests.example.com:5O55', 'http://', 'https://', 'host:80:90', 'fd00::1', '%72equests.example.com',
-    'requests.example.com%2Fevil.example'],
+    'requests.example.com%2Fevil.example', 'nas|box:8096', 'jellyfin.example.com`'],
 };
 
 export const A = {

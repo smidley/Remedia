@@ -108,8 +108,10 @@ test('an address the Apple TV could not read is said on the phone, in each of th
     assert.deepEqual(said({ seerr: address }), ['addressShape', 'seerr'], address);
     assert.deepEqual(said({ tvAddress: address }), ['addressShape', 'tv-address'], address);
   }
-  // more that a slip of the thumb makes: a port no server has, a letter in one
-  for (const address of ['jellyfin.example.com:99999', 'tv.example.com:91x91', '[fd00::1', 'tv.example.com\\\\x:1'])
+  // more that a slip of the thumb makes: a port no server has, a letter in one, a colon and no port,
+  // and another scheme, which the Apple TV would read as a machine of the scheme's name
+  for (const address of ['jellyfin.example.com:99999', 'tv.example.com:91x91', '[fd00::1', 'tv.example.com\\\\x:1',
+    'jellyfin.example.com:', 'rtsp://tv.example.com', 'ftp://nas.local', 'htpp://jellyfin.example.com'])
     assert.deepEqual(said({ address }), ['addressShape', 'address'], address);
   for (const address of ADDRESSES.sent) {
     const made = packageText({ ...ok, address, seerr: address, tvAddress: address });
