@@ -7967,6 +7967,10 @@ final class RemediaScopeTests: XCTestCase {
                               + #"{"Id":"shows","Name":"Shows","CollectionType":"tvshows"}],"TotalRecordCount":2}"#)
         networkServer.respond("/Items", query: ["includeItemTypes": "BoxSet", "parentId": "films"], body: #"{"Items":[],"TotalRecordCount":2}"#)
         try await signInToNetworkServer([])
+        // The app's one store does not ask a server again about libraries it was asked about in the
+        // last ten minutes. A test that ran before this one in the same app can have had it asked about
+        // these same two libraries, of a server that has no collection: start from a store nobody has asked.
+        RemediaCollectionsStore.shared.forget()
         let defaults = UserDefaults.standard
         let stored = defaults.object(forKey: "setupComplete")
         addTeardownBlock { @MainActor in
