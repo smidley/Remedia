@@ -3,6 +3,12 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
+## Next build
+
+- Settings, Appearance has two more switches: Collections in Sidebar and Time Machine in Sidebar, beside
+  Journeys in Sidebar. Off, that row stands under no movie library in the sidebar. A library's own page keeps
+  its Collections row and its Collections view. The Time Machine is offered only while its switch is on.
+
 ## Build 35 (2026-11-25)
 
 - New: an Apple TV can be set up from a phone. The first screen has a QR Code card. Scan its code, enter the

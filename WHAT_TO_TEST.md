@@ -4,6 +4,15 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+The sidebar's rows under a movie library
+- Settings, Appearance lists Collections in Sidebar, Time Machine in Sidebar and Journeys in Sidebar together. Each should say On.
+- Switch Collections in Sidebar off and open the sidebar. No movie library should have a Collections row, and the thin line under a library should end at the last row that is left. The library's own page should still have its Collections row and its Collections view.
+- Switch it on again. The row should be back at once, with no restart.
+- Switch Time Machine in Sidebar off. No movie library should have a Time Machine row, and nothing else should open the Time Machine. Switch it on: the row is back.
+- Switch all three off. The libraries should stand with no row and no line under them, and focus should move through the sidebar as usual.
+
 ## Build 35 (2026-11-25)
 
 Setting up from a phone (new)
