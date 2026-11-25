@@ -17,6 +17,10 @@ What changed in each TestFlight build of the Apple TV app, newest first. What to
   title's start left it standing at 0:00.
 - Fixed: lossless sound in 7.1 wide and other unusual speaker layouts played some channels on the wrong
   speakers.
+- Fixed: on Home or a library's page with no top picture, the first row started under the capsule of the
+  closed side menu. It now starts below it.
+- Fixed: a library's page with no top picture could open with no highlight on screen, or on its list with
+  its rows above the screen. It now opens at its top, on its first row.
 
 ## Build 34 (2026-11-23)
 

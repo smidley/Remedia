@@ -14,6 +14,11 @@ Playback (the video engine is new: AetherEngine 7.75.0)
 - On an interlaced Live TV channel (1080i or 576i), moving edges should be clean, with no comb pattern.
 - If you have a film or a filmed series ripped from an NTSC DVD (MPEG-2), play it. Motion should be even, without a repeated frame several times a second, and with Match Frame Rate on the TV switches to 24 Hz.
 
+A page with no top picture
+- A page has no top picture when none of its newest titles has a wide picture, or with Hero switched off under Settings, Appearance, Library. Its first row should start below the capsule at the top left, with nothing of the row under it. Up, Left and Back from the first row still open the side menu.
+- Open such a library from the side menu. It should open at its top, with the first card of its first row highlighted.
+- A page with a top picture looks and moves as before, and opens on Play.
+
 ## Build 34 (2026-11-23)
 
 A title's page
