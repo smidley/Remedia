@@ -25925,6 +25925,30 @@ extension RemediaScopeTests {
         ImageCacheManager.shared.cachedImage(for: picture).map { image in pictures(on: card).contains { $0 === image } } ?? false
     }
 
+    /// What a card draws, for a failure's message: each picture's size and colour, and whether it is the very object
+    /// the image cache holds for one of `pictures`. Then, for each of those, whether the cache holds one in memory
+    /// and whether its file is where the cache reads it.
+    private func drawn(on card: UIView, of pictures: [URL]) -> String {
+        let held = pictures.map { ImageCacheManager.shared.cachedImage(for: $0) }
+        let shown = self.pictures(on: card).map { image -> String in
+            var pixel = [UInt8](repeating: 0, count: 4)
+            pixel.withUnsafeMutableBytes { bytes in
+                guard let picture = image.cgImage,
+                      let context = CGContext(data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+                context.draw(picture, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            }
+            let its = held.firstIndex { $0 === image }.map { "the cache's own for picture \($0 + 1)" } ?? "none the cache holds"
+            return "\(image.cgImage?.width ?? 0)x\(image.cgImage?.height ?? 0) rgb \(pixel[0]) \(pixel[1]) \(pixel[2]), \(its)"
+        }
+        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent(ImageCacheManager.directoryName)
+        let filed = pictures.map { picture -> Bool in
+            let name = ArtworkSizing.fitted(picture, maxPixel: Int(ImageQuality.thumb.maxPixelSize)).absoluteString.sha256Hash()
+            return folder.map { FileManager.default.fileExists(atPath: $0.appendingPathComponent(name).path) } ?? false
+        }
+        return "draws \(shown); in memory \(held.map { $0 != nil }), on disk \(filed)"
+    }
+
     /// The cards change their pictures each day. On the page at rest a card
     /// shows its picture of the day, and the next of its pictures on the day after, once the page's rows are drawn again.
     /// The count starts a day in: on its first day a card's picture is its first whether the day is read or not.
@@ -26041,7 +26065,13 @@ extension RemediaScopeTests {
 
         day = 2
         redraw()
-        await eventually { card().map { self.shows($0, third) } ?? false }
+        var seen: [String] = [], last = ""   // what the card drew while the day's picture was waited for, for a failure's message
+        let redrawn = Date()
+        await eventually {
+            let now = card().map { "\($0.accessibilityLabel ?? "a card with no name") \(self.drawn(on: $0, of: [second, third]))" } ?? "no card is at its place"
+            if now != last { last = now; seen.append("after \(Int(Date().timeIntervalSince(redrawn) * 1000)) ms \(now)") }
+            return card().map { self.shows($0, third) } ?? false
+        }
         try await Task.sleep(for: .milliseconds(700))   // the row's cross-dissolve is over, and focus sent elsewhere would have landed there
 
         if let own {
@@ -26060,7 +26090,8 @@ extension RemediaScopeTests {
         }
         let after = try XCTUnwrap(card(), "the card is on the page", file: file, line: line)
         XCTAssertEqual(after.accessibilityLabel, label, "the same card", file: file, line: line)
-        XCTAssertTrue(shows(after, third), "the day after: the next of its pictures, under focus", file: file, line: line)
+        XCTAssertTrue(shows(after, third), "the day after: the next of its pictures, under focus. While it was waited for: \(seen.joined(separator: "; ")). Now it \(drawn(on: after, of: [second, third]))",
+                      file: file, line: line)
         XCTAssertFalse(shows(after, second), "and not the one before", file: file, line: line)
         XCTAssertTrue(inFocus(), "focus is on that card still: it is on \(focusedCard())", file: file, line: line)
         let now = place()
