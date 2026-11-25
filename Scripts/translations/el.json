@@ -19,6 +19,10 @@
   "en": "%1$@ and %2$@",
   "el": "%1$@ και %2$@"
  },
+ "%@ as %@": {
+  "en": "%1$@ as %2$@",
+  "el": "%1$@ ως %2$@"
+ },
  "%@ directed and appeared in the film.": {
   "en": "%@ directed and appeared in the film.",
   "el": "%@ υπογράφει τη σκηνοθεσία και εμφανίζεται στην ταινία."
@@ -805,6 +809,10 @@
   "en": "Leaving Earth",
   "el": "Αφήνοντας τη Γη"
  },
+ "Live TV Wasn't Added": {
+  "en": "Live TV Wasn't Added",
+  "el": "Η ζωντανή τηλεόραση δεν προστέθηκε"
+ },
  "Log Sent": {
   "en": "Log Sent",
   "el": "Το αρχείο καταγραφής στάλθηκε"
@@ -1277,6 +1285,14 @@
   "en": "See how much Remedia has cached, and clear it.",
   "el": "Δες πόσα έχει αποθηκεύσει προσωρινά το Remedia και εκκαθάρισέ τα."
  },
+ "Seerr Wasn't Connected": {
+  "en": "Seerr Wasn't Connected",
+  "el": "Το Seerr δεν συνδέθηκε"
+ },
+ "Seerr and Live TV Weren't Added": {
+  "en": "Seerr and Live TV Weren't Added",
+  "el": "Το Seerr και η ζωντανή τηλεόραση δεν προστέθηκαν"
+ },
  "Seerr answered with an error (%lld). Try again in a moment.": {
   "en": "Seerr answered with an error (%lld). Try again in a moment.",
   "el": "Το Seerr απάντησε με σφάλμα (%lld). Δοκίμασε ξανά σε λίγο."
@@ -1664,6 +1680,10 @@
  "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
   "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
   "el": "Αυτό το Apple TV ξεχνά τον διακομιστή Seerr. Όσα έχεις ζητήσει παραμένουν στο Seerr."
+ },
+ "This Apple TV is signed in to Jellyfin. Add the rest in Settings.": {
+  "en": "This Apple TV is signed in to Jellyfin. Add the rest in Settings.",
+  "el": "Αυτό το Apple TV έχει συνδεθεί στο Jellyfin. Προσθέστε τα υπόλοιπα στις Ρυθμίσεις."
  },
  "This Device Only": {
   "en": "This Device Only",

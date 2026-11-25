@@ -47,17 +47,48 @@ export async function codeNumber(key) {
 // Cc, Cf, Zl, Zp, and any space but the plain one
 const UNUSABLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|(?! )\p{Zs}/u;
 
-export function packageText({ address, username, password }) {
-  address = address.trim();
-  username = username.trim();
-  if (address === '') return { problem: 'addressEmpty' };
-  if (address.length > 300) return { problem: 'addressLong' };
-  if (UNUSABLE.test(address) || /[ @]/.test(address)) return { problem: 'addressCharacter' };
-  if (username === '') return { problem: 'usernameEmpty' };
-  if (username.length > 100) return { problem: 'usernameLong' };
-  if (UNUSABLE.test(username)) return { problem: 'usernameCharacter' };
-  if (password.length > 200) return { problem: 'passwordLong' };
-  const json = JSON.stringify({ v: 1, jellyfin: { address, username, password } });
+// Whether an address reads as a server's: after http or https and its marks, which the Apple TV
+// mends when they slip, a name or a bracketed number, and at most one port. A name needs no
+// percent escape. What does not read here the Apple TV could not read, or no server could answer
+// at, and there nobody could correct it. Nothing is asked of the address: it is only read.
+const reads = (address) => {
+  const [, server] = /^(?:https?[:;/\\|]+)?([^/?#]*)/i.exec(address);
+  const at = /^(?:\[[0-9a-f:.]+\]|[^:[\]%\\]+)(?::(\d*))?$/i.exec(server);
+  return at !== null && Number(at[1] ?? 0) <= 65535;
+};
+
+// What is wrong with an address, the Jellyfin server's, Seerr's or a Live TV source's alike.
+const addressProblem = (address) => address.length > 300 ? 'addressLong'
+  : UNUSABLE.test(address) || /[ @]/.test(address) ? 'addressCharacter'
+    : reads(address) ? null : 'addressShape';
+
+// The package's text, or the first problem with the id of the field it is about. Seerr and Live TV
+// are in the package only when they are typed.
+export function packageText({ address, username, password, seerr = '', tvAddress = '', tvUsername = '', tvPassword = '' }) {
+  [address, username, seerr, tvAddress, tvUsername] = [address, username, seerr, tvAddress, tvUsername].map((text) => text.trim());
+  const at = (field, problem) => ({ problem, field });
+  if (address === '') return at('address', 'addressEmpty');
+  if (addressProblem(address)) return at('address', addressProblem(address));
+  if (username === '') return at('username', 'usernameEmpty');
+  if (username.length > 100) return at('username', 'usernameLong');
+  if (UNUSABLE.test(username)) return at('username', 'usernameCharacter');
+  if (password.length > 200) return at('password', 'passwordLong');
+  const body = { v: 1, jellyfin: { address, username, password } };
+  if (seerr !== '') {
+    if (addressProblem(seerr)) return at('seerr', addressProblem(seerr));
+    body.seerr = { address: seerr };
+  }
+  if (tvAddress !== '' || tvUsername !== '' || tvPassword !== '') {
+    if (tvAddress === '') return at('tv-address', 'liveTVAddressEmpty');
+    if (addressProblem(tvAddress)) return at('tv-address', addressProblem(tvAddress));
+    // a user name and a password, or neither: a Dispatcharr needs no login to watch
+    if ((tvUsername === '') !== (tvPassword === '')) return at(tvUsername === '' ? 'tv-username' : 'tv-password', 'liveTVLogin');
+    if (tvUsername.length > 100) return at('tv-username', 'usernameLong');
+    if (UNUSABLE.test(tvUsername)) return at('tv-username', 'usernameCharacter');
+    if (tvPassword.length > 200) return at('tv-password', 'passwordLong');
+    body.liveTV = { address: tvAddress, username: tvUsername, password: tvPassword };
+  }
+  const json = JSON.stringify(body);
   if (enc.encode(json).length > MAX_JSON) return { problem: 'tooLong' };
   return { json };
 }

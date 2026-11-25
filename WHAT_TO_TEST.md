@@ -6,6 +6,20 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
+Setting up from a phone (new)
+- You need an Apple TV where Remedia is not signed in: a new install, or after Settings, Jellyfin Server, Sign Out.
+- On Welcome to Remedia the second card is QR Code. Select it. A QR code and a four-digit number appear, with "Waiting for your phone…".
+- Point a phone's camera at the code and open the link. The page should be headed with the same four-digit number.
+- Enter your server's address, a user name and its password, and choose Send to the Apple TV. Within a few seconds the Apple TV should ask "Connect This Apple TV?" and show that server and user. Use an address that works from where the Apple TV is.
+- Choose Connect. Remedia should sign in and open Home.
+- Sign out and send again, this time with the page's optional part: open Also set up Seerr or Live TV and enter a Seerr address, a Live TV address with its user name and password (a Dispatcharr server or an Xtream Codes login), or both. The Apple TV's question should list them under the server and the user. After Connect, Settings should say Seerr is Connected, and the side menu should have Live TV with that source's channels.
+- Send a setup with a Seerr or Live TV address that is wrong. Remedia should still sign in, and a card should say which was not added. OK opens Home.
+- On the page, type a letter into an address's port (requests.example.com:5O55) and choose Send. The page should say that it doesn't read as a server's address, and send nothing.
+- Sign out and do it again, and this time choose Don't Connect. The first screen should come back, with the card saying Set Up with Your Phone again.
+- Try Send This Page: open the link on another phone or a computer and fill it in there.
+- Open the code's screen, leave it with Back, and only then send from the page. Go to the Apple TV's Home Screen and open Remedia again: the QR Code card should say Ready to Connect and have focus.
+- Send a wrong password. The Apple TV should say so after Connect, and take a corrected setup sent from the same page.
+
 Playback (the video engine is new: AetherEngine 7.75.0)
 - Play a few titles of different kinds that you know well: a 4K film, an older episode, a Live TV channel. Each should start, play, skip and stop as before.
 - Play a title with styled subtitles (ASS, as most anime has). The lines should look as before, in their own fonts and places.

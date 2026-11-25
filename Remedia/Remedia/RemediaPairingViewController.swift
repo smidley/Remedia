@@ -9,6 +9,9 @@
 //  session decides what happens. A session outlives its screens, so nothing the session held
 //  before this screen appeared is drawn or acted on.
 //
+//  The question names every server the setup names. Once somebody is signed in, a Seerr or a Live
+//  TV source the Apple TV could not add is said on a card, before the screen is left.
+//
 
 import CoreImage
 import UIKit
@@ -77,20 +80,53 @@ final class RemediaPairingViewController: UIViewController {
         return UIImage(cgImage: image, scale: scale, orientation: .up)
     }
 
-    /// The question's two rows: a label in one column and what was sent in the other.
-    static func detail(server: String, user: String) -> UIView {
-        let names = [String(localized: "Server"), String(localized: "User")]
-        let font = UIFont.systemFont(ofSize: 24)
-        // The label column is as wide as the wider label, so a value always starts past it.
-        let column = names.map { ($0 as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }.max() ?? 0
-        let rows: [UIView] = zip(names, [server, user]).map { name, value in
+    /// The question's card, and what its title, its message and its buttons leave for the rows.
+    static let questionWidth: CGFloat = 1040
+    private static let rowsRoom = CGSize(width: questionWidth - 2 * PreviewCarouselGeometry.expandedChromeInset, height: 520)
+    private static let rowGap: CGFloat = 12
+
+    /// The type the question's rows are set in: the question's own 24 points, and smaller only as far
+    /// as rows as long as the rules allow need to stand whole on the card. What is asked about is never cut.
+    static func rowType(for lines: [(String, String)]) -> CGFloat {
+        let sizes: [CGFloat] = [24, 20, 17, 14, 12]
+        return sizes.first { size in
+            let column = labelColumn(of: lines, size: size)
+            let room = CGSize(width: rowsRoom.width - column - 16, height: .greatestFiniteMagnitude)
+            let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+            let heights = lines.map { line in
+                (line.1 as NSString).boundingRect(with: room, options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                                  attributes: [.font: font], context: nil).height.rounded(.up)
+            }
+            return heights.reduce(0, +) + rowGap * CGFloat(max(lines.count - 1, 0)) <= rowsRoom.height
+        } ?? 12
+    }
+
+    /// As wide as the widest label, so a value always starts past it.
+    private static func labelColumn(of lines: [(String, String)], size: CGFloat) -> CGFloat {
+        lines.map { ($0.0 as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size)]).width.rounded(.up) }.max() ?? 0
+    }
+
+    /// The question's rows: a label in one column and what was sent in the other. The server and
+    /// the user always, and a row each for a Seerr and a Live TV source the setup names.
+    static func detail(of setup: RemediaPairing.Setup) -> UIView {
+        var lines = [(String(localized: "Server"), setup.serverLine), (String(localized: "User"), setup.username)]
+        // A brand's name, the same in every language.
+        if let seerr = setup.seerrLine { lines.append(("Seerr", seerr)) }
+        if let liveTV = setup.liveTV {
+            lines.append((String(localized: "Live TV"), liveTV.username.isEmpty
+                ? liveTV.serverLine : String(localized: "\(liveTV.serverLine) as \(liveTV.username)")))
+        }
+        let size = rowType(for: lines)
+        let font = UIFont.systemFont(ofSize: size)
+        let column = labelColumn(of: lines, size: size)
+        let rows: [UIView] = lines.map { name, value in
             let label = UILabel()
             label.text = name
             label.font = font
             label.textColor = .white.withAlphaComponent(0.6)
             let shown = UILabel()
             shown.text = value
-            shown.font = .systemFont(ofSize: 24, weight: .semibold)
+            shown.font = .systemFont(ofSize: size, weight: .semibold)
             shown.textColor = .white
             shown.numberOfLines = 0
             shown.textAlignment = .natural
@@ -118,8 +154,23 @@ final class RemediaPairingViewController: UIViewController {
         }
         let stack = UIStackView(arrangedSubviews: rows)
         stack.axis = .vertical
-        stack.spacing = 12
+        stack.spacing = rowGap
         return stack
+    }
+
+    /// A card that names what a setup named and the Apple TV could not add, with one button, which
+    /// Menu answers too. Nil when everything was added.
+    static func notice(of missed: [RemediaPairingSession.Part], then: @escaping () -> Void) -> UIViewController? {
+        let title: String
+        switch (missed.contains(.seerr), missed.contains(.liveTV)) {
+        case (true, true): title = String(localized: "Seerr and Live TV Weren't Added")
+        case (true, false): title = String(localized: "Seerr Wasn't Connected")
+        case (false, true): title = String(localized: "Live TV Wasn't Added")
+        case (false, false): return nil
+        }
+        return ConfirmationPopupViewController(
+            title: title, message: String(localized: "This Apple TV is signed in to Jellyfin. Add the rest in Settings."),
+            confirmTitle: String(localized: "OK"), cancelTitle: nil, onConfirm: then, onCancel: then)
     }
 
     // MARK: the screen
@@ -326,17 +377,24 @@ final class RemediaPairingViewController: UIViewController {
                 confirmTitle: String(localized: "Connect"), cancelTitle: nil,
                 alternateTitle: String(localized: "Don't Connect"),
                 onAlternate: { [weak self] in self?.session.decline() },
-                width: 1040,
+                width: Self.questionWidth,
                 onConfirm: { [weak self] in self?.session.connect() },
                 onCancel: { [weak self] in
                     self?.session.setAside()
                     self?.close()
                 })
-            question.detail = Self.detail(server: setup.serverLine, user: setup.username)
+            question.detail = Self.detail(of: setup)
             present(question, animated: true)
         case .connected where !told:
             told = true
-            onConnected?()
+            // What the setup named and was not added is said before the screen is left. A screen that is
+            // on its way out leaves it to whoever presented it.
+            if presentedViewController == nil, !isBeingDismissed,
+               let notice = Self.notice(of: session.takeMissed(), then: { [weak self] in self?.onConnected?() }) {
+                present(notice, animated: true)
+            } else {
+                onConnected?()
+            }
         case .declined:
             close()
         default:

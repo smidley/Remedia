@@ -259,6 +259,174 @@ final class RemediaPairingScreenTests: XCTestCase {
         }
     }
 
+    func test_aSetupWithSeerrAndLiveTV_isAskedAbout_withARowForEach() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        let question = try await asked(bench, on: screen, json: PairingVectors.full)
+        question.view.layoutIfNeeded()
+        let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+        XCTAssertEqual(stack.arrangedSubviews.count, 4)
+        let detail = stack.arrangedSubviews[2]
+        let rows = (detail as? UIStackView)?.arrangedSubviews ?? []
+        XCTAssertEqual(rows.map { self.words(in: $0) },
+                       [["Server", "jellyfin.example.com"], ["User", "Pat"], ["Seerr", "requests.example.com"],
+                        ["Live TV", "http://tv.example.com:9191 as pat"]])
+        XCTAssertEqual(rows.map(\.accessibilityLabel), ["Server", "User", "Seerr", "Live TV"])
+        XCTAssertEqual(rows.last?.accessibilityValue, "http://tv.example.com:9191 as pat")
+        // Every value starts past the widest label.
+        let labels = views(detail).compactMap { $0 as? UILabel }
+        let names = labels.filter { ["Server", "User", "Seerr", "Live TV"].contains($0.text) }
+        XCTAssertEqual(names.count, 4)
+        let column = names.map { $0.convert($0.bounds, to: detail).maxX }.max() ?? 0
+        for value in labels where !names.contains(value) {
+            XCTAssertGreaterThanOrEqual(value.convert(value.bounds, to: detail).minX, column, value.text ?? "")
+        }
+        let card = try XCTUnwrap(question.view.subviews.first)
+        XCTAssertTrue(question.view.bounds.contains(card.convert(card.bounds, to: question.view)),
+                      "\(card.convert(card.bounds, to: question.view))")
+    }
+
+    func test_aLiveTVSourceWithNoLogin_isAskedAbout_byItsAddressAlone() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        let json = #"{"v":1,"jellyfin":{"address":"jellyfin.example.com","username":"Pat","password":"pw"},"#
+            + #""liveTV":{"address":"tv.example.com","username":"","password":""}}"#
+        let question = try await asked(bench, on: screen, json: json)
+        let words = words(in: question.view)
+        XCTAssertTrue(words.contains("Live TV"), "\(words)")
+        XCTAssertTrue(words.contains("tv.example.com"), "\(words)")
+        XCTAssertFalse(words.contains("Seerr"), "\(words)")
+    }
+
+    // MARK: what was not added
+
+    /// The card over `page` that is titled `title`, once it is on screen.
+    private func notice(over page: UIViewController, titled title: String) async -> ConfirmationPopupViewController? {
+        func card() -> ConfirmationPopupViewController? {
+            guard let card = page.presentedViewController as? ConfirmationPopupViewController,
+                  card.viewIfLoaded?.window != nil, words(in: card.view).contains(title) else { return nil }
+            return card
+        }
+        await eventually { card() != nil }
+        return card()
+    }
+
+    func test_aPartThatWasNotAdded_isSaidOnACard_beforeTheScreenIsLeft() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        bench.seerrFails = RemediaSeerrError.unreachable
+        var connected = 0
+        screen.onConnected = { connected += 1 }
+        try await press("Connect", in: asked(bench, on: screen, json: PairingVectors.full))
+        let found = await notice(over: screen, titled: "Seerr Wasn't Connected")
+        let card = try XCTUnwrap(found)
+        let words = words(in: card.view)
+        XCTAssertTrue(words.contains("This Apple TV is signed in to Jellyfin. Add the rest in Settings."), "\(words)")
+        XCTAssertEqual(views(card.view).compactMap { $0 as? PopupPillButton }.map { self.words(in: $0) }, [["OK"]])
+        await aMoment()
+        XCTAssertEqual(connected, 0, "the screen was left before the card was answered")
+        XCTAssertEqual(bench.signIns.count, 1)
+        XCTAssertEqual(bench.liveTVs.count, 1)
+        try press("OK", in: card)
+        await eventually { connected == 1 }
+        await aMoment()
+        XCTAssertEqual(connected, 1)
+    }
+
+    func test_aPartThatCouldNotBeRead_hasNoRow_andIsSaidOnTheCard_afterTheSignIn() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        var connected = 0
+        screen.onConnected = { connected += 1 }
+        let object: [String: Any] = [
+            "v": 1, "jellyfin": ["address": "jellyfin.example.com", "username": "Pat", "password": "correct horse battery"],
+            "seerr": ["address": "requests.example.com:5O55"],
+            "liveTV": ["address": "http://tv.example.com:9191", "username": "pat", "password": "xc pass"]]
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+        let question = try await asked(bench, on: screen, json: json)
+        question.view.layoutIfNeeded()
+        let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+        let rows = (stack.arrangedSubviews[2] as? UIStackView)?.arrangedSubviews ?? []
+        // Nothing is shown of an address that could not be read: nothing of it is asked.
+        XCTAssertEqual(rows.map(\.accessibilityLabel), ["Server", "User", "Live TV"])
+        XCTAssertFalse(words(in: question.view).contains { $0.contains("requests") }, "\(words(in: question.view))")
+        try press("Connect", in: question)
+        let found = await notice(over: screen, titled: "Seerr Wasn't Connected")
+        let card = try XCTUnwrap(found)
+        XCTAssertEqual(bench.signIns.count, 1)
+        XCTAssertTrue(bench.seerrs.isEmpty)
+        XCTAssertEqual(bench.liveTVs.count, 1)
+        try press("OK", in: card)
+        await eventually { connected == 1 }
+        XCTAssertEqual(connected, 1)
+    }
+
+    func test_theQuestion_withEveryRowAsLongAsTheRulesAllow_standsWholeOnTheScreen() async throws {
+        // The widest letters a name can hold, and hosts of the widest an address can.
+        let host = { (first: String) in first + String(repeating: "m", count: 286) + ".example" }
+        let name = String(repeating: "\u{9F8D}", count: 100)
+        for hosts in [[host("a"), host("b"), host("c")], ["jellyfin.example.com", "requests.example.com", "tv.example.com"]] {
+            let object: [String: Any] = [
+                "v": 1, "jellyfin": ["address": hosts[0], "username": name, "password": "pw"],
+                "seerr": ["address": hosts[1]],
+                "liveTV": ["address": hosts[2], "username": name, "password": "pw"]]
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+            let premise = try XCTUnwrap(RemediaPairing.setup(from: json), "premise: the rules allow this package")
+            XCTAssertNil(premise.unread, "premise: every part is one the rules allow")
+            XCTAssertNotNil(premise.seerr)
+            XCTAssertNotNil(premise.liveTV)
+            let (bench, _, screen) = try await shownScreen()
+            let question = try await asked(bench, on: screen, json: json)
+            question.view.layoutIfNeeded()
+            let card = try XCTUnwrap(question.view.subviews.first)
+            let frame = card.convert(card.bounds, to: question.view)
+            XCTAssertTrue(question.view.bounds.contains(frame), "the card is taller than the screen: \(frame)")
+            let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+            let rows = (stack.arrangedSubviews[2] as? UIStackView)?.arrangedSubviews ?? []
+            XCTAssertEqual(rows.count, 4)
+            // No value is cut: each label is as tall as its words need at its width.
+            for value in rows.compactMap({ self.views($0).compactMap { $0 as? UILabel }.last }) {
+                let needs = value.sizeThatFits(CGSize(width: value.bounds.width, height: .greatestFiniteMagnitude)).height
+                XCTAssertLessThanOrEqual(needs, value.bounds.height + 1, "\((value.text ?? "").prefix(12)) is cut")
+                XCTAssertEqual(value.numberOfLines, 0)
+            }
+        }
+    }
+
+    func test_aSetupOfOrdinaryLength_isAskedAboutInTheTypeItAlwaysHad() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        let question = try await asked(bench, on: screen, json: PairingVectors.full)
+        question.view.layoutIfNeeded()
+        let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+        let labels = views(stack.arrangedSubviews[2]).compactMap { $0 as? UILabel }
+        XCTAssertEqual(labels.count, 8)
+        XCTAssertEqual(Set(labels.map(\.font.pointSize)), [24])
+    }
+
+    func test_theCard_namesWhatWasNotAdded_andMenuAnswersItToo() async throws {
+        for (seerr, title) in [(false, "Live TV Wasn't Added"), (true, "Seerr and Live TV Weren't Added")] {
+            let (bench, _, screen) = try await shownScreen()
+            if seerr { bench.seerrFails = RemediaSeerrError.needsPassword }
+            bench.liveTVFails = LiveTVConnectError.source("No")
+            var connected = 0
+            screen.onConnected = { connected += 1 }
+            try await press("Connect", in: asked(bench, on: screen, json: PairingVectors.full))
+            let found = await notice(over: screen, titled: title)
+            let card = try XCTUnwrap(found, title)
+            try menu(on: card)
+            await eventually { connected == 1 }
+            XCTAssertEqual(connected, 1, title)
+        }
+    }
+
+    func test_withEverythingAdded_thereIsNoCard() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        var connected = 0
+        screen.onConnected = { connected += 1 }
+        try await press("Connect", in: asked(bench, on: screen, json: PairingVectors.full))
+        await eventually { connected == 1 }
+        XCTAssertEqual(connected, 1)
+        XCTAssertNil(screen.presentedViewController)
+        XCTAssertEqual(bench.seerrs.count, 1)
+        XCTAssertEqual(bench.liveTVs.count, 1)
+    }
+
     func test_connect_signsIn_andTellsWhoeverPresentedIt() async throws {
         let (bench, _, screen) = try await shownScreen()
         var connected = 0
@@ -660,6 +828,97 @@ final class RemediaPairingScreenTests: XCTestCase {
         XCTAssertEqual(done, 0)
     }
 
+    func test_aPartNotAdded_afterTheScreenWasClosed_isSaidOverTheFirstScreen_beforeItIsLeft() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.signInHeld = true
+        bench.liveTVFails = LiveTVConnectError.source("No")
+        try await codeKept(bench, ready: true, json: PairingVectors.full)
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        var done = 0
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: { done += 1 })
+        card.sendActions(for: .primaryActionTriggered)
+        let screen = try XCTUnwrap(page.presentedViewController as? RemediaPairingViewController)
+        try press("Connect", in: try await questionOver(page))
+        await eventually { bench.signIns.count == 1 }
+        await eventually { screen.presentedViewController == nil }
+        screen.dismiss(animated: false)
+        await eventually { page.presentedViewController == nil && screen.viewIfLoaded?.window == nil }
+        bench.signInHeld = false
+        let found = await notice(over: page, titled: "Live TV Wasn't Added")
+        let said = try XCTUnwrap(found)
+        await aMoment()
+        XCTAssertEqual(done, 0, "the first screen was left before the card was answered")
+        try press("OK", in: said)
+        await eventually { done == 1 }
+        await aMoment()
+        XCTAssertEqual(done, 1)
+        withExtendedLifetime(offer) {}
+    }
+
+    func test_aPartNotAdded_whenTheSignInLandsWhileTheScreenIsClosing_isSaidOverTheFirstScreen() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.signInHeld = true
+        bench.seerrFails = RemediaSeerrError.unreachable
+        try await codeKept(bench, ready: true, json: PairingVectors.full)
+        var made: RemediaPairingSession?
+        offered {
+            let session = bench.session()
+            made = session
+            return session
+        }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        var done = 0
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: { done += 1 })
+        card.sendActions(for: .primaryActionTriggered)
+        let screen = try XCTUnwrap(page.presentedViewController as? RemediaPairingViewController)
+        try press("Connect", in: try await questionOver(page))
+        await eventually { bench.signIns.count == 1 }
+        await eventually { screen.presentedViewController == nil }
+        // Menu while it connects: the screen is on its way out, by its animation, as the sign-in lands.
+        screen.dismiss(animated: true)
+        bench.signInHeld = false
+        let session = try XCTUnwrap(made)
+        await eventually(within: 2) { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertTrue(page.presentedViewController === screen, "premise: the sign-in landed while the screen was still closing")
+        let found = await notice(over: page, titled: "Seerr Wasn't Connected")
+        let said = try XCTUnwrap(found)
+        await aMoment()
+        XCTAssertEqual(done, 0, "the first screen was left before the card was answered")
+        try press("OK", in: said)
+        await eventually { done == 1 }
+        await aMoment()
+        XCTAssertEqual(done, 1)
+        withExtendedLifetime(offer) {}
+    }
+
+    func test_aPartNotAdded_isSaidOnce_whenConnectedFromTheCard() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.seerrFails = RemediaSeerrError.unreachable
+        try await codeKept(bench, ready: true, json: PairingVectors.full)
+        offered { bench.session() }
+        let (page, row) = try onAPage()
+        let card = phoneCard()
+        var done = 0
+        let offer = RemediaPairingOffer(on: page, card: card, cards: row, setUpHere: {}, done: { done += 1 })
+        card.sendActions(for: .primaryActionTriggered)
+        let screen = try XCTUnwrap(page.presentedViewController as? RemediaPairingViewController)
+        try press("Connect", in: try await questionOver(page))
+        let found = await notice(over: screen, titled: "Seerr Wasn't Connected")
+        try press("OK", in: try XCTUnwrap(found))
+        await eventually { done == 1 && page.presentedViewController == nil }
+        await aMoment()
+        XCTAssertEqual(done, 1)
+        XCTAssertNil(page.presentedViewController, "it was said a second time, over the first screen")
+        withExtendedLifetime(offer) {}
+    }
+
     func test_aSignInAnotherWay_madeWhileTheScreenIsUp_isSettledWhenItCloses() async throws {
         let bench = PairingBench()
         try await codeKeptInTheKeychain(bench)
@@ -702,6 +961,47 @@ final class RemediaPairingScreenTests: XCTestCase {
         UserDefaults.standard.set(1, forKey: scratch)
         await aMoment()
         XCTAssertEqual(left(), 0, "the first screen left by itself")
+    }
+
+    func test_theFirstScreenSaysWhoIsSignedIn_whileTheRestIsStillBeingAdded_afterTheScreenWasClosed() async throws {
+        let bench = PairingBench()
+        bench.stepping = true
+        bench.signInHeld = true
+        bench.extrasHeld = true
+        bench.liveTVFails = LiveTVConnectError.source("No")
+        try await codeKept(bench, ready: true, json: PairingVectors.full)
+        offered { bench.session() }
+        let landing = SetupLandingViewController()
+        var left = 0
+        landing.onDone = { left += 1 }
+        _ = try onAPage(landing)
+        try XCTUnwrap(phoneCard(in: landing.view)).sendActions(for: .primaryActionTriggered)
+        let screen = try XCTUnwrap(landing.presentedViewController as? RemediaPairingViewController)
+        try press("Connect", in: try await questionOver(landing))
+        await eventually { bench.signIns.count == 1 }
+        XCTAssertEqual(prompt(firstScreenButton("Jellyfin", on: landing)), "Sign In", "premise: nobody is signed in yet")
+        // As the app's own sign-in: the account is kept before the sign-in returns.
+        try await signedIn()
+        bench.signedIn = true
+        bench.signInHeld = false
+        await eventually { bench.liveTVs.count == 1 }
+        await eventually { screen.presentedViewController == nil }
+        // Back while it says Connecting…: somebody is signed in, and the rest is still being added.
+        screen.dismiss(animated: false)
+        await eventually { landing.presentedViewController == nil && screen.viewIfLoaded?.window == nil }
+        await aMoment()
+        XCTAssertEqual(prompt(firstScreenButton("Jellyfin", on: landing)), "✓ Den")
+        XCTAssertEqual(firstScreenButton("Start Watching", on: landing)?.isEnabled, true)
+        XCTAssertNil(phoneCard(in: landing.view), "the phone's card is still on the first screen")
+        XCTAssertEqual(left, 0, "the first screen was left while the rest was still being added")
+        bench.extrasHeld = false
+        let found = await notice(over: landing, titled: "Live TV Wasn't Added")
+        let said = try XCTUnwrap(found)
+        XCTAssertEqual(left, 0, "the first screen was left before the card was answered")
+        try press("OK", in: said)
+        await eventually { left == 1 }
+        await aMoment()
+        XCTAssertEqual(left, 1)
     }
 
     /// The first screen once the phone's sign-in has landed under another screen: Connect was chosen, the
@@ -757,10 +1057,10 @@ final class RemediaPairingScreenTests: XCTestCase {
 
     /// A code the desk said yes to, kept by the bench; with an untried setup when `ready`.
     @discardableResult
-    private func codeKept(_ bench: PairingBench, ready: Bool = false) async throws -> RemediaPairing.Code {
+    private func codeKept(_ bench: PairingBench, ready: Bool = false, json: String? = nil) async throws -> RemediaPairing.Code {
         let code = RemediaPairing.Code()
         _ = try await bench.desk.service.open(code)
-        let setup = ready ? RemediaPairing.setup(from: package()) : nil
+        let setup = ready ? RemediaPairing.setup(from: json ?? package()) : nil
         bench.kept = .init(code: code, setup: setup, opened: bench.clock, deadline: bench.clock.addingTimeInterval(3600))
         return code
     }
@@ -861,6 +1161,9 @@ final class RemediaPairingScreenTests: XCTestCase {
         "Connect This Apple TV?", "Connect only if you were expecting this.",
         "Server", "User", "Connect", "Don't Connect",
         "QR code. Point a phone's camera at it to set up this Apple TV.",
+        "Live TV", "%@ as %@", "OK",
+        "Seerr Wasn't Connected", "Live TV Wasn't Added", "Seerr and Live TV Weren't Added",
+        "This Apple TV is signed in to Jellyfin. Add the rest in Settings.",
     ]
 
     /// Words that no language leaves as the English.
@@ -869,7 +1172,12 @@ final class RemediaPairingScreenTests: XCTestCase {
         "Fill in your server, or send the page to whoever runs it.",
         "This Apple TV does the rest.",
         "Connect This Apple TV?", "Connect only if you were expecting this.", "Don't Connect",
+        "%@ as %@", "Seerr Wasn't Connected", "Live TV Wasn't Added", "Seerr and Live TV Weren't Added",
+        "This Apple TV is signed in to Jellyfin. Add the rest in Settings.",
     ]
+
+    /// The titles of the card that says what was not added.
+    private static let notAdded = ["Seerr Wasn't Connected", "Live TV Wasn't Added", "Seerr and Live TV Weren't Added"]
 
     /// The text of `key` in `bundle`, nil where the bundle has none.
     private func text(_ key: String, in bundle: Bundle) -> String? {
@@ -923,6 +1231,16 @@ final class RemediaPairingScreenTests: XCTestCase {
             // The screen draws every button of the row as wide as the widest.
             let needed = 4 * (row.max() ?? 0) + 3 * 24
             XCTAssertLessThanOrEqual(needed, 1464, "\(lang): the fullest row needs \(needed) \(row)")
+
+            // The card that says what was not added draws its title on two lines at most.
+            let titleFont = UIFont.systemFont(ofSize: 34, weight: .bold)
+            let titleRoom = 840 - 2 * PreviewCarouselGeometry.expandedChromeInset
+            for key in Self.notAdded {
+                let box = (said(key) as NSString).boundingRect(
+                    with: CGSize(width: titleRoom, height: .greatestFiniteMagnitude),
+                    options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: titleFont], context: nil)
+                XCTAssertLessThanOrEqual(box.height, 2 * titleFont.lineHeight + 1, "\(lang): \(key) needs more than two lines")
+            }
         }
     }
 

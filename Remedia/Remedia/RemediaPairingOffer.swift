@@ -15,6 +15,11 @@
 //  which takes the card away and deletes what pairing kept. Its own sign-in that lands while another
 //  screen stands over the first screen has the first screen draw its cards again, and stay.
 //
+//  A Seerr or a Live TV source the setup named and the Apple TV could not add is said by the code's
+//  screen. Where that screen was closed before the sign-in landed, the card says it over the first
+//  screen, and leaves the first screen once it is answered. Where it was closed while those were
+//  still being added, the first screen says who is signed in until they are.
+//
 //  Three marked lines in `SetupLandingViewController`: the property, the line that makes this in
 //  `viewDidLoad`, and the first line of `preferredFocusEnvironments`.
 //
@@ -97,9 +102,11 @@ final class RemediaPairingOffer {
         if session.state == .connected {
             left = true
             let presented = landing.presentedViewController
-            guard presented != nil, presented !== screen else { return done() }
+            guard presented != nil, presented !== screen else { return leave() }
             // Another screen stands over the first screen, which stays: its cards say who is signed in,
             // and Start Watching leaves it.
+            // ponytail: a Seerr or a Live TV source that was not added is not said here, where another
+            // screen is in the way. Say it once that screen closes if anybody misses it.
             refresh()
         }
         if JellyfinSession.account != nil {
@@ -109,6 +116,11 @@ final class RemediaPairingOffer {
             card.removeFromSuperview()
             ready = false
             RemediaPairingSession.forget()
+            // The card's own sign-in, still adding what else the setup names after its screen was closed:
+            // the first screen says who is signed in meanwhile. Any other sign-in draws the cards itself.
+            // ponytail: Start Watching chosen before the rest is added leaves the first screen, and a part
+            // that then fails is said nowhere but in the log. Say it over Home if anybody misses it.
+            if session.state == .connecting { refresh() }
             landing.setNeedsFocusUpdate()
             landing.updateFocusIfNeeded()
             return
@@ -125,6 +137,21 @@ final class RemediaPairingOffer {
         if ready, !wasReady {
             landing.setNeedsFocusUpdate()
             landing.updateFocusIfNeeded()
+        }
+    }
+
+    /// Leaves the first screen: at once, or once the card that names what was not added is answered,
+    /// where the code's screen has not said it.
+    private func leave() {
+        guard let session, let landing, landing.viewIfLoaded?.window != nil else { return done() }
+        let missed = session.takeMissed()
+        guard !missed.isEmpty else { return done() }
+        // A turn later: inside its closing screen's viewDidDisappear UIKit can still name that screen as presented.
+        Task { [weak self] in
+            guard let self else { return }
+            guard landing.presentedViewController == nil,
+                  let notice = RemediaPairingViewController.notice(of: missed, then: done) else { return done() }
+            landing.present(notice, animated: true)
         }
     }
 

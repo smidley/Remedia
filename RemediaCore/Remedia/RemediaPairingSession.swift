@@ -8,7 +8,12 @@
 //  look for what a phone sent to it, ask before connecting, sign in, decline. What it keeps is one
 //  Keychain item on this device only, deleted once somebody is signed in or a day has passed
 //  since the service first said yes. A code that still waits when somebody signs in is closed at
-//  the service as it is deleted. No Jellyfin server is asked anything before Connect.
+//  the service as it is deleted. No server is asked anything before Connect.
+//
+//  A setup can also name a Seerr and a Live TV source. Connect signs in to Jellyfin first; only
+//  with somebody signed in are the two tried, once each, and neither takes the sign-in back. Seerr
+//  is connected with that sign-in, as Settings' Seerr page connects it: it is handed an address and
+//  nothing else. What could not be added is handed to the screens once, to say.
 //
 
 import Foundation
@@ -56,6 +61,7 @@ final class RemediaPairingSession {
     }
 
     nonisolated enum Standing: Equatable { case nothing, waiting, ready }   // for the first screen's card
+    typealias Part = RemediaPairing.Part                                    // what a setup can name beside Jellyfin
     nonisolated enum Note: Equatable { case unreadable, failed(String) }
 
     nonisolated struct Shown: Equatable {
@@ -85,6 +91,8 @@ final class RemediaPairingSession {
     private let service: RemediaPairingService
     private let store: Store
     private let signIn: (URL, String, String) async throws -> Void
+    private let connectSeerr: (URL) async throws -> Void
+    private let addLiveTV: (RemediaPairing.Setup.LiveTV) async throws -> Void
     private let signedIn: () -> Bool
     private let now: () -> Date
     private let sleep: (TimeInterval) async throws -> Void
@@ -98,20 +106,36 @@ final class RemediaPairingSession {
     private var ranOutNoted = false
     /// What the last sign-in that failed said; it goes with the tried setup while the app runs.
     private var failedNote: Note?
+    /// What the setup that connected named and the Apple TV could not add, until a screen takes it.
+    private var missed: [Part] = []
     private var lookStarted = Date.distantPast
     private var failures = 0
 
     init(service: RemediaPairingService = .live, store: Store = .keychain,
          signIn: @escaping (URL, String, String) async throws -> Void = { _ = try await JellyfinSession.signIn(serverURL: $0, username: $1, password: $2) },
+         connectSeerr: @escaping (URL) async throws -> Void = { _ = try await RemediaSeerr.connect(typed: $0.absoluteString) },
+         addLiveTV: @escaping (RemediaPairing.Setup.LiveTV) async throws -> Void = {
+             // The check and add of the Apple TV's own Dispatcharr form, which tries an Xtream Codes login where it has to.
+             try await LiveTVSourceConnector().connect(RemediaPairingSession.liveTVRequest(for: $0), name: "")
+         },
          signedIn: @escaping () -> Bool = { JellyfinSession.account != nil },
          now: @escaping () -> Date = Date.init,
          sleep: @escaping (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
         self.service = service
         self.store = store
         self.signIn = signIn
+        self.connectSeerr = connectSeerr
+        self.addLiveTV = addLiveTV
         self.signedIn = signedIn
         self.now = now
         self.sleep = sleep
+    }
+
+    /// What the Apple TV's own Dispatcharr form would ask for a Live TV source a setup names: its
+    /// address with its own user name and password, and nothing of the Jellyfin sign-in.
+    static func liveTVRequest(for source: RemediaPairing.Setup.LiveTV) throws -> LiveTVSourceConnector.ServerRequest {
+        try LiveTVSourceConnector().serverRequest(address: source.url.absoluteString, username: source.username,
+                                                  password: source.password, channelProfile: "")
     }
 
     isolated deinit {
@@ -188,6 +212,12 @@ final class RemediaPairingSession {
     func connectAgain() {
         guard let setup = usable(nil, tried: true) else { return }
         begin(setup)
+    }
+
+    /// What the last Connect signed in without, handed over once.
+    func takeMissed() -> [Part] {
+        defer { missed = [] }
+        return missed
     }
 
     /// Don't Connect.
@@ -318,7 +348,8 @@ final class RemediaPairingSession {
     }
 
     private func teach(_ setup: RemediaPairing.Setup) {
-        if !setup.password.isEmpty { RemediaLogSecrets.shared.learn([setup.password]) }
+        let secrets = [setup.password, setup.liveTV?.username ?? "", setup.liveTV?.password ?? ""].filter { !$0.isEmpty }
+        if !secrets.isEmpty { RemediaLogSecrets.shared.learn(secrets) }
     }
 
     private func opened(_ package: Data, with code: RemediaPairing.Code) -> RemediaPairing.Setup? {
@@ -332,6 +363,10 @@ final class RemediaPairingSession {
         failedNote = nil
         _ = store.save(kept)
         note("Pairing: a setup arrived and was read")
+        for part in setup.unread ?? [] {
+            note(part == .seerr ? "Pairing: the Seerr address that arrived could not be read"
+                                : "Pairing: the Live TV source that arrived could not be read")
+        }
     }
 
     // MARK: the code
@@ -485,6 +520,13 @@ final class RemediaPairingSession {
             guard let self else { return }
             do {
                 try await signIn(setup.url, setup.username, setup.password)
+                // Somebody is signed in. What else the setup names is tried now, once each and side by side, from
+                // what this run holds: the app's own sign-in has deleted what was kept. Neither takes the sign-in back.
+                let seerr = Task { await self.tried(.seerr, setup.seerr, self.connectSeerr) }
+                let liveTV = Task { await self.tried(.liveTV, setup.liveTV, self.addLiveTV) }
+                let failed = [await seerr.value, await liveTV.value]
+                // A part that could not be read was never tried: it was not added either.
+                missed = [Part.seerr, .liveTV].filter { failed.contains($0) || setup.unread?.contains($0) == true }
                 signingIn = false
                 // The app's own sign-in has closed the code and deleted what was kept by now: only what is
                 // still kept is closed here, so the service is asked once.
@@ -510,6 +552,20 @@ final class RemediaPairingSession {
                     state = .gone(retry: true, note: failedNote)
                 }
             }
+        }
+    }
+
+    /// One more part of a setup, where the setup names it: the part when it could not be added, nil otherwise.
+    private func tried<Value: Sendable>(_ part: Part, _ value: Value?, _ add: (Value) async throws -> Void) async -> Part? {
+        guard let value else { return nil }
+        do {
+            try await add(value)
+            note(part == .seerr ? "Pairing: Seerr was connected" : "Pairing: the Live TV source was added")
+            return nil
+        } catch {
+            let e = error as NSError
+            note((part == .seerr ? "Pairing: Seerr was not connected" : "Pairing: the Live TV source was not added") + ": \(e.domain) \(e.code)")
+            return part
         }
     }
 }

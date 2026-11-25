@@ -316,8 +316,9 @@ sidebar.
   signed in and a Live TV source of the user's own, `ShellSidebarModel` hides
   Search and Home (`opensToLiveTV`) and `TVSidebarView` switches to the Live TV tab.
 - **A new install sees the setup landing instead of the shell.**
-  `SetupLandingViewController` (the Jellyfin card, and in front of it the iCloud
-  card when iCloud holds a sign-in for a new Apple TV, on `WelcomeGlowView`, maps
+  `SetupLandingViewController` (the Jellyfin card, in front of it the iCloud
+  card when iCloud holds a sign-in for a new Apple TV, and after it the QR Code
+  card that sets the Apple TV up from a phone, on `WelcomeGlowView`, maps
   from `tools/welcome/flow_map.py`) stands in until Start Watching sets
   `setupComplete`; signing out of everything clears it. Its flows are the
   Settings pages themselves, run standalone
@@ -838,11 +839,12 @@ All three apps sync through `RemediaCore/Sync/`. What Remedia carries is
 
 ### The pairing service (`pair-site/`)
 
-`pair-site/` is a Cloudflare Worker with one web page. No app target compiles it, and the
-apps do not use it yet. An Apple TV will show a QR code; the page that code opens takes a
-Jellyfin server's address, a user name and a password, locks them in the browser to that
-Apple TV's key, and the Worker keeps the locked package until the Apple TV takes it, for 24
-hours at most.
+`pair-site/` is a Cloudflare Worker with one web page, published at `pair.remediatv.com`. No
+app target compiles it. The Apple TV app uses it: its first screen's QR Code card shows a QR
+code; the page that code opens takes a Jellyfin server's address, a user name and a password
+and, where they are typed, a Seerr address and a Live TV address with its user name and
+password, locks them in the browser to that Apple TV's key, and the Worker keeps the locked
+package until the Apple TV takes it, for 24 hours at most. The iPhone and Mac apps do not use it.
 
 - `src/` is the Worker: `code.js` (one code's states), `requests.js` (the five requests and
   their shapes), `worker.js` (one Durable Object for each code, and the glue). `public/` is
@@ -859,16 +861,31 @@ hours at most.
   `(cd pair-site && lockf -k /tmp/remedia-tests.lock node --test --test-concurrency=1 "test/live/*.test.js")`.
 - The lock's two test vectors are `pair-site/test/unit/vectors.js`. Any other
   implementation of the lock has to give the same bytes.
+- A package is `"v": 1` with `jellyfin`, and with `seerr` (`address`) and `liveTV`
+  (`address`, `username`, `password`) only where the page's optional part was filled in
+  (`packageText` in `lock.js`). The Worker cannot tell: every locked package is 8,285 bytes.
+  A new part is added the same way, on both sides at once: an Apple TV leaves out an
+  optional part it cannot hold to a rule, and says that it was not added.
+- The page reads each address before it sends (`reads` in `lock.js`): one that does not read
+  as a server's address (a letter in a port, two ports, a percent escape in the name) is said
+  on the phone as `addressShape`, where it can still be corrected. `ADDRESSES` in
+  `pair-site/test/unit/vectors.js` lists addresses the page sends and addresses it says, and
+  `PairingVectors.sentAddresses` and `refusedAddresses` hold the same two lists for the
+  Apple TV's rules: change both together. The check puts no address together, and must not:
+  `Scripts/pair-site.py` stops any address the page's code names or builds but its one link,
+  and lets a bare scheme pass only inside a sentence.
 - `Scripts/pair-deploy.sh` publishes the service, and stops while the docs' privacy page
   has no part on pairing (`id="pairing"`). Only the maintainer publishes. That page says what
   the service keeps and what the app sends it and keeps: a change to either changes the page
   first, and the page goes out before the service or the build that makes it true.
 
-**The Apple TV's side is in the tree and switched off** (`RemediaScope.pairing`, false): no
-card, no code, and no request to the service. With the switch on, the first screen has a card
+**The Apple TV's side is behind `RemediaScope.pairing`, on.** The first screen has a card
 after the Jellyfin card, which opens a screen with a QR code and a four-digit number. What a
 phone sends is asked about, with the server and the user it names, before any server is asked
-anything, and Connect signs in with the app's own sign-in.
+anything, and Connect signs in with the app's own sign-in. A setup can also name a Seerr and a
+Live TV source (a Dispatcharr server or an Xtream Codes login): the question shows each by
+its host and port, and once the sign-in has succeeded each is tried once. With the switch off
+there is no card, no code, and no request to the service.
 
 - `RemediaCore/Remedia/RemediaPairing.swift` is the code an Apple TV shows, the opening of
   what the page locked to it (CryptoKit alone) and the rules a setup is held to.
@@ -882,6 +899,39 @@ anything, and Connect signs in with the app's own sign-in.
   after the service first answered. A sign-in, Don't Connect and a passed deadline delete it
   (`RemediaPairingSession.tidy(signedIn:)`, which `RemediaLinks.serversChanged` calls at
   every read of the servers).
+- `RemediaPairing.setup(from:)` holds every part of a package to its rules: a stranger can
+  send anything to a code that is shown. A Jellyfin part that breaks a rule is no setup at
+  all. A Seerr or a Live TV part that breaks one is left out and named in `Setup.unread`:
+  nothing of it is kept, shown, asked about or tried, and once somebody is signed in it is
+  said as not added, as a part that failed is. A Seerr or a Live TV address is read as the
+  sign-in form reads one (https, unless `http://` is typed or the server is at home) and
+  keeps no query and no fragment. A Live TV user name and password are both there or both
+  empty.
+- The question shows each server by its host and port (`RemediaPairing.line(of:)`). What
+  follows a slash in an address is used and not shown: a Live TV address that ends in
+  `/output/m3u/<profile>` is asked for that Dispatcharr channel profile. The rows are set in
+  the question's own 24 points, and smaller (`RemediaPairingViewController.rowType`) only as
+  far as rows as long as the rules allow need to stand whole on the card: what is asked about
+  is never cut.
+- After the sign-in, `RemediaPairingSession.begin` tries the two parts side by side:
+  `connectSeerr` is `RemediaSeerr.connect(typed:)` with no password, so Seerr is connected by
+  a Quick Connect code the app approves with the sign-in it now holds, and **the Jellyfin
+  password is never sent to the Seerr address**; `addLiveTV` is the Dispatcharr form's own
+  connect (`LiveTVSourceConnector`, asked what `RemediaPairingSession.liveTVRequest(for:)`
+  makes: the source's own user name and password, and nothing of the Jellyfin sign-in), with
+  its Xtream Codes fallback. A test hands the session stand-ins for both. Neither is tried
+  when the sign-in fails, and neither is kept for a second try.
+- A Seerr address a setup names counts as connected by hand by the user the setup signs in
+  (`RemediaSeerr.connect(typed:)` keeps it with `byHand`, which vouches for it): the package
+  held that user's password. So other users of that Apple TV can be signed in to that Seerr
+  with nothing pressed, which the privacy page says, and iCloud Sync carries the address,
+  exactly as with an address that user connected in Settings.
+- A part that could not be added, or could not be read, leaves the sign-in standing and is
+  said once, on a card with one button
+  (`RemediaPairingViewController.notice(of:then:)`), by whoever takes it
+  (`takeMissed()`): the code's screen, or the first screen's card when that screen was closed
+  or closing as the sign-in landed. The first screen is left once the card is answered. With
+  another screen over the first screen nothing is said, and the log has it.
 - A code that still waits when somebody signs in is closed at the service as it is deleted,
   once, so the page stops promising that the Apple TV will pick a setup up. Every deletion
   made for a sign-in goes through `RemediaPairingSession.forget()` or the session's own
@@ -892,15 +942,17 @@ anything, and Connect signs in with the app's own sign-in.
 - When the card's own sign-in lands with nothing, or the card's own screen, presented, the
   first screen is left. With another screen over it, the card has the first screen draw its
   cards again (`refresh`, on the marked line that makes the card), and the first screen stays
-  until Start Watching. Do not move that call to where the card is taken away: an ordinary
+  until Start Watching. Where the card is taken away, `refresh` is called only for the card's
+  own sign-in that is still adding the rest (`session.state == .connecting`), so the first
+  screen says who is signed in meanwhile. Never call it there for any sign-in: an ordinary
   sign-in through the Jellyfin card passes there before `flowFinished()`, which then no
   longer moves focus to Start Watching.
 - A log line of pairing is a fixed sentence with at most an error's domain and code. A
   password that arrives is taught to `RemediaLogSecrets` before its line is written, and
-  again before every sign-in.
-- A debug build started with `REMEDIA_PAIRING_SITE` shows the card and asks that service
-  instead, for a walk on one Mac: the variable is read only when its host is 127.0.0.1. A
-  release build does not read it, and a test run asks no service unless a test hands it one.
+  again before every sign-in, and so are a Live TV user name and password.
+- A debug build started with `REMEDIA_PAIRING_SITE` asks that service instead of the
+  published one, for a walk on one Mac: the variable is read only when its host is 127.0.0.1.
+  A release build does not read it, and a test run asks no service unless a test hands it one.
 - `RemediaPairingTests` holds the lock's two vectors (`PairingVectors`, in
   `RemediaTests/Helpers/PairingStandIns.swift`). A change to the lock changes
   `pair-site/public/lock.js`, this code and both sets of vectors together.

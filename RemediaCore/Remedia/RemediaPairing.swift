@@ -122,24 +122,51 @@ nonisolated enum RemediaPairing {
         }
     }
 
+    /// What a setup can name beside Jellyfin.
+    enum Part: String, Codable, Equatable, Sendable { case seerr, liveTV }
+
     /// What the person is asked to approve.
     struct Setup: Codable, Equatable, Sendable {
         /// The URL the sign-in uses.
         let url: URL
         let username: String
         let password: String
+        /// The Seerr to connect once somebody is signed in, where the page named one.
+        var seerr: URL?
+        /// The Live TV source to add once somebody is signed in, where the page named one.
+        var liveTV: LiveTV?
+        /// The parts the package names that break a part's rules, Seerr first: nothing of one is kept,
+        /// shown or asked, and it is said as not added once somebody is signed in. Nil when there is none.
+        var unread: [Part]?
 
-        /// What the question shows for the server: the host, the port when there is one, and
-        /// `http://` in front when the scheme is plain http.
-        var serverLine: String {
-            var host = url.host(percentEncoded: false) ?? ""
-            if host.contains(":") { host = "[\(host)]" }
-            if let port = url.port { host += ":\(port)" }
-            return url.scheme?.lowercased() == "http" ? "http://" + host : host
+        /// A Dispatcharr server or an Xtream Codes login, as the Apple TV's own form takes one.
+        /// The user name and the password are both there, or both empty.
+        struct LiveTV: Codable, Equatable, Sendable {
+            let url: URL
+            let username: String
+            let password: String
+
+            var serverLine: String { RemediaPairing.line(of: url) }
         }
+
+        /// What the question shows for the server.
+        var serverLine: String { RemediaPairing.line(of: url) }
+        var seerrLine: String? { seerr.map(RemediaPairing.line(of:)) }
+    }
+
+    /// What the question shows for an address: the host, the port when there is one, and
+    /// `http://` in front when the scheme is plain http.
+    static func line(of url: URL) -> String {
+        var host = url.host(percentEncoded: false) ?? ""
+        if host.contains(":") { host = "[\(host)]" }
+        if let port = url.port { host += ":\(port)" }
+        return url.scheme?.lowercased() == "http" ? "http://" + host : host
     }
 
     /// A package held to its rules, or nil: a stranger can send anything to a code that is shown.
+    /// Seerr and Live TV are parts the page adds only when they are typed. A part that is there is
+    /// held to its rules too. One that breaks them is left out and named in `unread`: the sign-in
+    /// it came with is not held up by a slip in an address nobody has to give.
     static func setup(from json: String) -> Setup? {
         guard let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
               let v = object["v"] as? NSNumber, CFGetTypeID(v) != CFBooleanGetTypeID(), v == 1,
@@ -147,19 +174,61 @@ nonisolated enum RemediaPairing {
               let address = jellyfin["address"] as? String,
               let username = jellyfin["username"] as? String,
               let password = jellyfin["password"] as? String,
-              (1...300).contains(address.utf16.count),
-              (1...100).contains(username.utf16.count),
+              (1...100).contains(username.utf16.count), isPlain(username),
               password.utf16.count <= 200,
-              !address.unicodeScalars.contains(" "), !address.unicodeScalars.contains("@"),
-              isPlain(address), isPlain(username),
+              let typed = server(address)
+        else { return nil }
+        var setup = Setup(url: JellyfinSession.normalizedServerURL(typed), username: username, password: password)
+        guard shows(setup.url) else { return nil }
+        var unread: [Part] = []
+        if let part = object["seerr"] {
+            if let seerr = part as? [String: Any], let address = seerr["address"] as? String,
+               let url = server(address).map(bare), shows(url) {
+                setup.seerr = url
+            } else {
+                unread.append(.seerr)
+            }
+        }
+        if let part = object["liveTV"] {
+            // A user name and a password, or neither, and a name as the Apple TV's own form reads one.
+            if let liveTV = part as? [String: Any], let address = liveTV["address"] as? String,
+               let username = liveTV["username"] as? String, let password = liveTV["password"] as? String,
+               username.utf16.count <= 100, isPlain(username), !username.hasPrefix(" "), !username.hasSuffix(" "),
+               password.utf16.count <= 200, username.isEmpty == password.isEmpty,
+               let url = server(address).map(bare), shows(url) {
+                setup.liveTV = Setup.LiveTV(url: url, username: username, password: password)
+            } else {
+                unread.append(.liveTV)
+            }
+        }
+        setup.unread = unread.isEmpty ? nil : unread
+        return setup
+    }
+
+    /// A typed address held to an address's rules and read as the sign-in form reads one: https,
+    /// unless `http://` is typed in front or the server is on the home network.
+    private static func server(_ address: String) -> URL? {
+        guard (1...300).contains(address.utf16.count),
+              !address.unicodeScalars.contains(" "), !address.unicodeScalars.contains("@"), isPlain(address),
               let typed = RemediaServerAddress.url(typed: address),
               typed.user == nil, typed.password == nil,
               let host = typed.host(percentEncoded: false), !host.isEmpty, host.allSatisfy(\.isASCII)
         else { return nil }
-        let setup = Setup(url: JellyfinSession.normalizedServerURL(typed), username: username, password: password)
-        // A name needs no percent escape, and one would show decoded in the server line.
-        guard !(setup.url.host(percentEncoded: true) ?? "").contains("%") else { return nil }
-        return isPlain(setup.serverLine) ? setup : nil
+        return typed
+    }
+
+    /// Where a server is: what follows a ? or a # is no part of it.
+    private static func bare(_ url: URL) -> URL {
+        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
+        parts.query = nil
+        parts.fragment = nil
+        return parts.url ?? url
+    }
+
+    /// Whether an address can be shown as it is: a name needs no percent escape, and one would show
+    /// decoded in its line.
+    private static func shows(_ url: URL) -> Bool {
+        !(url.host(percentEncoded: true) ?? "").contains("%") && isPlain(line(of: url))
     }
 
     /// No control, format or line-breaking character, and no space but the plain one.

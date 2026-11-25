@@ -118,12 +118,12 @@ final class RemediaScopeTests: XCTestCase {
         return buttons(landing.view).filter { $0.configuration?.image != nil }
     }
 
-    /// The first screen has no Live TV card: a Live TV source of the user's own is added in
-    /// Settings.
-    func test_setupScreen_offersTheJellyfinServer_andNothingElse() {
+    /// The first screen offers the Jellyfin server and, after it, setting up from a phone. It has
+    /// no Live TV card: a Live TV source of the user's own is added in Settings.
+    func test_setupScreen_offersTheJellyfinServer_thenSettingUpFromAPhone_andNothingElse() {
         let landing = SetupLandingViewController()
         landing.loadViewIfNeeded()
-        XCTAssertEqual(cards(landing).map { $0.configuration?.title }, ["Jellyfin"])
+        XCTAssertEqual(cards(landing).map { $0.configuration?.title }, ["Jellyfin", "QR Code"])
     }
 
     func test_setupScreen_asksForTheServer_notForLiveTV() {

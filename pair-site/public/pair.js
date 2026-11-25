@@ -61,10 +61,13 @@ async function begin() {
 }
 
 function ready(id, key) {
-  const send = $('send'), fields = ['address', 'username', 'password'].map($);
+  const send = $('send'), more = $('more');
+  const fields = ['address', 'username', 'password', 'seerr', 'tv-address', 'tv-username', 'tv-password'].map($);
+  const hints = { address: 'address-hint', seerr: 'seerr-hint', 'tv-address': 'tv-note tv-address-hint' };
   let timers = [], round = 0;
 
-  $('show').addEventListener('change', () => { $('password').type = $('show').checked ? 'text' : 'password'; });
+  for (const [box, field] of [['show', 'password'], ['tv-show', 'tv-password']])
+    $(box).addEventListener('change', () => { $(field).type = $(box).checked ? 'text' : 'password'; });
   for (const field of fields) field.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); send.click(); }
   });
@@ -91,19 +94,22 @@ function ready(id, key) {
   });
 
   // the field a problem is about is marked, and names the problem, for a screen reader too
-  const mark = problem => {
+  const mark = id => {
     for (const field of fields) {
-      const wrong = Boolean(problem?.startsWith(field.id));
+      const wrong = field.id === id;
       if (wrong) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid');
-      const hint = field.id === 'address' ? ['address-hint'] : [];
-      const described = [...hint, ...(wrong ? ['problem'] : [])].join(' ');
+      const described = [...(hints[field.id] ? [hints[field.id]] : []), ...(wrong ? ['problem'] : [])].join(' ');
       if (described) field.setAttribute('aria-describedby', described); else field.removeAttribute('aria-describedby');
+      if (wrong && more.contains(field)) more.open = true;   // a field that is wrong is never left folded away
     }
   };
 
   send.addEventListener('click', async () => {
-    const made = packageText({ address: $('address').value, username: $('username').value, password: $('password').value });
-    mark(made.problem);
+    const made = packageText({
+      address: $('address').value, username: $('username').value, password: $('password').value,
+      seerr: $('seerr').value, tvAddress: $('tv-address').value, tvUsername: $('tv-username').value, tvPassword: $('tv-password').value,
+    });
+    mark(made.field);
     if (made.problem) return say('problem', made.problem);
     send.disabled = true;   // the one guard against a second send, set before anything is awaited
     say('problem');

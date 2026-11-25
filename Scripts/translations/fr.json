@@ -15,6 +15,10 @@
   "en": "%1$@ and %2$@",
   "fr": "%1$@ et %2$@"
  },
+ "%@ as %@": {
+  "en": "%1$@ as %2$@",
+  "fr": "%1$@ en tant que %2$@"
+ },
  "%@ directed and appeared in the film.": {
   "en": "%@ directed and appeared in the film.",
   "fr": "%@ a réalisé le film et y joue également."
@@ -583,6 +587,10 @@
   "en": "Leaving Earth",
   "fr": "Quitter la Terre"
  },
+ "Live TV Wasn't Added": {
+  "en": "Live TV Wasn't Added",
+  "fr": "La TV en direct n’a pas été ajoutée"
+ },
  "Log Sent": {
   "en": "Log Sent",
   "fr": "Journal envoyé"
@@ -899,6 +907,14 @@
   "en": "Season %1$lld, Episode %2$lld · %3$@",
   "fr": "Saison %1$lld, épisode %2$lld · %3$@"
  },
+ "Seerr Wasn't Connected": {
+  "en": "Seerr Wasn't Connected",
+  "fr": "Seerr n’a pas été connecté"
+ },
+ "Seerr and Live TV Weren't Added": {
+  "en": "Seerr and Live TV Weren't Added",
+  "fr": "Seerr et la TV en direct n’ont pas été ajoutés"
+ },
  "Seerr answered with an error (%lld). Try again in a moment.": {
   "en": "Seerr answered with an error (%lld). Try again in a moment.",
   "fr": "Seerr a répondu par une erreur (%lld). Réessayez dans un instant."
@@ -1158,6 +1174,10 @@
  "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
   "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
   "fr": "Cette Apple TV oublie le serveur Seerr. Vos demandes restent dans Seerr."
+ },
+ "This Apple TV is signed in to Jellyfin. Add the rest in Settings.": {
+  "en": "This Apple TV is signed in to Jellyfin. Add the rest in Settings.",
+  "fr": "Cette Apple TV est connectée à Jellyfin. Ajoutez le reste dans Réglages."
  },
  "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.": {
   "en": "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.",

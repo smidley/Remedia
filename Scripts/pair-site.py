@@ -65,8 +65,12 @@ def faults():
     for path, body in text.items():
         public, src = PUBLIC in path.parents, SITE / "src" in path.parents
         if public or src:
-            for url in re.findall(r"[a-z][a-z0-9+.-]*://[^\s\"'`<>()\\]*", body, re.I):
-                if url != LINK:
+            for found in re.finditer(r"[a-z][a-z0-9+.-]*://[^\s\"'`<>()\\]*", body, re.I):
+                url = found.group()
+                # A scheme with nothing after it but a sentence's own mark names nobody, in a sentence:
+                # before a quote it is the start of an address that code puts together.
+                alone = not url.split("://", 1)[1].strip(".,;:!?") and body[found.end():found.end() + 1].isspace()
+                if url != LINK and not alone:
                     yield say(path, f"names {url}")
         if public:
             for url in re.findall(r"(?<![:\w/\\])//[a-z0-9-]+(?:\.[a-z0-9-]+)+", body, re.I):

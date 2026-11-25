@@ -165,6 +165,212 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertTrue(lookAlike.allSatisfy(\.isASCII))
     }
 
+    // MARK: Seerr and Live TV in a package
+
+    /// A package's JSON with a Jellyfin part that passes, and the given parts as they are.
+    private func packageWith(seerr: Any? = nil, liveTV: Any? = nil) -> String {
+        var object: [String: Any] = ["v": 1, "jellyfin": ["address": "jellyfin.example.com", "username": "Pat", "password": "pw"]]
+        if let seerr { object["seerr"] = seerr }
+        if let liveTV { object["liveTV"] = liveTV }
+        return String(decoding: try! JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+    }
+
+    private func liveTVPackage(address: String = "tv.example.com", username: String = "pat", password: String = "xc pass") -> String {
+        packageWith(liveTV: ["address": address, "username": username, "password": password])
+    }
+
+    private func withLiveTV(address: String = "tv.example.com", username: String = "pat",
+                            password: String = "xc pass") -> RemediaPairing.Setup? {
+        RemediaPairing.setup(from: liveTVPackage(address: address, username: username, password: password))
+    }
+
+    /// A part this Apple TV cannot read: the setup stands without it, and names it.
+    private func assertUnread(_ parts: [RemediaPairing.Part], _ json: String, _ message: String = "",
+                              file: StaticString = #filePath, line: UInt = #line) {
+        guard let setup = RemediaPairing.setup(from: json) else {
+            return XCTFail("the whole package was refused: \(message)", file: file, line: line)
+        }
+        XCTAssertEqual(setup.unread, parts, message, file: file, line: line)
+        XCTAssertEqual(setup.url, URL(string: "https://jellyfin.example.com"), message, file: file, line: line)
+        if parts.contains(.seerr) {
+            XCTAssertNil(setup.seerr, message, file: file, line: line)
+            XCTAssertNil(setup.seerrLine, message, file: file, line: line)
+        }
+        if parts.contains(.liveTV) { XCTAssertNil(setup.liveTV, message, file: file, line: line) }
+    }
+
+    func test_aPackageWithEveryField_givesSeerrAndLiveTV() throws {
+        let setup = try XCTUnwrap(RemediaPairing.setup(from: PairingVectors.full))
+        XCTAssertEqual(setup.url, URL(string: "https://jellyfin.example.com"))
+        XCTAssertEqual(setup.username, "Pat")
+        XCTAssertEqual(setup.password, "correct horse battery")
+        XCTAssertEqual(setup.seerr, URL(string: "https://requests.example.com"))
+        XCTAssertEqual(setup.seerrLine, "requests.example.com")
+        let liveTV = try XCTUnwrap(setup.liveTV)
+        XCTAssertEqual(liveTV.url, URL(string: "http://tv.example.com:9191"))
+        XCTAssertEqual(liveTV.username, "pat")
+        XCTAssertEqual(liveTV.password, "xc pass")
+        XCTAssertEqual(liveTV.serverLine, "http://tv.example.com:9191")
+        XCTAssertNil(setup.unread)
+
+        // A package with neither part is as it was.
+        let plain = try XCTUnwrap(RemediaPairing.setup(from: PairingVectors.a.package))
+        XCTAssertNil(plain.seerr)
+        XCTAssertNil(plain.seerrLine)
+        XCTAssertNil(plain.liveTV)
+        XCTAssertNil(plain.unread)
+    }
+
+    func test_theAddressesThePageSends_areRead_andTheOnesItSaysOnThePhone_areNot() throws {
+        for address in PairingVectors.sentAddresses {
+            let object: [String: Any] = ["v": 1, "jellyfin": ["address": address, "username": "Pat", "password": "pw"],
+                                         "seerr": ["address": address],
+                                         "liveTV": ["address": address, "username": "", "password": ""]]
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+            let setup = try XCTUnwrap(RemediaPairing.setup(from: json), address)
+            XCTAssertNil(setup.unread, address)
+            XCTAssertNotNil(setup.seerr, address)
+            XCTAssertNotNil(setup.liveTV, address)
+            XCTAssertFalse(setup.serverLine.isEmpty, address)
+        }
+        for address in PairingVectors.refusedAddresses {
+            XCTAssertNil(setup(address: address), "the Jellyfin address \(address)")
+            assertUnread([.seerr, .liveTV], packageWith(seerr: ["address": address],
+                                                        liveTV: ["address": address, "username": "", "password": ""]), address)
+        }
+    }
+
+    func test_theLiveTVSource_isAskedFor_withItsOwnLogin_asTheAppleTVsOwnFormAsks() throws {
+        let setup = try XCTUnwrap(RemediaPairing.setup(from: PairingVectors.full))
+        let request = try RemediaPairingSession.liveTVRequest(for: XCTUnwrap(setup.liveTV))
+        XCTAssertEqual(request.baseURL.absoluteString, "http://tv.example.com:9191")
+        XCTAssertEqual(request.username, "pat")
+        XCTAssertEqual(request.password, "xc pass")
+        XCTAssertNil(request.channelProfile)
+        // Where a Dispatcharr has no playlist to give, the login is tried as an Xtream Codes login.
+        XCTAssertTrue(request.remediaTriesXtream)
+
+        // A playlist's path names a channel profile, as on the Apple TV's own form.
+        let kids = try XCTUnwrap(withLiveTV(address: "tv.example.com/output/m3u/Kids")?.liveTV)
+        let scoped = try RemediaPairingSession.liveTVRequest(for: kids)
+        XCTAssertEqual(scoped.baseURL.absoluteString, "https://tv.example.com")
+        XCTAssertEqual(scoped.channelProfile, "Kids")
+
+        // No login: a Dispatcharr needs none to watch.
+        let open = try XCTUnwrap(withLiveTV(username: "", password: "")?.liveTV)
+        let plain = try RemediaPairingSession.liveTVRequest(for: open)
+        XCTAssertEqual(plain.username, "")
+        XCTAssertEqual(plain.password, "")
+    }
+
+    func test_aSeerrAddress_isHeldToAnAddressesRules_andReadAsTheSeerrPageReadsIt() throws {
+        func with(_ address: Any) -> RemediaPairing.Setup? { RemediaPairing.setup(from: packageWith(seerr: ["address": address])) }
+        // An address that breaks a rule is a part this Apple TV cannot read. The sign-in is not held up by it:
+        // the setup stands without the part, and names it.
+        for address in ["", String(repeating: "a", count: 301), "pat:secret@requests.example.com", "requests example.com",
+                        "a\u{202E}b.example.com", "requests.example.com\nServer: evil.example", "%72equests.example.com",
+                        "requests.example.com%2Fevil.example", "requests.example.com:5O55", "http://"] {
+            assertUnread([.seerr], packageWith(seerr: ["address": address]), "Seerr address \(address.prefix(20))")
+        }
+        assertUnread([.seerr], packageWith(seerr: ["address": 5]))
+        // So is a part that is not one the page makes.
+        let noParts: [Any] = [[String: Any](), "requests.example.com", NSNull(), ["requests.example.com"]]
+        for part in noParts {
+            assertUnread([.seerr], packageWith(seerr: part), "\(part)")
+        }
+
+        // What follows a ? or a # is no part of where a server is.
+        let cases = [("requests.example.com", "https://requests.example.com", "requests.example.com"),
+                     ("http://requests.example.com", "http://requests.example.com", "http://requests.example.com"),
+                     ("192.168.1.100:5055", "http://192.168.1.100:5055", "http://192.168.1.100:5055"),
+                     ("requests.example.com/seerr?next=1#top", "https://requests.example.com/seerr", "requests.example.com"),
+                     ("bücher.example", "https://xn--bcher-kva.example", "xn--bcher-kva.example")]
+        for (typed, url, line) in cases {
+            let setup = try XCTUnwrap(with(typed), typed)
+            XCTAssertEqual(setup.seerr?.absoluteString, url)
+            XCTAssertEqual(setup.seerrLine, line)
+            XCTAssertNil(setup.unread, typed)
+            // The session hands Seerr's own connect this text: it must read it as the same address.
+            XCTAssertEqual(RemediaSeerr.addresses(typed: url).first?.absoluteString, url)
+        }
+    }
+
+    func test_aLiveTVPart_isHeldToItsRules() throws {
+        XCTAssertNotNil(withLiveTV()?.liveTV)
+        // Each of the three is a text the page wrote.
+        let good: [String: Any] = ["address": "tv.example.com", "username": "pat", "password": "xc pass"]
+        for key in good.keys {
+            var missing = good
+            missing[key] = nil
+            assertUnread([.liveTV], packageWith(liveTV: missing), "no \(key)")
+            var number = good
+            number[key] = 5
+            assertUnread([.liveTV], packageWith(liveTV: number), "\(key) is a number")
+        }
+        assertUnread([.liveTV], packageWith(liveTV: "tv.example.com"))
+
+        for address in ["", String(repeating: "a", count: 301), "pat:secret@tv.example.com", "tv example.com",
+                        "a\u{202E}b.example.com", "tv.example.com\nUser: admin", "%74v.example.com", "tv.example.com:9l91"] {
+            assertUnread([.liveTV], liveTVPackage(address: address), "Live TV address \(address.prefix(20))")
+        }
+        // A name with a space at either end is not one the page sends: the Apple TV's own form would read it without.
+        for name in [String(repeating: "a", count: 101), "pat\u{202E}", "pat\nServer: evil.example", "pa\u{00A0}t", " pat", "pat ", " "] {
+            assertUnread([.liveTV], liveTVPackage(username: name), "Live TV user name \(name.prefix(20))")
+        }
+        XCTAssertEqual(withLiveTV(username: "pat smith")?.liveTV?.username, "pat smith")
+        assertUnread([.liveTV], liveTVPackage(password: String(repeating: "a", count: 201)))
+
+        // A user name and a password, or neither: the rule of the Apple TV's own form.
+        assertUnread([.liveTV], liveTVPackage(username: "pat", password: ""))
+        assertUnread([.liveTV], liveTVPackage(username: "", password: "xc pass"))
+        let open = try XCTUnwrap(withLiveTV(username: "", password: "")?.liveTV)
+        XCTAssertEqual(open.username, "")
+        XCTAssertEqual(open.password, "")
+
+        let cases = [("tv.example.com", "https://tv.example.com", "tv.example.com"),
+                     ("http://tv.example.com:9191", "http://tv.example.com:9191", "http://tv.example.com:9191"),
+                     ("192.168.1.100:9191", "http://192.168.1.100:9191", "http://192.168.1.100:9191"),
+                     ("tv.example.com/output/m3u/Kids?x=1#y", "https://tv.example.com/output/m3u/Kids", "tv.example.com")]
+        for (typed, url, line) in cases {
+            let source = try XCTUnwrap(withLiveTV(address: typed)?.liveTV, typed)
+            XCTAssertEqual(source.url.absoluteString, url)
+            XCTAssertEqual(source.serverLine, line)
+        }
+
+        // One part that breaks a rule leaves the other as it is.
+        let half = packageWith(seerr: ["address": "requests.example.com"], liveTV: ["address": "", "username": "", "password": ""])
+        assertUnread([.liveTV], half)
+        XCTAssertEqual(RemediaPairing.setup(from: half)?.seerr, URL(string: "https://requests.example.com"))
+        assertUnread([.seerr, .liveTV], packageWith(seerr: ["address": ""], liveTV: "tv.example.com"))
+        // The Jellyfin part is the setup itself: one that breaks a rule is still no setup at all.
+        XCTAssertNil(RemediaPairing.setup(from: #"{"v":1,"jellyfin":{"address":"","username":"Pat","password":"pw"},"seerr":{"address":"requests.example.com"}}"#))
+    }
+
+    func test_whatIsKept_holdsSeerrAndLiveTV_andASetupKeptWithoutThem_stillReads() throws {
+        let setup = try XCTUnwrap(RemediaPairing.setup(from: PairingVectors.full))
+        let kept = RemediaPairingSession.Kept(code: RemediaPairing.Code(), count: 1, setup: setup,
+                                              opened: Date(timeIntervalSince1970: 1_800_000_000),
+                                              deadline: Date(timeIntervalSince1970: 1_800_086_400))
+        let back = try JSONDecoder().decode(RemediaPairingSession.Kept.self, from: JSONEncoder().encode(kept))
+        XCTAssertEqual(back, kept)
+        XCTAssertEqual(back.setup?.seerr, URL(string: "https://requests.example.com"))
+        XCTAssertEqual(back.setup?.liveTV?.password, "xc pass")
+
+        // A part that could not be read is kept by its name alone, so it is still said after a restart.
+        var partly = kept
+        partly.setup = try XCTUnwrap(RemediaPairing.setup(from: liveTVPackage(address: "")))
+        let again = try JSONDecoder().decode(RemediaPairingSession.Kept.self, from: JSONEncoder().encode(partly))
+        XCTAssertEqual(again.setup?.unread, [.liveTV])
+        XCTAssertNil(again.setup?.liveTV)
+
+        let without = #"{"url":"https://jellyfin.example.com","username":"Pat","password":"pw"}"#
+        let read = try JSONDecoder().decode(RemediaPairing.Setup.self, from: Data(without.utf8))
+        XCTAssertEqual(read.url, URL(string: "https://jellyfin.example.com"))
+        XCTAssertNil(read.seerr)
+        XCTAssertNil(read.liveTV)
+        XCTAssertNil(read.unread)
+    }
+
     func test_theDeadline_isCounted_andNeverPastADayFromTheFirstYes() {
         let t = Date(timeIntervalSince1970: 5_000)
         XCTAssertEqual(RemediaPairing.deadline(opened: t, answered: t, now: 1_000, expires: 87_400), t + 86_400)
@@ -313,8 +519,11 @@ final class RemediaPairingTests: XCTestCase {
         guard case .unavailable = f else { return XCTFail("not unavailable: \(String(describing: f))") }
     }
 
-    func test_theSwitch_isOff() {
-        XCTAssertFalse(RemediaScope.pairing)
+    /// On: a build's first screen offers setting up from a phone. Off again, there is no card,
+    /// no code and no request to the service, which the tests that replace `isOffered` hold.
+    func test_theSwitch_isOn() {
+        XCTAssertTrue(RemediaScope.pairing)
+        XCTAssertTrue(RemediaPairingSession.isOffered())
     }
 
     // MARK: what is kept, and the flow
@@ -1019,7 +1228,248 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertNil(Session.Store.keychain.load())
     }
 
-    // MARK: a code that waits when somebody signs in another way
+    // MARK: Seerr and Live TV, after the sign-in
+
+    private var fullSetup: RemediaPairing.Setup { RemediaPairing.setup(from: PairingVectors.full)! }
+
+    /// A session asking about the setup with every field.
+    private func askedInFull() async throws -> (PairingBench, Session) {
+        let (bench, session) = try await shownCode()
+        try send(PairingVectors.full, bench)
+        await eventually { session.state == .question(self.fullSetup) }
+        XCTAssertEqual(session.state, .question(fullSetup))
+        return (bench, session)
+    }
+
+    func test_connect_signsInFirst_thenConnectsSeerrAndAddsLiveTV_andKeepsNothing() async throws {
+        let (bench, session) = try await askedInFull()
+        bench.signInHeld = true
+        session.connect()
+        await eventually { bench.signIns.count == 1 }
+        await aMoment()
+        XCTAssertTrue(bench.seerrs.isEmpty, "Seerr was asked before anybody was signed in")
+        XCTAssertTrue(bench.liveTVs.isEmpty, "Live TV was asked before anybody was signed in")
+        XCTAssertEqual(session.state, .connecting)
+
+        bench.extrasHeld = true
+        bench.signInHeld = false
+        // Both are under way together, and the screen still says Connecting.
+        await eventually { bench.seerrs.count == 1 && bench.liveTVs.count == 1 }
+        XCTAssertEqual(bench.seerrs, [URL(string: "https://requests.example.com")!])
+        XCTAssertEqual(bench.liveTVs, [try XCTUnwrap(fullSetup.liveTV)])
+        await aMoment()
+        XCTAssertEqual(session.state, .connecting)
+
+        bench.extrasHeld = false
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertNil(bench.kept)
+        XCTAssertEqual(session.takeMissed(), [])
+        await aMoment()
+        XCTAssertEqual(bench.signIns.count, 1)
+        XCTAssertEqual(bench.seerrs.count, 1)
+        XCTAssertEqual(bench.liveTVs.count, 1)
+    }
+
+    func test_aSetupWithNeitherPart_asksNeitherSeerrNorLiveTV() async throws {
+        let (bench, session) = try await asked()
+        session.connect()
+        await eventually { session.state == .connected }
+        await aMoment()
+        XCTAssertTrue(bench.seerrs.isEmpty)
+        XCTAssertTrue(bench.liveTVs.isEmpty)
+        XCTAssertEqual(session.takeMissed(), [])
+    }
+
+    func test_aPartThatFails_leavesTheSignIn_andIsHandedOverOnce() async throws {
+        let (bench, session) = try await askedInFull()
+        bench.seerrFails = RemediaSeerrError.unreachable
+        session.connect()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(bench.signIns.count, 1)
+        XCTAssertEqual(bench.liveTVs.count, 1, "Live TV was not tried because Seerr failed")
+        XCTAssertNil(bench.kept)
+        XCTAssertEqual(session.takeMissed(), [.seerr])
+        XCTAssertEqual(session.takeMissed(), [])
+
+        let (tv, other) = try await askedInFull()
+        tv.liveTVFails = LiveTVConnectError.source("No")
+        other.connect()
+        await eventually { other.state == .connected }
+        XCTAssertEqual(tv.seerrs.count, 1)
+        XCTAssertEqual(other.takeMissed(), [.liveTV])
+
+        let (both, third) = try await askedInFull()
+        both.seerrFails = RemediaSeerrError.needsPassword
+        both.liveTVFails = URLError(.timedOut)
+        third.connect()
+        await eventually { third.state == .connected }
+        XCTAssertEqual(third.state, .connected)
+        XCTAssertEqual(third.takeMissed(), [.seerr, .liveTV])
+        // Neither is tried a second time.
+        await aMoment()
+        XCTAssertEqual(both.seerrs.count, 1)
+        XCTAssertEqual(both.liveTVs.count, 1)
+    }
+
+    func test_aPartThatCouldNotBeRead_isNeverTried_andIsHandedOverOnce_afterTheSignIn() async throws {
+        let (bench, session) = try await shownCode()
+        let json = packageWith(seerr: ["address": "requests.example.com:5O55"],
+                               liveTV: ["address": "http://tv.example.com:9191", "username": "pat", "password": "xc pass"])
+        let setup = try XCTUnwrap(RemediaPairing.setup(from: json))
+        try send(json, bench)
+        await eventually { session.state == .question(setup) }
+        XCTAssertEqual(session.state, .question(setup))
+        XCTAssertEqual(bench.kept?.setup?.unread, [.seerr])
+        XCTAssertTrue(bench.notes.contains("Pairing: the Seerr address that arrived could not be read"), "\(bench.notes)")
+        // Nothing is said of it before somebody is signed in.
+        XCTAssertEqual(session.takeMissed(), [])
+
+        session.connect()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(bench.signIns.count, 1)
+        XCTAssertTrue(bench.seerrs.isEmpty, "a Seerr address that could not be read was tried")
+        XCTAssertEqual(bench.liveTVs.count, 1)
+        XCTAssertEqual(session.takeMissed(), [.seerr])
+        XCTAssertEqual(session.takeMissed(), [])
+
+        // With a part that was tried and failed, each is named once, Seerr first.
+        let (other, second) = try await shownCode()
+        other.liveTVFails = LiveTVConnectError.source("No")
+        try send(json, other)
+        await eventually { second.state == .question(setup) }
+        second.connect()
+        await eventually { second.state == .connected }
+        XCTAssertEqual(second.takeMissed(), [.seerr, .liveTV])
+
+        // A Live TV source that could not be read is not tried either, and its line says nothing of it.
+        let (third, last) = try await shownCode()
+        let noTV = packageWith(seerr: ["address": "requests.example.com"], liveTV: ["address": "tv.example.com", "username": "pat", "password": ""])
+        try send(noTV, third)
+        let partly = try XCTUnwrap(RemediaPairing.setup(from: noTV))
+        await eventually { last.state == .question(partly) }
+        XCTAssertTrue(third.notes.contains("Pairing: the Live TV source that arrived could not be read"), "\(third.notes)")
+        last.connect()
+        await eventually { last.state == .connected }
+        XCTAssertEqual(third.seerrs.count, 1)
+        XCTAssertTrue(third.liveTVs.isEmpty)
+        XCTAssertEqual(last.takeMissed(), [.liveTV])
+        for line in bench.notes + other.notes + third.notes {
+            XCTAssertTrue(line.hasPrefix("Pairing: "), line)
+            for secret in ["requests", "5O55", "tv.example.com", "9191", "pat", "xc pass"] {
+                XCTAssertFalse(line.contains(secret), line)
+            }
+        }
+    }
+
+    func test_aSignInThatFails_triesNeitherSeerrNorLiveTV_andKeepsTheWholeSetup() async throws {
+        let (bench, session) = try await askedInFull()
+        bench.signInFails = MediaProviderError.unauthorized
+        session.connect()
+        await eventually { self.shown(session.state)?.retry == true }
+        await aMoment()
+        XCTAssertTrue(bench.seerrs.isEmpty)
+        XCTAssertTrue(bench.liveTVs.isEmpty)
+        XCTAssertEqual(bench.kept?.setup, fullSetup)
+        XCTAssertEqual(session.takeMissed(), [])
+
+        bench.signInFails = nil
+        session.connectAgain()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(bench.seerrs.count, 1)
+        XCTAssertEqual(bench.liveTVs.count, 1)
+    }
+
+    func test_aLiveTVLogin_isTaughtToTheLogsScrubber_beforeItsLineIsWritten() async throws {
+        let (bench, session) = try await shownCode()
+        let username = "user-" + UUID().uuidString, password = UUID().uuidString
+        var knownAtTheLine: Bool?
+        session.note = { [weak bench] line in
+            bench?.notes.append(line)
+            if line == "Pairing: a setup arrived and was read" {
+                let known = RemediaLogSecrets.shared.known
+                knownAtTheLine = known.contains(username) && known.contains(password)
+            }
+        }
+        try send(packageWith(liveTV: ["address": "tv.example.com", "username": username, "password": password]), bench)
+        await eventually { knownAtTheLine != nil }
+        XCTAssertEqual(knownAtTheLine, true)
+    }
+
+    func test_theLogsLines_ofSeerrAndLiveTV_holdNothingOfAPackage() async throws {
+        let (bench, session) = try await askedInFull()
+        bench.seerrFails = RemediaSeerrError.unreachable
+        session.connect()
+        await eventually { session.state == .connected }
+        XCTAssertTrue(bench.notes.contains { $0.hasPrefix("Pairing: Seerr was not connected: ") }, "\(bench.notes)")
+        XCTAssertTrue(bench.notes.contains("Pairing: the Live TV source was added"), "\(bench.notes)")
+
+        let (fine, other) = try await askedInFull()
+        fine.liveTVFails = LiveTVConnectError.source("http://tv.example.com:9191 said no to pat")
+        other.connect()
+        await eventually { other.state == .connected }
+        XCTAssertTrue(fine.notes.contains("Pairing: Seerr was connected"), "\(fine.notes)")
+        XCTAssertTrue(fine.notes.contains { $0.hasPrefix("Pairing: the Live TV source was not added: ") }, "\(fine.notes)")
+
+        for line in bench.notes + fine.notes {
+            XCTAssertTrue(line.hasPrefix("Pairing: "), line)
+            for secret in ["jellyfin.example.com", "Pat", "correct horse battery", "requests.example.com",
+                           "tv.example.com", "9191", "pat", "xc pass"] {
+                XCTAssertFalse(line.contains(secret), line)
+            }
+        }
+    }
+
+    func test_connect_withTheAppsOwnSeerr_connectsWithTheSignIn_andSendsNoPassword() async throws {
+        let savedSeerr = (record: UserDefaults.standard.data(forKey: RemediaSeerr.accountKey),
+                          cookies: KeychainHelper.get(RemediaSeerr.cookiesKey))
+        RemediaSeerr.forget()
+        addTeardownBlock { @MainActor in
+            RemediaSeerr.transport = nil
+            RemediaSeerr.forget()
+            if let record = savedSeerr.record { UserDefaults.standard.set(record, forKey: RemediaSeerr.accountKey) }
+            if let cookies = savedSeerr.cookies { KeychainHelper.set(cookies, forKey: RemediaSeerr.cookiesKey) }
+        }
+        let server = FakeJellyfinServer()
+        server.respond("/System/Info/Public", body: JellyfinFixtures.publicInfo(id: "session-test"))
+        server.respond("/Users/AuthenticateByName",
+                       body: #"{"AccessToken":"tok-1","ServerId":"session-test","User":{"Id":"user-1","Name":"Pat"}}"#)
+        let seerr = AnsweringSeerr()
+        RemediaSeerr.transport = seerr.transport
+
+        // The app's own way to Seerr: no stand-in is handed to the session for it.
+        let bench = PairingBench()
+        let password = "pw-" + UUID().uuidString
+        let json = #"{"v":1,"jellyfin":{"address":"127.0.0.1:9","username":"Pat","password":"\#(password)"},"#
+            + #""seerr":{"address":"http://127.0.0.1:5055"}}"#
+        let setup = try XCTUnwrap(RemediaPairing.setup(from: json))
+        bench.kept = Session.Kept(code: nil, count: 1, setup: setup, opened: bench.clock, deadline: bench.clock + 86_400)
+        let store = Session.Store(load: { bench.kept }, save: { bench.kept = $0; return true })
+        let session = Session(
+            service: bench.desk.service, store: store,
+            signIn: { _ = try await JellyfinSession.signIn(serverURL: $0, username: $1, password: $2, transport: server.transport) },
+            signedIn: { false }, now: { bench.clock })
+        session.appear()
+        XCTAssertEqual(session.state, .question(setup))
+        session.connect()
+        await eventually { session.state == .connected }
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(session.takeMissed(), [])
+        XCTAssertEqual(RemediaSeerr.account?.serverURL.absoluteString, "http://127.0.0.1:5055")
+
+        let asked = seerr.asked
+        XCTAssertTrue(asked.contains { $0.url?.path == "/api/v1/auth/jellyfin/quickconnect/authenticate" }, "\(asked.map { $0.url?.path ?? "" })")
+        XCTAssertFalse(asked.contains { $0.url?.path == "/api/v1/auth/jellyfin" }, "Seerr was sent a name and a password")
+        for request in asked {
+            let sent = [request.url?.absoluteString ?? "", String(decoding: request.httpBody ?? Data(), as: UTF8.self)]
+                + (request.allHTTPHeaderFields ?? [:]).values
+            XCTAssertFalse(sent.contains { $0.contains(password) }, "\(request.url?.path ?? "") was sent the Jellyfin password")
+        }
+    }
+
 
     /// A code the desk said yes to, kept in the Keychain as the app keeps one.
     @discardableResult
@@ -1105,6 +1555,34 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertNil(Session.Store.keychain.load())
         await aMoment()
         XCTAssertEqual(closes(desk), [code.id])
+    }
+}
+
+/// A Seerr, and the Jellyfin that approves its sign-in: each answers by method and path, and what
+/// each was asked is kept. Whatever else is asked finds nobody there.
+private final class AnsweringSeerr: @unchecked Sendable {
+    private let lock = NSLock()
+    private var log: [URLRequest] = []
+
+    var asked: [URLRequest] { lock.withLock { log } }
+
+    var transport: JellyfinClient.Transport {
+        { [self] request in
+            lock.withLock { log.append(request) }
+            let answers: [String: (body: String, cookie: String?)] = [
+                "GET /api/v1/settings/public": (#"{"initialized":true,"mediaServerType":2,"cacheImages":true}"#, nil),
+                "POST /api/v1/auth/jellyfin/quickconnect/initiate": (#"{"code":"123456","secret":"s3cr3t"}"#, nil),
+                "POST /QuickConnect/Authorize": ("true", nil),
+                "POST /api/v1/auth/jellyfin/quickconnect/authenticate":
+                    (#"{"id":2,"displayName":"Pat","jellyfinUsername":"Pat"}"#, "connect.sid=live; Path=/; HttpOnly"),
+            ]
+            guard let url = request.url, let answer = answers["\(request.httpMethod ?? "GET") \(url.path)"] else {
+                throw URLError(.cannotConnectToHost)
+            }
+            let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                                           headerFields: answer.cookie.map { ["Set-Cookie": $0] })!
+            return (Data(answer.body.utf8), response)
+        }
     }
 }
 

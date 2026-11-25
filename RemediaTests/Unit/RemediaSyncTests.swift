@@ -666,7 +666,7 @@ final class RemediaSyncTests: XCTestCase {
     func test_theWelcomeScreen_offersTheSignInICloudHolds_onACardInFrontOfTheJellyfinCard_whereFocusStarts() async throws {
         let (landing, card) = try await welcomeWithTheOffer()
 
-        XCTAssertEqual(titles(landing), ["iCloud", "Jellyfin"])
+        XCTAssertEqual(titles(landing), ["iCloud", "Jellyfin", "QR Code"])
         XCTAssertEqual(prompt(card), "Sign In as alex")
         let said = words(in: landing.view)
         XCTAssertTrue(said.contains("Your sign-in to Den is in iCloud."), "\(said)")
@@ -674,7 +674,11 @@ final class RemediaSyncTests: XCTestCase {
         XCTAssertTrue(said.contains("Signing in from iCloud turns on iCloud Sync for this Apple TV."), "\(said)")
         XCTAssertTrue(landing.preferredFocusEnvironments.first === card, "focus starts on the offer")
         landing.view.layoutIfNeeded()
-        XCTAssertEqual(card.bounds.size, cards(landing).last?.bounds.size, "a card as the Jellyfin card is")
+        let others = cards(landing).filter { $0 !== card }
+        XCTAssertEqual(others.map(\.bounds.size), [card.bounds.size, card.bounds.size], "a card as the other two are")
+        for other in others {
+            XCTAssertTrue(landing.view.bounds.contains(other.convert(other.bounds, to: landing.view)), "three cards fit the screen")
+        }
         XCTAssertGreaterThan(card.bounds.width, 300)
         XCTAssertFalse(sync.isEnabled, "an offer is not iCloud Sync switched on")
     }
@@ -687,7 +691,7 @@ final class RemediaSyncTests: XCTestCase {
         await Self.settled()
 
         XCTAssertEqual(iCloud.fetches, 1, "the Welcome screen looks in iCloud once")
-        XCTAssertEqual(titles(landing), ["Jellyfin"])
+        XCTAssertEqual(titles(landing), ["Jellyfin", "QR Code"])
         let said = words(in: landing.view)
         XCTAssertTrue(said.contains("Connect your Jellyfin server to get started."), "\(said)")
         XCTAssertFalse(said.contains { $0.contains("iCloud") }, "\(said)")
@@ -813,9 +817,9 @@ final class RemediaSyncTests: XCTestCase {
         landing.onDone = { left += 1 }
 
         card.sendActions(for: .primaryActionTriggered)
-        await eventually { self.titles(landing) == ["Jellyfin"] }
+        await eventually { self.titles(landing) == ["Jellyfin", "QR Code"] }
 
-        XCTAssertEqual(titles(landing), ["Jellyfin"])
+        XCTAssertEqual(titles(landing), ["Jellyfin", "QR Code"])
         let shown = words(in: landing.view)
         XCTAssertTrue(shown.contains("That sign-in no longer works. Sign in to your Jellyfin server."), "\(shown)")
         XCTAssertTrue(shown.contains("Connect your Jellyfin server to get started."), "\(shown)")
@@ -841,7 +845,7 @@ final class RemediaSyncTests: XCTestCase {
 
         let shown = words(in: landing.view)
         XCTAssertTrue(shown.contains { $0.hasSuffix("reach the server.") }, "\(shown)")
-        XCTAssertEqual(titles(landing), ["iCloud", "Jellyfin"])
+        XCTAssertEqual(titles(landing), ["iCloud", "Jellyfin", "QR Code"])
         XCTAssertNil(JellyfinSession.account)
         XCTAssertFalse(sync.isEnabled)
         XCTAssertEqual(left, 0)

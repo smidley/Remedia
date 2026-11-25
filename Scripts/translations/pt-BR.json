@@ -27,6 +27,10 @@
   "en": "%1$@ and %2$@",
   "pt-BR": "%1$@ e %2$@"
  },
+ "%@ as %@": {
+  "en": "%1$@ as %2$@",
+  "pt-BR": "%1$@ como %2$@"
+ },
  "%@ directed and appeared in the film.": {
   "en": "%@ directed and appeared in the film.",
   "pt-BR": "%@ dirigiu o filme e também atuou nele."
@@ -2771,6 +2775,10 @@
   "en": "Live TV Sources",
   "pt-BR": "Fontes de TV ao vivo"
  },
+ "Live TV Wasn't Added": {
+  "en": "Live TV Wasn't Added",
+  "pt-BR": "A TV ao vivo não foi adicionada"
+ },
  "Loading": {
   "en": "Loading",
   "pt-BR": "Carregando"
@@ -4167,6 +4175,14 @@
   "en": "See how much Remedia has cached, and clear it.",
   "pt-BR": "Veja quanto o Remedia tem em cache e limpe."
  },
+ "Seerr Wasn't Connected": {
+  "en": "Seerr Wasn't Connected",
+  "pt-BR": "O Seerr não foi conectado"
+ },
+ "Seerr and Live TV Weren't Added": {
+  "en": "Seerr and Live TV Weren't Added",
+  "pt-BR": "O Seerr e a TV ao vivo não foram adicionados"
+ },
  "Seerr answered with an error (%lld). Try again in a moment.": {
   "en": "Seerr answered with an error (%lld). Try again in a moment.",
   "pt-BR": "O Seerr respondeu com um erro (%lld). Tente de novo em instantes."
@@ -5038,6 +5054,10 @@
  "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.": {
   "en": "This Apple TV forgets the Seerr server. What you have requested stays in Seerr.",
   "pt-BR": "Esta Apple TV esquece o servidor Seerr. O que você solicitou continua no Seerr."
+ },
+ "This Apple TV is signed in to Jellyfin. Add the rest in Settings.": {
+  "en": "This Apple TV is signed in to Jellyfin. Add the rest in Settings.",
+  "pt-BR": "Esta Apple TV está conectada ao Jellyfin. Adicione o restante nos Ajustes."
  },
  "This Device Only": {
   "en": "This Device Only",

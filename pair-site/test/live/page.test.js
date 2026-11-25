@@ -196,7 +196,7 @@ test('the page keeps nothing and asks nobody else', async () => {
 test('it fits a phone', async () => {
   assert.equal(await later.evaluate('innerWidth'), 390);
   assert.ok(await later.evaluate('document.documentElement.scrollWidth') <= 390);
-  for (const id of ['address', 'username', 'password'])
+  for (const id of ['address', 'username', 'password', 'seerr', 'tv-address', 'tv-username', 'tv-password'])
     assert.ok(parseFloat(await later.evaluate(`getComputedStyle(document.getElementById('${id}')).fontSize`)) >= 16, id);
   await later.close();
 });
@@ -253,5 +253,76 @@ test('a link changed in the open page is read again', async () => {
   await page.until(says('state', words.en.none));
   await page.evaluate(`location.hash = '#2.abc'`);
   await page.until(says('state', words.en.newer));
+  await page.close();
+});
+
+test('Seerr and Live TV travel in the same locked package', async () => {
+  const code = await opened();
+  const page = await browser.page(code.link);
+  await page.until(shown('form'));
+  // the part is closed as the page opens; a closed part keeps its boxes, so the browser is asked what is seen
+  const seen = `(document.getElementById('more').open && document.getElementById('seerr').checkVisibility())`;
+  assert.equal(await page.evaluate(seen), false);
+  await page.evaluate(`document.querySelector('#more summary').click()`);
+  await page.until(seen);
+  // a line under the Live TV address says how a server with no https is written
+  assert.equal(await page.evaluate(`document.getElementById('tv-address-hint').textContent`), words.en.liveTVAddressHint);
+  assert.equal(words.en.liveTVAddressHint, 'Start with http:// if the server has no https.');
+  assert.equal(await page.evaluate(`document.getElementById('tv-address').getAttribute('aria-describedby')`), 'tv-note tv-address-hint');
+  await fillIn(page);
+  await type(page, 'seerr', ' requests.example.com ');
+  await type(page, 'tv-address', 'http://tv.example.com:9191');
+  await type(page, 'tv-username', 'pat ');
+  await type(page, 'tv-password', 'xc pass');
+  assert.ok(await page.evaluate('document.documentElement.scrollWidth') <= 390);
+  await shoot(page, '7-more.png');
+  await page.evaluate(click('send'));
+  await page.until(says('result', words.en.sent));
+  const taken = await post(url, 'take', { id: code.id, secret: code.secret, have: 0 });
+  assert.deepEqual(JSON.parse(await unlock(unbase64(taken.answer.package), code.pair)), {
+    v: 1,
+    jellyfin: { address: 'jellyfin.example.com', username: 'Pat', password: 'secret' },
+    seerr: { address: 'requests.example.com' },
+    liveTV: { address: 'http://tv.example.com:9191', username: 'pat', password: 'xc pass' },
+  });
+  await page.close();
+});
+
+test('an address that does not read as a server\'s is said on the phone, and nothing is sent', async () => {
+  const code = await opened();
+  const page = await browser.page(code.link);
+  await page.until(shown('form'));
+  await fillIn(page);
+  await type(page, 'seerr', 'requests.example.com:5O55');   // a letter where a number of the port should be
+  await page.evaluate(click('send'));
+  await page.until(says('problem', words.en.addressShape));
+  assert.equal(await page.evaluate(`document.getElementById('more').open`), true);
+  assert.equal(await page.evaluate(`document.getElementById('seerr').getAttribute('aria-invalid')`), 'true');
+  assert.equal(await page.evaluate(`document.getElementById('address').getAttribute('aria-invalid')`), null);
+  await new Promise(done => setTimeout(done, 500));
+  assert.ok(!page.requests.some(address => address.includes('/api/put')));
+  assert.equal((await post(url, 'look', { id: code.id })).answer.count, 0);
+  await page.close();
+});
+
+test('a problem in the optional part opens it and marks its field', async () => {
+  const code = await opened();
+  const page = await browser.page(code.link);
+  await page.until(shown('form'));
+  await fillIn(page);
+  await type(page, 'tv-password', 'x');   // a value needs no open part
+  await page.evaluate(click('send'));
+  await page.until(says('problem', words.en.liveTVAddressEmpty));
+  assert.equal(await page.evaluate(`document.getElementById('more').open`), true);
+  assert.equal(await page.evaluate(`document.getElementById('tv-address').getAttribute('aria-invalid')`), 'true');
+  assert.equal(await page.evaluate(`document.getElementById('address').getAttribute('aria-invalid')`), null);
+  assert.ok((await page.evaluate(`document.getElementById('tv-address').getAttribute('aria-describedby')`)).split(' ').includes('problem'));
+  await new Promise(done => setTimeout(done, 500));
+  assert.ok(!page.requests.some(address => address.includes('/api/put')));
+  assert.equal((await post(url, 'look', { id: code.id })).answer.count, 0);
+  // the second Show password shows the Live TV password, and that one alone
+  await page.evaluate(click('tv-show'));
+  assert.equal(await page.evaluate(`document.getElementById('tv-password').type`), 'text');
+  assert.equal(await page.evaluate(`document.getElementById('password').type`), 'password');
   await page.close();
 });

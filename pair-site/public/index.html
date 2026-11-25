@@ -34,6 +34,25 @@
     <input id="password" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
     <label class="check"><input id="show" type="checkbox"> <span data-w="showPassword">Show password</span></label>
     <p class="quiet" data-w="advice">Use an account made for this viewer, never the administrator's.</p>
+    <details id="more">
+      <summary><span data-w="more">Also set up Seerr or Live TV</span> <span class="quiet" data-w="optional">(optional)</span></summary>
+      <h2 data-w="requests">Requests</h2>
+      <label for="seerr" data-w="seerrAddress">Seerr address</label>
+      <p id="seerr-hint" class="hint" data-w="seerrHint">For example requests.example.com</p>
+      <input id="seerr" type="text" inputmode="url" aria-describedby="seerr-hint"
+        autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <h2 data-w="liveTV">Live TV</h2>
+      <p id="tv-note" class="note" data-w="liveTVNote">A Dispatcharr server or an Xtream Codes login.</p>
+      <label for="tv-address" data-w="liveTVAddress">Live TV address</label>
+      <p id="tv-address-hint" class="hint" data-w="liveTVAddressHint">Start with http:// if the server has no https.</p>
+      <input id="tv-address" type="text" inputmode="url" aria-describedby="tv-note tv-address-hint"
+        autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="tv-username" data-w="liveTVUsername">Live TV user name</label>
+      <input id="tv-username" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="tv-password" data-w="liveTVPassword">Live TV password</label>
+      <input id="tv-password" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label class="check"><input id="tv-show" type="checkbox"> <span data-w="showPassword">Show password</span></label>
+    </details>
     <p id="problem" role="alert"></p>
     <button type="button" id="send" data-w="send">Send to the Apple TV</button>
     <p id="result" aria-live="polite"></p>

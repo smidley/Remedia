@@ -41,3 +41,11 @@ test('a number and a time are filled in', () => {
   assert.equal(fill('good until {time}. {time}', { time: 'Tuesday 14:05' }), 'good until Tuesday 14:05. Tuesday 14:05');
   assert.equal(fill('Sending… {other}', { number: '1' }), 'Sending… {other}');
 });
+
+test("an example's address is the same in every language, and so are http:// and https", () => {
+  for (const lang of LANGUAGES) {
+    assert.ok(words[lang].addressHint.endsWith(' jellyfin.example.com'), lang);
+    assert.ok(words[lang].seerrHint.endsWith(' requests.example.com'), lang);
+    assert.match(words[lang].liveTVAddressHint ?? '', /http:\/\/[ ,].* https\b/, lang);
+  }
+});

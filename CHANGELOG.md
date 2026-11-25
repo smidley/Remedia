@@ -5,6 +5,13 @@ What changed in each TestFlight build of the Apple TV app, newest first. What to
 
 ## Next build
 
+- New: an Apple TV can be set up from a phone. The first screen has a QR Code card. Scan its code, enter the
+  Jellyfin server's address, a user name and its password on the phone, or send the page to whoever runs the
+  server. The Apple TV shows what was sent and asks before it connects.
+- The same page can also take a Seerr address, and a Live TV address with its user name and password (a
+  Dispatcharr server or an Xtream Codes login). The Apple TV signs in to Jellyfin first, then connects Seerr
+  and adds Live TV, and says so when one of them could not be added. An address that does not read as a
+  server's is said on the phone, where it can be corrected.
 - The video engine is AetherEngine 7.75.0. VC-1 video is decoded on several cores, interlaced channels and
   files are deinterlaced by a better method, and a file whose fonts carry the newer label starts sooner.
 - A film or a filmed series from an NTSC DVD (film inside interlaced MPEG-2) plays as film, in its own

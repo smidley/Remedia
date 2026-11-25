@@ -26,6 +26,14 @@ button{font:600 16px/24px Manrope,Arial,sans-serif;border-radius:10px;min-height
 .quiet-button{background:transparent;color:var(--text);border-color:rgb(243 243 250/.24)}
 .quiet-button:hover{background:var(--raised)}
 .pass-on{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:24px}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0 24px;padding:4px 0}
+summary{font-weight:600;min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);margin:0 6px 0 2px}
+details[open] summary::before{transform:rotate(45deg)}
+summary .quiet{font-weight:400}
+h2{font-size:18px;line-height:28px;font-weight:700;margin:20px 0 0}
+.note{color:var(--muted);font-size:14px;line-height:24px;margin:4px 0 0}
 #link{margin-bottom:16px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 footer{margin-top:32px;border-top:1px solid var(--line);padding-top:16px}

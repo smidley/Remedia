@@ -52,6 +52,22 @@ enum PairingVectors {
         nonce: "0102030405060708090a0b0c",
         package: json,
         sha256: "79f9dded627b307f330adbcee17620e6c22c4c80a8ab7cbe56f595aa7bb494eb")
+
+    /// A package with every field, as the page makes one: the same text as `FULL` in
+    /// `pair-site/test/unit/vectors.js`.
+    /// Addresses the two sides have to read alike: what the page sends, this side reads, and what this
+    /// side could not read, the page says on the phone. `pair-site/test/unit/vectors.js` holds the same two lists.
+    static let sentAddresses = [
+        "jellyfin.example.com", "jellyfin.example.com:8920", "https://jellyfin.example.com/", "http://192.168.1.100:8096",
+        "192.168.1.100:8096", "nas:5055", "nas.local", "HTTPS://Jellyfin.Example.com", "jellyfin.example.com/jellyfin",
+        "[fd00::1]:8096", "bücher.example", #"http:\\nas:5055"#, "tv.example.com/output/m3u/Kids", "requests.example.com/seerr?next=1#top"]
+    static let refusedAddresses = [
+        "requests.example.com:5O55", "http://", "https://", "host:80:90", "fd00::1", "%72equests.example.com",
+        "requests.example.com%2Fevil.example"]
+
+    static let full = #"{"v":1,"jellyfin":{"address":"jellyfin.example.com","username":"Pat","password":"correct horse battery"},"#
+        + #""seerr":{"address":"requests.example.com"},"#
+        + #""liveTV":{"address":"http://tv.example.com:9191","username":"pat","password":"xc pass"}}"#
 }
 
 enum PairingLock {
@@ -203,6 +219,11 @@ final class PairingDesk: @unchecked Sendable {
     var signIns: [(url: URL, username: String, password: String)] = []
     var signInFails: Error?                        // thrown by the sign-in while set
     var signInHeld = false                         // the sign-in waits while true
+    var seerrs: [URL] = []                         // what the Seerr stand-in was handed
+    var seerrFails: Error?                         // thrown by it while set
+    var liveTVs: [RemediaPairing.Setup.LiveTV] = []   // what the Live TV stand-in was handed
+    var liveTVFails: Error?                        // thrown by it while set
+    var extrasHeld = false                         // Seerr and Live TV wait while true
     var signedIn = false
     var clock = Date(timeIntervalSince1970: 1_800_000_000)   // moved on by each sleep, and by the test
     var notes: [String] = []
@@ -230,6 +251,18 @@ final class PairingDesk: @unchecked Sendable {
                 signIns.append((url, username, password))
                 while signInHeld { try await Task.sleep(for: .milliseconds(5)) }
                 if let signInFails { throw signInFails }
+            },
+            connectSeerr: { [weak self] url in
+                guard let self else { return }
+                seerrs.append(url)
+                while extrasHeld { try await Task.sleep(for: .milliseconds(5)) }
+                if let seerrFails { throw seerrFails }
+            },
+            addLiveTV: { [weak self] source in
+                guard let self else { return }
+                liveTVs.append(source)
+                while extrasHeld { try await Task.sleep(for: .milliseconds(5)) }
+                if let liveTVFails { throw liveTVFails }
             },
             signedIn: { [weak self] in self?.signedIn ?? false },
             now: { [weak self] in self?.clock ?? Date() },

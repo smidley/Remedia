@@ -2,6 +2,22 @@
 // browser loads this file too.
 const json = '{"v":1,"jellyfin":{"address":"jellyfin.example.com","username":"Pat","password":"correct horse battery"}}';
 
+// A package with every field, as the page makes it from what is typed. The lock is the same for any
+// package: this pins the fields, which the Apple TV's side has to read from the same text.
+export const FULL = '{"v":1,"jellyfin":{"address":"jellyfin.example.com","username":"Pat","password":"correct horse battery"},'
+  + '"seerr":{"address":"requests.example.com"},'
+  + '"liveTV":{"address":"http://tv.example.com:9191","username":"pat","password":"xc pass"}}';
+
+// Addresses the two sides have to read alike. What the page sends, the Apple TV reads; what the
+// Apple TV could not read, the page says on the phone. The Apple TV's tests hold the same two lists.
+export const ADDRESSES = {
+  sent: ['jellyfin.example.com', 'jellyfin.example.com:8920', 'https://jellyfin.example.com/', 'http://192.168.1.100:8096',
+    '192.168.1.100:8096', 'nas:5055', 'nas.local', 'HTTPS://Jellyfin.Example.com', 'jellyfin.example.com/jellyfin',
+    '[fd00::1]:8096', 'bücher.example', 'http:\\\\nas:5055', 'tv.example.com/output/m3u/Kids', 'requests.example.com/seerr?next=1#top'],
+  refused: ['requests.example.com:5O55', 'http://', 'https://', 'host:80:90', 'fd00::1', '%72equests.example.com',
+    'requests.example.com%2Fevil.example'],
+};
+
 export const A = {
   tvPrivate: '739faebe874b524606c5164f4f04606c196d28c3136d4726b1a4d0aafa7cffa3',
   tvPublic: [
