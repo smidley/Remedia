@@ -3,7 +3,7 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
-## Next build
+## Build 35 (2026-11-25)
 
 - New: an Apple TV can be set up from a phone. The first screen has a QR Code card. Scan its code, enter the
   Jellyfin server's address, a user name and its password on the phone, or send the page to whoever runs the
