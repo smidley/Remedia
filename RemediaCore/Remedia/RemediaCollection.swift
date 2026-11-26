@@ -89,10 +89,11 @@ nonisolated enum RemediaCollection {
         }
         if fits(sentence(next.title)) { return sentence(next.title) }
         // The longest beginning of the name that fits, with no space or mark left before the dots.
+        let marks = CharacterSet.whitespaces.union(.punctuationCharacters)
         var kept = Substring(next.title).dropLast()
         while !kept.isEmpty {
-            let short = kept.trimmingCharacters(in: .whitespaces.union(.punctuationCharacters)) + "…"
-            if short.count > 1, fits(sentence(short)) { return sentence(short) }
+            while let last = kept.last, last.unicodeScalars.allSatisfy(marks.contains) { kept = kept.dropLast() }
+            if !kept.isEmpty, fits(sentence(kept + "…")) { return sentence(kept + "…") }
             kept = kept.dropLast()
         }
         // Room for no part of it: the button cuts its sentence, as it always did.

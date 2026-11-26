@@ -115,6 +115,11 @@ final class RemediaCollectionPlayTests: XCTestCase {
 
         let next = trilogy(watched: 2, at: 0)
         XCTAssertEqual(RemediaCollection.playTitle(next, fits: { $0.count <= 20 }), "Play Night Ferry: L…")
+
+        var marked = trilogy()
+        marked[1] = film(1, "¡Night Ferry! The Crossing", at: 72)
+        XCTAssertEqual(RemediaCollection.playTitle(marked, fits: { $0.count <= 20 }), "Resume ¡Night Ferry…",
+                       "a mark the name begins with is part of the name")
     }
 
     // MARK: - The real button
