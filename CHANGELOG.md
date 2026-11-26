@@ -3,7 +3,7 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
-## Next build
+## Build 37 (2026-11-26)
 
 - Fixed: an Up Next card that asks and counts nothing down (after a film of its collection, for You May Also
   Like, or with the countdown off or stopped) stayed on a black screen for good once the title had ended and

@@ -4,13 +4,23 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 37 (2026-11-26)
 
 Up Next left alone
 - Play a film of a collection to its end and press nothing. The Up Next card should stay over the film's end for a minute, and then the player should close back to the page you started from. The next film should not start.
 - Do it again, and after half a minute move between Play Next and Dismiss. The minute should begin again from that move.
 - While the credits still play, the card should stay for as long as they do, however long that is.
+- The same holds for a You May Also Like card left alone after a film, and for an episode's card with the countdown off.
 - After an episode, the countdown should still start the next episode as before.
+
+Still to confirm from earlier builds (all of it is in this build)
+- Build 36: the progress bar's hollow tick, and Select playing from a paused scrub; a collection's Play button with the time left; Choose Seasons… and Request More Seasons… for requests; a film's cut line under its buttons; the Collections and Time Machine switches for the sidebar.
+- Build 35: setting up from a phone with the QR Code card; a page with no top picture starting below the capsule.
+- Build 34: the wider gap and line between cast and crew; the Related row's line stepping aside for a collection's fanned covers.
+- Build 33: the related map's Home button; the opening film; Play carrying the page's picture into the film; the audio and subtitle rows' badges; the Chapters line; a collection's stacked covers; a filter's glide; the Journeys' weekly turns; the Guide's tick and logo tiles.
+- Earlier: Continue Watching's "Next" line; where you have seen a cast member; You May Also Like; the sound buttons; subtitles while muted.
+
+If something is wrong or slow: Settings, About, Send Log, and report the name it shows.
 
 ## Build 36 (2026-11-25)
 
