@@ -7324,6 +7324,124 @@ final class RemediaScopeTests: XCTestCase {
         player.cancelCountdown()
     }
 
+    /// The length of the wait an unanswered Up Next is given over a title that is over, for the
+    /// length of a test.
+    private func upNextWaits(_ length: Duration) {
+        let kept = RemediaUpNextWait.patience
+        RemediaUpNextWait.patience = length
+        addTeardownBlock { @MainActor in RemediaUpNextWait.patience = kept }
+    }
+
+    /// A player on a film of a collection, on a real file in the engine (forty seconds, its
+    /// credits marked from its second second), started, with Up Next open at its credits and
+    /// asking. `reporter` stands in for the film's play session.
+    private func filmWithUpNextAtItsCredits(reporter: (any Remedia.ProgressReporter)? = nil) async throws -> UniversalPlayerViewModel {
+        autoplayAsANewInstallHasIt()
+        let bundle = Bundle(for: RemediaScopeTests.self)
+        let clip = try XCTUnwrap(bundle.url(forResource: "muted-subtitles", withExtension: "mkv")
+            ?? bundle.url(forResource: "muted-subtitles", withExtension: "mkv", subdirectory: "Fixtures"))
+        let films = collectionMembers()
+        let server = serverOfCollections([(boxSet("set-a", "The Long Orbit Collection"), films)], holding: films[2])
+        if let reporter { server.reporter = reporter }
+        let found = await RemediaCollectionQueue.finding(startingAt: films[2], given: nil, provider: server).value
+        let player = playerOfAFilm(films, at: 2, queue: try XCTUnwrap(found), server: server, clip: clip, seconds: 40, credits: 2)
+        let start = Task { @MainActor in await player.startPlayback() }
+        addTeardownBlock { @MainActor in
+            player.cancelCountdown()
+            player.stopPlayback()
+            _ = start
+        }
+        for _ in 0..<600 where player.postVideoState != .showingEpisodeSummary { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "Up Next did not open")
+        XCTAssertEqual(player.countdownSeconds, 0, "premise: after a film of its collection Up Next asks, and counts nothing down")
+        return player
+    }
+
+    /// Plays `player`'s film on to its end, under the Up Next that is open.
+    private func playToItsEnd(_ player: UniversalPlayerViewModel) async throws {
+        await player.seek(to: 38, revealsControls: false, exact: true)
+        for _ in 0..<600 where player.playbackState != .ended { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(player.playbackState, .ended, "the film did not reach its end")
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "premise: Up Next stays up over a film that ends under it")
+    }
+
+    /// An Up Next that asks does not wait for good. Where it counts nothing down (after a film
+    /// of its collection, for a title to watch next, with the countdown off or stopped), nothing
+    /// ended its wait: over a film that had ended it stood on a black screen for as long as
+    /// nothing was pressed. Once the title is over and nothing is pressed for the wait's length,
+    /// the player closes, as Dismiss there closes it. The next film is not started: a film left
+    /// running would play its whole collection through. While the film still plays its credits
+    /// the card stays for as long as they do. On a real file in the engine, which is what says a
+    /// film is over.
+    func test_anUpNextThatAsks_overAFilmThatIsOver_closesThePlayer_onceNothingIsPressedForItsWait() async throws {
+        upNextWaits(.seconds(1))
+        let player = try await filmWithUpNextAtItsCredits()
+
+        try await Task.sleep(for: .milliseconds(2500))   // well past the wait, in the credits
+        XCTAssertFalse(player.shouldDismiss, "the wait closed a film that was still playing its credits")
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the wait took Up Next away during the credits")
+
+        try await playToItsEnd(player)
+        for _ in 0..<100 where !player.shouldDismiss { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertTrue(player.shouldDismiss, "nothing was pressed, and the player stayed on the film's end for good")
+        XCTAssertEqual(player.postVideoState, .hidden, "Up Next is still up on a player that is closing")
+        XCTAssertEqual(player.metadata.ratingKey, collectionMembers()[2].ref.itemID, "the next film was started")
+    }
+
+    /// The remote used on the card begins the wait again: a move between its two buttons is
+    /// somebody there.
+    func test_aMoveOnTheUpNextCard_beginsItsWaitAgain() async throws {
+        upNextWaits(.seconds(3))
+        let player = try await filmWithUpNextAtItsCredits()
+        try await playToItsEnd(player)
+
+        try await Task.sleep(for: .milliseconds(1500))
+        XCTAssertFalse(player.shouldDismiss, "premise: the wait is not over yet")
+        player.remediaUpNextWait.startOver()   // as a move between the card's buttons does
+        try await Task.sleep(for: .milliseconds(2000))   // past the first wait's end, short of the second's
+        XCTAssertFalse(player.shouldDismiss, "the player closed three seconds after the film's end, whatever was pressed since")
+
+        for _ in 0..<100 where !player.shouldDismiss { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertTrue(player.shouldDismiss, "after the move nothing was pressed, and the player stayed for good")
+    }
+
+    /// A next film that is being made ready is not cut off: Play Next pressed near the wait's end
+    /// would otherwise have the player close under a film that was about to start. The wait
+    /// begins again for as long as the hand-over is under way. With the outgoing film's play
+    /// session held open at its stop.
+    func test_theUpNextWait_doesNotCloseThePlayer_whileTheNextFilmIsBeingMadeReady() async throws {
+        upNextWaits(.seconds(2))
+        let session = HeldSession()
+        addTeardownBlock { session.letGo() }
+        let player = try await filmWithUpNextAtItsCredits(reporter: session)
+        try await playToItsEnd(player)
+
+        let handOver = Task { @MainActor in await player.playNextEpisode() }   // as Play Next does
+        func underWay() -> Bool { Mirror(reflecting: player).children.first { $0.label == "isSwappingItem" }?.value as? Bool ?? false }
+        for _ in 0..<100 where !underWay() { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(underWay(), "premise: the next film is being made ready (or `isSwappingItem` was renamed)")
+        XCTAssertFalse(player.shouldDismiss, "premise: the wait is not over yet")
+
+        try await Task.sleep(for: .milliseconds(3500))   // well past the wait
+        XCTAssertTrue(underWay(), "premise: the hand-over is still held")
+        XCTAssertFalse(player.shouldDismiss, "the wait closed the player under a film that was being made ready")
+        player.closePostVideo()   // the test ends as Dismiss ends it: the held hand-over stops
+        session.letGo()
+        await handOver.value
+    }
+
+    /// Which Up Next the wait is for: one that is up, over a title that is over, with nothing
+    /// counting down. A countdown that runs is left to start the next episode, and a card over
+    /// credits that still play is left for as long as they do.
+    func test_theUpNextWait_isForACardThatAsks_overATitleThatIsOver() {
+        XCTAssertTrue(RemediaUpNextWait.runs(card: .showingEpisodeSummary, over: true, counting: false))
+        XCTAssertFalse(RemediaUpNextWait.runs(card: .showingEpisodeSummary, over: true, counting: true), "a countdown that runs")
+        XCTAssertFalse(RemediaUpNextWait.runs(card: .showingEpisodeSummary, over: false, counting: false), "credits that still play")
+        XCTAssertFalse(RemediaUpNextWait.runs(card: .hidden, over: true, counting: false), "no card")
+        XCTAssertFalse(RemediaUpNextWait.runs(card: .loading, over: true, counting: false), "a card that is not up yet")
+        XCTAssertEqual(RemediaUpNextWait.patience, .seconds(60), "the wait as the app has it")
+    }
+
     /// The answer is no, after a film that is over: Dismiss closes the player, as a film with
     /// nothing after it closes by itself. It folded Up Next away and left the film's last frame
     /// on screen, with nothing to do but press Menu (seen with the remote, 2026-11-13). While

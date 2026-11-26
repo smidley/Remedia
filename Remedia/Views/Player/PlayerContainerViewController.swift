@@ -2043,6 +2043,7 @@ class PlayerContainerViewController: UIViewController {
         overlay.onUserFocusMove = { [weak self] in
             guard let vm = self?.viewModel else { return }
             if vm.countdownSeconds > 0 && !vm.isCountdownPaused { vm.cancelCountdown() }
+            vm.remediaUpNextWait.startOver()   // Remedia: somebody is there, so the card's wait begins again
         }
         postVideoOverlay = overlay
         return overlay

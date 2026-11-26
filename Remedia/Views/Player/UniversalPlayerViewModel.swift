@@ -438,6 +438,10 @@ final class UniversalPlayerViewModel: ObservableObject {
     /// `.ended` in this window belongs to the outgoing episode (the reused
     /// player's state subject replays on re-bind); acting on it double-autoplays.
     private var isSwappingItem = false
+    // Remedia: an Up Next that asks, over a title that is over, closes the player once nothing is pressed for its
+    // wait. The wait leaves a hand-over that is under way alone.
+    let remediaUpNextWait = RemediaUpNextWait()
+    var remediaIsHandingOver: Bool { isSwappingItem }
 
     /// Whether the loaded item has begun playing. The end funnel acts on
     /// `.ended` only when this is true, which rejects a stale `.ended` from the
@@ -663,6 +667,7 @@ final class UniversalPlayerViewModel: ObservableObject {
         setupPlayer()
 
         addPlaybackSelectionBreadcrumb(reason: "init")
+        remediaUpNextWait.follow(self)   // Remedia: an Up Next that asks does not wait for good
     }
 
     /// Play any `MediaProvider` item. The chrome reads a display-only
@@ -5463,10 +5468,8 @@ final class UniversalPlayerViewModel: ObservableObject {
     func closePostVideo() {
         // Remedia: Up Next is dismissed over a title that is over: the player closes, where its button stood on the
         // last frame with nothing to come. A hand-over to the next title that is under way stops (`playNextEpisode`).
-        // Over is also a title paused within a second of its end (the measure Skip Credits uses): by its source
-        // the engine reports a title paused once a seek's target is within half a second of its end, and by its
-        // comments no end of playback follows a seek to the very end.
-        if playbackState == .ended || (playbackState == .paused && MarkerSkipPolicy.outcome(isCredits: true, markerEnd: currentTime, duration: duration) == .finish) { dismissPostVideo(); shouldDismiss = true; return }
+        // Over is also a title paused within a second of its end (`remediaIsOver`).
+        if remediaIsOver { dismissPostVideo(); shouldDismiss = true; return }
         guard postVideoState == .showingEpisodeSummary, nextEpisode != nil else {
             dismissPostVideo()
             return
