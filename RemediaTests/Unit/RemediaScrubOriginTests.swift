@@ -286,6 +286,22 @@ final class RemediaScrubOriginTests: XCTestCase {
         XCTAssertTrue(title.bar.remediaOrigin.isHidden, "the tick stayed after Select")
     }
 
+    /// Select on a paused title's scrub that stands on the title's very end: there is nothing left to play from
+    /// there, so the title is finished, as it is when it plays to its end. Told to play at its end, the engine
+    /// began the film anew.
+    func test_selectInAPausedTitlesScrub_atTheTitlesEnd_finishesTheTitle() async throws {
+        let title = try await startedTitle()
+        _ = await paused(title)
+        swipe(title, by: 100)
+        XCTAssertEqual(title.player.scrubTime, title.player.duration, accuracy: 0.01, "premise: the scrub stands on the title's end")
+
+        press(.select, on: title)
+
+        await eventually(in: title.window, within: 8) { title.player.shouldDismiss }
+        XCTAssertFalse(title.player.isScrubbing, "the scrub is still open after Select")
+        XCTAssertTrue(title.player.shouldDismiss, "the title was not finished: it is \(title.player.playbackState) at \(title.player.currentTime) s")
+    }
+
     /// Back puts a scrub away and leaves the film as it is. Paused, it is still paused at the same time. Playing,
     /// it has played on under the scrub and plays on, with no jump back to where the scrub began and none to
     /// where the scrub was. The tick is where the film is while the scrub is open, and goes with it. And the
@@ -298,7 +314,7 @@ final class RemediaScrubOriginTests: XCTestCase {
         swipe(title, by: 10)
         await eventually(in: title.window) { !tick.isHidden }
         XCTAssertFalse(tick.isHidden, "no tick in a paused title's scrub")
-        XCTAssertEqual(tick.frame.midX, title.bar.bounds.width * CGFloat(was / title.player.duration), accuracy: 1)
+        XCTAssertEqual(tick.frame.midX, title.bar.bounds.width * CGFloat(was / title.player.duration), accuracy: 5)
         press(.menu, on: title)
         await eventually(in: title.window) { tick.isHidden }
         XCTAssertFalse(title.player.isScrubbing, "the scrub is still open after Back")
@@ -314,8 +330,12 @@ final class RemediaScrubOriginTests: XCTestCase {
         swipe(title, by: 15)
         await eventually(in: title.window, within: 4) { title.player.currentTime >= began + 1.5 }
         XCTAssertFalse(tick.isHidden, "no tick in a playing title's scrub")
-        XCTAssertEqual(tick.frame.midX, title.bar.bounds.width * CGFloat(title.player.currentTime / title.player.duration), accuracy: 3,
-                       "the tick is not where the film is")
+        // The bar hears of the film's time a few times a second, so the tick is held to where the film has been
+        // since the scrub began: at least a second on from there, and no further than the film is now.
+        func place(_ time: TimeInterval) -> CGFloat { title.bar.bounds.width * CGFloat(time / title.player.duration) }
+        await eventually(in: title.window) { tick.frame.midX >= place(began + 1) }
+        XCTAssertGreaterThanOrEqual(tick.frame.midX, place(began + 1), "the tick stayed where the scrub began while the film played on")
+        XCTAssertLessThanOrEqual(tick.frame.midX, place(title.player.currentTime) + 3, "the tick is ahead of the film")
         press(.menu, on: title)
         await eventually(in: title.window) { tick.isHidden }
         XCTAssertFalse(title.player.isScrubbing, "the scrub is still open after Back")

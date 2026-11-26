@@ -3688,7 +3688,8 @@ final class UniversalPlayerViewModel: ObservableObject {
         if isScrubbing {
             let resumes = thenPlays && playbackState == .paused   // Remedia: read before the seek, which changes it
             // Remedia: the same for a scrub committed on the title's end (`seekRelative`). The scrub is put away first.
-            if upNextCollapsed, MarkerSkipPolicy.outcome(isCredits: true, markerEnd: scrubTime, duration: duration) == .finish { cancelScrub(); return await finishPlayback() }
+            // And for Select on a paused title's scrub there: told to play at its end, the engine begins the title anew.
+            if upNextCollapsed || resumes, MarkerSkipPolicy.outcome(isCredits: true, markerEnd: scrubTime, duration: duration) == .finish { cancelScrub(); return await finishPlayback() }
             endReplayWindow()
             await seek(to: scrubTime)
             isScrubbing = false
