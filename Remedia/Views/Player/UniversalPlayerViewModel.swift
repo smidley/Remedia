@@ -3681,10 +3681,12 @@ final class UniversalPlayerViewModel: ObservableObject {
         loadThumbnail(for: scrubTime)
     }
 
-    func commitScrub() async {
+    /// Remedia: `thenPlays` is Select's. A scrub confirmed on a paused title plays from the scrubbed time.
+    func commitScrub(thenPlays: Bool = false) async {
         stopScrubTimer()
         stopWheelScrubbingTimer()
         if isScrubbing {
+            let resumes = thenPlays && playbackState == .paused   // Remedia: read before the seek, which changes it
             // Remedia: the same for a scrub committed on the title's end (`seekRelative`). The scrub is put away first.
             if upNextCollapsed, MarkerSkipPolicy.outcome(isCredits: true, markerEnd: scrubTime, duration: duration) == .finish { cancelScrub(); return await finishPlayback() }
             endReplayWindow()
@@ -3694,6 +3696,7 @@ final class UniversalPlayerViewModel: ObservableObject {
             scrubStartTime = nil
             scrubThumbnail = nil
             cancelEngineThumbnail()
+            if resumes { resume() }   // Remedia
         }
     }
 

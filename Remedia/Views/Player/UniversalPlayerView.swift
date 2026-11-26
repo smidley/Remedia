@@ -562,7 +562,8 @@ private final class UniversalPlaybackInputTarget: PlaybackInputTarget {
                 speedBefore: speedBefore,
                 speedAfter: 0
             )
-            Task { await vm.commitScrub() }
+            // Remedia: Select in a scrub plays from the scrubbed time, also when the scrub began on a paused title
+            Task { await vm.commitScrub(thenPlays: true) }
             onResetRemoteInput?()
             vm.showControlsTemporarily()
 

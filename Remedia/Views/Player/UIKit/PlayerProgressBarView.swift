@@ -108,6 +108,8 @@ final class PlayerProgressBarView: UIView {
     private let eyebrowLabel = UILabel()
     /// Remedia: a scrub's box unfolds from the needle with its first picture, and stays shut until then.
     let remediaUnfold = RemediaScrubUnfold()
+    /// Remedia: a hollow tick where the film is while a scrub is elsewhere: the place Back returns to.
+    let remediaOrigin = RemediaScrubOrigin.tick()
     private let ringView = UIView()
     private let ringBand = UIView()
     private let ringPointer = UIView()
@@ -264,6 +266,7 @@ final class PlayerProgressBarView: UIView {
 
         [track, elapsedRing, playheadMarker, scrubNeedle, ringView, thumbnailContainer, eyebrowLabel,
          elapsedLabel, leadingLabel, remainingLabel, pauseGlyph, indicatorGlyph, scanLevelLabel].forEach { addSubview($0) }
+        insertSubview(remediaOrigin, belowSubview: scrubNeedle)   // Remedia: the tick is on the track, under the needle
     }
 
     private func styleNeedle(_ view: UIView) {
@@ -438,6 +441,9 @@ final class PlayerProgressBarView: UIView {
                                  y: Metrics.ring / 2 - cos(angle) * Metrics.ringDotOrbit)
         elapsedRing.center = CGPoint(x: currentX, y: centerY)
         elapsedRing.alpha = ring ? 1 : 0
+        // Remedia: a hollow tick where the film is while the scrub is elsewhere. The ring has its circle.
+        RemediaScrubOrigin.place(remediaOrigin, at: RemediaScrubOrigin.frame(
+            filmAt: currentX, scrubAt: playheadX, centerY: centerY, in: width, scrubbing: isScrubbing, ring: ring))
 
         let halfThumb = Metrics.thumbnail.width / 2
         let thumbX = min(max(playheadX, halfThumb), max(halfThumb, width - halfThumb))
