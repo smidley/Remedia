@@ -226,8 +226,10 @@ final class RemediaSeasonChoiceViewController: UIViewController {
             tick.image = canAsk ? UIImage(systemName: isOn ? "checkmark.circle.fill" : "circle") : nil
             let ink: UIColor = isFocused ? .black : .white
             backgroundColor = isFocused ? .white : .clear
-            name.textColor = ink.withAlphaComponent(canAsk ? 1 : 0.42)
-            stands.textColor = ink.withAlphaComponent(canAsk ? 0.55 : 0.42)
+            // Dimmer than a season to tick, and still read on the white of focus (5.7 to 1 there).
+            let dim: CGFloat = isFocused ? 0.6 : 0.42
+            name.textColor = ink.withAlphaComponent(canAsk ? 1 : dim)
+            stands.textColor = ink.withAlphaComponent(canAsk ? max(0.55, dim) : dim)
             tick.tintColor = ink.withAlphaComponent(isOn ? 1 : 0.55)
             accessibilityLabel = [name.text, stands.text].compactMap { $0 }.joined(separator: ", ")
             accessibilityTraits = canAsk ? (isOn ? [.button, .selected] : .button) : [.button, .notEnabled]
