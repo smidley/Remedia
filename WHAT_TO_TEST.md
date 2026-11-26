@@ -4,28 +4,42 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
-
-The sidebar's rows under a movie library
-- Settings, Appearance lists Collections in Sidebar, Time Machine in Sidebar and Journeys in Sidebar together. Each should say On.
-- Switch Collections in Sidebar off and open the sidebar. No movie library should have a Collections row, and the thin line under a library should end at the last row that is left. The library's own page should still have its Collections row and its Collections view.
-- Switch it on again. The row should be back at once, with no restart.
-- Switch Time Machine in Sidebar off. No movie library should have a Time Machine row, and nothing else should open the Time Machine. Switch it on: the row is back.
-- Switch all three off. The libraries should stand with no row and no line under them, and focus should move through the sidebar as usual.
+## Build 36 (2026-11-25)
 
 The progress bar's tick
 - Pause a title, hold Right for a second and let go. A small hollow tick should stand on the bar where the title is paused, and stay there while you move either way.
-- Press Back or Down. The place you moved to is given up, the tick goes, and the title is still paused where it was.
-- Do it again and press Select. The title should play from the place you moved to.
-- While a title plays, hold Right and let go. The tick should move along with the title. Back leaves the title playing on, with no jump.
-- On a paused title, move to the very end and press Select. The title should finish as it does when it plays to its end, and not start over.
+- Back or Down gives the place up: the tick goes and the title is still paused where it was. While a title plays, the tick moves along with it, and Back leaves it playing on with no jump.
+- Select plays from the place you moved to, also from a paused title. At a paused title's very end it finishes the title and does not start it over.
 
 A collection's Play button
-- Open a collection with a film you are partway through. Play should say Resume, the film's name and the time left, such as "48m left", and play on from where you stopped.
-- Finish that film and go back to the collection. The button should name the next film you have not watched, which starts from its beginning.
-- With every title watched it should say Play Again.
-- For a film with a very long name, the time left gives way first, and then the name ends in dots. The word Resume or Play should never be cut.
-- Play on a collection whose first film you are watching again should start that film, with no question about a later one.
+- For a film you are partway through, Play says Resume, the film's name and the time left, such as "48m left", and plays on from there.
+- After that film it names the next film you have not watched. With every title watched it says Play Again.
+- A very long name: the time left gives way first, then the name ends in dots. The word Resume or Play is never cut.
+- Play on a collection whose first film you are watching again starts that film, with no question about a later one.
+
+Requesting seasons (needs Seerr)
+- Request on a series you do not have: the card has Cancel and Request, and under them Choose Seasons…. Request asks for every season, as before.
+- Choose Seasons… lists each season: ticked, Requested, Partly in your library or In your library. Untick some and press the button. Only the ticked seasons should show in Seerr.
+- Afterwards the page's button says which seasons were requested, and Select opens the card again for the rest.
+- A show you have in part has Request More Seasons… under More.
+- Choose Seasons… is not offered where Seerr's partial series requests are switched off, or when only one season is left.
+
+A film in more than one cut
+- A film whose versions are different cuts, such as Theatrical and Extended, has a line under its buttons with the cut and its running time. A film with one file, or with files that differ only in quality, looks as before.
+- Down from Play lands on the line, and Up goes back. Select opens Versions: each row leads with the cut and its running time, and the cut you started says Resume with its time.
+- Choose another cut. The line, Play and the facts line change, and nothing plays. Play then starts that cut, from its own point.
+
+The sidebar's rows under a movie library
+- Settings, Appearance has Collections in Sidebar and Time Machine in Sidebar beside Journeys in Sidebar. Off, that row is gone from under every movie library at once. On, it is back.
+- A library's own page keeps its Collections row and view. With its switch off, nothing else opens the Time Machine.
+
+Still to confirm from earlier builds (all of it is in this build)
+- Build 35: setting up from a phone with the QR Code card; a page with no top picture starting below the capsule.
+- Build 34: the wider gap and line between cast and crew; the Related row's line stepping aside for a collection's fanned covers.
+- Build 33: the related map's Home button; the opening film; Play carrying the page's picture into the film; the audio and subtitle rows' badges; the Chapters line; a collection's stacked covers; a filter's glide; the Journeys' weekly turns; the Guide's tick and logo tiles.
+- Earlier: Continue Watching's "Next" line; where you have seen a cast member; You May Also Like; the sound buttons; subtitles while muted.
+
+If something is wrong or slow: Settings, About, Send Log, and report the name it shows.
 
 ## Build 35 (2026-11-25)
 

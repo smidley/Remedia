@@ -3,7 +3,7 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
-## Next build
+## Build 36 (2026-11-25)
 
 - Settings, Appearance has two more switches: Collections in Sidebar and Time Machine in Sidebar, beside
   Journeys in Sidebar. Off, that row stands under no movie library in the sidebar. A library's own page keeps
@@ -15,6 +15,17 @@ What changed in each TestFlight build of the Apple TV app, newest first. What to
   left first, then the end of the name, never the word Resume or Play.
 - Fixed: Play on a collection whose first film was being watched again asked whether to continue with a
   later film. It now starts the film it names.
+- Requests: the card for a series has Choose Seasons… under Cancel and Request. Its list shows each season as
+  ticked, requested or already in your library, and only the ticked seasons are sent to Seerr. Request still
+  asks for every season. Choose Seasons… is offered where Seerr allows partial series requests.
+- After a request for some seasons, the page's button says which were requested and opens the card again for
+  the rest. A request that fails offers Try Again.
+- A show you have in part has Request More Seasons… under More, while Seerr is connected and a season is
+  missing.
+- A film whose versions are different cuts says its cut and running time on a line under its buttons. The
+  line opens Versions, where each row leads with the cut and its running time and says where you stopped.
+  Choosing a cut changes the page, and Play starts that cut from its own point. Jellyfin 12 and newer keep a
+  point for each version; with an older server a film resumes as before.
 
 ## Build 35 (2026-11-25)
 
