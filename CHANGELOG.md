@@ -3,6 +3,13 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
+## Next build
+
+- Fixed: an Up Next card that asks and counts nothing down (after a film of its collection, for You May Also
+  Like, or with the countdown off or stopped) stayed on a black screen for good once the title had ended and
+  nothing was pressed. After a minute with nothing pressed the player now closes, as Dismiss closes it. The
+  next title is not started by itself, and moving between the card's buttons begins the minute again.
+
 ## Build 36 (2026-11-25)
 
 - Settings, Appearance has two more switches: Collections in Sidebar and Time Machine in Sidebar, beside

@@ -4,6 +4,14 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+Up Next left alone
+- Play a film of a collection to its end and press nothing. The Up Next card should stay over the film's end for a minute, and then the player should close back to the page you started from. The next film should not start.
+- Do it again, and after half a minute move between Play Next and Dismiss. The minute should begin again from that move.
+- While the credits still play, the card should stay for as long as they do, however long that is.
+- After an episode, the countdown should still start the next episode as before.
+
 ## Build 36 (2026-11-25)
 
 The progress bar's tick
