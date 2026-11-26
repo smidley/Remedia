@@ -903,6 +903,10 @@
   "en": "Resume %1$@ · %2$@ left",
   "fr": "Reprendre %1$@ · il reste %2$@"
  },
+ "Resume · %@ in": {
+  "en": "Resume · %@ in",
+  "fr": "Reprendre · à %@"
+ },
  "Romance": {
   "en": "Romance",
   "fr": "Romance"
@@ -1354,6 +1358,10 @@
  "Valentine's Day": {
   "en": "Valentine's Day",
   "fr": "Saint-Valentin"
+ },
+ "Versions": {
+  "en": "Versions",
+  "fr": "Versions"
  },
  "Waiting for Setup": {
   "en": "Waiting for Setup",

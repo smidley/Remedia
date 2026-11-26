@@ -68,7 +68,8 @@ final class MediaDetailChromeView: UIView {
     /// focus engine at Play when the detail expands.
     private(set) var playButton: FocusableActionButton?
     /// Preferred focus target for the action row (Play), or nil before detail loads.
-    var playFocusable: UIView? { playButton }
+    // Remedia: or the line of a film's cuts, for the one focus update that moves focus to it.
+    var playFocusable: UIView? { remediaCuts.armed ?? playButton }
 
     /// Play pill progress fill, held because on a show or season the episode it tracks
     /// arrives asynchronously. Rebuilt with the pill.
@@ -203,6 +204,8 @@ final class MediaDetailChromeView: UIView {
     }()
     // Remedia: the row, for the sound button of a film's or a show's open page (`RemediaPageSound`).
     var remediaRow: UIStackView { actionButtonsStack }
+    // Remedia: a film in named cuts says under its buttons which cut the page shows, and lists them (`RemediaCutLine`).
+    let remediaCuts = RemediaCutLine()
 
     /// "Starring …" in a 410pt box on the trailing margin, left-aligned, its
     /// bottom on the buttons' bottom. The names are brighter than the label.
@@ -246,6 +249,13 @@ final class MediaDetailChromeView: UIView {
         // Apple's rhythm: 18 between the text rows, 32 above the buttons.
         chromeStack.setCustomSpacing(32, after: metadataBlock)
         chromeStack.addArrangedSubview(actionAndCastRow)
+        // Remedia: under the buttons, the line of a film's cuts. Another cut changes what Play says and the facts line.
+        remediaCuts.place(in: chromeStack, under: actionAndCastRow)
+        remediaCuts.changed = { [weak self] in
+            guard let self, let item = self.item else { return }
+            self.setPlayTarget(item)
+            self.rebuildQualityRow(item: item, detail: self.detail)
+        }
 
         // The two children compete only over the gap, so neither stretches past its content.
         actionAndCastRow.addSubview(actionButtonsStack)
@@ -348,6 +358,7 @@ final class MediaDetailChromeView: UIView {
     /// cannot escape into the faded chrome.
     func setActionRowFocusable(_ on: Bool) {
         actionAndCastRow.isUserInteractionEnabled = on
+        remediaCuts.button.isUserInteractionEnabled = on   // Remedia: and the line of cuts with them
     }
 
     // MARK: - Reset (host calls during cell reuse)
@@ -441,6 +452,7 @@ final class MediaDetailChromeView: UIView {
         readyWaiters = []
         episodeDescription = nil
         playTargetSource = nil
+        remediaCuts.show(nil, of: nil)   // Remedia: the title before's cuts are not this one's
 
         titleLogoImageView.image = nil
         titleFallbackLabel.text = nil
@@ -541,11 +553,14 @@ final class MediaDetailChromeView: UIView {
                let showDetail = await Self.fetchDetail(showRef) {
                 genres = showDetail.genres
             }
+            // Remedia: a film's cuts are read with its details, so the page is whole when it shows.
+            let cuts = await RemediaCutLine.cuts(of: fetched)
             await MainActor.run {
                 defer { self.finishLoad(token) }
                 guard self.loadToken == token else { return }
                 self.detail = fetched
                 self.resolvedGenres = genres
+                self.remediaCuts.show(cuts, of: item.ref)   // Remedia
                 self.applyDetail(item: item, detail: fetched)
             }
         }
@@ -614,7 +629,8 @@ final class MediaDetailChromeView: UIView {
         } else {
             castLabel.attributedText = nil
         }
-        addVersionsButton(detail)
+        // Remedia: a film in named cuts lists its versions from its line, and has no second way to them.
+        if remediaCuts.cuts == nil { addVersionsButton(detail) }
     }
 
     private func renderDescription(item: MediaItem, detail: MediaItemDetail) {
@@ -669,7 +685,10 @@ final class MediaDetailChromeView: UIView {
         }
 
         let play = makePlayPill(item: item)
-        play.onPrimaryAction = { [weak self] in self?.onPlay?() }
+        // Remedia: a film in named cuts plays the cut its page shows.
+        play.onPrimaryAction = { [weak self] in
+            if let cut = self?.remediaCuts.cuts?.chosenID { self?.onPlayVersion?(cut) } else { self?.onPlay?() }
+        }
         // Movie/episode: the item's own state. Show/season: reads "Play" until
         // the Play target resolves async in `resolvePlayTarget`.
         setPlayTarget(item)
@@ -889,7 +908,8 @@ final class MediaDetailChromeView: UIView {
         } else if let year = item.year {
             parts.append(String(year))
         }
-        if let runtime = item.runtime, runtime > 0 { parts.append(Self.formatRuntime(runtime)) }
+        // Remedia: a film in named cuts says the running time of the cut its page shows.
+        if let runtime = remediaCuts.cuts?.chosen.runtime ?? item.runtime, runtime > 0 { parts.append(Self.formatRuntime(runtime)) }
         if let edition = detail?.item.editionTitle ?? item.editionTitle, !edition.isEmpty { parts.append(edition) }
 
         if !parts.isEmpty {
@@ -903,7 +923,8 @@ final class MediaDetailChromeView: UIView {
                                   alpha: Self.qualityRowAlpha).forEach(qualityRow.addArrangedSubview)
         }
 
-        for badge in (detail?.primarySource ?? playTargetSource)?.detailBadges ?? [] {
+        // Remedia: and that cut's file.
+        for badge in (remediaCuts.cuts?.chosen.source ?? detail?.primarySource ?? playTargetSource)?.detailBadges ?? [] {
             qualityRow.addArrangedSubview(Self.makeBadge(badge, alpha: Self.qualityRowAlpha,
                                                          filled: MediaSource.filledBadges.contains(badge)))
         }
@@ -1049,6 +1070,8 @@ final class MediaDetailChromeView: UIView {
     /// the hero item for a movie/episode, and the resolved episode for a show.
     /// The bar shows only while the title says Resume, so the two never disagree.
     private func setPlayTarget(_ target: MediaItem) {
+        // Remedia: a film in named cuts says Resume by the point of the cut its page shows.
+        let target = remediaCuts.playing(target)
         let resumes = target.isInProgress
         playProgressTrack?.isHidden = !resumes
         if let fill = playProgressFillWidth, let track = playProgressTrack {

@@ -39,7 +39,8 @@ enum RemediaMenuCapsule {
         list.layoutIfNeeded()
         // Where two rows' inks overlap, the one in front colours the capsule: the row it goes to.
         list.bringSubviewToFront(row)
-        let capsule = row.frame.insetBy(dx: 0, dy: (row.frame.height - height) / 2)
+        // As far over the row as it stands over a row of one line: a row with a second line is taller.
+        let capsule = row.frame.insetBy(dx: 0, dy: -overhang)
         if glides(from: previous, to: next) {
             RemediaMotion.animate(RemediaMotion.quick) { inks.forEach { $0.show(capsule, in: list) } }
         } else {

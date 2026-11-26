@@ -805,6 +805,7 @@ final class PreviewCarouselViewController: UIViewController {
             return true
         }
         if state.phase == .expandedHero {
+            if remediaCuts?.takesDown() == true { return true }   // Remedia: Down from a button lands on a film's line of cuts first
             enterBelowFold()
             return true
         }
@@ -848,6 +849,7 @@ final class PreviewCarouselViewController: UIViewController {
         }
         // Up from the hero is Menu's collapse. Standalone has no carousel, so Up does nothing.
         if state.phase == .expandedHero {
+            if remediaCuts?.takesUp() == true { return true }   // Remedia: Up from a film's line of cuts goes back to Play
             if standaloneDetail { return true }
             handleMenuPress()
             return true
@@ -1267,6 +1269,11 @@ final class PreviewCarouselViewController: UIViewController {
     // Remedia: the open card's row of buttons, where the page's sound button goes (`RemediaPageSound`).
     var remediaRow: UIStackView? {
         (collectionView.cellForItem(at: IndexPath(item: selectedIndex, section: 0)) as? PreviewCardView)?.remediaRow
+    }
+
+    // Remedia: the open card's line of a film's cuts (`RemediaCutLine`).
+    private var remediaCuts: RemediaCutLine? {
+        (collectionView.cellForItem(at: IndexPath(item: selectedIndex, section: 0)) as? PreviewCardView)?.remediaCuts
     }
 
     /// Down from the expanded hero: slides into the below-fold details, then hands focus in.

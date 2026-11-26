@@ -4023,6 +4023,10 @@
   "en": "Resume or Restart Prompt",
   "nl": "Vraag bij hervatten"
  },
+ "Resume · %@ in": {
+  "en": "Resume · %@ in",
+  "nl": "Hervat · bij %@"
+ },
  "Romance": {
   "en": "Romance",
   "nl": "Romantiek"
@@ -5566,6 +5570,10 @@
  "Version": {
   "en": "Version",
   "nl": "Versie"
+ },
+ "Versions": {
+  "en": "Versions",
+  "nl": "Versies"
  },
  "Video only (audio dropped)": {
   "en": "Video only (audio dropped)",

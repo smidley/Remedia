@@ -335,6 +335,8 @@ final class PreviewCardView: UICollectionViewCell {
 
     // Remedia: the card's row of buttons, for the sound button of its title's open page.
     var remediaRow: UIStackView { chromeView.remediaRow }
+    // Remedia: the card's line of a film's cuts, which says whether Up or Down at the page's top is its own.
+    var remediaCuts: RemediaCutLine { chromeView.remediaCuts }
 
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
         if let play = chromeView.playFocusable { return [play] }

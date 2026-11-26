@@ -4023,6 +4023,10 @@
   "en": "Resume or Restart Prompt",
   "es": "Preguntar reanudar o reiniciar"
  },
+ "Resume · %@ in": {
+  "en": "Resume · %@ in",
+  "es": "Reanudar · desde %@"
+ },
  "Romance": {
   "en": "Romance",
   "es": "Romance"
@@ -5566,6 +5570,10 @@
  "Version": {
   "en": "Version",
   "es": "Versión"
+ },
+ "Versions": {
+  "en": "Versions",
+  "es": "Versiones"
  },
  "Video only (audio dropped)": {
   "en": "Video only (audio dropped)",

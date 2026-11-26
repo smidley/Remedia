@@ -18,6 +18,10 @@ struct TileMenuAction {
     private(set) var resolve: (@MainActor @Sendable () async -> TileMenuAction)?
     /// Every title the row may end up with, so the panel is wide enough before it knows.
     private(set) var sizingTitles: [String] = []
+    /// Remedia: a second, smaller line under the title, for a row that has more to say (a film's version).
+    var detail: String?
+    /// Remedia: the menu opens with focus on this row, where it opens on its first row otherwise.
+    var startsInFocus = false
 
     /// A literal `title` is extracted to the string catalog; a server's text goes through `verbatim:`.
     init(title: String.LocalizationValue, systemImage: String, destructive: Bool = false, handler: @escaping () -> Void) {
@@ -190,7 +194,7 @@ final class TileMenuPopupViewController: UIViewController {
                 let row = MenuRowButton(action: action) { [weak self] handler in
                     self?.animateOut { handler() }
                 }
-                if firstRow == nil { firstRow = row }
+                if firstRow == nil || action.startsInFocus { firstRow = row }   // Remedia: or the row that asks to start in focus
                 rows.append(row)  // Remedia: for the one capsule
                 arranged.append(row)
             }
@@ -236,7 +240,6 @@ final class TileMenuPopupViewController: UIViewController {
 
         // Panel size: rows + dividers, wide enough for the longest title. A
         // header asks for a wider panel so its description reads as prose.
-        let actionCount = sections.reduce(0) { $0 + $1.count }
         let dividerCount = max(0, sections.count - 1) + (headerView != nil && !sections.isEmpty ? 1 : 0)
         let minimumWidth: CGFloat = headerView == nil ? 440 : 620
         let panelWidth = min(max(Self.widestRowWidth(for: sections) + panelInset * 2, minimumWidth), 680)
@@ -248,7 +251,8 @@ final class TileMenuPopupViewController: UIViewController {
                 verticalFittingPriority: .fittingSizeLevel
             ).height)
         }
-        let panelHeight = CGFloat(actionCount) * rowHeight
+        // Remedia: each row's own height, since a row with a second line is taller.
+        let panelHeight = sections.joined().reduce(CGFloat(0)) { $0 + MenuRowButton.height(of: $1) }
             + CGFloat(dividerCount) * (1 + dividerVerticalPad * 2)
             + headerHeight
             + panelInset * 2
@@ -324,6 +328,11 @@ final class TileMenuPopupViewController: UIViewController {
         var widest: CGFloat = 0
         for title in sections.joined().flatMap({ [$0.title] + $0.sizingTitles }) {
             let text = (title as NSString).size(withAttributes: [.font: font]).width
+            widest = max(widest, MenuRowButton.contentWidth(forTitleWidth: text))
+        }
+        // Remedia: and for a row's second line.
+        for detail in sections.joined().compactMap(\.detail) {
+            let text = (detail as NSString).size(withAttributes: [.font: MenuRowContent.detailFont]).width
             widest = max(widest, MenuRowButton.contentWidth(forTitleWidth: text))
         }
         return ceil(widest)
@@ -416,6 +425,9 @@ final class MenuRowButton: UIView {
         MenuRowContent.width(forTitleWidth: titleWidth)
     }
 
+    /// Remedia: a row with a second line is taller by it.
+    static func height(of action: TileMenuAction) -> CGFloat { action.detail == nil ? 66 : 98 }
+
     private let content = MenuRowContent()
     private let inkContent = MenuRowContent()
     let ink: RemediaMenuInk
@@ -439,7 +451,7 @@ final class MenuRowButton: UIView {
         addSubview(content)
         ink.cover(self)
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 66),
+            heightAnchor.constraint(equalToConstant: Self.height(of: action)),   // Remedia: by its lines
             content.leadingAnchor.constraint(equalTo: leadingAnchor),
             content.trailingAnchor.constraint(equalTo: trailingAnchor),
             content.topAnchor.constraint(equalTo: topAnchor),
@@ -479,6 +491,7 @@ final class MenuRowButton: UIView {
         for side in [content, inkContent] {
             side.iconView.image = UIImage(systemName: action.systemImage)
             side.labelView.text = action.title
+            side.say(action.detail)   // Remedia: the second line, where the row has one
         }
         content.paint(destructive ? .systemRed : .white, pending: isPending)
         inkContent.paint(destructive ? .white : .black, pending: isPending)
@@ -503,6 +516,10 @@ final class MenuRowContent: UIView {
     let iconView = UIImageView()
     let spinner = UIActivityIndicatorView(style: .medium)
     let labelView = UILabel()
+    // Remedia: a second, smaller line under the title, and the column the two stand in.
+    static let detailFont = UIFont.systemFont(ofSize: 21, weight: .regular)
+    private(set) var detailView: UILabel?
+    private let lines = UIStackView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -512,7 +529,11 @@ final class MenuRowContent: UIView {
         labelView.font = Self.titleFont
         labelView.textAlignment = .left
         labelView.numberOfLines = 1
-        for view in [iconView, spinner, labelView] as [UIView] {
+        // Remedia: the title and its second line are one column, centred as the title alone was.
+        lines.axis = .vertical
+        lines.spacing = 3
+        lines.addArrangedSubview(labelView)
+        for view in [iconView, spinner, lines] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -522,16 +543,31 @@ final class MenuRowContent: UIView {
             iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
             spinner.centerXAnchor.constraint(equalTo: iconView.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: centerYAnchor),
-            labelView.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: Self.iconTitleGap),
-            labelView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -Self.trailingPad),
-            labelView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            // Remedia: the column stands where the title stood.
+            lines.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: Self.iconTitleGap),
+            lines.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -Self.trailingPad),
+            lines.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
     }
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    /// Remedia: shows `detail` as the row's second line. A row with none holds the views it always held.
+    func say(_ detail: String?) {
+        if let detail, detailView == nil {
+            let line = UILabel()
+            line.font = Self.detailFont
+            line.numberOfLines = 1
+            lines.addArrangedSubview(line)
+            detailView = line
+        }
+        detailView?.text = detail
+        detailView?.isHidden = detail == nil
+    }
+
     func paint(_ color: UIColor, pending: Bool) {
         labelView.textColor = pending ? color.withAlphaComponent(0.5) : color
+        detailView?.textColor = color.withAlphaComponent(0.6)   // Remedia
         iconView.tintColor = color
         spinner.color = color
     }

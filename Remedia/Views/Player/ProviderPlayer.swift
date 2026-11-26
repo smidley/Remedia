@@ -57,19 +57,23 @@ enum ProviderPlayer {
             let loadingImages = RemediaLoadingArt(for: target.heroBackdropRequest())
             // Remedia: a film of a collection starts with that collection's films as its list, so Up Next offers the next one.
             let remediaQueue = RemediaCollectionQueue.finding(startingAt: target, given: playQueue, provider: provider)
+            // Remedia: a film in named cuts plays the cut that was asked for from that cut's own point, and with none
+            // asked for, the cut that was left part way (`RemediaCuts.start`). Any other title is as it was asked.
+            let cut = await RemediaCuts.start(of: target, asked: sourceID, fromBeginning: fromBeginning, provider: provider)
+            explicitStartOffset = explicitStartOffset ?? cut.offset
             do {
                 let playback = try await ProviderPlayback.prepare(
-                    item: target, provider: provider, version: sourceID.map(VersionChoice.source) ?? .best,
-                    fromBeginning: fromBeginning, explicitStartOffset: explicitStartOffset, awaitingExtras: false)
+                    item: target, provider: provider, version: cut.sourceID.map(VersionChoice.source) ?? .best,   // Remedia
+                    fromBeginning: cut.fromBeginning, explicitStartOffset: explicitStartOffset, awaitingExtras: false)   // Remedia
                 let (art, thumb) = loadingImages.inHand   // Remedia: what has come by now, not awaited
                 let viewModel = UniversalPlayerViewModel(
                     providerPlayback: playback,
                     startOffset: explicitStartOffset ?? startOffset(detailOffset: playback.detail.item.userState.viewOffset,
-                                                                   fromBeginning: fromBeginning),
+                                                                   fromBeginning: cut.fromBeginning),   // Remedia
                     playQueue: await RemediaCollectionQueue.settled(remediaQueue),   // Remedia: found beside the stream, and waited for a moment at most
                     loadingArtImage: art,
                     loadingThumbImage: thumb,
-                    preferredMediaID: sourceID)
+                    preferredMediaID: cut.sourceID)   // Remedia
                 loadingImages.join(viewModel)   // Remedia
                 PlayerPresenter.present(viewModel: viewModel, from: presenter, onDismiss: onDismiss)
             } catch {

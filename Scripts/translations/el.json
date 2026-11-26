@@ -1253,6 +1253,10 @@
   "en": "Resume %1$@ · %2$@ left",
   "el": "Συνέχεια: %1$@ · απομένουν %2$@"
  },
+ "Resume · %@ in": {
+  "en": "Resume · %@ in",
+  "el": "Συνέχεια · στα %@"
+ },
  "Romance": {
   "en": "Romance",
   "el": "Ρομαντικά"
@@ -1904,6 +1908,10 @@
  "Valentine's Day": {
   "en": "Valentine's Day",
   "el": "Ημέρα του Αγίου Βαλεντίνου"
+ },
+ "Versions": {
+  "en": "Versions",
+  "el": "Εκδόσεις"
  },
  "Videos": {
   "en": "Videos",
