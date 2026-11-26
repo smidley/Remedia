@@ -3967,6 +3967,10 @@
   "en": "Resume %@",
   "it": "Riprendi %@"
  },
+ "Resume %@ · %@ left": {
+  "en": "Resume %1$@ · %2$@ left",
+  "it": "Riprendi %1$@ · ancora %2$@"
+ },
  "Resume Playback?": {
   "en": "Resume Playback?",
   "it": "Riprendere la riproduzione?"

@@ -863,6 +863,10 @@
   "en": "Resume %@",
   "fr": "Reprendre %@"
  },
+ "Resume %@ · %@ left": {
+  "en": "Resume %1$@ · %2$@ left",
+  "fr": "Reprendre %1$@ · il reste %2$@"
+ },
  "Romance": {
   "en": "Romance",
   "fr": "Romance"

@@ -62,10 +62,41 @@ nonisolated enum RemediaCollection {
         RemediaSeasonProgress.points(for: members).firstIndex(where: \.isNext)
     }
 
-    /// What the Play button says.
-    static func playTitle(_ members: [MediaItem]) -> String {
-        guard let next = nextIndex(members).map({ members[$0] }) else { return String(localized: "Play Again") }
-        return next.isInProgress ? String(localized: "Resume \(next.title)") : String(localized: "Play \(next.title)")
+    /// The titles in the order the page shows them: `rows`' rows, one after the other. The title to
+    /// watch next and the list Play starts go by it. It is the server's order unless the page has a
+    /// row for each decade and the server lists a title among those of another one.
+    static func shown(_ members: [MediaItem]) -> [MediaItem] { rows(members).flatMap(\.members) }
+
+    /// What the Play button says: "Resume (title) · 48m left" for a title in progress, "Play
+    /// (title)" for the next one not watched, and "Play Again" once all are. A series has no time
+    /// left to say, and neither has a film with under a minute of it.
+    ///
+    /// `fits` says whether the button has room for a sentence. One too long gives its time left up
+    /// first, so the title keeps its whole name. A name too long by itself is cut at its end, here
+    /// and not by the button: a button cuts the end of its sentence, which in some languages is
+    /// the action word ("(title) fortsetzen"). `bundle` holds the words: the app's own, unless a
+    /// test hands in another language's.
+    static func playTitle(_ members: [MediaItem], in bundle: Bundle = .main, fits: (String) -> Bool = { _ in true }) -> String {
+        let shown = shown(members)
+        guard let next = nextIndex(shown).map({ shown[$0] }) else { return String(localized: "Play Again", bundle: bundle) }
+        let resumes = next.isInProgress
+        if resumes, let left = duration((next.runtime ?? 0) - next.userState.viewOffset, in: bundle) {
+            let whole = String(localized: "Resume \(next.title) · \(left) left", bundle: bundle)
+            if fits(whole) { return whole }
+        }
+        func sentence(_ title: String) -> String {
+            resumes ? String(localized: "Resume \(title)", bundle: bundle) : String(localized: "Play \(title)", bundle: bundle)
+        }
+        if fits(sentence(next.title)) { return sentence(next.title) }
+        // The longest beginning of the name that fits, with no space or mark left before the dots.
+        var kept = Substring(next.title).dropLast()
+        while !kept.isEmpty {
+            let short = kept.trimmingCharacters(in: .whitespaces.union(.punctuationCharacters)) + "…"
+            if short.count > 1, fits(sentence(short)) { return sentence(short) }
+            kept = kept.dropLast()
+        }
+        // Room for no part of it: the button cuts its sentence, as it always did.
+        return sentence(next.title)
     }
 
     /// What Play starts.
@@ -77,10 +108,11 @@ nonisolated enum RemediaCollection {
         case alone(MediaItem)
     }
 
-    /// Play starts the title to watch next, or the first once all are watched.
+    /// Play starts the title to watch next, or the first once all are watched, in the page's order.
     static func start(_ members: [MediaItem]) -> Start? {
-        guard let title = (nextIndex(members) ?? members.indices.first).map({ members[$0] }) else { return nil }
-        let films = films(members)
+        let shown = shown(members)
+        guard let title = (nextIndex(shown) ?? shown.indices.first).map({ shown[$0] }) else { return nil }
+        let films = films(shown)
         guard title.kind == .movie, let place = films.firstIndex(where: { $0.ref == title.ref }) else { return .alone(title) }
         return .films(films, from: place)
     }
@@ -132,12 +164,12 @@ nonisolated enum RemediaCollection {
     }
 
     /// A length of time in the words `MediaItem.durationFormatted` gives a running time.
-    private static func duration(_ seconds: TimeInterval) -> String? {
+    private static func duration(_ seconds: TimeInterval, in bundle: Bundle = .main) -> String? {
         let minutes = Int(seconds / 60)
         guard minutes > 0 else { return nil }
         let (h, m) = (minutes / 60, minutes % 60)
-        if h == 0 { return String(localized: "\(m)m") }
-        return m > 0 ? String(localized: "\(h)h \(m)m") : String(localized: "\(h)h")
+        if h == 0 { return String(localized: "\(m)m", bundle: bundle) }
+        return m > 0 ? String(localized: "\(h)h \(m)m", bundle: bundle) : String(localized: "\(h)h", bundle: bundle)
     }
 
     // MARK: - How far through
@@ -196,7 +228,8 @@ nonisolated enum RemediaCollection {
     /// first, once all are watched), else the first title that has one. With none anywhere the
     /// collection is returned, and the page has no picture.
     static func pictureLender(for collection: MediaItem, members: [MediaItem]) -> MediaItem {
-        let next = (nextIndex(members) ?? members.indices.first).map { members[$0] }
+        let shown = shown(members)
+        let next = (nextIndex(shown) ?? shown.indices.first).map { shown[$0] }
         return ([collection, next].compactMap { $0 } + members).first { $0.artwork.backdrop != nil } ?? collection
     }
 }

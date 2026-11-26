@@ -3824,7 +3824,8 @@ final class HomeViewController: UIViewController {
             if let queue = PlayQueue.shuffled(entries) { playQueue(queue) }
             return
         }
-        guard index == 0, let resume = PlayQueue.continuePoint(in: entries), resume > 0 else {
+        // Remedia: a collection's Play has named the film it starts, and is asked nothing about another (RemediaCollectionQueue).
+        guard index == 0, !RemediaCollectionQueue.isAPages(entries), let resume = PlayQueue.continuePoint(in: entries), resume > 0 else {
             if let queue = PlayQueue(entries: entries, startingAt: index) { playQueue(queue) }
             return
         }

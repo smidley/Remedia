@@ -5721,7 +5721,7 @@ final class RemediaScopeTests: XCTestCase {
     func test_aCollectionsNextTitle_isTheOneInProgress_thenTheFirstUnwatchedAfterTheLastWatched() {
         let eight = collectionMembers()
         XCTAssertEqual(RemediaCollection.nextIndex(eight), 3)
-        XCTAssertEqual(RemediaCollection.playTitle(eight), "Resume The Long Orbit: Slingshot")
+        XCTAssertEqual(RemediaCollection.playTitle(eight), "Resume The Long Orbit: Slingshot · 1h left")
         XCTAssertEqual(RemediaCollection.start(eight), .films(eight, from: 3), "a film carries on through the films after it")
 
         let untouched = collectionMembers(watched: -1)
@@ -6006,7 +6006,7 @@ final class RemediaScopeTests: XCTestCase {
             XCTAssertTrue(texts.contains(words), "\"\(words)\" is not on the header, which reads \(texts)")
         }
         XCTAssertEqual(views(HeroRatingBadgeView.self, in: header).first { !$0.isHidden }?.text, "PG-13")
-        XCTAssertEqual(header.playTitle, "Resume The Long Orbit: Slingshot")
+        XCTAssertEqual(header.playTitle, "Resume The Long Orbit: Slingshot · 1h left")
         XCTAssertTrue(header.showsShuffle)
         XCTAssertEqual(try XCTUnwrap(header.barShare), 0.428, accuracy: 0.005)
 
@@ -6051,15 +6051,15 @@ final class RemediaScopeTests: XCTestCase {
     /// that changed on the server is drawn as it is now.
     func test_collectionPage_afterWatching_saysWhatIsNext() async throws {
         let opened = try await openedCollection("forty")
-        XCTAssertEqual(try collectionHeader(of: opened.list).playTitle, "Resume Night Ferry 4")
+        XCTAssertEqual(try collectionHeader(of: opened.list).playTitle, "Resume Night Ferry 4 · 1h left")
         XCTAssertEqual(sections(of: opened.list).count, 8)
 
         opened.server.childrenByParent[opened.collection.ref.itemID] = collectionMembers(watched: 4)
         NotificationCenter.default.post(name: .watchStateChanged, object: nil)
 
-        await eventually { (try? self.collectionHeader(of: opened.list))?.playTitle == "Resume The Long Orbit: Aphelion" }
+        await eventually { (try? self.collectionHeader(of: opened.list))?.playTitle == "Resume The Long Orbit: Aphelion · 1h 4m left" }
         let header = try collectionHeader(of: opened.list)
-        XCTAssertEqual(header.playTitle, "Resume The Long Orbit: Aphelion")
+        XCTAssertEqual(header.playTitle, "Resume The Long Orbit: Aphelion · 1h 4m left")
         XCTAssertTrue(shownTexts(in: header).contains("4 of 8 watched · 6h 25m left"), "the header reads \(shownTexts(in: header))")
         XCTAssertEqual(sections(of: opened.list), ["sortHeader", "titles"], "eight titles are one row again")
     }
@@ -6179,7 +6179,7 @@ final class RemediaScopeTests: XCTestCase {
     func test_collectionPage_opensOnTheLogoOfTheTitlePlayStarts() async throws {
         let opened = try await openedCollection(members: collectionMembers(logos: { _ in true }))
         let header = try collectionHeader(of: opened.list)
-        XCTAssertEqual(header.playTitle, "Resume The Long Orbit: Slingshot")
+        XCTAssertEqual(header.playTitle, "Resume The Long Orbit: Slingshot · 1h left")
 
         await eventually { header.titleMark != nil }
         XCTAssertEqual(header.titleMark, try collectionLogoMark(3))
@@ -6465,8 +6465,8 @@ final class RemediaScopeTests: XCTestCase {
 
         opened.server.childrenByParent[opened.collection.ref.itemID] = collectionMembers(watched: 4)
         NotificationCenter.default.post(name: .watchStateChanged, object: nil)
-        await eventually { (try? self.collectionHeader(of: opened.list))?.playTitle == "Resume The Long Orbit: Aphelion" }
-        XCTAssertEqual(try collectionHeader(of: opened.list).playTitle, "Resume The Long Orbit: Aphelion")
+        await eventually { (try? self.collectionHeader(of: opened.list))?.playTitle == "Resume The Long Orbit: Aphelion · 1h 4m left" }
+        XCTAssertEqual(try collectionHeader(of: opened.list).playTitle, "Resume The Long Orbit: Aphelion · 1h 4m left")
 
         try await Task.sleep(for: .milliseconds(500))   // another picture would be in by now
         XCTAssertTrue(shown() === first, "the picture changed while the page was open")

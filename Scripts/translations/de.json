@@ -863,6 +863,10 @@
   "en": "Resume %@",
   "de": "%@ fortsetzen"
  },
+ "Resume %@ · %@ left": {
+  "en": "Resume %1$@ · %2$@ left",
+  "de": "%1$@ fortsetzen · noch %2$@"
+ },
  "Romance": {
   "en": "Romance",
   "de": "Romantik"

@@ -51,6 +51,11 @@ enum RemediaCollectionQueue {
         films.map { PlaylistEntry(entryID: pageMark + $0.ref.itemID, item: $0) }
     }
 
+    /// Whether `rows` are the list a collection's own page starts. Its Play names the film it
+    /// starts, so the page's start asks nothing about another: a first film that was being watched
+    /// again was answered with a sheet that offered to continue with a later one.
+    static func isAPages(_ rows: [PlaylistEntry]) -> Bool { rows.first?.entryID.hasPrefix(pageMark) == true }
+
     /// The word on the pill of the player's rail that opens the list `queue`'s title plays in,
     /// when that list is a collection's films, whoever started it: the rail then says Collection.
     /// nil for any other list, which keeps the rail's own word, "Playlist".

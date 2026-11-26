@@ -3967,6 +3967,10 @@
   "en": "Resume %@",
   "nl": "Hervat %@"
  },
+ "Resume %@ · %@ left": {
+  "en": "Resume %1$@ · %2$@ left",
+  "nl": "Hervat %1$@ · nog %2$@"
+ },
  "Resume Playback?": {
   "en": "Resume Playback?",
   "nl": "Afspelen hervatten?"

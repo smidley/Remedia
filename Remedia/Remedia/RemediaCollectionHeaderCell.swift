@@ -39,8 +39,9 @@ final class RemediaCollectionHeaderCell: UICollectionViewCell {
         /// The header's least height. It is what a poster at the right gave it (80 + 390 + 24), so
         /// the rows are where they were.
         static let height: CGFloat = 494
-        /// A long title in Play ends in an ellipsis.
-        static let playWidth: CGFloat = 760
+        /// Play at its widest: room for a title of some thirty letters with its time left. What is
+        /// longer is shortened before the button has it (`fitsPlay`).
+        static let playWidth: CGFloat = 880
     }
 
     private let column = UIStackView()
@@ -100,6 +101,13 @@ final class RemediaCollectionHeaderCell: UICollectionViewCell {
     var clock: () -> CFTimeInterval = CACurrentMediaTime
     /// Fetches a logo, sized as the app's cards ask for one. A test answers in its place.
     var loadLogo: @MainActor (URL) async -> UIImage? = { await ImageCacheManager.shared.image(for: $0) }
+
+    /// Whether Play has room for `words` on its one line: the pill at its widest, less its
+    /// padding, its glyph and the gap after it. `RemediaCollection.playTitle` shortens to this.
+    static func fitsPlay(_ words: String) -> Bool {
+        let room = Metrics.playWidth - 2 * HeroPillButton.sidePadding - 24 - HeroPillButton.iconGap
+        return ceil((words as NSString).size(withAttributes: [.font: HeroPillButton.titleFont]).width) <= room
+    }
 
     /// What Play says, whether Shuffle and the logo show, and the bar's fill: read by tests.
     var playTitle: String { playButton.title }
@@ -288,8 +296,9 @@ final class RemediaCollectionHeaderCell: UICollectionViewCell {
         }
         if let arrival { arrival(fill) } else { fill() }
 
-        playButton.title = RemediaCollection.playTitle(members)
-        playButton.accessibilityLabel = playButton.title
+        playButton.title = RemediaCollection.playTitle(members, fits: Self.fitsPlay)
+        // VoiceOver has room for all of it.
+        playButton.accessibilityLabel = RemediaCollection.playTitle(members)
         shuffleButton.isHidden = RemediaCollection.films(members).count < 2
 
         showLogo(collection.artwork.logo)

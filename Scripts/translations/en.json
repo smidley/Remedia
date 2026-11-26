@@ -215,6 +215,7 @@
  "Request %@?": "Request %@?",
  "Requested": "Requested",
  "Resume %@": "Resume %@",
+ "Resume %@ · %@ left": "Resume %1$@ · %2$@ left",
  "Romance": "Romance",
  "Running time %lld min": "Running time %lld min",
  "Same collection: %@": "Same collection: %@",
