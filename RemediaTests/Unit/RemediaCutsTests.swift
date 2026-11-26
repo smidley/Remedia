@@ -101,6 +101,16 @@ final class RemediaCutsTests: XCTestCase {
         XCTAssertNil(cuts.versions.first { $0.id == "film" }?.resume)
     }
 
+    /// A server stamps the film's own item with the day any of its versions was played. So when the film's
+    /// own cut and another were both left part way and carry one date, the other is the one played last.
+    func test_whenTheFilmsOwnCutAndAnotherCarryOneDate_thePageStartsOnTheOther() throws {
+        let tied = ["film": state(at: 38, on: 5), "ext": state(at: 50, on: 5), "dc": state(at: 20, on: 2)]
+        XCTAssertEqual(try XCTUnwrap(RemediaCuts(ranked: lanternTide, states: tied, own: "film")).chosen.id, "ext")
+        let ownLast = ["film": state(at: 38, on: 6), "ext": state(at: 50, on: 5)]
+        XCTAssertEqual(try XCTUnwrap(RemediaCuts(ranked: lanternTide, states: ownLast, own: "film")).chosen.id, "film",
+                       "the film's own cut, played last, has the newest date alone")
+    }
+
     func test_aPoint_isAResumePoint_byItsOwnCutsLength() throws {
         // 110 minutes is past nine tenths of the 117-minute cut, and well inside the 153-minute one.
         let cuts = try XCTUnwrap(RemediaCuts(ranked: lanternTide, states: ["film": state(at: 110), "ext": state(at: 110),

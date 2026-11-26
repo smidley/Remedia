@@ -116,7 +116,10 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
     /// cuts. `states` is each version's own watch state by its id, or nil where the server keeps
     /// one point for the film. The page starts on the cut that was left part way last, and
     /// otherwise on the best file, which is what Play starts where nothing is chosen.
-    init?(ranked sources: [MediaSource], states: [String: MediaUserState]?) {
+    /// `own` is the version that is the film's own item. A server stamps that item with the day any
+    /// of the film's versions was played (measured on 12.4.0), so where it and another version
+    /// carry one date, the other is the one that was played last.
+    init?(ranked sources: [MediaSource], states: [String: MediaUserState]?, own: String? = nil) {
         guard Self.areNamed(sources) else { return nil }
         keepsPoints = states != nil
         var cuts: [(key: String, versions: [Version])] = []
@@ -134,8 +137,10 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
             let (first, second) = (one.element.versions[0].runtime ?? .infinity, other.element.versions[0].runtime ?? .infinity)
             return first != second ? first < second : one.offset < other.offset
         }.flatMap(\.element.versions)
-        let begun = versions.filter { $0.resume != nil }
-            .max { ($0.state?.lastViewedAt ?? .distantPast) < ($1.state?.lastViewedAt ?? .distantPast) }
+        func viewed(_ version: Version) -> Date { version.state?.lastViewedAt ?? .distantPast }
+        let begun = versions.filter { $0.resume != nil }.max { one, other in
+            abs(viewed(one).timeIntervalSince(viewed(other))) < 1 ? one.id == own && other.id != own : viewed(one) < viewed(other)
+        }
         chosenID = begun?.id ?? sources[0].id
     }
 
@@ -173,7 +178,7 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
             }
             return states
         }
-        return RemediaCuts(ranked: sources, states: states)
+        return RemediaCuts(ranked: sources, states: states, own: own)
     }
 
     /// What Play starts for `item`. A film in named cuts, on a server that keeps a point for each
