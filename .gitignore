@@ -116,3 +116,6 @@ Screenshots/AppStore/*
 # The maintainer's local rules and private record: never committed.
 /CLAUDE.local.md
 /private/
+
+# Python caches
+__pycache__/
