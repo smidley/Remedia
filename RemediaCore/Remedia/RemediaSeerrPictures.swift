@@ -33,6 +33,9 @@ nonisolated enum RemediaSeerrPictures {
     struct Way: Sendable, Equatable {
         let seerr: URL
         let relays: Bool
+        /// Seerr's Enable Partial Series Requests, which the same answer carries: whether a
+        /// request may be for some of a series' seasons. An older Seerr may not say, and then it may.
+        var partial = true
 
         func url(_ path: String, size: String) -> URL? {
             RemediaSeerrPictures.url(path, size: size, seerr: seerr, relays: relays)
@@ -43,11 +46,12 @@ nonisolated enum RemediaSeerrPictures {
     /// say, and then it does not. nil when it could not be asked.
     static func way(of client: RemediaSeerrClient) async -> Way? {
         guard let settings: PublicSettings = try? await client.get("settings/public") else { return nil }
-        return Way(seerr: client.baseURL, relays: settings.cacheImages ?? false)
+        return Way(seerr: client.baseURL, relays: settings.cacheImages ?? false, partial: settings.partialRequestsEnabled ?? true)
     }
 
     private struct PublicSettings: Decodable, Sendable {
         let cacheImages: Bool?
+        let partialRequestsEnabled: Bool?
     }
 
     static func url(_ path: String, size: String, seerr: URL, relays: Bool) -> URL? {

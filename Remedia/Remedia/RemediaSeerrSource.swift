@@ -26,6 +26,10 @@ final class RemediaSeerrSource: MetadataSource {
         let pictures: RemediaSeerrPictures.Way?
 
         func picture(_ path: String, _ size: String) -> URL? { pictures?.url(path, size: size) }
+
+        /// Whether this Seerr takes a request for some of a series' seasons: its admin's setting,
+        /// which its server does not hold a request to (measured on 3.5.2), so the app does.
+        var choosesSeasons: Bool { pictures?.partial ?? true }
     }
 
     private let client: () -> RemediaSeerrClient?
@@ -86,11 +90,12 @@ final class RemediaSeerrSource: MetadataSource {
 
     /// The page's own request went through. What is kept of the title says so, so the page
     /// opened again reads Requested without asking Seerr, and its posters say so too.
-    func requested(_ ref: MediaItemRef) {
+    ///
+    /// `seasons`: the seasons of a series that were asked for, or nil for all that could be.
+    func requested(_ ref: MediaItemRef, seasons: [Int]? = nil) {
         asked[ref.itemID] = now()
         NotificationCenter.default.post(name: Self.askedNotification, object: ref)
-        guard kept[ref.itemID]?.told.details.isRequested == false else { return }
-        kept[ref.itemID]?.told.details.status = 2
+        kept[ref.itemID]?.told.details.asked(seasons)
     }
 
     /// Whether the title was asked for from the app, on this connection, and Seerr has not said

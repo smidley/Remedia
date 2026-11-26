@@ -47,6 +47,10 @@
   "en": "%@s",
   "de": "%@er"
  },
+ "%lld Seasons Requested": {
+  "en": "%lld Seasons Requested",
+  "de": "%lld Staffeln angefragt"
+ },
  "%lld films": {
   "en": "%lld films",
   "de": "%lld Filme"
@@ -254,6 +258,14 @@
  "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.": {
   "en": "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.",
   "de": "Prüft die Verbindung und speichert deine Änderungen, wenn sie funktioniert. Wenn nicht, erfährst du den Grund, und die Quelle bleibt, wie sie war."
+ },
+ "Choose Seasons": {
+  "en": "Choose Seasons",
+  "de": "Staffeln wählen"
+ },
+ "Choose Seasons…": {
+  "en": "Choose Seasons…",
+  "de": "Staffeln wählen…"
  },
  "Choose a PIN": {
   "en": "Choose a PIN",
@@ -543,6 +555,10 @@
   "en": "In This Collection",
   "de": "In dieser Sammlung"
  },
+ "In your library": {
+  "en": "In your library",
+  "de": "In deiner Mediathek"
+ },
  "Inspiring": {
   "en": "Inspiring",
   "de": "Inspirierend"
@@ -779,6 +795,10 @@
   "en": "PIN",
   "de": "PIN"
  },
+ "Partly in your library": {
+  "en": "Partly in your library",
+  "de": "Teilweise in deiner Mediathek"
+ },
  "Play %@": {
   "en": "Play %@",
   "de": "%@ wiedergeben"
@@ -855,6 +875,22 @@
   "en": "Request %@?",
   "de": "%@ anfragen?"
  },
+ "Request %lld Seasons": {
+  "en": "Request %lld Seasons",
+  "de": "%lld Staffeln anfragen"
+ },
+ "Request More Seasons…": {
+  "en": "Request More Seasons…",
+  "de": "Weitere Staffeln anfragen…"
+ },
+ "Request Season %lld": {
+  "en": "Request Season %lld",
+  "de": "Staffel %lld anfragen"
+ },
+ "Request more of %@?": {
+  "en": "Request more of %@?",
+  "de": "Mehr von %@ anfragen?"
+ },
  "Requested": {
   "en": "Requested",
   "de": "Angefragt"
@@ -910,6 +946,10 @@
  "Searching your network…": {
   "en": "Searching your network…",
   "de": "Dein Netzwerk wird durchsucht …"
+ },
+ "Season %lld Requested": {
+  "en": "Season %lld Requested",
+  "de": "Staffel %lld angefragt"
  },
  "Season %lld · %@": {
   "en": "Season %1$lld · %2$@",
@@ -967,9 +1007,17 @@
   "en": "Seerr will look for its 1 season.",
   "de": "Seerr sucht nach der einen Staffel."
  },
+ "Seerr will look for season %lld.": {
+  "en": "Seerr will look for season %lld.",
+  "de": "Seerr sucht nach Staffel %lld."
+ },
  "Seerr will look for the film.": {
   "en": "Seerr will look for the film.",
   "de": "Seerr sucht nach dem Film."
+ },
+ "Seerr will look for the other %lld seasons.": {
+  "en": "Seerr will look for the other %lld seasons.",
+  "de": "Seerr sucht nach den anderen %lld Staffeln."
  },
  "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
   "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",

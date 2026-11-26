@@ -35,6 +35,9 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
     /// A series': the seasons that have an episode, without the specials. Those are the seasons
     /// Seerr asks for (read in its source, and seen), so the page and the question say one number.
     let seasons: Int?
+    /// A series' regular seasons, each with whether Seerr takes a request for it. nil: Seerr
+    /// listed no seasons, and the series is asked for whole.
+    var regularSeasons: [RemediaSeerrSeason]?
     /// TMDB's, 0 to 10.
     let rating: Double?
     let genres: [String]
@@ -85,9 +88,19 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
         tagline = page.tagline.flatMap { $0.isEmpty ? nil : $0 }
         released = (page.firstAirDate ?? page.releaseDate).flatMap { $0.isEmpty ? nil : $0 }
         runtimeMinutes = page.runtime.flatMap { $0 > 0 ? $0 : nil }
-        seasons = page.seasons.map { listed in
-            listed.filter { ($0.seasonNumber ?? 0) != 0 && ($0.episodeCount ?? 0) > 0 }.count
-        } ?? page.numberOfSeasons
+        regularSeasons = page.seasons.map { listed in
+            let requests = (page.mediaInfo?.requests ?? []).filter {
+                $0.is4k != true && !RemediaSeerrSeason.Seerr.lets.contains($0.status ?? 0)
+            }
+            let known = (page.mediaInfo?.seasons ?? []).compactMap { season in
+                season.seasonNumber.flatMap { number in season.status.map { (number, $0) } }
+            }
+            return RemediaSeerrSeason.regular(
+                listed.map { ($0.seasonNumber ?? 0, $0.episodeCount ?? 0) },
+                known: Dictionary(known, uniquingKeysWith: { first, _ in first }),
+                asked: Set(requests.flatMap { ($0.seasons ?? []).compactMap(\.seasonNumber) }))
+        }
+        seasons = regularSeasons?.count ?? page.numberOfSeasons
         rating = page.voteAverage
         genres = (page.genres ?? []).compactMap(\.name)
         // A series can carry several United States ratings, and a film one for each release.
@@ -133,7 +146,21 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
             let release_dates: [Release]?
         }
         struct Ratings: Decodable { let results: [Rated]? }
-        struct Info: Decodable { let status: Int? }
+        /// A season as Seerr knows it, or as a request names it.
+        struct Known: Decodable {
+            let seasonNumber: Int?
+            let status: Int?
+        }
+        struct Asked: Decodable {
+            let status: Int?
+            let is4k: Bool?
+            let seasons: [Known]?
+        }
+        struct Info: Decodable {
+            let status: Int?
+            let seasons: [Known]?
+            let requests: [Asked]?
+        }
         struct Season: Decodable {
             let seasonNumber: Int?
             let episodeCount: Int?

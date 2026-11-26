@@ -67,6 +67,10 @@
   "en": "%lld More Episodes",
   "el": "%lld ακόμη επεισόδια"
  },
+ "%lld Seasons Requested": {
+  "en": "%lld Seasons Requested",
+  "el": "Ζητήθηκαν %lld κύκλοι"
+ },
  "%lld films": {
   "en": "%lld films",
   "el": "%lld ταινίες"
@@ -368,6 +372,14 @@
  "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.": {
   "en": "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.",
   "el": "Ελέγχει τη σύνδεση και αποθηκεύει τις αλλαγές σου αν λειτουργεί. Αν όχι, μαθαίνεις τον λόγο και η πηγή μένει όπως ήταν."
+ },
+ "Choose Seasons": {
+  "en": "Choose Seasons",
+  "el": "Επιλογή κύκλων"
+ },
+ "Choose Seasons…": {
+  "en": "Choose Seasons…",
+  "el": "Επιλογή κύκλων…"
  },
  "Choose a PIN": {
   "en": "Choose a PIN",
@@ -757,6 +769,10 @@
   "en": "In This Collection",
   "el": "Σε αυτή τη συλλογή"
  },
+ "In your library": {
+  "en": "In your library",
+  "el": "Στη βιβλιοθήκη σου"
+ },
  "Inspiring": {
   "en": "Inspiring",
   "el": "Εμπνέουν"
@@ -1061,6 +1077,10 @@
   "en": "Pan and Zoom",
   "el": "Μετατόπιση και ζουμ"
  },
+ "Partly in your library": {
+  "en": "Partly in your library",
+  "el": "Εν μέρει στη βιβλιοθήκη σου"
+ },
  "People": {
   "en": "People",
   "el": "Άτομα"
@@ -1197,6 +1217,22 @@
   "en": "Request %@?",
   "el": "Αίτημα για %@;"
  },
+ "Request %lld Seasons": {
+  "en": "Request %lld Seasons",
+  "el": "Αίτημα για %lld κύκλους"
+ },
+ "Request More Seasons…": {
+  "en": "Request More Seasons…",
+  "el": "Αίτημα για άλλους κύκλους…"
+ },
+ "Request Season %lld": {
+  "en": "Request Season %lld",
+  "el": "Αίτημα για κύκλο %lld"
+ },
+ "Request more of %@?": {
+  "en": "Request more of %@?",
+  "el": "Αίτημα για περισσότερα από %@;"
+ },
  "Requested": {
   "en": "Requested",
   "el": "Ζητήθηκε"
@@ -1281,6 +1317,10 @@
   "en": "Searching your network…",
   "el": "Αναζήτηση στο δίκτυό σου…"
  },
+ "Season %lld Requested": {
+  "en": "Season %lld Requested",
+  "el": "Ζητήθηκε ο κύκλος %lld"
+ },
  "Season %lld · %@": {
   "en": "Season %1$lld · %2$@",
   "el": "Κύκλος %1$lld · %2$@"
@@ -1345,9 +1385,17 @@
   "en": "Seerr will look for its 1 season.",
   "el": "Το Seerr θα αναζητήσει τον 1 κύκλο της."
  },
+ "Seerr will look for season %lld.": {
+  "en": "Seerr will look for season %lld.",
+  "el": "Το Seerr θα αναζητήσει τον κύκλο %lld."
+ },
  "Seerr will look for the film.": {
   "en": "Seerr will look for the film.",
   "el": "Το Seerr θα αναζητήσει την ταινία."
+ },
+ "Seerr will look for the other %lld seasons.": {
+  "en": "Seerr will look for the other %lld seasons.",
+  "el": "Το Seerr θα αναζητήσει τους άλλους %lld κύκλους."
  },
  "Segment": {
   "en": "Segment",

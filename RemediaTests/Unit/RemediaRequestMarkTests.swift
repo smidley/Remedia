@@ -494,8 +494,8 @@ final class RemediaRequestMarkTests: XCTestCase {
         let notice = try XCTUnwrap(cards.all.last)
         XCTAssertEqual(notice.title, "The request did not go through", "what a failure says is what it said")
         XCTAssertEqual(notice.message, "Try again in a moment.")
-        XCTAssertEqual(notice.confirm, "OK")
-        XCTAssertNil(notice.cancel, "a notice, with one button")
+        XCTAssertEqual(notice.confirm, "Try Again", "a request that did not go through can be sent again from its message")
+        XCTAssertEqual(notice.cancel, "Cancel")
 
         XCTAssertEqual(mark.shows, .plus, "the plus stays")
         XCTAssertFalse(mark.isHidden)
@@ -508,8 +508,7 @@ final class RemediaRequestMarkTests: XCTestCase {
         XCTAssertTrue(page.pill.superview === page.chrome.remediaRow, "on its row")
         XCTAssertTrue(page.pill.canBecomeFocused && page.pill.isUserInteractionEnabled && !page.pill.isHidden, "and takes it")
 
-        notice.onConfirm()
-        page.pill.onPrimaryAction?()
+        page.pill.onPrimaryAction?()   // the message was answered Cancel, which sends nothing
         XCTAssertEqual(cards.all.map(\.title), ["Request Paper Boats?", "The request did not go through", "Request Paper Boats?"],
                        "Select asks again")
         try XCTUnwrap(cards.all.last).onConfirm()

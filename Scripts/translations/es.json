@@ -133,6 +133,10 @@
   "en": "%lld More Episodes",
   "es": "%lld episodios más"
  },
+ "%lld Seasons Requested": {
+  "en": "%lld Seasons Requested",
+  "es": "%lld temporadas solicitadas"
+ },
  "%lld Songs": {
   "en": {
    "variations": {
@@ -1322,6 +1326,14 @@
  "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.": {
   "en": "Checks the connection and saves your changes if it works. If it does not, you are told why, and the source stays as it was.",
   "es": "Verifica la conexión y guarda tus cambios si funciona. Si no, se te dice por qué y la fuente queda como estaba."
+ },
+ "Choose Seasons": {
+  "en": "Choose Seasons",
+  "es": "Elegir temporadas"
+ },
+ "Choose Seasons…": {
+  "en": "Choose Seasons…",
+  "es": "Elegir temporadas…"
  },
  "Choose a PIN": {
   "en": "Choose a PIN",
@@ -2595,6 +2607,10 @@
   "en": "In This Collection",
   "es": "En esta colección"
  },
+ "In your library": {
+  "en": "In your library",
+  "es": "En tu biblioteca"
+ },
  "Info": {
   "en": "Info",
   "es": "Info"
@@ -3395,6 +3411,10 @@
   "en": "Parse error: %@",
   "es": "Error de análisis: %@"
  },
+ "Partly in your library": {
+  "en": "Partly in your library",
+  "es": "En parte en tu biblioteca"
+ },
  "Password": {
   "en": "Password",
   "es": "Contraseña"
@@ -3927,6 +3947,22 @@
   "en": "Request %@?",
   "es": "¿Solicitar %@?"
  },
+ "Request %lld Seasons": {
+  "en": "Request %lld Seasons",
+  "es": "Solicitar %lld temporadas"
+ },
+ "Request More Seasons…": {
+  "en": "Request More Seasons…",
+  "es": "Solicitar más temporadas…"
+ },
+ "Request Season %lld": {
+  "en": "Request Season %lld",
+  "es": "Solicitar temporada %lld"
+ },
+ "Request more of %@?": {
+  "en": "Request more of %@?",
+  "es": "¿Solicitar más de %@?"
+ },
  "Requested": {
   "en": "Requested",
   "es": "Solicitado"
@@ -4171,6 +4207,10 @@
   "en": "Season %lld",
   "es": "Temporada %lld"
  },
+ "Season %lld Requested": {
+  "en": "Season %lld Requested",
+  "es": "Temporada %lld solicitada"
+ },
  "Season %lld · %@": {
   "en": "Season %1$lld · %2$@",
   "es": "Temporada %1$lld · %2$@"
@@ -4235,9 +4275,17 @@
   "en": "Seerr will look for its 1 season.",
   "es": "Seerr buscará su única temporada."
  },
+ "Seerr will look for season %lld.": {
+  "en": "Seerr will look for season %lld.",
+  "es": "Seerr buscará la temporada %lld."
+ },
  "Seerr will look for the film.": {
   "en": "Seerr will look for the film.",
   "es": "Seerr buscará la película."
+ },
+ "Seerr will look for the other %lld seasons.": {
+  "en": "Seerr will look for the other %lld seasons.",
+  "es": "Seerr buscará las otras %lld temporadas."
  },
  "Segment": {
   "en": "Segment",

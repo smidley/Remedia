@@ -26,6 +26,8 @@ enum RemediaDetailRow {
         ("tv", "Go to Show", "tv"),
         // The related map (`RemediaRelatedMapViewController`), on a film's or a show's page.
         (RemediaRelatedMapViewController.glyph, "Explore Related", RemediaRelatedMapViewController.glyph),
+        // The seasons of a show the library has in part that Seerr can still be asked for (`RemediaRequest.offerMore`).
+        (RemediaRequest.moreSeasonsGlyph, "Request More Seasons…", "plus"),
     ]
     private static let moreID = "remedia.more"
 
