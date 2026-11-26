@@ -50,6 +50,7 @@ final class RemediaCutsTests: XCTestCase {
             ("2160p", nil), ("1080p", nil), ("4K", nil), ("4K Dolby Vision", nil),
             ("Bluray-1080p", nil), ("WEB-DL 1080p h265", nil), ("HEVC 10bit 5.1", nil),
             ("", nil), (nil, nil), ("  Unrated  ", "Unrated"), ("IMAX", "IMAX"),
+            ("Theatrical - 1080p", "Theatrical"), ("-", nil), ("Extended · 4K", "Extended"),
         ]
         for (name, cut) in cases {
             XCTAssertEqual(RemediaCuts.cut(named: name), cut, "the cut of \(name ?? "no name")")
@@ -150,13 +151,14 @@ final class RemediaCutsTests: XCTestCase {
 
     /// A server that says it is `version`, with "Lantern Tide": the Director's Cut left 38 minutes in,
     /// and on a server that keeps a point for the film alone, the film left there.
-    private func server(_ version: String) -> (JellyfinProvider, FakeJellyfinServer) {
+    /// `extended` is where the Extended cut was left, in minutes; nil is a server that does not answer for it.
+    private func server(_ version: String, extended: Int? = 0) -> (JellyfinProvider, FakeJellyfinServer) {
         let fake = FakeJellyfinServer()
         let byVersion = RemediaCuts.keepsPointsByVersion(version)
         fake.respond("System/Info/Public", body: #"{"Id":"srv","Version":"\#(version)","ProductName":"Jellyfin Server"}"#)
         fake.respond("Items/film", body: itemJSON("film", minutes: 117, at: byVersion ? 0 : 38, playedOn: 3))
         fake.respond("Items/dc", body: itemJSON("dc", minutes: 141, at: byVersion ? 38 : 0, playedOn: byVersion ? 3 : nil))
-        fake.respond("Items/ext", body: itemJSON("ext", minutes: 153))
+        if let extended { fake.respond("Items/ext", body: itemJSON("ext", minutes: 153, at: extended, playedOn: extended > 0 ? 4 : nil)) }
         // A server id of the test's own: what a server keeps is remembered by its id.
         let provider = JellyfinProvider(serverID: "cuts-\(UUID().uuidString)", displayName: "Fixture", userID: "viewer",
                                         client: JellyfinClient(baseURL: JellyfinFixtures.baseURL, token: "fixture", transport: fake.transport))
@@ -188,6 +190,20 @@ final class RemediaCutsTests: XCTestCase {
         XCTAssertFalse(cuts.keepsPoints)
         XCTAssertEqual(cuts.chosen.id, "film")
         XCTAssertTrue(asked(fake).allSatisfy { $0 == "film" || $0 == "Public" }, "asked: \(asked(fake))")
+    }
+
+    /// A cut whose own item could not be read has no known point, and a page must not say "Play" for a
+    /// cut that was begun: the film is then shown as on a server that keeps one point, with no cut given it.
+    func test_whenOneVersionsItemIsNotRead_noCutIsGivenAPoint() async throws {
+        let (jellyfin, _) = server("12.4.0", extended: nil)
+        let detail = try await jellyfin.fullDetail(for: MediaItemRef(providerID: jellyfin.id, itemID: "film"))
+        let loaded = await RemediaCuts.load(detail, from: jellyfin)
+        let cuts = try XCTUnwrap(loaded)
+        XCTAssertFalse(cuts.keepsPoints)
+        XCTAssertEqual(cuts.versions.map(\.resume), [nil, nil, nil])
+
+        let start = await RemediaCuts.start(of: item(on: jellyfin), asked: "dc", fromBeginning: false, provider: jellyfin)
+        XCTAssertEqual(start, RemediaCuts.Start(sourceID: "dc", fromBeginning: false, offset: nil), "and Play is left as it was asked")
     }
 
     func test_whatAServerKeeps_isAskedOnce() async throws {
@@ -245,6 +261,10 @@ final class RemediaCutsTests: XCTestCase {
         let fresh = await RemediaCuts.start(of: item(on: jellyfin), asked: "ext", fromBeginning: false, provider: jellyfin)
         XCTAssertEqual(fresh, RemediaCuts.Start(sourceID: "ext", fromBeginning: true, offset: nil),
                        "a cut nobody began starts at its beginning, whatever another cut's point is")
+        // One minute into 153 is no resume point by the app's rule: the page says Play, and Play starts at the beginning.
+        let (other, _) = server("12.4.0", extended: 1)
+        let barely = await RemediaCuts.start(of: item(on: other), asked: "ext", fromBeginning: false, provider: other)
+        XCTAssertEqual(barely, RemediaCuts.Start(sourceID: "ext", fromBeginning: true, offset: nil), "a point too small to resume starts the cut at its beginning")
         let again = await RemediaCuts.start(of: item(on: jellyfin), asked: "dc", fromBeginning: true, provider: jellyfin)
         XCTAssertEqual(again, RemediaCuts.Start(sourceID: "dc", fromBeginning: true, offset: nil), "from the beginning when that is asked")
     }

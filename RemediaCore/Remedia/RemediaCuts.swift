@@ -96,7 +96,8 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
                 index += 1   // "Dolby Vision", "Dolby Atmos"
                 continue
             }
-            if word.isEmpty || saysQuality(word) { continue }
+            // A mark that stands alone ("Theatrical - 1080p") is no word.
+            if !word.contains(where: { $0.isLetter || $0.isNumber }) || saysQuality(word) { continue }
             // "Extended-1080p" keeps "Extended"; "Remux-2160p" keeps nothing.
             let parts = word.split(whereSeparator: { "-_".contains($0) }).map(String.init)
             let left = parts.filter { !saysQuality($0) }
@@ -153,7 +154,8 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
 
     /// A film's cuts, with each one's own resume point where the server keeps one; nil for anything
     /// but a film in named cuts. Each version but the title's own is asked for by itself: a listing
-    /// by several versions' ids answers with the one film.
+    /// by several versions' ids answers with the one film. When one of them is not answered, no cut is
+    /// given a point: a cut that was begun must not read as one nobody began.
     static func load(_ detail: MediaItemDetail, from provider: any MediaProvider) async -> RemediaCuts? {
         let sources = VersionRanking.ordered(detail.mediaSources)
         guard detail.item.kind == .movie, areNamed(sources) else { return nil }
@@ -161,12 +163,14 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
             return RemediaCuts(ranked: sources, states: nil)
         }
         let own = detail.item.ref.itemID
-        let states = await withTaskGroup(of: (String, MediaUserState?).self) { group in
+        let states = await withTaskGroup(of: (String, MediaUserState?).self) { group -> [String: MediaUserState]? in
             for source in sources where source.id != own {
                 group.addTask { (source.id, await jellyfin.remediaState(ofVersion: source.id)) }
             }
-            var states = [own: detail.item.userState]
-            for await (id, state) in group { states[id] = state }
+            var states: [String: MediaUserState]? = [own: detail.item.userState]
+            for await (id, state) in group {
+                if let state { states?[id] = state } else { states = nil }
+            }
             return states
         }
         return RemediaCuts(ranked: sources, states: states)
@@ -182,7 +186,7 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
         guard item.kind == .movie, asked != nil || (item.versionCount ?? 0) >= 2,
               let jellyfin = provider as? JellyfinProvider, await jellyfin.remediaKeepsPointsByVersion(),
               let detail = try? await jellyfin.fullDetail(for: item.ref),
-              let cuts = await load(detail, from: jellyfin) else { return asIs }
+              let cuts = await load(detail, from: jellyfin), cuts.keepsPoints else { return asIs }
         let version: Version
         if let asked {
             guard let named = cuts.versions.first(where: { $0.id == asked }) else { return asIs }
@@ -192,8 +196,8 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
             guard cuts.chosen.resume != nil else { return asIs }
             version = cuts.chosen
         }
-        let point = version.state?.viewOffset ?? 0
-        guard !fromBeginning, point > 0 else { return Start(sourceID: version.id, fromBeginning: true, offset: nil) }
+        // By the rule the page says Resume by: a point too small or too late to resume starts the cut over.
+        guard !fromBeginning, let point = version.resume else { return Start(sourceID: version.id, fromBeginning: true, offset: nil) }
         return Start(sourceID: version.id, fromBeginning: false, offset: point)
     }
 }
