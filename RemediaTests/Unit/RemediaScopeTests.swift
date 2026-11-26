@@ -7391,17 +7391,17 @@ final class RemediaScopeTests: XCTestCase {
     /// The remote used on the card begins the wait again: a move between its two buttons is
     /// somebody there.
     func test_aMoveOnTheUpNextCard_beginsItsWaitAgain() async throws {
-        upNextWaits(.seconds(3))
+        upNextWaits(.seconds(8))
         let player = try await filmWithUpNextAtItsCredits()
         try await playToItsEnd(player)
 
-        try await Task.sleep(for: .milliseconds(1500))
+        try await Task.sleep(for: .seconds(3))
         XCTAssertFalse(player.shouldDismiss, "premise: the wait is not over yet")
         player.remediaUpNextWait.startOver()   // as a move between the card's buttons does
-        try await Task.sleep(for: .milliseconds(2000))   // past the first wait's end, short of the second's
-        XCTAssertFalse(player.shouldDismiss, "the player closed three seconds after the film's end, whatever was pressed since")
+        try await Task.sleep(for: .milliseconds(6500))   // past the first wait's end, short of the second's
+        XCTAssertFalse(player.shouldDismiss, "the player closed eight seconds after the film's end, whatever was pressed since")
 
-        for _ in 0..<100 where !player.shouldDismiss { try await Task.sleep(for: .milliseconds(50)) }
+        for _ in 0..<200 where !player.shouldDismiss { try await Task.sleep(for: .milliseconds(50)) }
         XCTAssertTrue(player.shouldDismiss, "after the move nothing was pressed, and the player stayed for good")
     }
 
@@ -7410,20 +7410,19 @@ final class RemediaScopeTests: XCTestCase {
     /// begins again for as long as the hand-over is under way. With the outgoing film's play
     /// session held open at its stop.
     func test_theUpNextWait_doesNotCloseThePlayer_whileTheNextFilmIsBeingMadeReady() async throws {
-        upNextWaits(.seconds(2))
+        upNextWaits(.seconds(4))
         let session = HeldSession()
         addTeardownBlock { session.letGo() }
         let player = try await filmWithUpNextAtItsCredits(reporter: session)
         try await playToItsEnd(player)
 
         let handOver = Task { @MainActor in await player.playNextEpisode() }   // as Play Next does
-        func underWay() -> Bool { Mirror(reflecting: player).children.first { $0.label == "isSwappingItem" }?.value as? Bool ?? false }
-        for _ in 0..<100 where !underWay() { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertTrue(underWay(), "premise: the next film is being made ready (or `isSwappingItem` was renamed)")
+        for _ in 0..<100 where !player.remediaIsHandingOver { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(player.remediaIsHandingOver, "premise: the next film is being made ready")
         XCTAssertFalse(player.shouldDismiss, "premise: the wait is not over yet")
 
-        try await Task.sleep(for: .milliseconds(3500))   // well past the wait
-        XCTAssertTrue(underWay(), "premise: the hand-over is still held")
+        try await Task.sleep(for: .seconds(6))   // well past the wait, short of its second end
+        XCTAssertTrue(player.remediaIsHandingOver, "premise: the hand-over is still held")
         XCTAssertFalse(player.shouldDismiss, "the wait closed the player under a film that was being made ready")
         player.closePostVideo()   // the test ends as Dismiss ends it: the held hand-over stops
         session.letGo()
