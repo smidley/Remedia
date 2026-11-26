@@ -8,6 +8,13 @@ What changed in each TestFlight build of the Apple TV app, newest first. What to
 - Settings, Appearance has two more switches: Collections in Sidebar and Time Machine in Sidebar, beside
   Journeys in Sidebar. Off, that row stands under no movie library in the sidebar. A library's own page keeps
   its Collections row and its Collections view. The Time Machine is offered only while its switch is on.
+- While you move along the progress bar, a small hollow tick marks where the title is: the place Back or
+  Down leaves it. Select now plays from the place you moved to, also when the title was paused.
+- A collection's Play button says the time a film in progress has left, such as "Resume (film) · 48m left",
+  and the next film goes by the order the page shows. A sentence too long for the button gives up its time
+  left first, then the end of the name, never the word Resume or Play.
+- Fixed: Play on a collection whose first film was being watched again asked whether to continue with a
+  later film. It now starts the film it names.
 
 ## Build 35 (2026-11-25)
 

@@ -13,6 +13,20 @@ The sidebar's rows under a movie library
 - Switch Time Machine in Sidebar off. No movie library should have a Time Machine row, and nothing else should open the Time Machine. Switch it on: the row is back.
 - Switch all three off. The libraries should stand with no row and no line under them, and focus should move through the sidebar as usual.
 
+The progress bar's tick
+- Pause a title, hold Right for a second and let go. A small hollow tick should stand on the bar where the title is paused, and stay there while you move either way.
+- Press Back or Down. The place you moved to is given up, the tick goes, and the title is still paused where it was.
+- Do it again and press Select. The title should play from the place you moved to.
+- While a title plays, hold Right and let go. The tick should move along with the title. Back leaves the title playing on, with no jump.
+- On a paused title, move to the very end and press Select. The title should finish as it does when it plays to its end, and not start over.
+
+A collection's Play button
+- Open a collection with a film you are partway through. Play should say Resume, the film's name and the time left, such as "48m left", and play on from where you stopped.
+- Finish that film and go back to the collection. The button should name the next film you have not watched, which starts from its beginning.
+- With every title watched it should say Play Again.
+- For a film with a very long name, the time left gives way first, and then the name ends in dots. The word Resume or Play should never be cut.
+- Play on a collection whose first film you are watching again should start that film, with no question about a later one.
+
 ## Build 35 (2026-11-25)
 
 Setting up from a phone (new)
