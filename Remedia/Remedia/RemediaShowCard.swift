@@ -55,14 +55,6 @@ enum RemediaShowCard {
         return cell(in: list, at: path, showing: item)
     }
 
-    /// The rows whose tile changed from one drawing of a page to the next: a row that holds only shows
-    /// now and did not, or the other way round. Its cards are not as tall as its posters, and a page
-    /// lays a row out again only when it is told to. A row that is new to the page is not among them.
-    static func retiled(from were: [HomeSectionData], to sections: [HomeSectionData]) -> [HomeSectionID] {
-        let rows = Set(were.map(\.id)), cards = Set(were.filter(isRow).map(\.id))
-        return sections.filter { rows.contains($0.id) && isRow($0) != cards.contains($0.id) }.map(\.id)
-    }
-
     /// The list's layout: the poster grid's, with the card's size and number across.
     static func listSection() -> NSCollectionLayoutSection {
         let across = RemediaLibraryList.cardsAcross

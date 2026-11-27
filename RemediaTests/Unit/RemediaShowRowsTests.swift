@@ -98,17 +98,6 @@ final class RemediaShowRowsTests: XCTestCase {
         XCTAssertEqual(RemediaNetworkRow.shelf(of: row(RemediaSeasonRow.sectionID.raw, shows)), .featured)
     }
 
-    /// The rows whose tile changed from one drawing of a page to the next: the page lays those out again.
-    func test_aRowThatBecomesShowsAlone_orStopsBeing_isToldApart() {
-        let shows = row("a", [title("Night Ferry", .show)]), mixed = row("a", [title("Night Ferry", .show), title("A Film", .movie)])
-        let films = row("b", [title("A Film", .movie)])
-
-        XCTAssertEqual(RemediaShowCard.retiled(from: [mixed, films], to: [shows, films]), [HomeSectionID(raw: "a")])
-        XCTAssertEqual(RemediaShowCard.retiled(from: [shows, films], to: [mixed, films]), [HomeSectionID(raw: "a")])
-        XCTAssertEqual(RemediaShowCard.retiled(from: [shows, films], to: [films, shows]), [], "a row that only moved keeps its tile")
-        XCTAssertEqual(RemediaShowCard.retiled(from: [films], to: [films, shows]), [], "a new row is laid out as it comes")
-    }
-
     // MARK: - The card
 
     private func views<T: UIView>(_ type: T.Type, in root: UIView) -> [T] {
@@ -338,8 +327,8 @@ final class RemediaShowRowsTests: XCTestCase {
     }
 
     /// A row that gains a film is posters again, in a row as tall as posters, and cards again once it holds only
-    /// shows. Pins the two lines marked "Remedia:" in `applySnapshot`: without them the row keeps the height it had,
-    /// and a row of posters that was cards runs into the row under it.
+    /// shows. The page has no line for it: drawing its rows again lays each out again. Were that to stop, a row
+    /// of posters that was cards would keep the cards' height and run into the row under it.
     func test_aRowThatGainsAFilm_isPostersAgain_asTallAsPosters_andCardsAgainWithoutIt() async throws {
         let home = try await openedHome()
         let store = ServerDataStore.shared
