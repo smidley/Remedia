@@ -41,7 +41,7 @@ The video player is **AetherPlayer**, an adapter around AetherEngine (FFmpeg dem
 - **Language**: Swift 6
 - **UI Framework**: UIKit for the primary surfaces (see above); SwiftUI for the rest
 - **Video Player**: AetherPlayer for VOD and Live TV; AVPlayer only for the `hls` route (a Jellyfin conversion, when there is no direct-play URL or after an Aether failure).
-- **AetherEngine**: a SwiftPM dependency (`superuser404notfound/AetherEngine`), pinned `exactVersion` (7.75.0), with one optional package trait, `DolbyVisionFelCurves` (P7 FEL curve fold), set in `project.pbxproj`; the other four stay off: the engine marks them as possibly subject to third-party patent licensing. **There is no fork**: engine fixes need a release of the engine or a host-side workaround; do not propose editing engine sources. A bump is made by hand: edit the version in `project.pbxproj`, resolve the packages, check that the lock file's engine entry is all that changed (with FFmpegBuild's, where the engine moves it), and name the new version on the legal screen. FFmpeg + libdovi arrive **only transitively through Aether**; there is no app-level FFmpeg layer and no direct FFmpegBuild dependency. Since FFmpegBuild 2.0.0 the FFmpeg libs ship as **embedded dynamic frameworks** in `Remedia.app/Frameworks/`: their `MinimumOSVersion` (26.0) must stay >= `TVOS_DEPLOYMENT_TARGET` (26.0), so do not raise the deployment target.
+- **AetherEngine**: a SwiftPM dependency (`superuser404notfound/AetherEngine`), pinned `exactVersion` (7.76.0), with one optional package trait, `DolbyVisionFelCurves` (P7 FEL curve fold), set in `project.pbxproj`; the other four stay off: the engine marks them as possibly subject to third-party patent licensing. **There is no fork**: engine fixes need a release of the engine or a host-side workaround; do not propose editing engine sources. A bump is made by hand: edit the version in `project.pbxproj`, resolve the packages, check that the lock file's engine entry is all that changed (with FFmpegBuild's, where the engine moves it), and name the new version on the legal screen. FFmpeg + libdovi arrive **only transitively through Aether**; there is no app-level FFmpeg layer and no direct FFmpegBuild dependency. Since FFmpegBuild 2.0.0 the FFmpeg libs ship as **embedded dynamic frameworks** in `Remedia.app/Frameworks/`: their `MinimumOSVersion` (26.0) must stay >= `TVOS_DEPLOYMENT_TARGET` (26.0), so do not raise the deployment target.
 - **Design**: see "Design Philosophy" below.
 - **Commit messages**: short and plain. They say what changed, name no person and quote nobody.
 
@@ -493,7 +493,10 @@ Key components:
   `preserveASSMarkup: true`, so an ASS track's cues arrive as raw event lines
   (`Body.assEvents`). `AetherPlayer` publishes `ASSTrackSource` (header plus the
   file's `fontAttachments`) and `sourceTime(atHostTime:)`, the frame-accurate
-  clock the display link renders against. libass comes from the package
+  clock the display link renders against. Lines a muxer left in the track's
+  header arrive as cues too, and the engine takes them out of the header it
+  hands over (AetherEngine#1127), so libass is never fed a line twice. libass
+  comes from the package
   `l984-451/LibassBuild` (one static xcframework, pinned `exactVersion`); do not
   swap in swift-ass-renderer, AssKit or mpvkit binaries.
   - **Video Override decides the path.** All three `allowsContent*` true (the
@@ -1214,6 +1217,8 @@ UIKit surfaces (the usual case): read `Docs/UIKIT_FOUNDATIONS.md` first. Two tra
 ## Player (AetherPlayer / AVPlayer) on tvOS
 
 VOD is served by AetherPlayer (`aether` route, the default) or AVPlayer (`hls` route: the server's conversion). Live TV runs on AetherPlayer per grid slot with `LoadOptions.isLive`. AetherEngine does its own demux + HLS-fMP4 remux + HDR handling internally; Remedia has no app-level FFmpeg layer (the packages are linked transitively through AetherEngine only).
+
+On the `aether` route the engine hands AVPlayer each VOD segment while it is still being written (`LoadOptions.progressiveSegmentDelivery`, the engine's default since 7.76.0). The app sets nothing there: a start that waits on a slow source, or a seek that stalls, starts at that option.
 
 ### HDR / DV
 - Aether drives `AVDisplayManager.preferredDisplayCriteria` itself (host `DisplayCriteriaManager` stands down on the aether route).

@@ -3,6 +3,25 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
+## Next build
+
+- The video engine is AetherEngine 7.76.0. The Apple TV's player is handed each piece of a file while the
+  piece is still being written, where it waited for the whole piece. On a slow connection, a file with
+  long gaps between its keyframes could start sooner.
+- Fixed: on most SDR H.264 films, a skip or a scrub over a slow connection fetched one to three pieces of
+  the file before the place asked for, and a skip in a title's first seconds could wait on a download
+  that was already too slow.
+- Fixed: VC-1 video, decoded on several cores since build 35, could show a damaged strip near the top of
+  the picture.
+- Fixed: an ASS subtitle track whose file keeps its lines in the track's header and not in the stream
+  could show no lines in the plain caption style, and the content filter could not read it.
+- Fixed: on a title the engine draws itself and upscales or tone maps (Upscale SD and 720p among them),
+  colour could sit half a pixel beside the edge it belongs to.
+- Fixed: on an interlaced channel or file, a deinterlaced picture could keep the colour tags of an
+  earlier one, so an HLG picture's brightness curve could stay on the pictures after it.
+- Fixed: a Live TV channel the engine draws itself (an MPEG-2 or interlaced one, say) whose stream ends
+  could stay on its last picture as if it still played.
+
 ## Build 37 (2026-11-26)
 
 - Fixed: an Up Next card that asks and counts nothing down (after a film of its collection, for You May Also

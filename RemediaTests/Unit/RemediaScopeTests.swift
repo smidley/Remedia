@@ -14666,12 +14666,13 @@ final class RemediaScopeTests: XCTestCase {
                           "the engine is \(version), older than \(oldest)")
     }
 
-    /// The engine is 7.75.0 (7.71.2 before).
-    /// A pin below it loses VC-1 decoded on several cores, a rewind before the resume point that
-    /// fetches nothing a second time and software-path Dolby Digital as loud as Apple's player has it, and
-    /// fails here. At the next bump this version moves with the pin.
+    /// The engine is 7.76.0 (7.75.0 before).
+    /// A pin below it loses exact seeks that start at their own segment on a film played from its media
+    /// playlist, the lines of an ASS track whose muxer left them in the track's header, and upscaled
+    /// frames whose colour sits on its own edge, and fails here. At the next bump this version moves
+    /// with the pin.
     func test_theEngine_isNoOlderThanTheOnePinnedLast() {
-        let oldest = "7.75.0"
+        let oldest = "7.76.0"
         let version = AetherPlayer.remediaEngineBuild["version"] as? String ?? ""
 
         XCTAssertNotEqual(version.compare(oldest, options: .numeric), .orderedAscending,
