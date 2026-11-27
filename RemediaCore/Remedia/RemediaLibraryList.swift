@@ -27,11 +27,22 @@ nonisolated enum RemediaLibraryList {
     }
 
     /// Whether a row of titles is a row of shows, which a page draws as these cards too: every title
-    /// is a show. An episode that names its show counts as that show: a server lists a show's one new
-    /// episode in a TV library's Recently Added row, and the row drew it as the show's poster. A row
-    /// with anything else in it (a film, a season, a collection) stays posters, and so does an empty one.
+    /// is a show, or stands for one (`standsForAShow`). A row with anything else in it (a film, a
+    /// collection) stays posters, and so does an empty one.
     static func isRowOfShows(_ titles: [MediaItem]) -> Bool {
-        !titles.isEmpty && titles.allSatisfy { $0.kind == .show || ($0.kind == .episode && $0.grandparentRef != nil) }
+        !titles.isEmpty && titles.allSatisfy(standsForAShow)
+    }
+
+    /// Whether a title of a row is a show, or an episode or a season that names its show. A server
+    /// lists a show's one new episode, or its new season, in a TV library's Recently Added row
+    /// (seen on Jellyfin 12.4.0), and its card there is its show's.
+    static func standsForAShow(_ title: MediaItem) -> Bool {
+        switch title.kind {
+        case .show: true
+        case .episode: title.grandparentRef != nil
+        case .season: title.parentRef != nil
+        default: false
+        }
     }
 
     /// What a show's card says of watching it, which is what its poster said: how many episodes

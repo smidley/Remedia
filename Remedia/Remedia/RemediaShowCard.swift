@@ -15,7 +15,7 @@
 //  (`isRow`): Home's Recently Added row of a TV library, and any other row of titles with nothing
 //  but shows in it. Such a row is one of the shelf's rows of tiles, so the page hands it its size
 //  and its cells through the lines it has for those (`RemediaNetworkRow.shelf`, `tile(for:)`,
-//  `cell(in:at:section:)`). An episode in such a row is drawn as its show.
+//  `cell(in:at:section:)`). An episode or a season in such a row is drawn as its show.
 //
 
 import TVUIKit
@@ -210,12 +210,14 @@ final class RemediaShowCardCell: UICollectionViewCell {
     }
 
     /// The show's wide picture, or the middle of its poster when it has none, under its logo or its name.
-    /// An episode's card is its show's, as its poster in a row was: the show's wide picture and the
-    /// show's name, never the episode's own still. A title the library lacks carries its plus.
+    /// An episode's card, and a season's, is its show's: the show's wide picture and the show's name,
+    /// never the episode's own still or the season's own poster. A title the library lacks carries its plus.
     func configure(item: MediaItem) {
         configurePlaceholder()
-        let series = item.kind == .episode ? item.grandparentArtwork : nil
-        let name = item.kind == .episode ? item.seriesTitle ?? item.title : item.title
+        // The show's artwork as an episode or a season carries it. Its wide picture rides the title's own
+        // artwork where the title has none of its own (`JellyfinMediaMapper.artwork`).
+        let series = item.kind == .episode ? item.grandparentArtwork : item.kind == .season ? item.parentArtwork : nil
+        let name = item.kind == .episode || item.kind == .season ? item.seriesTitle ?? item.title : item.title
         let logoURL = series?.logo ?? item.artwork.logo
         accessibilityLabel = name
         nameLabel.text = name

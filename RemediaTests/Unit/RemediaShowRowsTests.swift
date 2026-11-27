@@ -35,6 +35,15 @@ final class RemediaShowRowsTests: XCTestCase {
                   parentArtwork: nil, grandparentArtwork: showArtwork)
     }
 
+    /// A season as a server lists it: its parent is its show, whose name and artwork it carries.
+    private func season(_ name: String, of show: String, artwork: MediaArtwork? = nil, showArtwork: MediaArtwork? = nil) -> MediaItem {
+        MediaItem(ref: ref(show + " " + name), kind: .season, title: name, sortTitle: nil, overview: nil, year: 2024, runtime: nil,
+                  parentRef: ref(show), grandparentRef: nil, seriesTitle: show, episodeNumber: nil, seasonNumber: 2, childProgress: nil,
+                  userState: MediaUserState(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+                  artwork: artwork ?? MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
+                  parentArtwork: showArtwork, grandparentArtwork: nil)
+    }
+
     private func row(_ id: String, _ titles: [MediaItem], continueWatching: Bool = false) -> HomeSectionData {
         .hub(id: HomeSectionID(raw: id), title: "A Row", items: titles, isContinueWatching: continueWatching,
              hubKey: nil, hubIdentifier: nil)
@@ -42,20 +51,21 @@ final class RemediaShowRowsTests: XCTestCase {
 
     // MARK: - Which rows
 
-    /// A row of shows holds nothing but shows. An episode with a show counts as its show: a server lists a show's
-    /// one new episode in a TV library's Recently Added row, and its poster there was the show's.
-    func test_aRowOfShows_holdsShowsAlone_andAnEpisodeCountsAsItsShow() {
+    /// A row of shows holds nothing but shows. An episode or a season of a show counts as its show: a server lists
+    /// a show's one new episode, or its new season, in a TV library's Recently Added row.
+    func test_aRowOfShows_holdsShowsAlone_andAnEpisodeOrASeasonCountsAsItsShow() {
         let show = title("Night Ferry", .show), other = title("Low Tide", .show)
         let episode = title("The Crossing", .episode, of: "Harbour Lights")
 
         XCTAssertTrue(RemediaLibraryList.isRowOfShows([show, other]))
         XCTAssertTrue(RemediaLibraryList.isRowOfShows([show, episode]), "a show's new episode stands for its show")
         XCTAssertTrue(RemediaLibraryList.isRowOfShows([episode]), "a TV library's newest can all be single episodes")
+        XCTAssertTrue(RemediaLibraryList.isRowOfShows([show, season("Season 2", of: "Outpost Nine")]), "a show's new season stands for its show")
         XCTAssertTrue(RemediaLibraryList.isRowOfShows([title("To Request", .show, on: TMDBMediaMapper.providerID)]),
                       "a series the library lacks is a show too")
 
         XCTAssertFalse(RemediaLibraryList.isRowOfShows([show, title("A Film", .movie)]), "a row that mixes films and shows stays posters")
-        XCTAssertFalse(RemediaLibraryList.isRowOfShows([show, title("Season 2", .season)]))
+        XCTAssertFalse(RemediaLibraryList.isRowOfShows([show, title("Season 2", .season)]), "a season that names no show stands for none")
         XCTAssertFalse(RemediaLibraryList.isRowOfShows([show, title("A Set", .collection)]))
         XCTAssertFalse(RemediaLibraryList.isRowOfShows([title("Adrift", .episode)]), "an episode that names no show stands for none")
         XCTAssertFalse(RemediaLibraryList.isRowOfShows([]), "an empty row is no row of shows")
@@ -161,6 +171,27 @@ final class RemediaShowRowsTests: XCTestCase {
                        "a watched episode's card is ticked, as its poster was marked")
     }
 
+    /// A season's card is its show's too: the show's name on the wide picture the season carries of it, or the
+    /// show's poster when there is none.
+    func test_aSeasonsCard_isItsShows() async throws {
+        let wide = try await picture("season-show-wide", .systemGreen, CGSize(width: 640, height: 360))
+        let poster = try await picture("season-show-poster", .systemOrange, CGSize(width: 400, height: 600))
+        let own = try await picture("season-own-poster", .systemPink, CGSize(width: 400, height: 600))
+        let cache = ImageCacheManager.shared
+        let ofShow = MediaArtwork(poster: poster, backdrop: nil, thumbnail: poster, logo: nil)
+
+        let drawn = card(showing: season("Season 2", of: "Outpost Nine",
+                                         artwork: MediaArtwork(poster: own, backdrop: wide, thumbnail: own, logo: nil), showArtwork: ofShow))
+        XCTAssertEqual(letters(on: drawn), ["Outpost Nine"], "the show's name, not the season's")
+        XCTAssertEqual(drawn.accessibilityLabel, "Outpost Nine")
+        XCTAssertTrue(pictures(on: drawn).contains { $0 === cache.cachedImage(for: wide) }, "the show's wide picture")
+
+        let plain = card(showing: season("Season 2", of: "Outpost Nine",
+                                         artwork: MediaArtwork(poster: own, backdrop: nil, thumbnail: own, logo: nil), showArtwork: ofShow))
+        XCTAssertTrue(pictures(on: plain).contains { $0 === cache.cachedImage(for: poster) }, "with no wide picture, the show's poster")
+        XCTAssertFalse(pictures(on: plain).contains { $0 === cache.cachedImage(for: own) }, "not the season's own")
+    }
+
     /// A series the library lacks carries the plus on its card that it carries on its poster, and no other card does.
     func test_aCardOfATitleToRequest_carriesThePlus_andNoOtherCardDoes() throws {
         let his = title("Night Ferry", .show), missing = title("To Request", .show, on: TMDBMediaMapper.providerID)
@@ -202,7 +233,7 @@ final class RemediaShowRowsTests: XCTestCase {
     private func films() -> [MediaItem] { (1...8).map { title("Film \($0)", .movie) } }
     private func shows() -> [MediaItem] {
         ["Night Ferry", "The Long Orbit", "Salt and Iron", "Paper Moons", "Northbound", "Glasshouse"].map { title($0, .show) }
-            + [title("The Crossing", .episode, of: "Harbour Lights")]
+            + [title("The Crossing", .episode, of: "Harbour Lights"), season("Season 2", of: "Outpost Nine")]
     }
 
     private func newest(_ library: String, _ titles: [MediaItem]) -> [MediaHub] {
@@ -210,7 +241,7 @@ final class RemediaShowRowsTests: XCTestCase {
     }
 
     /// Home on the simulator's screen, on a Jellyfin server with a film library and a TV library: the newest films
-    /// in one row, and under it the TV library's newest, six shows and a seventh show's new episode.
+    /// in one row, and under it the TV library's newest: six shows, a seventh show's new episode and an eighth's new season.
     private func openedHome() async throws -> OpenedHome {
         let server = StubMediaProvider(id: Self.server, kind: .jellyfin)
         server.libraryList = [MediaLibrary(id: "Films", providerID: server.id, title: "Films", kind: .movies),
@@ -230,7 +261,7 @@ final class RemediaShowRowsTests: XCTestCase {
         }
         store.reload()
         await eventually { store.homeRows.count == 2 }
-        XCTAssertEqual(store.homeRows.map(\.items.count), [8, 7], "premise: the film library's newest, then the TV library's")
+        XCTAssertEqual(store.homeRows.map(\.items.count), [8, 8], "premise: the film library's newest, then the TV library's")
 
         let page = HomeViewController(mode: .home)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
@@ -283,8 +314,9 @@ final class RemediaShowRowsTests: XCTestCase {
         XCTAssertEqual(rows[0].bounds.height, MediaRowMetrics.poster.frame.height + MediaRowMetrics.focusGrowthPadding, accuracy: 0.5)
 
         XCTAssertEqual(tiles(in: rows[1]).prefix(4).map(\.accessibilityLabel), ["Night Ferry", "The Long Orbit", "Salt and Iron", "Paper Moons"])
-        rows[1].prepareFocusRestoreLayout(on: 6)
-        XCTAssertEqual(tiles(in: rows[1]).last?.accessibilityLabel, "Harbour Lights", "the new episode's card is its show's")
+        rows[1].prepareFocusRestoreLayout(on: 7)
+        XCTAssertEqual(tiles(in: rows[1]).suffix(2).map(\.accessibilityLabel), ["Harbour Lights", "Outpost Nine"],
+                       "the new episode's card is its show's, and so is the new season's")
     }
 
     /// A card is a title, as its poster was: Select opens it, and a held Select its menu.
