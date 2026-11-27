@@ -62,6 +62,7 @@ final class PreviewCarouselViewController: UIViewController {
     /// A long swipe from a lower row walks focus up to it mid-gesture, and must not
     /// then also collapse the details when the swipe completes.
     private var touchBeganOnDetailsTopRow = false
+    private var touchBeganOnFocusAnchor = false
 
     // MARK: - Subviews
 
@@ -78,6 +79,8 @@ final class PreviewCarouselViewController: UIViewController {
     /// carousel cell is focusable, so without this Menu never reaches our chain
     /// and the system dismisses the modal (UIKIT_FOUNDATIONS §2).
     private let focusAnchor = PreviewFocusAnchorView()
+    /// Set across one focus update, to put focus on the anchor: see `parkFocusOnAnchor`.
+    private var prefersFocusAnchor = false
 
     /// Single card used for the entry and dismiss morph when there are no row snapshots.
     private let morphSnapshot = PreviewCardView(frame: .zero)
@@ -89,16 +92,10 @@ final class PreviewCarouselViewController: UIViewController {
     /// ends; reports `onScrollProgress` so the VC fades the blur and the cell chrome.
     private let expandedDetail = ExpandedDetailContainerView()
 
-    /// Blur under the chrome, scrubbed by a paused animator's `fractionComplete`.
-    /// Not by alpha: alpha on an effect view artifacts.
-    private let blurOverlay = UIVisualEffectView(effect: nil)
-    /// Paused animator whose `fractionComplete` is the blur intensity; built on first arm.
-    private var blurAnimator: UIViewPropertyAnimator?
+    /// Blur under the chrome, as strong as the page is far into its rows.
+    private let blurOverlay = DetailBackdropBlurView()
 
     isolated deinit {
-        // A property animator released while .active throws. `blurAnimator` stays
-        // paused (.active) for the VC's life, so stop it or dismiss aborts the app.
-        if blurAnimator?.state == .active { blurAnimator?.stopAnimation(true) }
         onTeardown?()
     }
 
@@ -111,10 +108,6 @@ final class PreviewCarouselViewController: UIViewController {
     /// True in `.expandingHero`, `.expandedHero` and `.detailsStable`: the centered
     /// card is full screen. The cell keeps one `chromeView`; only its insets and radius animate.
     private(set) var isExpanded: Bool = false
-
-    /// True while a Down/Up below-fold scroll animation is in flight. Guards
-    /// against overlapping scroll commands.
-    private var isDetailScrolling = false
 
     /// Watch-state refresh subscription — same signal Home uses.
     private var refreshObservers = Set<AnyCancellable>()
@@ -203,8 +196,6 @@ final class PreviewCarouselViewController: UIViewController {
 
         // Above the artwork, below the chrome; hidden until the scroll arms it.
         blurOverlay.translatesAutoresizingMaskIntoConstraints = false
-        blurOverlay.isUserInteractionEnabled = false
-        blurOverlay.isHidden = true
         view.addSubview(blurOverlay)
         NSLayoutConstraint.activate([
             blurOverlay.topAnchor.constraint(equalTo: view.topAnchor),
@@ -456,17 +447,34 @@ final class PreviewCarouselViewController: UIViewController {
         }
     }
 
+    /// Whether focus is on the anchor: where it waits while the page slides between its hero and
+    /// its rows, and where it is when neither has anything to focus.
+    private var isFocusOnAnchor: Bool {
+        guard presentedViewController == nil, let window = view.window,
+              let focusSystem = UIFocusSystem.focusSystem(for: window) else { return false }
+        return focusSystem.focusedItem === focusAnchor
+    }
+
+    /// Takes focus off the hero's buttons, or off the rows, before either slides away under it.
+    private func parkFocusOnAnchor() {
+        prefersFocusAnchor = true
+        defer { prefersFocusAnchor = false }
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+    }
+
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
+        if prefersFocusAnchor { return [focusAnchor] }
         // Details: the below-fold collection. Otherwise the anchor, so Menu reaches us.
         if state.phase == .detailsStable, let env = expandedDetail.belowFoldFocusEnvironment {
-            return [env]
+            return [env, focusAnchor]
         }
         // Expanded hero: focus the centered cell, which redirects into the Play
         // pill. Falls back to the anchor until the detail (action row) loads.
         if state.phase == .expandedHero,
            let cell = collectionView.cellForItem(at: IndexPath(item: selectedIndex, section: 0)) as? PreviewCardView,
            cell.actionFocusEnvironment != nil {
-            return [cell]
+            return [cell, focusAnchor]
         }
         return [focusAnchor]
     }
@@ -809,6 +817,8 @@ final class PreviewCarouselViewController: UIViewController {
             enterBelowFold()
             return true
         }
+        // Remedia: while focus waits on the anchor for the page's slide, Down has nowhere to go.
+        if state.phase == .detailsStable, isFocusOnAnchor { return true }
         // Pills → the selected season's first episode. The engine still remembers
         // season 1's episode 0, so arm the target across this update.
         if state.phase == .detailsStable, expandedDetail.focusIsOnPills {
@@ -826,7 +836,8 @@ final class PreviewCarouselViewController: UIViewController {
     private func handleUpNavigation() -> Bool {
         // Only the top of the details is ours; from a lower row the engine moves up one row.
         if state.phase == .detailsStable {
-            if expandedDetail.focusIsOnPills {
+            // On the anchor the page is still sliding into its rows: Up turns it back.
+            if isFocusOnAnchor || expandedDetail.focusIsOnPills {
                 returnToHeroFromBelowFold()
                 return true
             }
@@ -1052,6 +1063,7 @@ final class PreviewCarouselViewController: UIViewController {
         case .up:
             if state.phase == .expandedHero { return true }
             if state.phase == .detailsStable {
+                if touchBeganOnFocusAnchor, isFocusOnAnchor { return true }
                 return touchBeganOnDetailsTopRow
                     && (expandedDetail.focusIsOnPills || expandedDetail.focusIsOnEpisodes)
             }
@@ -1276,77 +1288,66 @@ final class PreviewCarouselViewController: UIViewController {
         (collectionView.cellForItem(at: IndexPath(item: selectedIndex, section: 0)) as? PreviewCardView)?.remediaCuts
     }
 
-    /// Down from the expanded hero: slides into the below-fold details, then hands focus in.
+    /// Down from the expanded hero: slides into the below-fold details, and hands focus in once the
+    /// first row is whole on screen, while the slide settles.
     private func enterBelowFold() {
         guard state.phase == .expandedHero else { return }
         state.markDetailsStable()
+        // The buttons slide away, so focus waits on the anchor until the rows can take it.
+        parkFocusOnAnchor()
+        // And nothing leads back to them from there: a swipe or an arrow while the page slides
+        // would otherwise land on a button that is leaving.
+        (collectionView.cellForItem(at: IndexPath(item: selectedIndex, section: 0)) as? PreviewCardView)?
+            .setChromeActionRowFocusable(false)
         // Always enter on the episodes, never stale on the pills.
         expandedDetail.detailsFocusTarget = .episodes
         expandedDetail.setBelowFoldScrollActive(true)
-        // Focusable only after the slide: the engine's own scroll fights it and
-        // overshoots to Cast.
-        expandedDetail.belowFoldCollection.slideToDetailsTop(animated: true) { [weak self] in
-            guard let self else { return }
-            self.expandedDetail.setBelowFoldInteractive(true)
-            // Lay out first: a preferred index path whose cell is not realized
-            // throws NSInternalInconsistencyException.
-            self.expandedDetail.belowFoldCollection.layoutIfNeeded()
-            self.setNeedsFocusUpdate()
-            self.updateFocusIfNeeded()
-            // So Up from the primary row cannot escape into the faded chrome buttons.
-            (self.collectionView.cellForItem(at: IndexPath(item: self.selectedIndex, section: 0)) as? PreviewCardView)?
-                .setChromeActionRowFocusable(false)
-        }
+        expandedDetail.belowFoldCollection.slideToDetailsTop(
+            animated: !RemediaMotion.isReduced(),   // Remedia: with Reduce Motion the page is simply in its rows
+            travelDistance: expandedDetail.heroTravelDistance,
+            onReadyForFocus: { [weak self] in
+                guard let self else { return }
+                self.expandedDetail.setBelowFoldInteractive(true)
+                // Lay out first: a preferred index path whose cell is not realized
+                // throws NSInternalInconsistencyException.
+                self.expandedDetail.belowFoldCollection.layoutIfNeeded()
+                self.setNeedsFocusUpdate()
+                self.updateFocusIfNeeded()
+            })
     }
 
-    /// Up from the top of the below-fold: focus back to the hero, collection back to its peek.
+    /// Up from the top of the below-fold: focus back to the hero at once, collection back to its peek.
     private func returnToHeroFromBelowFold() {
         guard state.phase == .detailsStable else { return }
         state.returnToExpandedHero()
+        parkFocusOnAnchor()
         // Before the focus update, so focus can land on the hero Play button.
         (collectionView.cellForItem(at: IndexPath(item: selectedIndex, section: 0)) as? PreviewCardView)?
             .setChromeActionRowFocusable(true)
-        // The scroll coupling stays live until the slide ends, so the slide drives the hero fade-in.
+        // The scroll coupling stays live until the slide ends, so the slide brings the hero back.
         expandedDetail.setBelowFoldInteractive(false)
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
-        expandedDetail.belowFoldCollection.slideToHeroRest(animated: true) { [weak self] in
+        expandedDetail.belowFoldCollection.slideToHeroRest(
+            animated: !RemediaMotion.isReduced(),   // Remedia: with Reduce Motion the hero is simply back
+            travelDistance: expandedDetail.heroTravelDistance) { [weak self] in
             guard let self else { return }
             self.expandedDetail.setBelowFoldScrollActive(false)
+            // Focus went to the buttons at the press; only a hero that had none then is asked again.
+            guard self.state.phase == .expandedHero, self.isFocusOnAnchor else { return }
             self.setNeedsFocusUpdate()
             self.updateFocusIfNeeded()
         }
     }
 
-    // MARK: - Hero layer choreography (backdrop blur + metadata fade)
+    // MARK: - Hero layer choreography (backdrop blur + the hero's way out)
 
     /// Drive the VC-owned hero layers from below-fold scroll progress (0→1):
-    /// blur the backdrop in and fade the hero metadata (cell chrome) out.
+    /// blur the backdrop in and move the hero metadata (cell chrome) up off the page.
     private func driveHeroLayers(_ progress: CGFloat) {
-        let p = max(0, min(1, progress))
-        blurOverlay.isHidden = p <= 0.01
-        blurAnimatorIfNeeded().fractionComplete = min(0.999, max(0.001, p))
-
-        // Metadata is gone by p ≈ 0.4, before the top logo starts fading in.
-        let chromeAlpha = 1 - min(1, p * 2.6)
+        blurOverlay.update(progress: progress)
         (collectionView.cellForItem(at: IndexPath(item: selectedIndex, section: 0)) as? PreviewCardView)?
-            .setHeroChromeAlpha(chromeAlpha)
-    }
-
-    /// Lazily build the paused blur animator. `fractionComplete` is the blur
-    /// intensity (Apple's way to scrub a UIVisualEffectView — not alpha).
-    private func blurAnimatorIfNeeded() -> UIViewPropertyAnimator {
-        if let a = blurAnimator { return a }
-        let a = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
-            // Pinned dark like Apple's detail backdrop: `.regular` follows
-            // the system appearance and turns into a white frost under Light.
-            self?.blurOverlay.effect = UIBlurEffect(style: .dark)
-        }
-        a.pausesOnCompletion = true
-        a.startAnimation()
-        a.pauseAnimation()
-        blurAnimator = a
-        return a
+            .setHeroChromeOffset(-expandedDetail.heroLift)
     }
 
     /// Reverse of `expandCurrentCard`, on the same curve.
@@ -1479,6 +1480,7 @@ extension PreviewCarouselViewController: UIGestureRecognizerDelegate {
     /// handler. Vertical: `verticalSwipeWouldNavigate`. Horizontal: only while the carousel owns input.
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         if gestureRecognizer === verticalSwipeRecognizers.first {
+            touchBeganOnFocusAnchor = state.phase == .detailsStable && isFocusOnAnchor
             touchBeganOnDetailsTopRow = state.phase == .detailsStable
                 && (expandedDetail.focusIsOnPills || expandedDetail.focusIsOnEpisodes)
         }

@@ -17,6 +17,9 @@ final class FocusScrollControlledCollectionView: UICollectionView {
     /// Fires on every focus change — the newly-focused index path, or nil when
     /// focus leaves the collection. Used to track which episode/season is current.
     var onFocusedIndexPath: ((IndexPath?) -> Void)?
+    /// Asked with the offset a newly focused view rests at, before the collection scrolls there.
+    /// True means the owner is taking the page there itself, so the collection starts no scroll.
+    var onFocusScrollRequest: ((CGFloat) -> Bool)?
 
     /// Focus is on the top section, the only one Up lifts to the pills from.
     private(set) var focusedCellIsTopSection = false {
@@ -55,11 +58,14 @@ final class FocusScrollControlledCollectionView: UICollectionView {
             focusedEpisodeIndexPath = nil
             return
         }
-        let frame = cell.convert(cell.bounds, to: self)   // content coordinates
+        // A shelf row's focused tile belongs to its nested collection, so resolve the cell this one owns.
+        let owner = ownedCell(containing: nextView)
+        // Content coordinates, without the translation a row wears while the page slides:
+        // where the row rests has to outlive the slide.
+        let frame = cell.convert(cell.bounds, to: self).offsetBy(dx: 0, dy: -(owner?.cell.transform.ty ?? 0))
         let minY = -adjustedContentInset.top
         let maxY = max(minY, contentSize.height - bounds.height + adjustedContentInset.bottom)
-        // A shelf row's focused tile belongs to its nested collection, so resolve the cell this one owns.
-        let cellIndexPath = indexPath(for: cell) ?? ownedCell(containing: nextView)?.indexPath
+        let cellIndexPath = indexPath(for: cell) ?? owner?.indexPath
         let isTop = topSectionIndex != nil && cellIndexPath?.section == topSectionIndex
         focusedCellIsTopSection = isTop
         focusedEpisodeIndexPath = isTop ? cellIndexPath : nil
@@ -67,7 +73,14 @@ final class FocusScrollControlledCollectionView: UICollectionView {
         if let cellIndexPath { lastFocusedIndexPath = cellIndexPath }
         let targetY = isTop ? (frame.minY - topBand) : (frame.midY - bounds.height / 2)
         let clamped = max(minY, min(targetY, maxY))
+        if onFocusScrollRequest?(clamped) == true { cancelFocusScroll(); return }
         animateOffset(to: clamped)
+    }
+
+    /// Stops the scroll a focus move started, where it is.
+    func cancelFocusScroll() {
+        scrollLink?.invalidate()
+        scrollLink = nil
     }
 
     // MARK: - Per-frame scroll driver

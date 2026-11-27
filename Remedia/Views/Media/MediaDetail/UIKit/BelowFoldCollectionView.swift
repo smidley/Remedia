@@ -146,6 +146,15 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
 
         collectionView = FocusScrollControlledCollectionView(frame: bounds, collectionViewLayout: makeLayout())
         collectionView.topBand = Self.detailsTopY
+        // While the page slides, focus that lands in the first row, or anywhere that rests where
+        // the slide is headed, starts no second scroll. Focus on another row ends the slide.
+        collectionView.onFocusScrollRequest = { [weak self] target in
+            guard let self, self.offsetLink != nil else { return false }
+            let slideTarget = CGFloat((self.offsetMotion?.target ?? .infinity) / self.offsetMotionScale)
+            if self.collectionView.focusedCellIsTopSection || abs(target - slideTarget) < 1 { return true }
+            self.cancelSlide()
+            return false
+        }
         // We drive vertical scroll, so the engine's centring focus-scroll animator stays off.
         collectionView.isScrollEnabled = false
         collectionView.translatesAutoresizingMaskIntoConstraints = false
@@ -1049,6 +1058,9 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     }
 
     func resetScroll() {
+        // A reset must not be undone by a slide or a focus scroll still under way.
+        cancelSlide()
+        collectionView.cancelFocusScroll()
         collectionView.setContentOffset(CGPoint(x: 0, y: remediaLift - Self.detailsTopY), animated: false)
     }
 
@@ -1059,7 +1071,16 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     static let detailsTopY: CGFloat = ExpandedDetailContainerView.seasonPillTop + 96 - MediaRowMetrics.focusGrowth / 2
 
     /// The `onScroll` value at the details rest, where the pills sit at their resting Y.
-    var detailsRestOff: CGFloat { max(0, bounds.height - Self.episodePeek - Self.detailsTopY) }
+    var detailsRestOff: CGFloat { max(0, bounds.height - Self.episodePeek - Self.detailsTopY + primaryPosterFocusInset) }
+
+    /// How much lower a first row of posters rests when focus is on it: the shelf's own layout
+    /// centres its posters in the room it keeps for their focus growth.
+    private var primaryPosterFocusInset: CGFloat {
+        switch sectionKinds.first {
+        case .related?, .collection?: MediaRowMetrics.focusGrowthPadding / 2
+        default: 0
+        }
+    }
 
     /// Whether focus is on the episodes (top) row vs a lower section. Drives the
     /// Up handler: episodes → pills; lower section → let the engine move up.
@@ -1106,72 +1127,124 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     /// episodes→pills jump against the same-press arrival from a lower row.
     var episodesJustTookFocus: Bool { collectionView.topSectionJustTookFocus }
 
-    /// Slides the episodes up to the details top on the display link (see `offsetLink`).
-    func slideToDetailsTop(animated: Bool, completion: (() -> Void)? = nil) {
-        // Scroll so the first episode lands at detailsTopY — which is the focus
-        // engine's preferred position (contentInset.top == detailsTopY), so
-        // handing focus in afterward causes no re-scroll bounce.
+    /// Slides the rows up to the details top on the display link (see `offsetLink`).
+    /// `onReadyForFocus` fires once the first row is far enough on screen to take focus, while the
+    /// slide settles; `completion` once the slide has arrived. Neither fires for a slide that is
+    /// given another destination or reset first. `travelDistance` is how far the hero moves over
+    /// the same slide, which sets its pace.
+    func slideToDetailsTop(animated: Bool, travelDistance: CGFloat? = nil, onReadyForFocus: (() -> Void)? = nil,
+                           completion: (() -> Void)? = nil) {
+        // The first row lands at detailsTopY, which is where focus rests it (contentInset.top ==
+        // detailsTopY), so focus entry and the slide share one target.
         // Remedia: a lifted page's episodes are already where focus finds them.
         let targetY = remediaLift > 0 ? remediaLift - Self.detailsTopY
-            : max(0, bounds.height - Self.episodePeek - 2 * Self.detailsTopY)
+            : max(0, detailsRestOff - Self.detailsTopY)
             // Remedia: and on to where focus rests a first row that has its name over it.
             + RemediaDetailOrder.firstRowDrop(of: sectionKinds.first, in: collectionView, restingAt: detailsRestOff)
-        guard animated else { setOffsetY(targetY); completion?(); return }
-        animateOffsetY(to: targetY, duration: 0.6, completion: completion)
+        slide(to: targetY, animated: animated, travelDistance: travelDistance,
+              onReadyForFocus: onReadyForFocus, completion: completion)
     }
 
-    /// Reverse of slideToDetailsTop: slide the episodes back down to the hero
+    /// Reverse of slideToDetailsTop: slide the rows back down to the hero
     /// peek rest (drives the reverse choreography). Completion fires at the end.
-    func slideToHeroRest(animated: Bool, completion: (() -> Void)? = nil) {
-        let targetY = remediaLift - Self.detailsTopY
-        guard animated else { setOffsetY(targetY); completion?(); return }
-        animateOffsetY(to: targetY, duration: 0.6, completion: completion)
+    func slideToHeroRest(animated: Bool, travelDistance: CGFloat? = nil, completion: (() -> Void)? = nil) {
+        slide(to: remediaLift - Self.detailsTopY, animated: animated, travelDistance: travelDistance,
+              onReadyForFocus: nil, completion: completion)
     }
 
     // MARK: - One-clock vertical scroll (CADisplayLink)
 
     // UIView.animate on contentOffset fires scrollViewDidScroll once (traced), so the
-    // hero fade would snap. Setting it per frame keeps the slide and fade on one clock.
+    // hero would snap. Setting it per frame keeps the slide and the hero on one clock.
     private var offsetLink: CADisplayLink?
-    private var offsetStartY: CGFloat = 0
-    private var offsetTargetY: CGFloat = 0
-    private var offsetStartTime: CFTimeInterval = 0
-    private var offsetDuration: CFTimeInterval = 0.6
+    private var offsetMotion: DetailScrollMotion?
+    /// The motion runs in the hero's points; the rows' own path is shorter by this factor.
+    private var offsetMotionScale: Double = 1
+    /// Bumped by every new destination and every cancel, so a callback that starts either is noticed.
+    private var offsetRequest: UInt = 0
     private var offsetCompletion: (() -> Void)?
+    private var offsetFocusReady: (() -> Void)?
+    /// True while a slide between the hero and the rows is on its way.
+    var isSliding: Bool { offsetLink != nil }
 
     private func setOffsetY(_ y: CGFloat) {
         collectionView.contentOffset.y = y
     }
 
-    private func animateOffsetY(to targetY: CGFloat, duration: CFTimeInterval, completion: (() -> Void)?) {
-        // Supersede any in-flight scroll; drop its completion (don't double-fire).
-        offsetLink?.invalidate()
-        offsetLink = nil
-        offsetCompletion = nil
+    private func slide(to targetY: CGFloat, animated: Bool, travelDistance: CGFloat?,
+                       onReadyForFocus: (() -> Void)?, completion: (() -> Void)?) {
+        collectionView.cancelFocusScroll()
         // Remedia: nothing to slide when the page is already there, so the caller is not held.
-        if abs(targetY - collectionView.contentOffset.y) < 0.5 { setOffsetY(targetY); completion?(); return }
-        offsetStartY = collectionView.contentOffset.y
-        offsetTargetY = targetY
-        offsetDuration = max(0.0001, duration)
+        guard animated, offsetLink != nil || abs(targetY - collectionView.contentOffset.y) >= 0.5 else {
+            cancelSlide()
+            let request = offsetRequest
+            setOffsetY(targetY)
+            onReadyForFocus?()
+            guard offsetRequest == request else { return }
+            completion?()
+            return
+        }
+        offsetRequest &+= 1
         offsetCompletion = completion
-        offsetStartTime = CACurrentMediaTime()
+        offsetFocusReady = onReadyForFocus
+        // A slide under way goes on to the new destination with the speed it has.
+        if offsetLink != nil {
+            offsetMotion?.target = Double(targetY) * offsetMotionScale
+            return
+        }
+        // Remedia: a lifted page's hero moves with its rows, point for point.
+        let railTravel = max(1, detailsRestOff)
+        let heroTravel = remediaLift > 0 ? railTravel : max(1, travelDistance ?? railTravel)
+        offsetMotionScale = Double(heroTravel / railTravel)
+        offsetMotion = DetailScrollMotion(position: Double(collectionView.contentOffset.y) * offsetMotionScale,
+                                          target: Double(targetY) * offsetMotionScale, time: CACurrentMediaTime())
         let link = CADisplayLink(target: self, selector: #selector(stepOffset))
         link.add(to: .main, forMode: .common)
         offsetLink = link
     }
 
     @objc private func stepOffset(_ link: CADisplayLink) {
-        let elapsed = CACurrentMediaTime() - offsetStartTime
-        let t = min(1, max(0, elapsed / offsetDuration))
-        // Quadratic ease-in-out — visually matches UIView's .curveEaseInOut.
-        let eased = t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2
-        setOffsetY(offsetStartY + (offsetTargetY - offsetStartY) * CGFloat(eased))
-        guard t >= 1 else { return }
-        link.invalidate()
-        offsetLink = nil
+        advanceSlide(at: CACurrentMediaTime())
+    }
+
+    /// One step of the slide, to `time`. The display link calls it; a test can too.
+    func advanceSlide(at time: CFTimeInterval) {
+        guard let link = offsetLink, var motion = offsetMotion else { return }
+        let request = offsetRequest
+        let finished = motion.advance(at: time)
+        offsetMotion = motion
+        let scale = max(1, traitCollection.displayScale)
+        let position = CGFloat(motion.position / offsetMotionScale)
+        setOffsetY(finished ? CGFloat(motion.target / offsetMotionScale) : (position * scale).rounded() / scale)
+        guard offsetLink === link, offsetRequest == request else { return }
+        // The first row can take focus once its artwork is whole on screen.
+        let remaining = abs(motion.target - motion.position) / offsetMotionScale
+        let focusRoom = max(0, bounds.height - Self.detailsTopY - max(EpisodeCell.thumbHeight, EpisodeCell.trailerThumbHeight))
+        if remaining <= Double(focusRoom), let ready = offsetFocusReady {
+            offsetFocusReady = nil
+            ready()
+            guard offsetLink === link, offsetRequest == request else { return }
+        }
+        guard finished else { return }
+        stopSlideAnimation()
         let done = offsetCompletion
         offsetCompletion = nil
         done?()
+    }
+
+    /// Ends a slide where it is. A reset or another scroll must not hand focus to, or finish, the
+    /// destination it replaced.
+    private func cancelSlide() {
+        offsetRequest &+= 1
+        stopSlideAnimation()
+        offsetCompletion = nil
+        offsetFocusReady = nil
+    }
+
+    private func stopSlideAnimation() {
+        offsetLink?.invalidate()
+        offsetLink = nil
+        offsetMotion = nil
     }
 
     isolated deinit { offsetLink?.invalidate() }
@@ -1223,6 +1296,38 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         onScroll?(max(0, off))
         // Remedia: and comes in once the page is in its rows.
         RemediaDetailOrder.fadeFirstRowTitle(in: collectionView)
+    }
+
+    // MARK: - Lower rows
+
+    /// How far below their places the rows under the first one are drawn, each with its name.
+    /// The first row comes up its own, shorter way; the rest come up with the page's title, so
+    /// the host moves them by the difference while the page slides.
+    private var lowerRowsOffset: CGFloat = 0
+
+    func setLowerRowsOffset(_ offset: CGFloat) {
+        guard offset != lowerRowsOffset else { return }
+        lowerRowsOffset = offset
+        for cell in collectionView.visibleCells {
+            guard let indexPath = collectionView.indexPath(for: cell) else { continue }
+            cell.transform = lowerRowTransform(for: indexPath)
+        }
+        let kind = UICollectionView.elementKindSectionHeader
+        for indexPath in collectionView.indexPathsForVisibleSupplementaryElements(ofKind: kind) {
+            collectionView.supplementaryView(forElementKind: kind, at: indexPath)?.transform = lowerRowTransform(for: indexPath)
+        }
+    }
+
+    /// What a cell or a row's name wears as it comes on screen. The first row's own name stays
+    /// with its row.
+    func lowerRowTransform(for indexPath: IndexPath) -> CGAffineTransform {
+        guard indexPath.section > 0 else { return .identity }
+        return CGAffineTransform(translationX: 0, y: lowerRowsOffset)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, willDisplaySupplementaryView view: UICollectionReusableView,
+                        forElementKind elementKind: String, at indexPath: IndexPath) {
+        view.transform = lowerRowTransform(for: indexPath)
     }
 
     /// Puts a shelf row (Related) back on its tile and arms it, before the focus update

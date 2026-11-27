@@ -114,6 +114,8 @@ extension BelowFoldCollectionView {
     /// its cell was made. A card the user moves to is never among `remediaLineDrawsIn`.
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
                         forItemAt indexPath: IndexPath) {
+        // Every row under the first is drawn where the page's slide has it.
+        cell.transform = lowerRowTransform(for: indexPath)
         guard let card = cell as? RemediaEpisodeCardCell, let id = card.episodeID,
               remediaLineDrawsIn?.remove(id) != nil else { return }
         card.drawLineIn()

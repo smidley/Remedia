@@ -1219,8 +1219,8 @@ final class RemediaScopeTests: XCTestCase {
     }
 
     /// The rows under the episodes are where they were, further down. Scrolling the page to one
-    /// fades the title out, as it did, and scrolling back to the episodes brings the first screen back.
-    func test_showPage_rowsUnderTheEpisodes_fadeTheTitle_andTheEpisodesBringItBack() async throws {
+    /// takes the title up with the rows, and scrolling back to the episodes brings the first screen back.
+    func test_showPage_rowsUnderTheEpisodes_takeTheTitleUp_andTheEpisodesBringItBack() async throws {
         let (_, page) = try await openedPage(of: try await mockupShow(artwork: false))
         let play = try XCTUnwrap(views(FocusableActionButton.self, in: page.view).first)
         let before = views(TVCardView.self, in: page.view).map(onScreen)
@@ -1233,10 +1233,13 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertGreaterThan(information.minY - rest, screen.height, "the information starts under the first screen")
 
         // Where focus on the information puts the page: the row in the middle of the screen.
+        let playAt = onScreen(play)
         rows.contentOffset.y = information.midY - screen.height / 2
-        XCTAssertLessThan(shownAlpha(play), 0.05, "the title has faded out")
+        let up = min(screen.height - 45, rows.contentOffset.y - rest)
+        XCTAssertEqual(onScreen(play).minY, playAt.minY - up, accuracy: 1, "the title has gone up with the rows")
+        XCTAssertEqual(shownAlpha(play), 1, "it slides away, it does not fade")
         rows.contentOffset.y = rest
-        XCTAssertEqual(shownAlpha(play), 1)
+        XCTAssertEqual(onScreen(play).minY, playAt.minY, accuracy: 0.5)
         XCTAssertEqual(views(TVCardView.self, in: page.view).map(onScreen), before)
     }
 
@@ -1408,7 +1411,21 @@ final class RemediaScopeTests: XCTestCase {
     /// then waits for the page to settle.
     private func press(_ type: UIPress.PressType, on page: UIViewController) async throws {
         page.pressesBegan([RemotePress(type)], with: nil)
+        try await settled(page)
+    }
+
+    /// Waits for a page to settle after a press.
+    private func settled(_ page: UIViewController) async throws {
         try await Task.sleep(for: .milliseconds(900))
+        // The slide between a page's hero and its rows eases out for a little longer: wait until the rows are still.
+        let slides = views(BelowFoldCollectionView.self, in: page.view).first
+        let rows = views(FocusScrollControlledCollectionView.self, in: page.view).first
+        var last = rows?.contentOffset.y
+        for _ in 0..<40 {
+            try await Task.sleep(for: .milliseconds(50))
+            if slides?.isSliding != true, rows?.contentOffset.y == last { break }
+            last = rows?.contentOffset.y
+        }
     }
 
     /// Writes a picture of the show's page, to hold against the mockup. Skipped unless a folder is named:
@@ -3768,29 +3785,175 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertEqual(shownAlpha(name), 0)
     }
 
-    /// Down slides the page to where focus rests its first row, and the page stays there. The slide
-    /// stopped where a row with no name over it rests, 30 points short for Cast & Crew, and the
-    /// page then moved a second time once focus had landed.
+    /// The hero's words and buttons of a title's open page, and the blur over its backdrop.
+    private func hero(of page: PreviewCarouselViewController) throws -> (chrome: MediaDetailChromeView, blur: DetailBackdropBlurView) {
+        (try XCTUnwrap(views(MediaDetailChromeView.self, in: page.view).first),
+         // The blur is hidden on the hero, and `views` passes hidden views over.
+         try XCTUnwrap(page.view.subviews.compactMap { $0 as? DetailBackdropBlurView }.first))
+    }
+
+    /// Steps the slide of a page's rows by hand, sixty times a second from a time ahead of the clock,
+    /// until `stop` says so. The display link's own steps come with earlier times and move nothing.
+    private func stepSlide(of page: PreviewCarouselViewController, from start: CFTimeInterval, frames: ClosedRange<Int>,
+                           until stop: () -> Bool = { false }) throws {
+        let slides = try XCTUnwrap(views(BelowFoldCollectionView.self, in: page.view).first)
+        for frame in frames {
+            slides.advanceSlide(at: start + Double(frame) / 60)
+            if stop() { return }
+        }
+    }
+
+    /// Down from the buttons slides the hero's words and buttons up off the page, whole, and blurs the
+    /// backdrop. Up brings both back, with focus on the buttons. The hero faded out where it stood before.
+    func test_moviePage_down_slidesTheHeroOffThePage_andBlursTheBackdrop_andUpBringsBothBack() async throws {
+        let (_, page) = try await openedPage(of: movieWithCastCrewAndRelated())
+        _ = try await rowsUnder(page.view)
+        let (chrome, blur) = try hero(of: page)
+        let buttons = views(FocusableActionButton.self, in: chrome)
+        XCTAssertFalse(buttons.isEmpty)
+        XCTAssertEqual(chrome.transform, .identity)
+        XCTAssertTrue(blur.isHidden, "no blur over the backdrop on the hero")
+
+        try await press(.downArrow, on: page)
+
+        XCTAssertEqual(chrome.transform.ty, -(screen.height - 45), accuracy: 1, "up as far as the small logo rests from the foot of the page")
+        XCTAssertEqual(chrome.alpha, 1, "the hero slides away, it does not fade")
+        XCTAssertTrue(buttons.allSatisfy { onScreen($0).maxY < 0 }, "the buttons have left the screen")
+        XCTAssertFalse(blur.isHidden)
+        XCTAssertTrue(focusedView(in: page) is CastCollectionCell)
+
+        page.pressesBegan([RemotePress(.upArrow)], with: nil)
+        XCTAssertTrue(focusedView(in: page) is FocusableActionButton,
+                      "focus is on the buttons at the press, though they are still above the screen: it is on \(String(describing: focusedView(in: page)))")
+        try await settled(page)
+
+        XCTAssertEqual(chrome.transform.ty, 0, accuracy: 0.5)
+        XCTAssertTrue(blur.isHidden)
+        XCTAssertTrue(focusedView(in: page) is FocusableActionButton, "back on the buttons")
+    }
+
+    /// Down takes focus off the buttons at the press, since they slide away, and hands it to the first
+    /// row once that row is whole on screen, while the page still slides. The page goes to where focus
+    /// rests the row in one move: the slide stopped 30 points short for Cast & Crew, and the page then
+    /// moved a second time once focus had landed.
     func test_moviePage_withNoTrailer_slidesToItsCastInOneMove() async throws {
         let (_, page) = try await openedPage(of: movieWithCastCrewAndRelated())
         let (rows, _) = try await rowsUnder(page.view)
+        let rest = try XCTUnwrap(rows.layoutAttributesForItem(at: IndexPath(item: 0, section: 0))).frame.minY
+            - BelowFoldCollectionView.detailsTopY
+        let start = CACurrentMediaTime() + 1000
 
         page.pressesBegan([RemotePress(.downArrow)], with: nil)
-        // Focus lands when the slide has ended.
-        for _ in 0..<300 where !(focusedView(in: page) is CastCollectionCell) { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertTrue(focusedView(in: page) is CastCollectionCell)
-        let landed = rows.contentOffset.y
-        try await Task.sleep(for: .milliseconds(900))
+        XCTAssertTrue(focusedView(in: page) is PreviewFocusAnchorView, "focus is on \(String(describing: focusedView(in: page)))")
+        var seen: [CGFloat] = []
+        try stepSlide(of: page, from: start, frames: 1...120) {
+            seen.append(rows.contentOffset.y)
+            return self.focusedView(in: page) is CastCollectionCell
+        }
+        XCTAssertTrue(focusedView(in: page) is CastCollectionCell, "focus is on \(String(describing: focusedView(in: page)))")
+        XCTAssertLessThan(rows.contentOffset.y, rest - 50, "the first row takes focus while the page still slides")
+        try stepSlide(of: page, from: start, frames: 121...420) {
+            seen.append(rows.contentOffset.y)
+            return false
+        }
 
-        XCTAssertEqual(rows.contentOffset.y, landed, accuracy: 1, "the page was at rest when focus landed")
+        XCTAssertEqual(seen, seen.sorted(), "the page only ever moves toward its rows")
+        XCTAssertEqual(rows.contentOffset.y, rest, accuracy: 1, "and rests where focus rests the row")
+        try await Task.sleep(for: .milliseconds(700))
+        XCTAssertEqual(rows.contentOffset.y, rest, accuracy: 1, "with no second move once focus has landed")
     }
 
-    /// The name of a page's first row comes in only once the page's buttons have faded out, and
-    /// is whole before the rows come to rest. The page fades the buttons over the first 231 points
-    /// of the slide: 1 / 2.6 of the distance the title fades over.
+    /// Up while the page is still sliding into its rows turns it back from where it is, with focus on the
+    /// buttons at once, and Down then takes it into the rows again.
+    func test_moviePage_upWhileItSlidesIntoItsRows_turnsItBack_withFocusOnTheButtonsAtOnce() async throws {
+        let (_, page) = try await openedPage(of: movieWithCastCrewAndRelated())
+        let (rows, _) = try await rowsUnder(page.view)
+        let (chrome, blur) = try hero(of: page)
+        let onTheHero = rows.contentOffset.y
+        let start = CACurrentMediaTime() + 1000
+
+        page.pressesBegan([RemotePress(.downArrow)], with: nil)
+        try stepSlide(of: page, from: start, frames: 1...6)
+        let turnedAt = rows.contentOffset.y
+        XCTAssertGreaterThan(turnedAt, onTheHero + 20, "the page is on its way")
+        XCTAssertLessThan(chrome.transform.ty, -20, "and the hero with it")
+        XCTAssertTrue(focusedView(in: page) is PreviewFocusAnchorView)
+
+        page.pressesBegan([RemotePress(.upArrow)], with: nil)
+
+        XCTAssertTrue(focusedView(in: page) is FocusableActionButton, "focus is on \(String(describing: focusedView(in: page)))")
+        XCTAssertEqual(page.state.phase, .expandedHero)
+        XCTAssertEqual(rows.contentOffset.y, turnedAt, "the turn itself moves nothing")
+        try stepSlide(of: page, from: start, frames: 7...400)
+        XCTAssertEqual(rows.contentOffset.y, onTheHero, accuracy: 0.5)
+        XCTAssertEqual(chrome.transform.ty, 0, accuracy: 0.5)
+        XCTAssertTrue(blur.isHidden)
+
+        try await press(.downArrow, on: page)
+        XCTAssertTrue(focusedView(in: page) is CastCollectionCell, "focus is on \(String(describing: focusedView(in: page)))")
+    }
+
+    /// With Reduce Motion nothing slides: the page is in its rows at the press, and back on its hero at
+    /// the next.
+    func test_moviePage_withReduceMotion_isInItsRowsAtThePress_andBackAtTheNext() async throws {
+        let reduced = RemediaMotion.isReduced
+        RemediaMotion.isReduced = { true }
+        addTeardownBlock { @MainActor in RemediaMotion.isReduced = reduced }
+        let (_, page) = try await openedPage(of: movieWithCastCrewAndRelated())
+        let (rows, _) = try await rowsUnder(page.view)
+        let (chrome, blur) = try hero(of: page)
+        let onTheHero = rows.contentOffset.y
+        let rest = try XCTUnwrap(rows.layoutAttributesForItem(at: IndexPath(item: 0, section: 0))).frame.minY
+            - BelowFoldCollectionView.detailsTopY
+
+        page.pressesBegan([RemotePress(.downArrow)], with: nil)
+
+        XCTAssertEqual(rows.contentOffset.y, rest, accuracy: 0.5)
+        XCTAssertTrue(focusedView(in: page) is CastCollectionCell, "focus is on \(String(describing: focusedView(in: page)))")
+        XCTAssertEqual(chrome.transform.ty, -(screen.height - 45), accuracy: 1)
+        XCTAssertFalse(blur.isHidden)
+
+        // An Up within a few hundredths of a second of focus landing on the row is that same press's.
+        try await Task.sleep(for: .milliseconds(150))
+        page.pressesBegan([RemotePress(.upArrow)], with: nil)
+
+        XCTAssertEqual(rows.contentOffset.y, onTheHero, accuracy: 0.5)
+        XCTAssertTrue(focusedView(in: page) is FocusableActionButton, "focus is on \(String(describing: focusedView(in: page)))")
+        XCTAssertEqual(chrome.transform.ty, 0, accuracy: 0.5)
+        XCTAssertTrue(blur.isHidden)
+    }
+
+    /// A show's page has its episodes on its first screen, so Down from the buttons slides nothing: focus
+    /// goes to the episodes and the hero stays. When the rows then scroll, for focus on a row under the
+    /// episodes, the hero goes up with them point for point, as one page, and the backdrop blurs.
+    func test_showPage_down_slidesNothing_andUnderTheEpisodesTheHeroGoesUpWithTheRows() async throws {
+        let (_, page) = try await openedPage(of: try await mockupShow(artwork: false))
+        let rows = try XCTUnwrap(views(FocusScrollControlledCollectionView.self, in: page.view).first)
+        let (chrome, blur) = try hero(of: page)
+        let rested = rows.contentOffset.y
+
+        page.pressesBegan([RemotePress(.downArrow)], with: nil)
+
+        XCTAssertEqual(rows.contentOffset.y, rested, "nothing slides")
+        XCTAssertEqual(focusedView(in: page)?.isDescendant(of: rows), true, "focus is on \(String(describing: focusedView(in: page)))")
+        XCTAssertEqual(chrome.transform, .identity)
+        XCTAssertTrue(blur.isHidden)
+        let pillsTop = try XCTUnwrap(views(SeasonPillView.self, in: page.view).map { onScreen($0).minY }.min())
+
+        rows.contentOffset.y = rested + 200
+
+        XCTAssertEqual(chrome.transform.ty, -200, accuracy: 0.5)
+        XCTAssertEqual(chrome.alpha, 1)
+        XCTAssertFalse(blur.isHidden)
+        XCTAssertEqual(try XCTUnwrap(views(SeasonPillView.self, in: page.view).map { onScreen($0).minY }.min()), pillsTop - 200, accuracy: 0.5,
+                       "the season selector goes up with them too")
+    }
+
+    /// The name of a page's first row stays out while the hero's buttons are still near the place it
+    /// rests in, the first 231 points of the slide, and is whole before the rows come to rest.
     func test_firstRowsName_comesIn_afterTheButtonsHaveFaded() {
         let alpha = RemediaDetailOrder.firstRowTitleAlpha(scrolled:)
-        let lastOfTheButtons = ExpandedDetailContainerView.reserveDistance / 2.6
+        let lastOfTheButtons: CGFloat = 231
         let rowsAtRest = screen.height - BelowFoldCollectionView.episodePeek - BelowFoldCollectionView.detailsTopY
 
         XCTAssertEqual(alpha(0), 0, "the page as it opens")

@@ -20,10 +20,19 @@ final class ExpandedDetailContainerView: UIView {
     /// Tuning constant, dialed on-device.
     static let detailsRest: CGFloat = 420
 
-    var scrollProgress: CGFloat { min(1, max(0, scrollOffset / Self.reserveDistance)) }
-    // Logo fades in mid-slide (off 300→550), after the carousel metadata has
-    // cleared (~off 230), so they don't overlap.
-    private var belowFoldTitleOpacity: CGFloat { min(1, max(0, (scrollOffset - 300) / 250)) }
+    /// How far the page is from its hero (0) to its rows (1). A page whose rows rest lifted goes
+    /// by `reserveDistance` from there; any other by its rows' own way up.
+    var scrollProgress: CGFloat {
+        if belowFoldCollection.remediaLift > 0 { return min(1, max(0, scrollOffset / Self.reserveDistance)) }
+        // The ends are held a little, so the blur is whole just before the rows arrive.
+        return min(1, max(0, 1.005 * scrollFraction - 0.0025))
+    }
+    /// The share of the rows' way up that is behind them, 0 to 1.
+    private var scrollFraction: CGFloat = 0
+    /// How far the hero's words and buttons move to leave the page: up to where the small logo rests.
+    var heroTravelDistance: CGFloat { max(0, bounds.height - Self.smallLogoTop) }
+    /// How far up the hero's words and buttons are now. The host moves them by it.
+    private(set) var heroLift: CGFloat = 0
 
     /// Called each `apply()` so the VC can drive the layers it owns (blur + chrome).
     var onScrollProgress: ((CGFloat) -> Void)?
@@ -401,17 +410,33 @@ final class ExpandedDetailContainerView: UIView {
     }
 
     private func applyHeroProgress(fromOffset off: CGFloat) {
-        // Remedia: a season timeline rests lifted, with its pills showing and the title still
-        // in the hero, so the fade starts from there and the small logo stays out.
         let lift = belowFoldCollection.remediaLift
+        let rest = belowFoldCollection.detailsRestOff
         scrollOffset = max(0, off - lift)
-        smallTitleLogo.alpha = lift > 0 ? 0 : belowFoldTitleOpacity
-        seasonsHeader.alpha = lift > 0 ? 1 : scrollProgress
-        // The logo and pills ride the rail's offset past its details rest, inside the scroll animation.
-        let dy = belowFoldCollection.detailsRestOff - off
-        let scroll = CGAffineTransform(translationX: 0, y: dy)
-        seasonsHeader.transform = scroll
-        smallTitleLogo.transform = scroll
+        scrollFraction = min(1, max(0, off / max(1, rest)))
+        // The pills ride the rail's offset, and past its details rest so does the logo.
+        let dy = rest - off
+        seasonsHeader.transform = CGAffineTransform(translationX: 0, y: dy)
+        if lift > 0 {
+            // Remedia: a season timeline rests lifted, with its pills showing and the title still
+            // in the hero. From there the hero goes up with the rows, point for point, the small
+            // logo stays out, and no row is moved from its place.
+            heroLift = min(heroTravelDistance, scrollOffset)
+            smallTitleLogo.alpha = 0
+            seasonsHeader.alpha = 1
+            smallTitleLogo.transform = CGAffineTransform(translationX: 0, y: dy)
+            belowFoldCollection.setLowerRowsOffset(0)
+        } else {
+            // The hero leaves upward over the rows' whole way; the small logo comes up from the
+            // foot of the page the same distance, with the rows under the first one.
+            heroLift = scrollFraction * heroTravelDistance
+            let titleOpacity = max(0, 2 * scrollProgress - 1)
+            smallTitleLogo.alpha = titleOpacity
+            seasonsHeader.alpha = titleOpacity
+            let titleY = dy > 0 ? (1 - scrollFraction) * heroTravelDistance : dy
+            smallTitleLogo.transform = CGAffineTransform(translationX: 0, y: titleY)
+            belowFoldCollection.setLowerRowsOffset(titleY - dy)
+        }
         onScrollProgress?(scrollProgress)
     }
 
@@ -510,6 +535,8 @@ final class ExpandedDetailContainerView: UIView {
         scrollLink = nil
         scrollAnim = nil
         scrollOffset = 0
+        scrollFraction = 0
+        heroLift = 0
         apply()
     }
 
@@ -517,7 +544,7 @@ final class ExpandedDetailContainerView: UIView {
         contentView.transform = CGAffineTransform(translationX: 0, y: -scrollOffset)
         episodesTopConstraint.constant = Self.peekTopGap + Self.reserveDistance * scrollProgress
         layoutIfNeeded()  // keep the reserve push locked to the translation (§6)
-        smallTitleLogo.alpha = belowFoldTitleOpacity
+        smallTitleLogo.alpha = belowFoldCollection.remediaLift > 0 ? 0 : max(0, 2 * scrollProgress - 1)
         // Remedia: a lifted page's pills stay until the collapse morph fades them.
         seasonsHeader.alpha = belowFoldCollection.remediaLift > 0 ? 1 : scrollProgress
         onScrollProgress?(scrollProgress)
