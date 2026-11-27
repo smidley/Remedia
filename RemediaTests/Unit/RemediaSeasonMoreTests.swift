@@ -10,6 +10,7 @@
 //  page of all of them.
 //
 
+import os
 import UIKit
 import XCTest
 @testable import Remedia
@@ -33,13 +34,13 @@ final class RemediaSeasonMoreTests: XCTestCase {
     /// A film, a series or an episode as the server lists it for a holiday. `watched` is its last
     /// play, and marks it played unless `played` says otherwise.
     private func title(_ name: String, _ kind: MediaKind = .movie, rating: Double? = nil, show: String? = nil, wide: Bool = true,
-                       watched: Date? = nil, played: Bool? = nil, id: String? = nil) -> RemediaNetworkTitle {
+                       watched: Date? = nil, played: Bool? = nil, id: String? = nil, tmdb: String? = nil) -> RemediaNetworkTitle {
         let item = MediaItem(
             ref: ref(id ?? [show, name].compactMap { $0 }.joined(separator: "/")), kind: kind, title: name, sortTitle: nil, overview: nil,
             year: nil, runtime: nil, parentRef: nil, grandparentRef: show.map(ref), episodeNumber: nil, seasonNumber: nil, childProgress: nil,
             userState: MediaUserState(isPlayed: played ?? (watched != nil), viewOffset: 0, isFavorite: false, lastViewedAt: watched),
             artwork: MediaArtwork(poster: nil, backdrop: wide ? URL(string: "http://nas.test/wide/\(id ?? name)") : nil, thumbnail: nil, logo: nil),
-            parentArtwork: nil, grandparentArtwork: nil)
+            parentArtwork: nil, grandparentArtwork: nil, externalIDs: tmdb.map { ["tmdb": $0] })
         return RemediaNetworkTitle(item: item, studios: [], added: nil, rating: rating)
     }
 
@@ -226,6 +227,56 @@ final class RemediaSeasonMoreTests: XCTestCase {
 
         XCTAssertEqual(featured(tagged, since: day(2026, 11, 27)).map(\.title), ["Elf", "Klaus", "Scrooged"],
                        "there is still a large card, and the row is the other films by rating")
+    }
+
+    /// A film kept in two libraries (Films and 4K Films) is one film, and the server keeps a watch
+    /// for each copy: the film is watched in these days when either copy is.
+    func test_aFilmInTwoLibraries_watchedAsEitherCopy_givesTheLargeCardToTheNextBest() {
+        let began = day(2026, 11, 27)
+        func titles(first: Date? = nil, second: Date? = nil, secondIsWide: Bool = true) -> [String] {
+            featured([title("Klaus", rating: 8.2, watched: first, id: "klaus", tmdb: "1"),
+                      title("Klaus", rating: 8.2, wide: secondIsWide, watched: second, id: "klaus-4k", tmdb: "1"),
+                      title("Elf", rating: 7.1), title("Scrooged", rating: 6.9)], since: began).map(\.title)
+        }
+
+        XCTAssertEqual(titles(), ["Klaus", "Elf", "Scrooged"], "premise: the two copies are one film, which has the card")
+        XCTAssertEqual(titles(first: day(2026, 12, 2)), ["Elf", "Klaus", "Scrooged"], "premise: watched as the copy that is listed")
+        XCTAssertEqual(titles(second: day(2026, 12, 2)), ["Elf", "Klaus", "Scrooged"],
+                       "watched as the other copy: the film was watched, and the next best film has the card")
+        XCTAssertEqual(titles(second: day(2026, 12, 2), secondIsWide: false), ["Elf", "Klaus", "Scrooged"],
+                       "also as a copy with no wide picture, which no card is made of")
+        XCTAssertEqual(titles(second: day(2025, 12, 20)), ["Klaus", "Elf", "Scrooged"], "the other copy watched last year: still the card")
+    }
+
+    /// With every film watched in these days, a film in two libraries goes by its latest watch, of
+    /// either copy.
+    func test_whenEveryFilmWasWatchedInTheseDays_aFilmInTwoLibraries_goesByItsLatestWatch() {
+        let tagged = [title("Klaus", rating: 8.2, watched: day(2026, 12, 1), id: "klaus", tmdb: "1"),
+                      title("Klaus", rating: 8.2, watched: day(2026, 12, 6), id: "klaus-4k", tmdb: "1"),
+                      title("Elf", rating: 7.1, watched: day(2026, 12, 3)), title("Scrooged", rating: 6.9, watched: day(2026, 12, 5))]
+
+        XCTAssertEqual(featured(tagged, since: day(2026, 11, 27)).map(\.title), ["Elf", "Klaus", "Scrooged"],
+                       "Klaus was watched last, as its other copy: the one watched longest ago is Elf")
+    }
+
+    /// A holiday's titles are sorted off the main thread, for the section and for the page: a
+    /// library's Christmas can be two thousand titles and more.
+    func test_aHolidaysTitles_areSortedOffTheMainThread_forTheSectionAndForItsPage() async throws {
+        serverLists(tagged: ["films": [listed("Movie", "Klaus", rating: 8.2), listed("Movie", "Elf", rating: 7.1)]])
+        let jellyfin = jellyfin(), onMain = Recorded()
+        RemediaSeasons.whenSorted.withLock { $0 = { onMain.add(Thread.isMainThread ? "main" : "off") } }
+        addTeardownBlock { RemediaSeasons.whenSorted.withLock { $0 = nil } }
+
+        let featured = await RemediaSeasonStore.read(of: christmas, in: libraries(on: jellyfin), of: jellyfin, saying: "Season", note: { _ in })
+        XCTAssertEqual(featured?.map(\.title), ["Klaus", "Elf"], "premise: the section's titles were read and sorted")
+        XCTAssertFalse(onMain.all.isEmpty, "premise: the sorting was seen")
+        XCTAssertFalse(onMain.all.contains("main"), "the section's titles are sorted off the main thread: \(onMain.all)")
+
+        let before = onMain.all.count
+        let provider = pagesProvider(over: jellyfin)
+        _ = try await provider.hubs(in: RemediaSeasonPage.library(for: christmas, onServer: jellyfin.id))
+        XCTAssertGreaterThan(onMain.all.count, before, "premise: the page's titles were sorted")
+        XCTAssertFalse(onMain.all.contains("main"), "the page's titles are sorted off the main thread: \(onMain.all)")
     }
 
     /// A holiday with no film has no large card: its row stands alone under the holiday's name.

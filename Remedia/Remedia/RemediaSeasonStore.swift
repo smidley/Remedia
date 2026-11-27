@@ -93,7 +93,8 @@ final class RemediaSeasonStore {
             return nil
         }
         // A film watched since the holiday's days began gives the large card up (`RemediaSeasonRow.began`).
-        let featured = RemediaSeasons.featured(tagged: found.tagged, named: found.named, of: holiday, since: RemediaSeasonRow.began())
+        // Sorted off the main thread: a library's Christmas is tens of milliseconds of it.
+        let featured = await RemediaSeasons.featured(of: found, holiday, since: RemediaSeasonRow.began())
         // The More card, which ends a row that does not show every title, is no title.
         let titles = featured.filter { !RemediaSeasons.isMore($0) }
         let episodes = titles.count { $0.kind == .episode }

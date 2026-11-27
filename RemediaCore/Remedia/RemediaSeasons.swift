@@ -22,6 +22,7 @@
 //
 
 import Foundation
+import os
 
 /// A holiday the Search page features titles of while it is near.
 nonisolated struct RemediaHoliday: Hashable, Sendable {
@@ -196,6 +197,7 @@ nonisolated enum RemediaSeasons {
     /// made of.
     private static func sorted(tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle], of holiday: RemediaHoliday, wide: Bool)
         -> (films: [RemediaNetworkTitle], series: [RemediaNetworkTitle], episodes: [RemediaNetworkTitle]) {
+        whenSorted.withLock { $0 }?()
         func isShown(_ title: RemediaNetworkTitle) -> Bool { !wide || title.item.artwork.backdrop != nil }
         var listed = Set<MediaItemRef>()
         let copies = (tagged + named.filter { names($0.item.title, holiday, episode: false) })
@@ -218,8 +220,9 @@ nonisolated enum RemediaSeasons {
     /// The large card is a film: the best rated one not watched since `began`, the first of the
     /// holiday's days this year. So the card moves on once its film is watched, and a film watched
     /// in an earlier year can be the card again. With every film watched in these days it is the
-    /// one watched longest ago. With no day (`began` nil) no film counts as watched. A holiday with
-    /// no film has no large card: what is featured is its row alone (`RemediaSeasonRow.split`).
+    /// one watched longest ago. With no day (`began` nil) no film counts as watched. A film in two
+    /// libraries is watched when either copy is. A holiday with no film has no large card: what is
+    /// featured is its row alone (`RemediaSeasonRow.split`).
     ///
     /// The row is `inRow` at most: the other films, the best rated first, then the series, then
     /// the episodes, one episode a show, its best rated: two cards of one show are one picture
@@ -228,9 +231,19 @@ nonisolated enum RemediaSeasons {
     static func featured(tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle], of holiday: RemediaHoliday,
                          since began: Date? = nil) -> [MediaItem] {
         let shown = sorted(tagged: tagged, named: named, of: holiday, wide: true)
-        func watched(_ film: RemediaNetworkTitle) -> Date? {
+        func own(_ film: RemediaNetworkTitle) -> Date? {
             guard let began, film.item.userState.isPlayed, let last = film.item.userState.lastViewedAt, last >= began else { return nil }
             return last
+        }
+        // A film that sits in two libraries (Films and 4K Films) is listed once, and the server
+        // keeps a watch for each copy: the film was watched when any copy was, at the latest of them.
+        var copies: [String: Date] = [:]
+        for film in tagged + named where film.item.kind == .movie {
+            guard let last = own(film) else { continue }
+            for mark in RemediaNetworks.marks(of: film) { copies[mark] = max(copies[mark] ?? last, last) }
+        }
+        func watched(_ film: RemediaNetworkTitle) -> Date? {
+            ([own(film)] + RemediaNetworks.marks(of: film).map { copies[$0] }).compactMap { $0 }.max()
         }
         let card = shown.films.first { watched($0) == nil }
             ?? shown.films.min { (watched($0) ?? .distantPast) < (watched($1) ?? .distantPast) }
@@ -242,6 +255,25 @@ nonisolated enum RemediaSeasons {
         let all = everything(tagged: tagged, named: named, of: holiday)
         return titles + (all.titles.count + all.episodes.count > titles.count ? [more(of: holiday)] : [])
     }
+
+    /// `featured`, off its caller's actor. A library's Christmas can be two thousand titles and more,
+    /// each name read and the lot sorted twice: tens of milliseconds (50 ms for 2,400 titles in a
+    /// debug build), which a caller on the main actor would hold the remote for.
+    @concurrent
+    static func featured(of found: (tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle]), _ holiday: RemediaHoliday,
+                         since began: Date?) async -> [MediaItem] {
+        featured(tagged: found.tagged, named: found.named, of: holiday, since: began)
+    }
+
+    /// `everything`, off its caller's actor, as `featured(of:_:since:)` is.
+    @concurrent
+    static func everything(of found: (tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle]), _ holiday: RemediaHoliday) async
+        -> (titles: [RemediaNetworkTitle], episodes: [RemediaNetworkTitle]) {
+        everything(tagged: found.tagged, named: found.named, of: holiday)
+    }
+
+    /// Told on the thread that sorts, each time a holiday's titles are sorted (for tests).
+    static let whenSorted = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
 
     /// Every title of the holiday, for its page: its films, the best rated first, then its series,
     /// and its episodes, the best rated first. Also a title with no wide picture, and every episode

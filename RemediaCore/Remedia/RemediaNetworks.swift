@@ -131,14 +131,20 @@ nonisolated enum RemediaNetworks {
         all.first { $0.key == key }
     }
 
+    /// What a title is known by in every library it sits in: its kind with each TMDB, IMDb or TVDB
+    /// id it has. Two titles that share one are copies of one title (`unique`).
+    static func marks(of title: RemediaNetworkTitle) -> [String] {
+        ["tmdb", "imdb", "tvdb"].compactMap { source in
+            title.item.externalIDs?[source].map { "\(title.item.kind)|\(source)|\($0)" }
+        }
+    }
+
     /// One title that sits in two libraries (Films and 4K Films) is one title: the same kind and
     /// a shared TMDB, IMDb or TVDB id. The first copy is kept. A name alone proves nothing.
     static func unique(_ titles: [RemediaNetworkTitle]) -> [RemediaNetworkTitle] {
         var seen = Set<String>()
         return titles.filter { title in
-            let marks = ["tmdb", "imdb", "tvdb"].compactMap { source in
-                title.item.externalIDs?[source].map { "\(title.item.kind)|\(source)|\($0)" }
-            }
+            let marks = marks(of: title)
             guard !marks.isEmpty else { return true }
             guard seen.isDisjoint(with: marks) else { return false }
             seen.formUnion(marks)

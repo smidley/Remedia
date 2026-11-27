@@ -670,7 +670,7 @@ extension RemediaNetworkProvider {
             // Read first: in the first moment after launch this waits for the libraries to load.
             let asked = RemediaNetworkCatalog.libraries(try await page.shown(), of: page.server)
             let found = try await RemediaSeasonCatalog.titles(of: holiday, in: asked, of: page.server)
-            let all = RemediaSeasons.everything(tagged: found.tagged, named: found.named, of: holiday)
+            let all = await RemediaSeasons.everything(of: found, holiday)   // sorted off the main thread
             page.note(String(format: "Season page: %d films and series and %d episodes of %d found in %.1f s",
                              all.titles.count, all.episodes.count, found.tagged.count + found.named.count, Date().timeIntervalSince(began)))
             let episodes = RemediaNetworkPage.Row(id: RemediaSeasonPage.episodesRowID, title: String(localized: "Episodes"),
