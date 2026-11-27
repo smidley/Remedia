@@ -54,8 +54,9 @@ enum RemediaYearRow {
         let card = stand(in: "card|\(mark)", named: summary.kinds.first.map { name(of: $0) } ?? "")
         // The year as text: as a number it is written "2,026" (seen), and the catalog's "Your %lld" would show that.
         let title = String(localized: "Your \(String(summary.year))")
+        // Its first card is the large one whatever it is: a holiday's is a film, and with no film it has none.
         return RemediaSeasonRow.split([.hub(id: RemediaSeasonRow.sectionID, title: title, items: [card] + row,
-                                            isContinueWatching: false, hubKey: nil, hubIdentifier: nil)])
+                                            isContinueWatching: false, hubKey: nil, hubIdentifier: nil)], largeCard: { _ in true })
     }
 
     /// Whether `section` is one of the year's two: under a holiday's ids, with a stand-in of the

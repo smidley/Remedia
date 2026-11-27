@@ -6,8 +6,9 @@
 //
 //  The holiday's section on the Search page at rest. While a holiday
 //  is near, the page's first titles are his own films, series and episodes of it, under the
-//  holiday's name: the best rated film or series on one large card, and the rest in a row of
-//  small cards under it. Which holiday, and which titles, is `RemediaSeasons` in RemediaCore.
+//  holiday's name: the best rated film not watched in the holiday's days on one large card,
+//  and the rest in a row of small cards under it, the films first. Which holiday, and which titles,
+//  is `RemediaSeasons` in RemediaCore.
 //  Discover's provider asks for them beside its own rows (`RemediaDiscover.swift`), as one row.
 //
 //  The page has that row as two sections (`split`): the large card's, under the holiday's name,
@@ -17,6 +18,11 @@
 //  (`RemediaNetworkRow`): the large one under the shelf's tile kind `.featured`, the small ones
 //  on the Networks row's own tile. And one move: Down from the large card, which a guide of the
 //  row's own hands to the row's first card (`RemediaSeasonRowEntry`).
+//
+//  A holiday with more titles than the section shows has a More card as the row's last
+//  (`RemediaSeasonMoreCell`). It is no title: Select on it opens the holiday's page (`open`), the
+//  app's library page over a library that stands for the holiday (`RemediaSeasonPage`), with every
+//  title of it. Its episodes are a row of that page, drawn with the section's small cards.
 //
 
 import TVUIKit
@@ -34,6 +40,19 @@ enum RemediaSeasonRow {
             .flatMap { RemediaSeasons.holiday(on: $0, region: Locale.current.region?.identifier) }
     }
 
+    /// The first of the holiday's days, which a film watched since then gives the large card up by.
+    /// A test names one, and puts `todaysBeginning` back.
+    static var began: () -> Date? = todaysBeginning
+
+    /// Today's holiday's, where the device is and by its region. None in a test run, unless the
+    /// start names a day.
+    static let todaysBeginning: () -> Date? = {
+        let region = Locale.current.region?.identifier
+        guard let today = RemediaSeasons.today(now: Date(), environment: ProcessInfo.processInfo.environment),
+              let holiday = RemediaSeasons.holiday(on: today, region: region) else { return nil }
+        return RemediaSeasons.began(holiday, on: today, region: region)
+    }
+
     /// The large card's section on the page: the row Discover's provider makes, under the id the
     /// page gives a row of its provider's.
     static let sectionID = HomeSectionID(raw: ServerDataStore.rowID(RemediaDiscoverPage.providerID, RemediaSeasons.rowID))
@@ -47,6 +66,12 @@ enum RemediaSeasonRow {
     /// Whether `section` is one of the holiday's two.
     static func isRow(_ section: HomeSectionData) -> Bool { section.id == sectionID || section.id == moreID }
 
+    /// Whether `section` is the row of episodes on a holiday's page (`RemediaNetworkProvider.seasonAnswer`):
+    /// by the id the page gives a row of its provider's. Its cards are the section's small ones.
+    static func isEpisodes(_ section: HomeSectionData) -> Bool {
+        section.id.raw.hasSuffix(ServerDataStore.rowID(RemediaSeasonPage.providerSuffix, RemediaSeasonPage.episodesRowID))
+    }
+
     /// The section's two rows can come onto a page that is drawn, and go from one: on Home when its titles are
     /// read (`RemediaSeasonStore`) or the season is over, on the Search page when its rows are asked again. Above a
     /// row in focus they must not push it down the screen, nor pull it up: the page holds that row where it is.
@@ -55,14 +80,20 @@ enum RemediaSeasonRow {
     /// The page's sections with the holiday's in two: its first title, the large card's, under
     /// the holiday's name, and the rest right after it in a row with no name of its own. A
     /// holiday of one title is its large card alone. Neither part is asked for more of itself.
-    static func split(_ sections: [HomeSectionData]) -> [HomeSectionData] {
+    ///
+    /// The large card is a film's (`largeCard`). A holiday with no film has none: what it features
+    /// is one row of small cards, under the holiday's name. The year's section, whose first card
+    /// is no title, says that its first is its large card whatever it is.
+    static func split(_ sections: [HomeSectionData], largeCard: (MediaItem) -> Bool = { $0.kind == .movie }) -> [HomeSectionData] {
         sections.flatMap { section -> [HomeSectionData] in
-            guard section.id == sectionID, section.items.count > 1 else { return [section] }
+            guard section.id == sectionID, let first = section.items.first else { return [section] }
             func part(_ id: HomeSectionID, _ title: String?, _ items: [MediaItem]) -> HomeSectionData {
                 HomeSectionData(id: id, kind: section.kind, title: title, headerStyle: section.headerStyle, totalSize: nil, items: items,
                                 hubKey: nil, hubIdentifier: nil)
             }
-            return [part(sectionID, section.title, [section.items[0]]), part(moreID, nil, Array(section.items.dropFirst()))]
+            guard largeCard(first) else { return [part(moreID, section.title, section.items)] }
+            guard section.items.count > 1 else { return [section] }
+            return [part(sectionID, section.title, [first]), part(moreID, nil, Array(section.items.dropFirst()))]
         }
     }
 
@@ -103,7 +134,8 @@ enum RemediaSeasonRow {
     /// No closer than edge to edge: whether a cell over another's keeps focus from a card is the
     /// focus engine's to say, and only an Apple TV would show it.
     static func spaced(_ layout: NSCollectionLayoutSection, for section: HomeSectionData) -> NSCollectionLayoutSection {
-        guard section.id == moreID else { return layout }
+        // A row that stands alone, under the holiday's name (no film, so no large card), is a row like any other.
+        guard section.id == moreID, section.title == nil else { return layout }
         layout.contentInsets.top = -MediaRowMetrics.shelfInsets(for: tile).bottom
         layout.contentInsets.bottom = MediaRowMetrics.shelfInsets(for: RemediaNetworkRow.tile).bottom
         return layout
@@ -138,7 +170,9 @@ enum RemediaSeasonRow {
     /// focus in the row the section rests as it does everywhere else. Up from the row is the card,
     /// which brings the page back to its top.
     static func restingY(forSection index: Int, of sections: [HomeSectionData], in list: UICollectionView) -> CGFloat? {
-        guard sections.indices.contains(index), isRow(sections[index]) else { return nil }
+        // A row that stands alone, under the holiday's name, rests where the page rests any row.
+        guard sections.indices.contains(index), isRow(sections[index]), sections[index].id == sectionID || sections[index].title == nil
+        else { return nil }
         // The section's name is over its large card, which is the row before the row of the rest.
         let card = sections[index].id == moreID ? index - 1 : index
         let header = UICollectionView.elementKindSectionHeader
@@ -154,18 +188,38 @@ enum RemediaSeasonRow {
     }
 
     /// The card at `indexPath` of one of the section's two rows: the large card, or a small one
-    /// of the row under it. nil for any other row. The year's section goes by the same two ids,
+    /// of the row under it, the More card among them. A small one too for the row of episodes on
+    /// a holiday's page. nil for any other row. The year's section goes by the same two ids,
     /// and its cards are its own.
     static func cell(in list: UICollectionView, at indexPath: IndexPath, section: HomeSectionData) -> UICollectionViewCell? {
-        guard isRow(section) else { return nil }
+        guard isRow(section) || isEpisodes(section) else { return nil }
         if let cell = RemediaYearRow.cell(in: list, at: indexPath, section: section) { return cell }
-        let card: RemediaFeaturedCardCell.Type = section.id == moreID ? RemediaFeaturedRowCardCell.self : RemediaFeaturedCardCell.self
+        if section.id == moreID { RemediaSeasonRowEntry.stand(over: list) }
+        let item = section.items[safe: indexPath.item]
+        if let item, RemediaSeasons.isMore(item) {
+            list.register(RemediaSeasonMoreCell.self, forCellWithReuseIdentifier: RemediaSeasonMoreCell.reuseID)
+            let cell = list.dequeueReusableCell(withReuseIdentifier: RemediaSeasonMoreCell.reuseID, for: indexPath)
+            (cell as? RemediaSeasonMoreCell)?.configure(of: RemediaSeasons.holiday(ofMore: item))
+            return cell
+        }
+        let card: RemediaFeaturedCardCell.Type = section.id == sectionID ? RemediaFeaturedCardCell.self : RemediaFeaturedRowCardCell.self
         // Registered here, not in the shelf's own list of cells.
         list.register(card, forCellWithReuseIdentifier: card.reuseID)
         let cell = list.dequeueReusableCell(withReuseIdentifier: card.reuseID, for: indexPath)
-        if let item = section.items[safe: indexPath.item] { (cell as? RemediaFeaturedCardCell)?.configure(item: item) }
-        if section.id == moreID { RemediaSeasonRowEntry.stand(over: list) }
+        if let item { (cell as? RemediaFeaturedCardCell)?.configure(item: item) }
         return cell
+    }
+
+    /// Opens the holiday's page over `page` when the card at `index` of `section` is the More card.
+    /// False for any other card: a title, which the page opens as it opens any row's. The page is
+    /// of the Jellyfin server signed in, as a mood's is.
+    static func open(_ section: HomeSectionData, _ index: Int, from page: UIViewController) -> Bool {
+        guard isRow(section), let holiday = section.items[safe: index].flatMap(RemediaSeasons.holiday(ofMore:)) else { return false }
+        guard let server = RemediaNetworkStore.signedIn else { return true }
+        var top = page
+        while let presented = top.presentedViewController { top = presented }
+        top.present(RemediaNetworkRow.page(over: RemediaSeasonPage.library(for: holiday, onServer: server.id)), animated: true)
+        return true
     }
 
     /// Whose card it is: the title's, and an episode's is its show's, by name or by logo.
@@ -439,6 +493,88 @@ final class RemediaFeaturedRowCardCell: RemediaFeaturedCardCell {
     override class var reuseID: String { "RemediaFeaturedRowCardCell" }
 }
 
+/// The More card, last in the row under the holiday's large card when the holiday has more titles
+/// than the section shows: the size of the row's cards, a plain plate with a word and a chevron,
+/// and no picture, so it does not read as a title. It takes focus as a card does (TVUIKit's card),
+/// and Select opens the holiday's page (`RemediaSeasonRow.open`).
+final class RemediaSeasonMoreCell: UICollectionViewCell {
+    static let reuseID = "RemediaSeasonMoreCell"
+
+    private let card = TVCardView()
+    private let word = UILabel()
+    private static let restingRim = UIColor(white: 1, alpha: 0.08).cgColor
+
+    /// As the row's cards have it (`RemediaFeaturedCardCell`).
+    private let cornerRadius: CGFloat = {
+        if #available(tvOS 27, *) { return 20 }
+        return 12
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        contentView.clipsToBounds = false
+        clipsToBounds = false
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+
+        let host = RemediaNetworkRow.tile.hostSize
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.contentSize = host
+        contentView.addSubview(card)
+        let content = card.contentView
+        // Solid, as a card with no picture yet: TVCardView lights a card in focus from behind.
+        content.backgroundColor = UIColor(white: 0.12, alpha: 1)
+        content.layer.borderColor = Self.restingRim
+
+        word.text = String(localized: "season.more", defaultValue: "More")
+        word.font = .systemFont(ofSize: 32, weight: .semibold)
+        word.textColor = UIColor(white: 1, alpha: 0.86)
+        let chevron = UIImageView(image: UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 24, weight: .semibold)))
+        chevron.tintColor = UIColor(white: 1, alpha: 0.6)
+        let line = UIStackView(arrangedSubviews: [word, chevron])
+        line.spacing = 12
+        line.alignment = .center
+        line.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(line)
+        NSLayoutConstraint.activate([
+            card.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            card.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            card.widthAnchor.constraint(equalToConstant: host.width),
+            card.heightAnchor.constraint(equalToConstant: host.height),
+            line.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            line.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+        ])
+        configure(of: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("RemediaSeasonMoreCell is not Storyboard-backed") }
+
+    /// VoiceOver hears the word and whose page it opens: "More, Christmas".
+    func configure(of holiday: RemediaHoliday?) {
+        accessibilityLabel = [word.text, holiday?.name].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let content = card.contentView.layer
+        content.cornerRadius = cornerRadius
+        content.cornerCurve = .continuous
+        content.masksToBounds = true
+        content.borderWidth = 1
+        CATransaction.commit()
+    }
+
+    /// The rim goes while the card is in focus, as the row's other cards' does.
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        let focused = context.nextFocusedView === self || context.nextFocusedView?.isDescendant(of: self) == true
+        card.contentView.layer.borderColor = focused ? UIColor.clear.cgColor : Self.restingRim
+    }
+}
+
 /// Hands Down from the holiday's large card to a card of the row under it: the card last in
 /// focus there, or the row's first on screen.
 ///
@@ -502,7 +638,7 @@ final class RemediaSeasonRowEntry: UIFocusGuide {
     /// the screen.
     private static func landing(in list: UICollectionView) -> UICollectionViewCell? {
         let whole = list.visibleCells.filter {
-            $0 is RemediaFeaturedRowCardCell && $0.frame.minX >= list.bounds.minX - 1 && $0.frame.maxX <= list.bounds.maxX + 1
+            ($0 is RemediaFeaturedRowCardCell || $0 is RemediaSeasonMoreCell) && $0.frame.minX >= list.bounds.minX - 1 && $0.frame.maxX <= list.bounds.maxX + 1
         }
         let last = nearest(ShelfRowCell.self, from: list)?.lastFocusedItemIndex.flatMap { list.cellForItem(at: IndexPath(item: $0, section: 0)) }
         return last.flatMap { whole.contains($0) ? $0 : nil } ?? whole.min { $0.frame.minX < $1.frame.minX }
@@ -513,5 +649,34 @@ final class RemediaSeasonRowEntry: UIFocusGuide {
         var view = view
         while let current = view, !(current is Kind) { view = current.superview }
         return view as? Kind
+    }
+}
+
+// MARK: - What answers a holiday's page
+
+extension RemediaNetworkProvider {
+    /// The holiday's titles in the libraries the sidebar shows, as the server lists them now for
+    /// whoever is watching: what the section reads, and all of it (`RemediaSeasons.everything`).
+    /// The page's row is the holiday's episodes, the best rated first, and its list every film and
+    /// series of it. `titles` holds all of them, for the page's top line. Seerr is asked nothing:
+    /// the page is of the library's own titles.
+    ///
+    /// `fresh` asks the server again, so a page that comes back from a title shows its marks as
+    /// they are. The log is told what a read found: counts and a time, and no title.
+    func seasonAnswer(of holiday: RemediaHoliday, in library: MediaLibrary, fresh: Bool) async throws -> RemediaNetworkTitles.Answer {
+        let page = self, visit = library.settingsKey
+        return try await kept.answer(of: visit, fresh: fresh) {
+            let began = Date()
+            // Read first: in the first moment after launch this waits for the libraries to load.
+            let asked = RemediaNetworkCatalog.libraries(try await page.shown(), of: page.server)
+            let found = try await RemediaSeasonCatalog.titles(of: holiday, in: asked, of: page.server)
+            let all = RemediaSeasons.everything(tagged: found.tagged, named: found.named, of: holiday)
+            page.note(String(format: "Season page: %d films and series and %d episodes of %d found in %.1f s",
+                             all.titles.count, all.episodes.count, found.tagged.count + found.named.count, Date().timeIntervalSince(began)))
+            let episodes = RemediaNetworkPage.Row(id: RemediaSeasonPage.episodesRowID, title: String(localized: "Episodes"),
+                                                  items: all.episodes.map(\.item))
+            // The list as a task: it is then sorted once for a sort, off the main actor.
+            return .init(titles: all.titles + all.episodes, rows: all.episodes.isEmpty ? [] : [episodes], list: Task { all.titles })
+        }
     }
 }

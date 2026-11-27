@@ -9,6 +9,11 @@
 //  holiday is near, the Search page at rest features the library's own films, series and episodes
 //  of it, under the holiday's name. One holiday at a time, and none most of the year.
 //
+//  The large card is a film, and moves on to the next once its film is watched in the holiday's
+//  days. The row under it starts with the holiday's best films. A holiday with more titles than
+//  the section shows ends the row with a More card, which opens a page of all of them
+//  (`RemediaSeasonPage`).
+//
 //  A server has no holiday. A holiday is a rule here: the days it is near, and its words. A film
 //  or a series is the holiday's by a tag or by a word of its name, an episode by a word of its
 //  name (an episode carries no tags).
@@ -20,6 +25,9 @@ import Foundation
 
 /// A holiday the Search page features titles of while it is near.
 nonisolated struct RemediaHoliday: Hashable, Sendable {
+    /// Names the library that stands for its page, and the More card that opens it. It never
+    /// changes once shipped: a sort chosen on the page is remembered by it.
+    let key: String
     /// Shown over its section.
     let name: String
     /// The tags of a film or a series that make it the holiday's: TMDB's keywords, each as TMDB
@@ -35,6 +43,14 @@ nonisolated struct RemediaHoliday: Hashable, Sendable {
     /// often: "turkey" is TMDB's keyword for the country, "santa" begins the names of places, and
     /// a film named for a valentine can be a slasher.
     let episodeWords: [String]
+
+    init(key: String = "", name: String, tags: [String], words: [String], episodeWords: [String]) {
+        self.key = key
+        self.name = name
+        self.tags = tags
+        self.words = words
+        self.episodeWords = episodeWords
+    }
 
     /// The words the server is searched for, of a library that can hold episodes or of one that
     /// cannot: a search takes one word (two in one term find nothing, measured), so a name of
@@ -52,14 +68,14 @@ nonisolated enum RemediaSeasons {
     // ponytail: the words are English, and TMDB's keywords as a Jellyfin server files them. A
     // server whose titles and tags are in another language has no season: give a holiday its
     // words in that language when one is asked for.
-    static let halloween = RemediaHoliday(name: String(localized: "Halloween"), tags: ["halloween"], words: ["halloween"], episodeWords: [])
-    static let thanksgiving = RemediaHoliday(name: String(localized: "Thanksgiving"), tags: ["thanksgiving", "friendsgiving"],
-                                             words: ["thanksgiving", "friendsgiving"], episodeWords: ["turkey"])
-    static let christmas = RemediaHoliday(name: String(localized: "Christmas"), tags: ["christmas", "xmas", "grinch"],
+    static let halloween = RemediaHoliday(key: "halloween", name: String(localized: "Halloween"), tags: ["halloween"], words: ["halloween"], episodeWords: [])
+    static let thanksgiving = RemediaHoliday(key: "thanksgiving", name: String(localized: "Thanksgiving"),
+                                             tags: ["thanksgiving", "friendsgiving"], words: ["thanksgiving", "friendsgiving"], episodeWords: ["turkey"])
+    static let christmas = RemediaHoliday(key: "christmas", name: String(localized: "Christmas"), tags: ["christmas", "xmas", "grinch"],
                                           words: ["christmas", "xmas", "grinch"], episodeWords: ["santa"])
     /// A film or a series by TMDB's keyword for the day alone; an episode by its name, the day
     /// before's too ("Galentine's Day").
-    static let valentinesDay = RemediaHoliday(name: String(localized: "Valentine's Day"), tags: ["valentine's day"],
+    static let valentinesDay = RemediaHoliday(key: "valentines-day", name: String(localized: "Valentine's Day"), tags: ["valentine's day"],
                                               words: [], episodeWords: ["valentine", "galentine", "cupid"])
     /// The day's own tags are TMDB's two keywords for it and its leprechauns. On one real library
     /// that is two films (counted 2026-11-16), so the films and series set in Ireland count too. Not
@@ -71,10 +87,17 @@ nonisolated enum RemediaSeasons {
     // in all). Ask for the day's own in a request of their own and place them first if that shows.
     // ponytail: "St. Patty's" is not counted: one more search of each library for a spelling the
     // library counted has no title under. Add "st patty" and "saint patty" to the words when one shows.
-    static let stPatricksDay = RemediaHoliday(name: String(localized: "St. Patrick's Day"),
+    static let stPatricksDay = RemediaHoliday(key: "st-patricks-day", name: String(localized: "St. Patrick's Day"),
                                               tags: ["st. patrick's day", "saint patrick's day", "leprechaun", "ireland", "irish", "irish folklore"],
                                               words: ["st patrick", "saint patrick", "st paddy", "saint paddy"],
                                               episodeWords: ["leprechaun", "shamrock"])
+
+    /// Every holiday, in the year's order.
+    static let all = [valentinesDay, stPatricksDay, halloween, thanksgiving, christmas]
+
+    static func holiday(key: String) -> RemediaHoliday? {
+        all.first { $0.key == key }
+    }
 
     /// The id of the page's row of them, among Discover's rows.
     static let rowID = "discover.season"
@@ -130,6 +153,22 @@ nonisolated enum RemediaSeasons {
         return 1 + (thursday - calendar.component(.weekday, from: first) + 7) % 7 + 21
     }
 
+    /// The first of the days `holiday` is near in, of the run of them that `day` is in: its
+    /// midnight, where the device is. nil when the holiday is not near on `day`.
+    static func began(_ holiday: RemediaHoliday, on day: Date, region: String?, timeZone: TimeZone = .current) -> Date? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        guard Self.holiday(on: day, region: region, timeZone: timeZone) == holiday else { return nil }
+        var first = calendar.startOfDay(for: day)
+        // No holiday is near for longer than October is: 62 days back is past the start of any.
+        for _ in 0..<62 {
+            guard let before = calendar.date(byAdding: .day, value: -1, to: first),
+                  Self.holiday(on: before, region: region, timeZone: timeZone) == holiday else { break }
+            first = before
+        }
+        return first
+    }
+
     // MARK: - Which titles
 
     /// Whether `title` names the holiday: one of its words is a whole word of the name, as it is
@@ -144,40 +183,98 @@ nonisolated enum RemediaSeasons {
         return (holiday.words + (episode ? holiday.episodeWords : [])).contains { name.contains(" \($0) ") || name.contains(" \($0)s ") }
     }
 
-    /// The titles to feature, the large card's first and then the row's in its order, of what the
-    /// server listed by tag (`tagged`: films and series) and by name (`named`: films, series and
-    /// episodes, which are checked against the holiday's words here). `cards` at most. Films and
-    /// series first, by rating, then episodes, by rating: the films and series have the large
-    /// card and half the row while both have that many, the episodes the row's other half, and
-    /// each the places the other leaves. So the large card is the best rated film or series, and
-    /// with neither the best rated episode. One episode a show, its best rated, and none of a
-    /// series that is itself the holiday's: two cards of one show are one picture twice. A title
-    /// with no wide picture is not featured, since the card is its picture. A title that sits in
-    /// two libraries (Films and 4K Films) is one card, as it is one title in Discover's rows.
-    static func featured(tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle], of holiday: RemediaHoliday) -> [MediaItem] {
-        func best(_ one: RemediaNetworkTitle, _ other: RemediaNetworkTitle) -> Bool {
-            // The unrated last.
-            (-(one.rating ?? -1), one.item.title, one.item.ref.itemID) < (-(other.rating ?? -1), other.item.title, other.item.ref.itemID)
-        }
-        func isWide(_ title: RemediaNetworkTitle) -> Bool { title.item.artwork.backdrop != nil }
+    /// The best rated first, the unrated last.
+    private static func best(_ one: RemediaNetworkTitle, _ other: RemediaNetworkTitle) -> Bool {
+        (-(one.rating ?? -1), one.item.title, one.item.ref.itemID) < (-(other.rating ?? -1), other.item.title, other.item.ref.itemID)
+    }
 
+    /// The holiday's titles of what the server listed by tag (`tagged`: films and series) and by
+    /// name (`named`: films, series and episodes, which are checked against the holiday's words
+    /// here), each kind the best rated first. A title that sits in two libraries (Films and 4K
+    /// Films) is one title, as it is in Discover's rows. No episode of a series that is itself the
+    /// holiday's: its page has them. With `wide`, only titles with a wide picture, which a card is
+    /// made of.
+    private static func sorted(tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle], of holiday: RemediaHoliday, wide: Bool)
+        -> (films: [RemediaNetworkTitle], series: [RemediaNetworkTitle], episodes: [RemediaNetworkTitle]) {
+        func isShown(_ title: RemediaNetworkTitle) -> Bool { !wide || title.item.artwork.backdrop != nil }
         var listed = Set<MediaItemRef>()
         let copies = (tagged + named.filter { names($0.item.title, holiday, episode: false) })
-            .filter { ($0.item.kind == .movie || $0.item.kind == .show) && isWide($0) && listed.insert($0.item.ref).inserted }
+            .filter { ($0.item.kind == .movie || $0.item.kind == .show) && isShown($0) && listed.insert($0.item.ref).inserted }
             .sorted(by: best)
         // Every copy of a series counts here, so its episodes in either library are left to it.
-        let series = Set(copies.filter { $0.item.kind == .show }.map(\.item.ref))
-        let films = RemediaNetworks.unique(copies)
-        var shows = Set<MediaItemRef>()
+        let holidays = Set(copies.filter { $0.item.kind == .show }.map(\.item.ref))
+        let titles = RemediaNetworks.unique(copies)
         let episodes = RemediaNetworks.unique(named
-            .filter { $0.item.kind == .episode && isWide($0) && names($0.item.title, holiday, episode: true) }
-            .filter { !($0.item.grandparentRef.map(series.contains) ?? false) }
+            .filter { $0.item.kind == .episode && isShown($0) && names($0.item.title, holiday, episode: true) }
+            .filter { !($0.item.grandparentRef.map(holidays.contains) ?? false) && listed.insert($0.item.ref).inserted }
             .sorted(by: best))
-            .filter { shows.insert($0.item.grandparentRef ?? $0.item.ref).inserted }
+        return (titles.filter { $0.item.kind == .movie }, titles.filter { $0.item.kind == .show }, episodes)
+    }
 
-        let episodePlaces = min(episodes.count, cards - min(films.count, (cards + 1) / 2))
-        let filmPlaces = min(films.count, cards - episodePlaces)
-        return (films.prefix(filmPlaces) + episodes.prefix(episodePlaces)).map(\.item)
+    /// The titles to feature: the large card's film first, then the row's in its order, and last
+    /// the More card (`more(of:)`) when the holiday has more titles than these. Of what the server
+    /// listed by tag and by name (`sorted`).
+    ///
+    /// The large card is a film: the best rated one not watched since `began`, the first of the
+    /// holiday's days this year. So the card moves on once its film is watched, and a film watched
+    /// in an earlier year can be the card again. With every film watched in these days it is the
+    /// one watched longest ago. With no day (`began` nil) no film counts as watched. A holiday with
+    /// no film has no large card: what is featured is its row alone (`RemediaSeasonRow.split`).
+    ///
+    /// The row is `inRow` at most: the other films, the best rated first, then the series, then
+    /// the episodes, one episode a show, its best rated: two cards of one show are one picture
+    /// twice. A title with no wide picture is not featured, since the card is its picture. It is
+    /// on the holiday's page, and counts for the More card.
+    static func featured(tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle], of holiday: RemediaHoliday,
+                         since began: Date? = nil) -> [MediaItem] {
+        let shown = sorted(tagged: tagged, named: named, of: holiday, wide: true)
+        func watched(_ film: RemediaNetworkTitle) -> Date? {
+            guard let began, film.item.userState.isPlayed, let last = film.item.userState.lastViewedAt, last >= began else { return nil }
+            return last
+        }
+        let card = shown.films.first { watched($0) == nil }
+            ?? shown.films.min { (watched($0) ?? .distantPast) < (watched($1) ?? .distantPast) }
+        var shows = Set<MediaItemRef>()
+        let episodes = shown.episodes.filter { shows.insert($0.item.grandparentRef ?? $0.item.ref).inserted }
+        let row = (shown.films.filter { $0.item.ref != card?.item.ref } + shown.series + episodes).prefix(inRow)
+        let titles = ((card.map { [$0] } ?? []) + row).map(\.item)
+        guard !titles.isEmpty else { return [] }
+        let all = everything(tagged: tagged, named: named, of: holiday)
+        return titles + (all.titles.count + all.episodes.count > titles.count ? [more(of: holiday)] : [])
+    }
+
+    /// Every title of the holiday, for its page: its films, the best rated first, then its series,
+    /// and its episodes, the best rated first. Also a title with no wide picture, and every episode
+    /// of a show, where the section has one.
+    static func everything(tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle],
+                           of holiday: RemediaHoliday) -> (titles: [RemediaNetworkTitle], episodes: [RemediaNetworkTitle]) {
+        let all = sorted(tagged: tagged, named: named, of: holiday, wide: false)
+        return (all.films + all.series, all.episodes)
+    }
+
+    // MARK: - The More card
+
+    /// What stands in a page's list for the More card.
+    static let moreProviderID = "remedia-season"
+
+    /// The More card, as an item of the row's: no title. Of a kind a page neither plays nor has a
+    /// menu for, and leaves out of the titles a row's card pages through; and with no artwork, so
+    /// no top picture takes it for a title. Its id names the holiday whose page it opens.
+    static func more(of holiday: RemediaHoliday) -> MediaItem {
+        MediaItem(
+            ref: MediaItemRef(providerID: moreProviderID, itemID: "more." + holiday.key),
+            kind: .collection, title: String(localized: "season.more", defaultValue: "More"), sortTitle: nil, overview: nil,
+            year: nil, runtime: nil, parentRef: nil, grandparentRef: nil, episodeNumber: nil, seasonNumber: nil, childProgress: nil,
+            userState: MediaUserState(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+            artwork: MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
+            parentArtwork: nil, grandparentArtwork: nil)
+    }
+
+    static func isMore(_ item: MediaItem) -> Bool { item.ref.providerID == moreProviderID }
+
+    /// The holiday whose page a More card opens. nil for any other item.
+    static func holiday(ofMore item: MediaItem) -> RemediaHoliday? {
+        isMore(item) ? holiday(key: String(item.ref.itemID.dropFirst("more.".count))) : nil
     }
 
     /// The page's row of them, under the holiday's name. nil with nothing to feature. The section
@@ -190,9 +287,9 @@ nonisolated enum RemediaSeasons {
 
 /// What Jellyfin is asked for a holiday's titles.
 nonisolated enum RemediaSeasonCatalog {
-    /// How many titles a request by tag asks for: twice the cards, since a title with no wide
-    /// picture is passed over.
-    static let taggedAsked = 2 * RemediaSeasons.cards
+    /// How many titles a request by tag asks for: as many as a search by name, since the section
+    /// says whether the holiday has more titles than it shows, and the holiday's page lists them all.
+    static let taggedAsked = namedAsked
     /// How many a search by name asks for. A search lists as many as it is asked for, and a hundred
     /// when it is asked for none.
     static let namedAsked = 300
@@ -210,13 +307,14 @@ nonisolated enum RemediaSeasonCatalog {
     /// for, a hundred with no `limit`. On a library of 6,000 titles a request by tag answered in
     /// 65 to 80 ms and a search asked for 300 in 75 to 147 ms (asked for 20 by tag, as it then
     /// was). A title is 2.4 KB with the fields a card draws.
-    // ponytail: a library with more than 300 titles by one word is read from the server's first
-    // 300 (counted on one real library: 138 episodes with "christmas" in their name, the most for one
+    // ponytail: a library with more than 300 titles by one word, or by the holiday's tags, is read
+    // from the server's first 300, and the holiday's page lists those (counted on one real library: 138 episodes with "christmas" in their name, the most for one
     // word). Page the search with `startIndex` if the best of them are seen to be missing.
     @concurrent
     static func titles(of holiday: RemediaHoliday, in libraries: [MediaLibrary], of server: JellyfinProvider) async throws
         -> (tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle]) {
-        let fields = await JellyfinProvider.listFields.value ?? ""
+        // The day a title was added, for the holiday's page: its list can be sorted by it.
+        let fields = (await JellyfinProvider.listFields.value ?? "") + ",DateCreated"
         var asked: [(tagged: Bool, query: [URLQueryItem])] = []
         for library in libraries where library.kind == .movies || library.kind == .shows || library.kind == .mixed {
             let whole = [
@@ -263,7 +361,34 @@ nonisolated enum RemediaSeasonCatalog {
         // The app's own items, as a library page lists them: they open and play as anywhere.
         let items = await server.map(listed)
         return zip(listed, items).map { dto, item in
-            RemediaNetworkTitle(item: item, studios: [], added: nil, rating: dto.communityRating)
+            RemediaNetworkTitle(item: item, studios: [], added: dto.dateCreated, rating: dto.communityRating)
         }
+    }
+}
+
+/// A holiday's page, which the section's More card opens: every title of the holiday. It is the
+/// app's library page, handed a library that stands for the holiday, as a mood's page is handed
+/// one that stands for the mood (`RemediaMoodPage`): its episodes in a row, and its films and
+/// series in the list under it.
+nonisolated enum RemediaSeasonPage {
+    /// What the provider id of such a library ends in. The rest is its server's own id, so the
+    /// library still reads as a Jellyfin one.
+    static let providerSuffix = "#season"
+    /// The id of the page's row of episodes, among its rows.
+    static let episodesRowID = "season.episodes"
+
+    /// Its `settingsKey`, "<server>#season/<key>", is what a sort chosen for the page is remembered under.
+    static func library(for holiday: RemediaHoliday, onServer providerID: String) -> MediaLibrary {
+        MediaLibrary(id: holiday.key, providerID: providerID + providerSuffix, title: holiday.name, kind: .mixed)
+    }
+
+    /// The holiday a library stands for. nil for any other library.
+    static func holiday(of library: MediaLibrary) -> RemediaHoliday? {
+        library.providerID.hasSuffix(providerSuffix) ? RemediaSeasons.holiday(key: library.id) : nil
+    }
+
+    /// The provider id of the server behind such a library's provider id. nil for any other id.
+    static func server(ofProvider id: String) -> String? {
+        id.hasSuffix(providerSuffix) ? String(id.dropLast(providerSuffix.count)) : nil
     }
 }

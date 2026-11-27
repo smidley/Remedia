@@ -10179,7 +10179,7 @@ final class RemediaScopeTests: XCTestCase {
     /// the pill too while its large card has focus: a first row rests with the page at its top.
     func test_theHolidaysSection_firstOnAHomeWithNoTopPicture_startsUnderTheSidebarsPill() async throws {
         inSeason(RemediaSeasons.thanksgiving)
-        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        seasonServerLists(tagged: ["shows": [planes, addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         networkServer.respond("/UserItems/Resume", body: itemsAnswer([]))   // nothing in progress
         try await signInToNetworkServer(["HBO", "Netflix", "Hulu"].flatMap { listed(3, of: $0) })   // none of them has a wide picture
         await RemediaNetworkStore.shared.refresh(force: true)
@@ -26951,8 +26951,9 @@ extension RemediaScopeTests {
     }
 
     /// A holiday's titles are featured large: one large card with a row under it.
-    /// The first is the large card's, and twenty at most are the row's.
-    func test_theSeasonFeatures_itsBestFilmOrSeriesFirst_thenTheRest_thenOneEpisodeAShow_twentyOneAtMost() {
+    /// The first is the large card's, a film, and twenty at most are the row's: the other films, then the series,
+    /// then the episodes. A holiday with more titles than those ends the row with its More card.
+    func test_theSeasonFeatures_itsBestFilmFirst_thenTheOtherFilms_thenSeries_thenOneEpisodeAShow_twentyOneAtMost() {
         let holiday = RemediaSeasons.thanksgiving
         let planes = seasonTitle("Planes", rating: 7.6)
         let tagged = [seasonTitle("Pieces", rating: 6.9), planes, seasonTitle("Addams", .show, rating: 7.0, id: "addams"),
@@ -26965,9 +26966,10 @@ extension RemediaScopeTests {
                      seasonTitle("Thanksgiving", .episode, rating: 7.0, show: "nopic", wide: false)]
 
         XCTAssertEqual(RemediaSeasons.featured(tagged: tagged, named: named, of: holiday).map(\.title),
-                       ["Planes", "Addams", "Pieces", "Unrated", "Thanksgiving Orphans", "Turkeys Away"],
-                       "once each, by rating with the unrated last; none without a wide picture, no film named for the bird, "
-                       + "the best episode of a show, and none of a series that is itself featured")
+                       ["Planes", "Pieces", "Unrated", "Addams", "Thanksgiving Orphans", "Turkeys Away", "More"],
+                       "once each, films before series before episodes, each by rating with the unrated last; none without a wide "
+                       + "picture, no film named for the bird, the best episode of a show, and none of a series that is itself "
+                       + "featured. The More card is last: the holiday's page has the titles passed over here")
 
         XCTAssertEqual([RemediaSeasons.inRow, RemediaSeasons.cards], [20, 21], "the large card, and twenty in the row under it")
         let films = (0..<30).map { seasonTitle("Film \($0)", rating: 9.0 - Double($0) / 20) }
@@ -26977,16 +26979,15 @@ extension RemediaScopeTests {
         func featured(_ films: [RemediaNetworkTitle], _ episodes: [RemediaNetworkTitle]) -> [String] {
             RemediaSeasons.featured(tagged: films, named: episodes, of: holiday).map(\.title)
         }
-        XCTAssertEqual(featured(films, episodes(30)), (0..<11).map { "Film \($0)" } + (0..<10).map { "Thanksgiving \($0)" },
-                       "the large card and ten films and series, then ten episodes")
-        XCTAssertEqual(featured(films, episodes(2)), (0..<19).map { "Film \($0)" } + ["Thanksgiving 0", "Thanksgiving 1"],
-                       "the films take the places the episodes leave")
-        XCTAssertEqual(featured(Array(films.prefix(2)), episodes(30)), ["Film 0", "Film 1"] + (0..<19).map { "Thanksgiving \($0)" },
-                       "and the episodes the places the films leave")
-        XCTAssertEqual(featured([], episodes(30)), (0..<21).map { "Thanksgiving \($0)" },
-                       "with no film or series the large card is the best rated episode's")
-        XCTAssertEqual(featured(films, []), (0..<21).map { "Film \($0)" })
-        XCTAssertEqual(featured(films, episodes(30)).first, "Film 0", "the large card is the best rated film or series")
+        XCTAssertEqual(featured(films, episodes(30)), (0..<21).map { "Film \($0)" } + ["More"],
+                       "the large card and twenty films: the top films first, and the episodes are on the holiday's page")
+        XCTAssertEqual(featured(Array(films.prefix(19)), episodes(30)), (0..<19).map { "Film \($0)" } + ["Thanksgiving 0", "Thanksgiving 1", "More"],
+                       "the episodes take the places the films leave")
+        XCTAssertEqual(featured(Array(films.prefix(2)), episodes(30)), ["Film 0", "Film 1"] + (0..<19).map { "Thanksgiving \($0)" } + ["More"])
+        XCTAssertEqual(featured([], episodes(30)), (0..<20).map { "Thanksgiving \($0)" } + ["More"],
+                       "with no film there is no large card: the row's twenty alone")
+        XCTAssertEqual(featured(Array(films.prefix(21)), []), (0..<21).map { "Film \($0)" }, "every title is shown: no More card")
+        XCTAssertEqual(featured(films, episodes(30)).first, "Film 0", "the large card is the best rated film")
 
         XCTAssertNil(RemediaSeasons.row(of: holiday, featuring: []), "no section with nothing to feature")
         let row = RemediaSeasons.row(of: holiday, featuring: [planes.item])
@@ -27064,7 +27065,7 @@ extension RemediaScopeTests {
             XCTAssertEqual(request["includeItemTypes"], "Movie,Series", "an episode carries no tags")
             XCTAssertEqual(request["sortBy"], "CommunityRating,SortName")
             XCTAssertEqual(request["sortOrder"], "Descending")
-            XCTAssertEqual(request["limit"], "42", "twice the cards: one with no wide picture is passed over")
+            XCTAssertEqual(request["limit"], "300", "as many as a search: the holiday's page lists them all")
             XCTAssertNil(request["searchTerm"])
         }
         for request in sent where request["searchTerm"] != nil {
@@ -27616,11 +27617,12 @@ extension RemediaScopeTests {
         ["HBO", "Netflix", "Hulu"].flatMap { listed(3, of: $0, more: #","BackdropImageTags":["wide"]"#) }
     }
 
-    /// Home in Thanksgiving's season, on a server whose TV library lists two of the holiday's series by tag and one
-    /// episode by name, with an episode in Continue Watching unless `watching` is false.
+    /// Home in Thanksgiving's season, on a server whose one library lists a film and two series of the holiday by tag
+    /// and one episode by name, with an episode in Continue Watching unless `watching` is false. The film is there for
+    /// the section's large card, which is a film's.
     private func openedHomeInSeason(watching: Bool = true) async throws -> HomeWithNetworks {
         inSeason(RemediaSeasons.thanksgiving)
-        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        seasonServerLists(tagged: ["shows": [planes, addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         if !watching { networkServer.respond("/UserItems/Resume", body: itemsAnswer([])) }
         try await signInToNetworkServer(threeNetworksShows)
         await RemediaNetworkStore.shared.refresh(force: true)
@@ -27653,16 +27655,17 @@ extension RemediaScopeTests {
 
         let large = try featuredRow(of: home), tile = RemediaSeasonRow.tile
         let cards = views(RemediaFeaturedCardCell.self, in: large)
-        XCTAssertEqual(large.rowCollectionView.numberOfItems(inSection: 0), 1, "one large card: the best rated series")
+        XCTAssertEqual(large.rowCollectionView.numberOfItems(inSection: 0), 1, "one large card: the best rated film")
         XCTAssertEqual(artwork(of: cards, tile).map(\.minX), [80])
         assertEach(artwork(of: cards, tile), is: CGSize(width: 1760, height: 520))
-        XCTAssertEqual(cards.first.map(texts), ["A Charlie Brown Thanksgiving", "TV Show · 1973 · Animation", "Peppermint Patty invites herself."])
+        XCTAssertEqual(cards.first.map(texts), ["Planes, Trains and Automobiles", "Movie · 1987 · Comedy", "All he wants is to be home."])
 
         let more = try moreRow(of: home), small = RemediaNetworkRow.tile
         let cells = views(RemediaFeaturedRowCardCell.self, in: more).sorted { onScreen($0).minX < onScreen($1).minX }
-        XCTAssertEqual(artwork(of: cells, small).map(\.minX), [80, 530], "from the margin, 40 apart: four across")
+        XCTAssertEqual(artwork(of: cells, small).map(\.minX), [80, 530, 980], "from the margin, 40 apart: four across")
         assertEach(artwork(of: cells, small), is: CGSize(width: 410, height: 231))
-        XCTAssertEqual(cells.map(texts), [["The Addams Family", "TV Show"], ["Friends", "S5, E8 · The One with All the Thanksgivings"]])
+        XCTAssertEqual(cells.map(texts), [["A Charlie Brown Thanksgiving", "TV Show · 1973 · Animation"], ["The Addams Family", "TV Show"],
+                                          ["Friends", "S5, E8 · The One with All the Thanksgivings"]], "the series, then the episode")
 
         let card = try XCTUnwrap(homeSections(of: home).firstIndex(of: "season"))
         func row(_ section: Int) throws -> CGRect {
@@ -27702,7 +27705,7 @@ extension RemediaScopeTests {
         let rest = try await atRest(of: home)
         XCTAssertEqual(rest.name.minY, 60, accuracy: aPixel, "its name stands at the top of the screen")
         XCTAssertGreaterThanOrEqual(rest.card.minY, 60, "the card in focus is cut at the top: \(rest.card)")
-        XCTAssertEqual(rest.more.count, 2, "premise: the row under the card is on screen")
+        XCTAssertEqual(rest.more.count, 3, "premise: the row under the card is on screen")
         XCTAssertLessThanOrEqual(rest.more.map(\.maxY).max() ?? .infinity, screen.height - 60, "the row under the card runs into the foot of the screen")
         XCTAssertLessThanOrEqual(rest.topPicture?.maxY ?? 0, rest.name.minY, "the top picture is over the section")
         XCTAssertGreaterThanOrEqual(try nextRowShowing(of: home), 16, "with the large card in focus")
@@ -27745,7 +27748,7 @@ extension RemediaScopeTests {
     /// Home hears the store, with no line of ours in its list of things to hear. And the section goes with the
     /// season, the day after the holiday, though the store has not asked again.
     func test_home_drawsTheHolidaysSection_whenItsTitlesLand_andDropsItWhenTheSeasonIsOver() async throws {
-        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        seasonServerLists(tagged: ["shows": [planes, addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         let home = try await openedHomeWithNetworks(threeNetworksShows)
         XCTAssertFalse(homeSections(of: home).contains("season"), "premise: out of season Home has no such section")
 
@@ -27758,14 +27761,14 @@ extension RemediaScopeTests {
         NotificationCenter.default.post(name: HomeRowSettings.changedNotification, object: nil)   // Home draws its rows again
         await eventually { !self.homeSections(of: home).contains("season") }
         XCTAssertEqual(homeSections(of: home), ["hero", "continueWatching", "funnel", "row", "networks"])
-        XCTAssertEqual(RemediaSeasonStore.shared.titles.count, 3, "premise: the store has not asked again")
+        XCTAssertEqual(RemediaSeasonStore.shared.titles.count, 4, "premise: the store has not asked again")
     }
 
     /// The section lands on Home when its titles are read, which on a season's first start is after Home is drawn,
     /// and it goes with the season. A row under it that has focus by then stays where it is on the screen: pushed
     /// down by the section's height, that row left the screen and the highlight with it (it stood at 1271 of 1080).
     func test_theHolidaysSection_landingOnHome_orLeavingIt_leavesTheRowInFocusWhereItIs() async throws {
-        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        seasonServerLists(tagged: ["shows": [planes, addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         let home = try await openedHomeWithNetworks(threeNetworksShows)
         // As a user does: the top picture's Play has focus first, which ends the page's launch routing.
         await eventually {
@@ -27804,7 +27807,7 @@ extension RemediaScopeTests {
     /// The list then moves the page a few points by itself, for the row that now stands in that place. That is no page
     /// pulled back for being too short, and the row in focus is held where it was all the same.
     func test_theHolidaysSection_landingFirstUnderHomesTopPicture_leavesTheRowInFocusWhereItIs() async throws {
-        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        seasonServerLists(tagged: ["shows": [planes, addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         networkServer.respond("/UserItems/Resume", body: itemsAnswer([]))
         try await signInToNetworkServer(threeNetworksShows)
         await RemediaNetworkStore.shared.refresh(force: true)
@@ -27916,7 +27919,7 @@ extension RemediaScopeTests {
     /// Home on that library, in Thanksgiving's season or out of it.
     private func openedHomeWithTheHolidaysOwnNewest(inSeason: Bool) async throws -> HomeWithNetworks {
         if inSeason { self.inSeason(RemediaSeasons.thanksgiving) }
-        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        seasonServerLists(tagged: ["shows": [planes, addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         let home = try await openedHomeWithNetworks(newestWithTheHolidaysOwn)
         await eventually { (try? self.topPicture(of: home).picture) != nil && self.homeSections(of: home).contains("season") == inSeason }
         return home
@@ -27937,7 +27940,8 @@ extension RemediaScopeTests {
         await eventually { self.homeSections(of: outOfSeason).contains("season") && (try? self.topPicture(of: outOfSeason).titles.count) == 3 }
 
         let after = try topPicture(of: outOfSeason)
-        XCTAssertEqual(RemediaSeasonStore.shared.titles.map(\.ref.itemID), ["a-charlie-brown-thanksgiving", "the-addams-family", "friends-s5e8"],
+        XCTAssertEqual(RemediaSeasonStore.shared.titles.map(\.ref.itemID),
+                       ["planes,-trains-and-automobiles", "a-charlie-brown-thanksgiving", "the-addams-family", "friends-s5e8"],
                        "premise: what the section features")
         XCTAssertEqual(after.titles, ["hbo-0", "hbo-1", "hbo-2"],
                        "no series the section features, no episode of it, and not the show of an episode it features")
@@ -27962,7 +27966,7 @@ extension RemediaScopeTests {
     /// would show, the top picture keeps its titles.
     func test_homesTopPicture_keepsItsTitles_whenTheSectionFeaturesThemAll() async throws {
         inSeason(RemediaSeasons.thanksgiving)
-        seasonServerLists(tagged: ["shows": [addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
+        seasonServerLists(tagged: ["shows": [planes, addams, charlieBrown]], named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         try await signInToNetworkServer([addams, holidayTitle("Series", "Friends", rating: 8.9)])
         await RemediaNetworkStore.shared.refresh(force: true)
         let home = try onScreen(HomeViewController(mode: .home))
@@ -28160,18 +28164,19 @@ extension RemediaScopeTests {
         XCTAssertEqual(RemediaSeasonRow.line(of: item(.episode, "Thanksgiving")), "Thanksgiving", "an episode the server gave no numbers")
     }
 
-    /// A holiday of episodes alone: the large card is the best rated episode's, its show's name over the episode's own
-    /// line and description.
-    func test_aHolidayOfEpisodesAlone_hasAnEpisodesLargeCard_itsShowsOverTheEpisodesOwnLineAndDescription() async throws {
+    /// A holiday of episodes alone has no large card, which is a film's: its row of small cards stands alone, under
+    /// the holiday's name. An episode's card is its show's name over the episode's own line.
+    func test_aHolidayOfEpisodesAlone_hasNoLargeCard_itsRowStandsAloneUnderTheHolidaysName() async throws {
         inSeason(RemediaSeasons.thanksgiving)
         seasonServerLists(named: ["shows thanksgiving": [theOneWithAllTheThanksgivings]])
         let opened = try await openedDiscoverWithGenres(comediesThrillersCartoons)
 
-        let card = try XCTUnwrap(views(RemediaFeaturedCardCell.self, in: try featuredRow(of: opened)).first)
-
-        XCTAssertEqual(texts(of: card), ["Friends", "S5, E8 · The One with All the Thanksgivings", "After dinner."])
+        let names = sections(of: opened.list)
+        XCTAssertEqual(Array(names.prefix(3)), ["hero", "seasonMore", "moods"], "no large card: the row alone")
+        let card = try XCTUnwrap(views(RemediaFeaturedRowCardCell.self, in: try moreRow(of: opened)).first)
+        XCTAssertEqual(texts(of: card), ["Friends", "S5, E8 · The One with All the Thanksgivings"])
         XCTAssertEqual(card.accessibilityLabel, "Friends, S5, E8 · The One with All the Thanksgivings")
-        XCTAssertFalse(sections(of: opened.list).contains("seasonMore"), "and with no other title, no row under it")
+        XCTAssertEqual(Array(rowNames(of: opened).prefix(2)), ["Thanksgiving", "Moods"], "the row is under the holiday's name")
     }
 
     /// A card is a title, large or small: Select and a long press are the app's own for a row of titles.

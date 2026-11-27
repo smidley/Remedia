@@ -13,7 +13,9 @@
 //  first frame, and nothing lands late under Continue Watching.
 //
 //  Which titles is `RemediaSeasons`' rule and what the server is asked is `RemediaSeasonCatalog`'s,
-//  for Home and for the Search page alike, so both feature the same ones.
+//  for Home and for the Search page alike, so both feature the same ones. The large card is a film
+//  not watched in the holiday's days: the read a watch mark brings moves it on to the next film,
+//  and what is kept for the next launch is that read's.
 //
 
 import Foundation
@@ -52,7 +54,7 @@ final class RemediaSeasonStore {
     private var hearing: NSObjectProtocol?
 
     // ponytail: the titles are kept whole in the app's settings, as the Networks row's tiles are.
-    // Measured: 30 kB for 18 titles, so about 35 kB for the 21 a holiday can feature, for each
+    // Measured: 30 kB for 18 titles, so about 35 kB for the 21 a holiday can feature (and its More card), for each
     // saved user, in season only. tvOS warns at 512 kB of settings and ends the app at 1 MB: if
     // the record grows (more titles, many saved users), keep it as a file in Caches instead.
     private struct Kept: Codable {
@@ -90,9 +92,12 @@ final class RemediaSeasonStore {
             note("\(name): not read after \(took())")
             return nil
         }
-        let featured = RemediaSeasons.featured(tagged: found.tagged, named: found.named, of: holiday)
-        let episodes = featured.count { $0.kind == .episode }
-        note("\(name): \(featured.count - episodes) films and series and \(episodes) episodes featured, "
+        // A film watched since the holiday's days began gives the large card up (`RemediaSeasonRow.began`).
+        let featured = RemediaSeasons.featured(tagged: found.tagged, named: found.named, of: holiday, since: RemediaSeasonRow.began())
+        // The More card, which ends a row that does not show every title, is no title.
+        let titles = featured.filter { !RemediaSeasons.isMore($0) }
+        let episodes = titles.count { $0.kind == .episode }
+        note("\(name): \(titles.count - episodes) films and series and \(episodes) episodes featured, "
              + "of \(found.tagged.count + found.named.count) found in \(took())")
         return featured
     }

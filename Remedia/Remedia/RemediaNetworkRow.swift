@@ -35,9 +35,10 @@ enum RemediaNetworkRow {
     /// The Genres row is one for Home's lines too: its tiles have this row's size, and its
     /// questions go on to `RemediaGenreRow`. So are the holiday's two sections, whose cards are
     /// their own (`RemediaSeasonRow`): the page hands them their cells and sizes through the same lines.
+    /// And the row of episodes on a holiday's page, which is drawn with the holiday's small cards.
     static func isRow(_ section: HomeSectionData) -> Bool {
         section.id == sectionID || section.id == studiosID || section.id == RemediaFunnelEntry.sectionID
-            || RemediaGenreRow.isRow(section) || RemediaSeasonRow.isRow(section)
+            || RemediaGenreRow.isRow(section) || RemediaSeasonRow.isRow(section) || RemediaSeasonRow.isEpisodes(section)
     }
 
     /// The shelf's kind of tile for one of the rows: the holiday's large card, or this row's
@@ -131,12 +132,14 @@ enum RemediaNetworkRow {
 
     /// Opens the network's page, the genre's or the mood's, over `page` when `section` is one of the rows.
     /// False for any other row, and for the holiday's section: its cards are titles, which the
-    /// page opens as it opens any row's. The year's section, under the holiday's ids, opens its
+    /// page opens as it opens any row's, but for its More card, which opens the holiday's page
+    /// (`RemediaSeasonRow.open`). The year's section, under the holiday's ids, opens its
     /// own cards: most of them are no titles (`RemediaYearRow.open`).
     static func open(_ section: HomeSectionData, _ index: Int, from page: UIViewController) -> Bool {
         if RemediaYearRow.open(section, index, from: page) { return true }
         if RemediaFunnelEntry.open(section, from: page) { return true }
-        guard isRow(section), !RemediaSeasonRow.isRow(section) else { return false }
+        if RemediaSeasonRow.open(section, index, from: page) { return true }
+        guard isRow(section), !RemediaSeasonRow.isRow(section), !RemediaSeasonRow.isEpisodes(section) else { return false }
         let opened: UIViewController? = RemediaGenreRow.isRow(section) ? RemediaGenreRow.page(of: section, at: index)
             : section.items[safe: index].flatMap(tile(of:)).flatMap { Self.page(for: $0.network) }
         guard let opened else { return true }
@@ -151,7 +154,7 @@ enum RemediaNetworkRow {
         RemediaNetworkStore.signedIn.map { page(over: RemediaNetworkPage.library(for: network, onServer: $0.id)) }
     }
 
-    /// The app's library page over a library that stands for a network, for a genre, or for a mood.
+    /// The app's library page over a library that stands for a network, for a genre, for a mood, or for a holiday.
     static func page(over library: MediaLibrary) -> HomeViewController {
         RemediaNetworkPage.provider = provider(for:)
         RemediaNetworkTitles.shared.forget(library.settingsKey)   // what is kept is from the last visit
@@ -195,7 +198,7 @@ enum RemediaNetworkRow {
     /// in when it asks.
     static func provider(for id: String) -> (any MediaProvider)? {
         let discover = id == RemediaDiscoverPage.providerID
-        let named = (RemediaNetworkPage.server(ofProvider: id) ?? RemediaWayIn.server(ofProvider: id))
+        let named = (RemediaNetworkPage.server(ofProvider: id) ?? RemediaWayIn.server(ofProvider: id) ?? RemediaSeasonPage.server(ofProvider: id))
             .flatMap { MediaProviderRegistry.shared.providers[$0] as? JellyfinProvider }
         guard let server = discover ? RemediaNetworkStore.signedIn : named else { return nil }
         let serverID = server.id

@@ -164,12 +164,13 @@ nonisolated enum RemediaDiscoverPage {
 }
 
 
-/// A page Remedia makes of rows: a network's, a genre's, a mood's, or Discover.
+/// A page Remedia makes of rows: a network's, a genre's, a mood's, a holiday's, or Discover.
 nonisolated enum RemediaRowsPage {
-    /// A network's page, a genre's or a mood's: opened over the page its tile is on, with its
-    /// titles in a list under its rows. Discover is a tab's page, and has no list.
+    /// A network's page, a genre's, a mood's or a holiday's: opened over the page its tile is on, with
+    /// its titles in a list under its rows. Discover is a tab's page, and has no list.
     static func isOpenedFromATile(_ library: MediaLibrary?) -> Bool {
         RemediaNetworkPage.isNetwork(library) || library.flatMap(RemediaWayIn.of) != nil
+            || library.flatMap(RemediaSeasonPage.holiday) != nil
     }
 }
 

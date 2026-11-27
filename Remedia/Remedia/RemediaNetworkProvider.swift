@@ -24,7 +24,8 @@
 //  It answers for the library that stands for Discover too (`RemediaDiscover.swift`): Discover is
 //  the same page with other rows and no list. And for one that stands for a genre or for a mood
 //  (`RemediaGenreRow.swift`): such a page is a network's with other rows, worked out from a
-//  listing of the libraries.
+//  listing of the libraries. And for one that stands for a holiday (`RemediaSeasonRow.swift`): every
+//  title of it, as the server lists them for the holiday's section.
 //
 
 import Foundation
@@ -195,7 +196,13 @@ struct RemediaNetworkProvider: MediaProvider {
         // Another user was entered meanwhile: these rows were asked for as the user before, whose
         // page is gone. Its top picture is not put where the next user's page would read it.
         guard kept.switches == switches else { throw CancellationError() }
-        kept.show(onTop: answer.titles, of: library.settingsKey)
+        if RemediaSeasonPage.holiday(of: library) != nil {
+            // A holiday's top picture is its best rated films, as its section's large card is a film's.
+            let films = answer.titles.filter { $0.item.kind == .movie }
+            kept.show(onTop: films.isEmpty ? answer.titles : films, of: library.settingsKey, by: .ratingDesc)
+        } else {
+            kept.show(onTop: answer.titles, of: library.settingsKey)
+        }
         return answer.rows.map {
             MediaHub(id: $0.id, providerID: library.providerID, title: $0.title, style: .shelf, items: $0.items)
         }
@@ -398,11 +405,13 @@ struct RemediaNetworkProvider: MediaProvider {
 
     func sortOptions(for kind: MediaLibrary.LibraryKind) -> [LibrarySortOption] { RemediaNetworkPage.sorts }
 
-    /// What the page of `library` is drawn from: a network's answer, or a genre's or a mood's
-    /// (`RemediaGenreRow.swift`). nil for a library that stands for none of them.
+    /// What the page of `library` is drawn from: a network's answer, a genre's or a mood's
+    /// (`RemediaGenreRow.swift`), or a holiday's (`RemediaSeasonRow.swift`). nil for a library that
+    /// stands for none of them.
     private func answer(in library: MediaLibrary, fresh: Bool) async throws -> RemediaNetworkTitles.Answer? {
         if let network = RemediaNetworkPage.network(of: library) { return try await answer(of: network, in: library, fresh: fresh) }
         if let way = RemediaWayIn.of(library) { return try await wayAnswer(of: way, in: library, fresh: fresh) }
+        if let holiday = RemediaSeasonPage.holiday(of: library) { return try await seasonAnswer(of: holiday, in: library, fresh: fresh) }
         return nil
     }
 
