@@ -6,7 +6,8 @@
 //
 //  A row of a page whose titles are all shows is drawn as the show library's wide cards, four
 //  across, where it was posters: Home's Recently Added row of a TV library, and every other row of
-//  titles that holds only shows. A row with any other title in it stays posters.
+//  titles that holds only shows, each show once. A row with any other title in it stays posters, and so
+//  does a row of one show's episodes.
 //
 
 import UIKit
@@ -69,6 +70,24 @@ final class RemediaShowRowsTests: XCTestCase {
         XCTAssertFalse(RemediaLibraryList.isRowOfShows([show, title("A Set", .collection)]))
         XCTAssertFalse(RemediaLibraryList.isRowOfShows([title("Adrift", .episode)]), "an episode that names no show stands for none")
         XCTAssertFalse(RemediaLibraryList.isRowOfShows([]), "an empty row is no row of shows")
+    }
+
+    /// A row of shows holds each show once. A card is its show's, so two episodes of one show would be the same
+    /// card twice: a row of one show's episodes (a playlist of them, favourite episodes) stays posters, each its own.
+    func test_aRowOfShows_holdsEachShowOnce() {
+        let crossing = title("The Crossing", .episode, of: "Harbour Lights"), tide = title("Low Water", .episode, of: "Harbour Lights")
+
+        XCTAssertEqual(RemediaLibraryList.show(of: crossing), ref("Harbour Lights"))
+        XCTAssertEqual(RemediaLibraryList.show(of: title("Harbour Lights", .show)), ref("Harbour Lights"))
+        XCTAssertEqual(RemediaLibraryList.show(of: season("Season 2", of: "Harbour Lights")), ref("Harbour Lights"))
+        XCTAssertNil(RemediaLibraryList.show(of: title("A Film", .movie)))
+
+        XCTAssertFalse(RemediaLibraryList.isRowOfShows([crossing, tide]), "two episodes of one show would be one card twice")
+        XCTAssertFalse(RemediaLibraryList.isRowOfShows([title("Harbour Lights", .show), crossing]), "a show and an episode of it")
+        XCTAssertFalse(RemediaLibraryList.isRowOfShows([season("Season 2", of: "Harbour Lights"), tide]), "a season and an episode of one show")
+        XCTAssertFalse(RemediaLibraryList.isRowOfShows([title("Night Ferry", .show), crossing, tide]), "one show twice among others")
+        XCTAssertTrue(RemediaLibraryList.isRowOfShows([crossing, title("Adrift", .episode, of: "Outpost Nine")]),
+                      "one new episode each of two shows is still a row of shows")
     }
 
     /// Which rows of a page are cards: a row of titles that holds only shows. Not Continue Watching, whose cards are
@@ -231,11 +250,12 @@ final class RemediaShowRowsTests: XCTestCase {
 
     /// Home on the simulator's screen, on a Jellyfin server with a film library and a TV library: the newest films
     /// in one row, and under it the TV library's newest: six shows, a seventh show's new episode and an eighth's new season.
-    private func openedHome() async throws -> OpenedHome {
+    private func openedHome(tv: [MediaItem]? = nil) async throws -> OpenedHome {
+        let tv = tv ?? shows()
         let server = StubMediaProvider(id: Self.server, kind: .jellyfin)
         server.libraryList = [MediaLibrary(id: "Films", providerID: server.id, title: "Films", kind: .movies),
                               MediaLibrary(id: "TV", providerID: server.id, title: "TV", kind: .shows)]
-        server.hubsByLibrary = ["Films": newest("Films", films()), "TV": newest("TV", shows())]
+        server.hubsByLibrary = ["Films": newest("Films", films()), "TV": newest("TV", tv)]
         MediaProviderRegistry.shared.register(server)
         let account = JellyfinSession.Account(serverURL: URL(string: "http://127.0.0.1:9")!, serverID: "scope-test",
                                               serverName: "Den", userID: "u1", userName: "viewer")
@@ -250,7 +270,7 @@ final class RemediaShowRowsTests: XCTestCase {
         }
         store.reload()
         await eventually { store.homeRows.count == 2 }
-        XCTAssertEqual(store.homeRows.map(\.items.count), [8, 8], "premise: the film library's newest, then the TV library's")
+        XCTAssertEqual(store.homeRows.map(\.items.count), [8, tv.count], "premise: the film library's newest, then the TV library's")
 
         let page = HomeViewController(mode: .home)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
@@ -306,6 +326,18 @@ final class RemediaShowRowsTests: XCTestCase {
         rows[1].prepareFocusRestoreLayout(on: 7)
         XCTAssertEqual(tiles(in: rows[1]).suffix(2).map(\.accessibilityLabel), ["Harbour Lights", "Outpost Nine"],
                        "the new episode's card is its show's, and so is the new season's")
+    }
+
+    /// A row of one show's episodes is posters on the page, as it was: each episode's own tile, under its own name.
+    func test_home_drawsARowOfOneShowsEpisodes_asPosters() async throws {
+        let episodes = (1...5).map { title("Chapter \($0)", .episode, of: "Harbour Lights") }
+        let home = try await openedHome(tv: episodes)
+        let row = rows(of: home)[1]
+
+        XCTAssertTrue(arePosters(row), "one show's episodes are posters: \(tiles(in: row).map { type(of: $0) })")
+        XCTAssertEqual(row.bounds.height, MediaRowMetrics.poster.frame.height + MediaRowMetrics.focusGrowthPadding, accuracy: 0.5,
+                       "in a row as tall as posters")
+        XCTAssertEqual(tiles(in: row).count, 5, "each episode its own tile")
     }
 
     /// A card is a title, as its poster was: Select opens it, and a held Select its menu.

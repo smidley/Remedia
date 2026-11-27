@@ -27,21 +27,25 @@ nonisolated enum RemediaLibraryList {
     }
 
     /// Whether a row of titles is a row of shows, which a page draws as these cards too: every title
-    /// is a show, or stands for one (`standsForAShow`). A row with anything else in it (a film, a
-    /// collection) stays posters, and so does an empty one.
+    /// is a show, or stands for one (`show(of:)`), and no two stand for the same show. A row with
+    /// anything else in it (a film, a collection) stays posters, and so does an empty one. So does a
+    /// row of one show's episodes: a card is its show's, and they would be the same card over and over.
     static func isRowOfShows(_ titles: [MediaItem]) -> Bool {
-        !titles.isEmpty && titles.allSatisfy(standsForAShow)
+        !titles.isEmpty && Set(titles.compactMap(show)).count == titles.count
     }
 
-    /// Whether a title of a row is a show, or an episode or a season that names its show. A server
-    /// lists a show's one new episode, or its new season, in a TV library's Recently Added row
-    /// (seen on Jellyfin 12.4.0), and its card there is its show's.
-    static func standsForAShow(_ title: MediaItem) -> Bool {
+    /// Whether a title of a row is a show, or an episode or a season that names its show.
+    static func standsForAShow(_ title: MediaItem) -> Bool { show(of: title) != nil }
+
+    /// The show a title of a row stands for: itself, or the show an episode or a season names. A
+    /// server lists a show's one new episode, or its new season, in a TV library's Recently Added row
+    /// (seen on Jellyfin 12.4.0), and its card there is its show's. Nil for any other title.
+    static func show(of title: MediaItem) -> MediaItemRef? {
         switch title.kind {
-        case .show: true
-        case .episode: title.grandparentRef != nil
-        case .season: title.parentRef != nil
-        default: false
+        case .show: title.ref
+        case .episode: title.grandparentRef
+        case .season: title.parentRef
+        default: nil
         }
     }
 

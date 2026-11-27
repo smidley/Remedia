@@ -37,8 +37,8 @@ enum RemediaShowCard {
         library.map { RemediaLibraryList.tile(in: $0.kind, collections: collections) == .card } ?? false
     }
 
-    /// Whether a row of a page is a row of shows, drawn as cards: a row of titles that holds only shows
-    /// (`RemediaLibraryList.isRowOfShows`). Not Continue Watching, whose cards are its own, nor a search's
+    /// Whether a row of a page is a row of shows, drawn as cards: a row of titles that holds only shows,
+    /// each show once (`RemediaLibraryList.isRowOfShows`). Not Continue Watching, whose cards are its own, nor a search's
     /// results, which change with every letter typed and stay posters. Not one of the rows of tiles
     /// (the holiday's row has cards of its own), and not a row of a collection's page, whose posters
     /// carry a line under them.
