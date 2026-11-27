@@ -11,6 +11,12 @@
 //  built the way `PlaylistCardCell` is. `HomeViewController` asks `lists` where it lays a
 //  library's list out and where it fills it.
 //
+//  A row of a page that holds only shows is these cards too, four across, where it was posters
+//  (`isRow`): Home's Recently Added row of a TV library, and any other row of titles with nothing
+//  but shows in it. Such a row is one of the shelf's rows of tiles, so the page hands it its size
+//  and its cells through the lines it has for those (`RemediaNetworkRow.shelf`, `tile(for:)`,
+//  `cell(in:at:section:)`). An episode in such a row is drawn as its show.
+//
 
 import TVUIKit
 import UIKit
@@ -29,6 +35,32 @@ enum RemediaShowCard {
     /// Whether a library's list is cards. `collections`: the list is showing the library's collections.
     static func lists(_ library: MediaLibrary?, collections: Bool) -> Bool {
         library.map { RemediaLibraryList.tile(in: $0.kind, collections: collections) == .card } ?? false
+    }
+
+    /// Whether a row of a page is a row of shows, drawn as cards: a row of titles that holds only shows
+    /// (`RemediaLibraryList.isRowOfShows`). Not Continue Watching, whose cards are its own, nor a search's
+    /// results, which change with every letter typed and stay posters. Not one of the rows of tiles
+    /// (the holiday's row has cards of its own), and not a row of a collection's page, whose posters
+    /// carry a line under them.
+    static func isRow(_ section: HomeSectionData) -> Bool {
+        section.kind == .recentlyAdded && !RemediaNetworkRow.isRow(section) && !RemediaCollectionPage.isRow(section)
+            && RemediaLibraryList.isRowOfShows(section.items)
+    }
+
+    /// The card at `path` of a row of shows. nil for any other row.
+    static func cell(in list: UICollectionView, at path: IndexPath, row section: HomeSectionData) -> UICollectionViewCell? {
+        guard isRow(section), let item = section.items[safe: path.item] else { return nil }
+        // Registered here, not in the shelf's own list of cells.
+        list.register(RemediaShowCardCell.self, forCellWithReuseIdentifier: RemediaShowCardCell.reuseID)
+        return cell(in: list, at: path, showing: item)
+    }
+
+    /// The rows whose tile changed from one drawing of a page to the next: a row that holds only shows
+    /// now and did not, or the other way round. Its cards are not as tall as its posters, and a page
+    /// lays a row out again only when it is told to. A row that is new to the page is not among them.
+    static func retiled(from were: [HomeSectionData], to sections: [HomeSectionData]) -> [HomeSectionID] {
+        let rows = Set(were.map(\.id)), cards = Set(were.filter(isRow).map(\.id))
+        return sections.filter { rows.contains($0.id) && isRow($0) != cards.contains($0.id) }.map(\.id)
     }
 
     /// The list's layout: the poster grid's, with the card's size and number across.
@@ -66,6 +98,8 @@ final class RemediaShowCardCell: UICollectionViewCell {
     private let logo = UIImageView()
     private let nameLabel = UILabel()
     private let unwatched = PosterWatchedBadge()
+    /// Holds the plus of a title the library lacks, where a poster's top right column holds it.
+    private let requestMark = UIStackView()
     /// The tick a watched episode has on the show's own page.
     private let tick = RemediaEpisodeCardCell.mark("checkmark.circle", size: 34, symbol: 26)
     private var logoWidth: NSLayoutConstraint!
@@ -114,7 +148,7 @@ final class RemediaShowCardCell: UICollectionViewCell {
         nameLabel.font = .systemFont(ofSize: 30, weight: .bold)
         nameLabel.textColor = .white
         nameLabel.numberOfLines = 2
-        for view in [picture, scrim, logo, nameLabel, unwatched, tick] as [UIView] {
+        for view in [picture, scrim, logo, nameLabel, unwatched, tick, requestMark] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             content.addSubview(view)
         }
@@ -147,6 +181,8 @@ final class RemediaShowCardCell: UICollectionViewCell {
             unwatched.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -10),
             tick.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
             tick.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -10),
+            requestMark.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
+            requestMark.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -10),
         ])
         configurePlaceholder()
     }
@@ -174,15 +210,22 @@ final class RemediaShowCardCell: UICollectionViewCell {
     }
 
     /// The show's wide picture, or the middle of its poster when it has none, under its logo or its name.
+    /// An episode's card is its show's, as its poster in a row was: the show's wide picture and the
+    /// show's name, never the episode's own still. A title the library lacks carries its plus.
     func configure(item: MediaItem) {
         configurePlaceholder()
-        accessibilityLabel = item.title
-        nameLabel.text = item.title
+        let series = item.kind == .episode ? item.grandparentArtwork : nil
+        let name = item.kind == .episode ? item.seriesTitle ?? item.title : item.title
+        let logoURL = series?.logo ?? item.artwork.logo
+        accessibilityLabel = name
+        nameLabel.text = name
         // No name while a logo is on its way: letters that turn into a logo are a flicker. A logo
         // that will not load leaves the name.
-        nameLabel.isHidden = item.artwork.logo != nil
-        show(item.artwork.backdrop ?? item.artwork.thumbnail ?? item.artwork.poster) { [weak self] in self?.picture.image = $0 }
-        show(item.artwork.logo) { [weak self] in self?.setLogo($0) }
+        nameLabel.isHidden = logoURL != nil
+        let wide = series?.backdrop ?? item.artwork.backdrop ?? series?.poster ?? item.artwork.thumbnail ?? item.artwork.poster
+        show(wide) { [weak self] in self?.picture.image = $0 }
+        show(logoURL) { [weak self] in self?.setLogo($0) }
+        RemediaPlusMark.show(for: item, in: requestMark)
         switch RemediaLibraryList.watching(item) {
         case .unwatched(let left):
             unwatched.setStyle(.unwatchedCount(left))
@@ -204,6 +247,7 @@ final class RemediaShowCardCell: UICollectionViewCell {
         nameLabel.text = nil
         unwatched.isHidden = true
         tick.isHidden = true
+        RemediaPlusMark.show(for: nil, in: requestMark)
     }
 
     private func setLogo(_ image: UIImage?) {

@@ -47,6 +47,13 @@ enum RemediaNetworkRow {
         return section.id == RemediaSeasonRow.sectionID ? .featured : .network
     }
 
+    /// The shelf's kind of tile for a row whose tiles this file hands the page: one of the rows above, or a
+    /// row of shows, whose cards are this row's size, four across (`RemediaShowCard.isRow`). nil for any
+    /// other row, which is the page's own.
+    static func shelf(of section: HomeSectionData) -> ShelfRowCell.TileKind? {
+        isRow(section) ? kind(of: section) : RemediaShowCard.isRow(section) ? .network : nil
+    }
+
     /// The rows of tiles that can come onto a page that is on screen, and go from one, above a row that has focus:
     /// this row, which stands over the Studios row, and the Moods and Genres rows (`RemediaGenreRow.comesLate`).
     /// Above a row in focus they would push it down, so the page moves by as much
@@ -101,9 +108,10 @@ enum RemediaNetworkRow {
                     items: tiles.map(item), isContinueWatching: false, hubKey: nil, hubIdentifier: nil)
     }
 
-    /// The row's tile size, for Home's layout. nil for any other row.
+    /// The row's tile size, for Home's layout: a row of shows is laid out at its cards' size. nil for any other row.
     static func tile(for section: HomeSectionData) -> MediaRowMetrics.Tile? {
         if section.id == RemediaFunnelEntry.sectionID { return RemediaFunnelEntry.tile }
+        if RemediaShowCard.isRow(section) { return RemediaShowCard.tile }
         return section.id == RemediaSeasonRow.sectionID ? RemediaSeasonRow.tile : isRow(section) ? tile : nil
     }
 
@@ -112,6 +120,7 @@ enum RemediaNetworkRow {
         if let cell = RemediaFunnelEntry.cell(in: list, at: indexPath, section: section) { return cell }
         if let cell = RemediaSeasonRow.cell(in: list, at: indexPath, section: section) { return cell }
         if let cell = RemediaGenreRow.cell(in: list, at: indexPath, section: section) { return cell }
+        if let cell = RemediaShowCard.cell(in: list, at: indexPath, row: section) { return cell }
         guard isRow(section), indexPath.item < section.items.count else { return nil }
         // Registered here, not in the shelf's own list of cells.
         list.register(RemediaNetworkTileCell.self, forCellWithReuseIdentifier: RemediaNetworkTileCell.reuseID)

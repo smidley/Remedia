@@ -5,7 +5,8 @@
 //  Remedia
 //
 //  How a library's list shows its titles: a show library lists its shows as landscape cards.
-//  Before, every library was listed as posters, six across.
+//  Before, every library was listed as posters, six across. A row of a page that holds only shows
+//  is the same cards (`isRowOfShows`), where every row of titles was posters.
 //
 
 import Foundation
@@ -23,6 +24,14 @@ nonisolated enum RemediaLibraryList {
     /// stay posters, and so does every other kind of library.
     static func tile(in kind: MediaLibrary.LibraryKind, collections: Bool) -> Tile {
         kind == .shows && !collections ? .card : .poster
+    }
+
+    /// Whether a row of titles is a row of shows, which a page draws as these cards too: every title
+    /// is a show. An episode that names its show counts as that show: a server lists a show's one new
+    /// episode in a TV library's Recently Added row, and the row drew it as the show's poster. A row
+    /// with anything else in it (a film, a season, a collection) stays posters, and so does an empty one.
+    static func isRowOfShows(_ titles: [MediaItem]) -> Bool {
+        !titles.isEmpty && titles.allSatisfy { $0.kind == .show || ($0.kind == .episode && $0.grandparentRef != nil) }
     }
 
     /// What a show's card says of watching it, which is what its poster said: how many episodes

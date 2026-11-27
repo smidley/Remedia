@@ -2738,6 +2738,7 @@ final class HomeViewController: UIViewController {
         let sections = computeSections()
         let computeMs = Int((ProcessInfo.processInfo.systemUptime - computeStart) * 1000)
         if computeMs > 200 { StartupTimer.mark("  computeSections \(computeMs)ms") }
+        let retiled = RemediaShowCard.retiled(from: sectionsSnapshot, to: sections)   // Remedia: the rows that hold only shows now and did not, or the other way round: read before the page forgets what it drew
         sectionsSnapshot = sections
 
         let applyStart = ProcessInfo.processInfo.systemUptime
@@ -2783,6 +2784,7 @@ final class HomeViewController: UIViewController {
             snapshot.appendItems(deduped, toSection: section.id)
         }
         dataSource.apply(snapshot, animatingDifferences: animated)
+        if !retiled.isEmpty { retiled.forEach { shelfOffsets[$0] = nil }; collectionView.collectionViewLayout.invalidateLayout() }   // Remedia: such a row changes between posters and cards, which are not as tall: it is laid out again, from its first tile. A row keeps one item whatever it holds, so nothing else lays it out again
         revendHomeMediaHeroIfChanged(sections)
         // Shelf rows keep a single diffable identity, so content growth /
         // refresh inside a row must be pushed to the visible cells by hand.
@@ -2867,7 +2869,7 @@ final class HomeViewController: UIViewController {
         cell.onOffsetChanged = { [weak self] offset in
             self?.shelfOffsets[sectionID] = offset
         }
-        if RemediaNetworkRow.isRow(section) { return cell.configure(kind: RemediaNetworkRow.kind(of: section), realCount: shelfRealCount(section), hasSkeleton: false, contentToken: shelfContentToken(section), initialOffset: shelfOffsets[sectionID] ?? 0) }   // Remedia: the Networks row's tiles
+        if let kind = RemediaNetworkRow.shelf(of: section) { return cell.configure(kind: kind, realCount: shelfRealCount(section), hasSkeleton: false, contentToken: shelfContentToken(section), initialOffset: shelfOffsets[sectionID] ?? 0) }   // Remedia: the Networks row's tiles, and a row of shows, whose cards are that size
         cell.configure(
             kind: section.kind == .continueWatching ? .continueWatching
                 : section.kind == .searchPeople ? .person

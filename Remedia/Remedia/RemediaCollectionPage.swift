@@ -21,6 +21,12 @@ enum RemediaCollectionPage {
         return collection
     }
 
+    private static let rowPrefix = "remedia.collection."
+
+    /// Whether `section` is a row of a collection's page, by its id. Its posters carry a line under them,
+    /// so such a row stays posters whatever it holds (`RemediaShowCard.isRow`).
+    static func isRow(_ section: HomeSectionData) -> Bool { section.id.raw.hasPrefix(rowPrefix) }
+
     /// The page's sections: the header, then a shelf row for each of `RemediaCollection.rows`.
     /// nil leaves the page to its own sections: not such a collection, or no title has arrived yet.
     static func sections(for mode: HomeMode, members: [MediaItem?]) -> [HomeSectionData]? {
@@ -28,7 +34,7 @@ enum RemediaCollectionPage {
         let members = members.compactMap { $0 }
         guard !members.isEmpty else { return nil }
         return [.sortHeader(title: collection.title)] + RemediaCollection.rows(members).map { row in
-            .hub(id: HomeSectionID(raw: "remedia.collection." + RemediaCollection.key(of: row)),
+            .hub(id: HomeSectionID(raw: rowPrefix + RemediaCollection.key(of: row)),
                  title: RemediaCollection.title(of: row), items: row.members,
                  isContinueWatching: false, hubKey: nil, hubIdentifier: nil)
         }
