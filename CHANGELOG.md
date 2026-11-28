@@ -3,6 +3,10 @@
 What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
+## Build 39 (2026-11-28)
+
+- The version is 1.0.0, where it was 0.1.0. Nothing else in the app changed since build 38.
+
 ## Build 38 (2026-11-27)
 
 - A film's page slides its title and buttons up off the page as you move down to its rows, and blurs the

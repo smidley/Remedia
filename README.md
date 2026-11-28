@@ -12,7 +12,7 @@ A native Apple TV app for Jellyfin.
 
 The principle behind every screen: fewer choices on screen, but better choices at every step. Large artwork, minimal navigation, prominent Continue Watching, and a strong visual hierarchy.
 
-**Status: early.** It builds and its tests pass. A first Apple TV build (0.1.0) went to TestFlight for internal testing on 2026-11-10. Nothing has been released on the App Store.
+**Status:** Remedia is on the App Store for Apple TV: [Download on the App Store](https://apps.apple.com/app/remedia/id6833260562). New builds go to TestFlight for testing first.
 
 ## What it does, and what it leaves out
 

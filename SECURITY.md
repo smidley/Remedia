@@ -14,7 +14,7 @@ A good report says:
 
 - what you found, and what someone could do with it
 - the steps to see it
-- the app's version and build number, from Settings, About (for example `0.1.0 34`), and
+- the app's version and build number, from Settings, About (for example `1.0.0 39`), and
   the device's system version
 
 Use made-up values in a report. Never include a real password, token or server address.

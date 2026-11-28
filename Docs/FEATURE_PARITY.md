@@ -48,7 +48,7 @@ Three things to keep in mind:
 2. **Finding something new.** Discover and a search that lists what can be requested are in since 2026-11-13, and are one page, Search, with Discover's rows under the keys while nothing is typed. Titles the library lacks come from the user's own Seerr, so without one Discover is the library's unwatched titles and its networks. A row of genres on that page opens a page for each genre (2026-11-13), and a row of moods a page for each mood (2026-11-14). While a holiday is near, the page also features his own titles of it in a section of large cards (2026-11-14). At the turn of the year, from 26 December to 15 January, that page and Home have a section of what he watched most that year, "Your 2026" (2026-11-16). Home has Find something to watch: three questions, then up to three unwatched picks. A movie library has a Time Machine, its films by decade and by year, and Journeys, a theme's best films in the order they were made. A film's or a show's page has a map of its related titles, and a film that nothing follows ends on one title he may also like. Still missing: rows of the user's own choosing, a row of recommendations from what was watched, a release calendar, a list of his requests, and a watchlist on Jellyfin.
 3. **Extras that came from the old app's servers.** More review scores, trending titles and trivia are dark until Remedia has a backend.
 4. **Player comforts.** No subtitle style settings in the app, no zoom or aspect modes, no chapter marks on the bar, no disc images, and audio and subtitle choices are not remembered per series.
-5. **Reach.** Needs tvOS 26 where the others run on tvOS 18. Eight languages, four of them (Spanish, Italian, Dutch, Portuguese) translated by machine and not yet read by a speaker. Not released: it runs on an Apple TV only as TestFlight builds, and little of this page is recorded as tried there.
+5. **Reach.** Needs tvOS 26 where the others run on tvOS 18. Eight languages, four of them (Spanish, Italian, Dutch, Portuguese) translated by machine and not yet read by a speaker. It is on the App Store for Apple TV, with new builds going to TestFlight first, and little of this page is recorded as tried on an Apple TV.
 
 **Left out on purpose**
 
@@ -61,7 +61,7 @@ The full list of what to build is in [What to build, in order](#what-to-build-in
 | | Remedia | Moonfin | Infuse | Neptune | Zuno |
 |---|---|---|---|---|---|
 | Maker | One developer | Moonfin project | Firecore, LLC | NEED4SWEDE LLC, one developer | Ellisn Ltd, one developer |
-| Version checked | 0.1.0 (33), unreleased | 2.8.0 | 8.5.10 | 1.4.3 | 2026.11.3 |
+| Version checked | 0.1.0 (33); on the App Store since 0.1.0 (35) | 2.8.0 | 8.5.10 | 1.4.3 | 2026.11.3 |
 | Price | Free | Free | Free; Pro $1.99 a month, $16.99 a year, $99.99 lifetime | Free; Pro $1.99 a month, $16.99 a year, $129.99 lifetime | Free; Pro $1.99 a month, $14.99 a year, $99.99 lifetime |
 | Source code | Source available, PolyForm Noncommercial | Open source, GPL-2.0 | Closed | Closed (server plugins are GPL-3.0) | Closed |
 | Servers | Jellyfin and IPTV. No Plex or Emby sign-in | Jellyfin, Emby, Plex | Plex, Emby, Jellyfin, file shares, cloud drives | Jellyfin only (Plex and Emby announced) | Plex, Jellyfin, Emby, SMB shares, IPTV |

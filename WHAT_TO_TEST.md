@@ -4,6 +4,46 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Build 39 (2026-11-28)
+
+This is build 38 with a new version number, 1.0.0, made for the App Store. Nothing else in the app changed.
+- Settings, About should say 1.0.0 (39).
+- After the update, everything should be as you left it: your sign-in, your profiles and their PINs, your Live TV sources and your settings.
+
+Rows of shows
+- Home: Recently Added for your TV library should be wide cards, four across, each with the show's logo or name and its count of episodes left. The films row stays posters.
+- Search page with nothing typed: Top Unwatched Shows should be wide cards.
+- Select on a card opens the show. Hold Select for its menu. Back returns to the same card.
+
+A holiday's section (Christmas, from late November)
+- The large card should be a film. Hold Select on it and mark it watched: within a few seconds the next film should take the card.
+- The row under it should start with films. Move right to its end: when the holiday has more titles, the last card says More.
+- Select on More: a page named for the holiday, with its best films on top, a row of episodes, and a list of every film and series. Back returns to More.
+
+A film's page
+- Open a film and press Down from its buttons: the title and buttons should slide up off the page, the picture behind should blur, and the first row should come in with focus on it.
+- Press Up: the title and buttons come back, with focus on the buttons. Press Down and Up quickly, several times: it should follow each press and never stick.
+- On a show with two seasons or more, move along the season pills, then down past the episodes to the rows under them.
+- With Reduce Motion on (the Apple TV's Settings, Accessibility, Motion), nothing should slide.
+
+Playback (the video engine is new: AetherEngine 7.76.0)
+- Play a few titles you know well: a 4K film, an older episode, a Live TV channel. Each should start, play, skip and stop as before.
+- On a slow connection or away from home, start a film and skip forward a few times in its first minute. It should start and land at least as fast as before, and never stall where it played before.
+- Skip and scrub around an ordinary 1080p film, then leave it and resume it. Each skip should land where asked, and it should resume where you left it.
+- A title with styled subtitles (ASS, as most anime has) should show each line once, in its own fonts and places.
+- VC-1 video (many older Blu-ray rips) should show a clean picture while you skip around.
+- With Upscale SD and 720p on, an SD title should look as before, or a little cleaner at colour edges.
+- An interlaced Live TV channel (1080i or 576i) should look as before.
+
+Still to confirm from earlier builds (all of it is in this build)
+- Build 37: an Up Next card left alone for a minute over a finished film closes the player.
+- Build 36: the progress bar's hollow tick; a collection's Play button with the time left; Choose Seasons… for requests; a film's cut line; the sidebar's Collections and Time Machine switches.
+- Build 35: setting up from a phone with the QR Code card.
+- Builds 33 and 34: the related map's Home button; Play carrying the page's picture into the film; the track rows' badges; a collection's stacked covers; the wider gap between cast and crew.
+- Earlier: Continue Watching's "Next" line; You May Also Like; the sound buttons; subtitles while muted.
+
+If something is wrong or slow: Settings, About, Send Log, and report the name it shows.
+
 ## Build 38 (2026-11-27)
 
 Rows of shows
