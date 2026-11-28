@@ -6141,6 +6141,10 @@
   "en": "Play Next",
   "nl": "Speel volgende af"
  },
+ "season.more": {
+  "en": "More",
+  "nl": "Meer"
+ },
  "siri.playing": {
   "en": "Playing %@",
   "nl": "%@ wordt afgespeeld"

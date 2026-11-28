@@ -1709,6 +1709,10 @@
   "en": "Trending",
   "de": "Angesagt"
  },
+ "season.more": {
+  "en": "More",
+  "de": "Mehr"
+ },
  "source.changedIn": {
   "en": "In %@",
   "de": "In %@"

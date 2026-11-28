@@ -2299,6 +2299,10 @@
   "en": "iCloud Sync",
   "el": "Συγχρονισμός iCloud"
  },
+ "season.more": {
+  "en": "More",
+  "el": "Περισσότερα"
+ },
  "source.changedIn": {
   "en": "In %@",
   "el": "Στο %@"

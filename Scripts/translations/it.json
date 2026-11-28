@@ -6141,6 +6141,10 @@
   "en": "Play Next",
   "it": "Riproduci dopo"
  },
+ "season.more": {
+  "en": "More",
+  "it": "Altro"
+ },
  "siri.playing": {
   "en": "Playing %@",
   "it": "Riproduzione di %@"
