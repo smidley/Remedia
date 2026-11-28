@@ -5,6 +5,12 @@ What changed in each TestFlight build of the Apple TV app, newest first. What to
 
 ## Next build
 
+- A film's page slides its title and buttons up off the page as you move down to its rows, and blurs the
+  picture behind them, where the title faded. Up brings them back, and Up during the slide turns it round.
+  On a show's page the title goes up with the rows once focus is under the episodes. With Reduce Motion
+  nothing slides.
+- A season's pill in focus grows its capsule, and the chosen season's grey fill gives way while another
+  pill has focus.
 - A row that holds only shows is drawn as wide cards, four across, where it was posters: Home's Recently
   Added row of a TV library, Top Unwatched Shows on the Search page, and any other row of shows. A show's
   lone new episode or season there is its show's card. Rows that mix films and shows, search results and a

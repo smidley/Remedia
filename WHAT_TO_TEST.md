@@ -6,6 +6,12 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
+A film's page
+- Open a film and press Down from its buttons: the title and buttons should slide up off the page, the picture behind should blur, and the first row should come in with focus on it.
+- Press Up: the title and buttons come back, with focus on the buttons. Press Down and Up quickly, several times: it should follow each press and never stick.
+- On a show with two seasons or more, move along the season pills, then down past the episodes to the rows under them.
+- With Reduce Motion on (the Apple TV's Settings, Accessibility, Motion), nothing should slide.
+
 Rows of shows
 - Home: Recently Added for your TV library should be wide cards, four across, each with the show's logo or name and its count of episodes left. The films row stays posters.
 - Search page with nothing typed: Top Unwatched Shows should be wide cards.
