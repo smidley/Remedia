@@ -6,6 +6,16 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
+Rows of shows
+- Home: Recently Added for your TV library should be wide cards, four across, each with the show's logo or name and its count of episodes left. The films row stays posters.
+- Search page with nothing typed: Top Unwatched Shows should be wide cards.
+- Select on a card opens the show. Hold Select for its menu. Back returns to the same card.
+
+A holiday's section (Christmas, from late November)
+- The large card should be a film. Hold Select on it and mark it watched: within a few seconds the next film should take the card.
+- The row under it should start with films. Move right to its end: when the holiday has more titles, the last card says More.
+- Select on More: a page named for the holiday, with its best films on top, a row of episodes, and a list of every film and series. Back returns to More.
+
 Playback (the video engine is new: AetherEngine 7.76.0)
 - Play a few titles you know well: a 4K film, an older episode, a Live TV channel. Each should start, play, skip and stop as before.
 - On a slow connection or away from home, start a film and skip forward a few times in its first minute. It should start and land at least as fast as before, and never stall where it played before.

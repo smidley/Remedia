@@ -5,6 +5,17 @@ What changed in each TestFlight build of the Apple TV app, newest first. What to
 
 ## Next build
 
+- A row that holds only shows is drawn as wide cards, four across, where it was posters: Home's Recently
+  Added row of a TV library, Top Unwatched Shows on the Search page, and any other row of shows. A show's
+  lone new episode or season there is its show's card. Rows that mix films and shows, search results and a
+  row with two episodes of one show stay posters.
+- A holiday section's large card is always a film: the best rated one not watched since the holiday's days
+  began. Once it is watched, the next film takes the card. A film kept in two libraries counts as watched
+  when either copy is.
+- A holiday section's row lists the holiday's films first, best rated first, then its series, then its
+  episodes.
+- When a holiday has more titles than its section shows, the row ends in a More card, which opens a page
+  of every film, series and episode for that holiday.
 - The video engine is AetherEngine 7.76.0. The Apple TV's player is handed each piece of a file while the
   piece is still being written, where it waited for the whole piece. On a slow connection, a file with
   long gaps between its keyframes could start sooner.
