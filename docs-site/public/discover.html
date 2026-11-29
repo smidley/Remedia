@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,7 +57,7 @@
 <h1>Discover and search</h1>
 <p class="lead">One place to find something to watch: Search. Before you type, it is Discover, which suggests. Once you type, it answers.</p>
 
-<h2>Discover</h2>
+<h2 id="discover">Discover <a class="anchor" href="#discover" aria-label="Link to this section">#</a></h2>
 <p><span class="on-tv">Search</span> is at the top of the sidebar. Until you type, the page under its letters is Discover: a large picture of one title, and rows under it.</p>
 <figure class="shot"><img src="/shots/search-rest.webp" width="1600" height="900" loading="lazy" alt="Search before anything is typed: the words Find Media and a line of letters across the top of a large picture of a film, its Play button, and the start of a row named Moods."><figcaption>Search before you type. The letters lie across Discover's large picture.</figcaption></figure>
 <ul>
@@ -73,11 +78,11 @@
 <p>Press <span class="key">Down</span> from the letters to reach the picture's <span class="on-tv">Play</span>, and again for the rows. The letters slide away as you go down the page and come back at its top.</p>
 <p>Discover loads again each time you come back to Search, and keeps showing what it had while it does.</p>
 
-<h3>With Seerr connected</h3>
+<h3 id="with-seerr-connected">With Seerr connected <a class="anchor" href="#with-seerr-connected" aria-label="Link to this section">#</a></h3>
 <p>Five more rows appear, from your Seerr server: <span class="on-tv">Trending</span>, <span class="on-tv">Popular Movies</span>, <span class="on-tv">Popular Series</span>, <span class="on-tv">Upcoming Movies</span> and <span class="on-tv">Upcoming Series</span>.</p>
 <p>A title in these rows that your library does not have carries a plus on its poster. Selecting it opens a page about the title, where you can request it. See <a href="/requests">Requesting a title</a>.</p>
 
-<h3 id="genres">A genre's page</h3>
+<h3 id="genres">A genre's page <a class="anchor" href="#genres" aria-label="Link to this section">#</a></h3>
 <p>Selecting a card of the <span class="on-tv">Genres</span> row opens that genre's page over Search. Its top left says whose page it is: the genre's name, and how many films and series of it your library has, counted together. <span class="key">Back</span> closes the page, and you are back on the card.</p>
 <figure class="shot"><img src="/shots/genre.webp" width="1600" height="900" loading="lazy" alt="A genre's page: the word Drama and 14 titles in your library at the top left, a large picture of a film with its Play button, and the start of a row named Top Unwatched Movies."><figcaption>A genre's page. Its top left names the genre and counts your titles.</figcaption></figure>
 <ul>
@@ -89,7 +94,7 @@
 <p>There are fourteen genres: Comedy, Drama, Action &amp; Adventure, Sci-Fi &amp; Fantasy, Thriller, Horror, Animation, Family, Romance, Crime &amp; Mystery, Documentary, War &amp; History, Western and Music. A film your server files under Science Fiction and a series it files under Sci-Fi &amp; Fantasy are in the same one, and a title of two genres is in both.</p>
 <p>The row needs three genres with eight titles each. Genres are matched by their English names, so a server that names its genres in another language has no <span class="on-tv">Genres</span> row. The cards are brought up to date when the app starts, and after that when you come back to the app or have watched something, ten minutes apart at the least. A title added to your server since then is not counted yet.</p>
 
-<h3 id="moods">A mood's page</h3>
+<h3 id="moods">A mood's page <a class="anchor" href="#moods" aria-label="Link to this section">#</a></h3>
 <p>Selecting a card of the <span class="on-tv">Moods</span> row opens that mood's page over Search. It has the parts <a href="#genres">a genre's page</a> has: the mood's name and how many of your films and series fit it, a large picture that moves through the newest of them, <span class="on-tv">Top Unwatched Movies</span> and <span class="on-tv">Top Unwatched Shows</span>, <span class="on-tv">More to Request</span> with Seerr connected, and <span class="on-tv">All Titles</span>. <span class="key">Back</span> closes the page, and you are back on the card.</p>
 <figure class="shot"><img src="/shots/mood.webp" width="1600" height="900" loading="lazy" alt="A mood's page: the words Feel-Good and 12 titles in your library at the top left, a large picture of a film with its Play button, and the start of a row named Top Unwatched Movies."><figcaption>A mood's page. Its top left names the mood and counts your titles that fit it.</figcaption></figure>
 <p>Your server has no moods. A mood is a rule the app applies to your library. It reads each title's genres and its community rating, which is your server's score for it from 0 to 10. Where your server has them, it also reads the title's tags (the keywords a Jellyfin server files from TMDB), its age rating and its running time.</p>
@@ -117,7 +122,7 @@
 </ul>
 <p>The cards are brought up to date when the genres' cards are.</p>
 
-<h3 id="season">A holiday's section</h3>
+<h3 id="season">A holiday's section <a class="anchor" href="#season" aria-label="Link to this section">#</a></h3>
 <p>While a holiday is near, Discover has a section under the holiday's name, of your own titles for it. One large card fills the width of the screen: the title's wide picture, its logo or its name, a line that says what it is, and the start of its description. Under it is a row of smaller cards, four across: each a title's wide picture, with its logo or its name over the same line. An episode's card carries its show's logo over the episode's number and name. <span class="key">Down</span> from the large card moves to the first card of the row, or back to the card you left the row on, and <span class="key">Right</span> moves along it. <span class="key">Select</span> opens the title and holding <span class="key">Select</span> opens its menu, as on any row of titles.</p>
 <figure class="shot"><img src="/shots/holiday.webp" width="1600" height="900" loading="lazy" alt="A section named Christmas on the Search page. One large card across the screen: a film's wide picture, its logo, the line Movie, 2024, Family and the start of its description. Under it, a row of smaller cards: a film, then episodes, each with its show's logo over the episode's number and name. The Moods row begins under them."><figcaption>A holiday's section in December: one large card, and a row of your other titles for the holiday under it</figcaption></figure>
 <figure class="shot"><img src="/shots/holiday-episode.webp" width="1600" height="900" loading="lazy" alt="The same section with focus in the row, on an episode's card: the show's logo over the line S1, E6 and the episode's name."><figcaption>An episode's card in the row: its show's logo over the episode's number and name</figcaption></figure>
@@ -142,7 +147,7 @@
   <li>With one film of yours for the holiday and nothing else there is the large card and no row. With nothing of yours for it there is no section. Outside those days the page is as it is the rest of the year, and your server is asked nothing more.</li>
 </ul>
 
-<h3 id="year">Your year</h3>
+<h3 id="year">Your year <a class="anchor" href="#year" aria-label="Link to this section">#</a></h3>
 <p>From the 26th of December to the 15th of January, Discover has a section named for the year: <span class="on-tv">Your 2026</span>. Until the 31st of December it is the year so far, and from the 1st of January it is the year that ended. It stands where a holiday's section does: the Christmas section ends on the 25th, the day before. Home has the same section, right under Continue Watching: see <a href="/home">Home</a>.</p>
 <p>One large card fills the width of the screen. On its left it says <span class="on-tv">YOU WATCHED MOSTLY</span>, then the kind you watched most in large letters (<span class="on-tv">Drama</span>, say), the next two under it (<span class="on-tv">then Sci-Fi &amp; Fantasy and Crime &amp; Mystery</span>) and a line of counts (<span class="on-tv">19 movies · 10 episodes · about 43 hours</span>). On its right is a bar for each of your top kinds, five at most, with its share of your year: the longest bar is the kind you watched most. The picture behind them is one of your titles of that kind.</p>
 <p>Under the card is a row of smaller cards: your top three kinds, each with its share (<span class="on-tv">56% of your year</span>), then <span class="on-tv">Your top mood</span>, then <span class="on-tv">Your top show</span> with how many of its episodes you watched.</p>
@@ -164,16 +169,16 @@
   <li>With under ten hours watched in the year there is no section, and none when nothing you watched is of a kind the <span class="on-tv">Genres</span> row has. Outside those three weeks there is none, and your server is asked nothing for it.</li>
 </ul>
 
-<h3>Without the large picture</h3>
+<h3 id="without-the-large-picture">Without the large picture <a class="anchor" href="#without-the-large-picture" aria-label="Link to this section">#</a></h3>
 <p>The picture can be switched off in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, under Library, <span class="on-tv">Hero</span>. The rows then start right under the letters. The same switch takes the picture off the top of each library.</p>
 
-<h2>Search</h2>
+<h2 id="search">Search <a class="anchor" href="#search" aria-label="Link to this section">#</a></h2>
 <p>Type what you are looking for, or hold the remote's microphone button and say it. From the second letter, the results take Discover's place, in rows by kind. Clear what you typed and Discover is back.</p>
 <figure class="shot"><img src="/shots/search.webp" width="1600" height="900" loading="lazy" alt="Search: the letters m, e, r typed on a one-line keyboard, and four posters under Movies and TV."><figcaption>Three letters are enough to find these</figcaption></figure>
 <p id="voice">You can also search by voice without opening Search first. Press the remote's microphone button once and let go. When the Apple TV shows its search field, hold the button, say a title and let go. Search opens with your words typed and the results under them. Whatever was open closes, a title that was playing too.</p>
 <p>The Apple TV turns what you say into words and hands Remedia the words. That is the Apple TV's dictation, which is switched on or off in its Settings under General, Dictation.</p>
 
-<h3>With Seerr connected</h3>
+<h3 id="with-seerr-connected-2">With Seerr connected <a class="anchor" href="#with-seerr-connected-2" aria-label="Link to this section">#</a></h3>
 <p>What you type is also sent to your Seerr server. A row named <span class="on-tv">Available to Request</span> then follows <span class="on-tv">Movies &amp; TV</span>, with up to twenty titles your library does not have, each with a plus.</p>
 <ul>
   <li>What your own server has always comes first.</li>
@@ -189,6 +194,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

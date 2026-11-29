@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -55,7 +60,7 @@
 <p>The first page lists <span class="on-tv">Appearance</span>, <span class="on-tv">Playback</span>, <span class="on-tv">Live TV</span>, <span class="on-tv">Jellyfin Server</span>, <span class="on-tv">Seerr</span>, <span class="on-tv">Cache &amp; Storage</span>, <span class="on-tv">iCloud Sync</span> and <span class="on-tv">About</span>. The <span class="on-tv">Jellyfin Server</span> row and the <span class="on-tv">Seerr</span> row each say <span class="on-tv">Connected</span> once a server is connected, and <span class="on-tv">Add</span> until then. The server's name is on its own page.</p>
 <figure class="shot"><img src="/shots/settings.webp" width="1600" height="900" loading="lazy" alt="The first page of Settings: Appearance, Playback, Live TV, Jellyfin Server, which says Connected, Seerr, which says Add, Cache and Storage, iCloud Sync, About."><figcaption>Settings. The left side explains the row in focus.</figcaption></figure>
 
-<h2 id="appearance">Appearance</h2>
+<h2 id="appearance">Appearance <a class="anchor" href="#appearance" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Sidebar</td><td>A page</td><td>What appears in the sidebar and in what order. Select a row to show or hide it; hold Select to move it. Home follows: a library switched off here loses its Home rows.</td></tr>
@@ -76,9 +81,9 @@
 <p>The first choice listed is the default, here and below.</p>
 <figure class="shot"><img src="/shots/settings-appearance.webp" width="1600" height="900" loading="lazy" alt="The Appearance page of Settings: Sidebar, Top Shelf, New Title Cards, then Collections in Sidebar, in focus, Time Machine in Sidebar and Journeys in Sidebar, all On, and Skip Preview, then under the word Teasers the rows Hero Rotation and Backdrop, both On, then the start of the Home group. The panel on the left says what Collections in Sidebar does."><figcaption>Appearance, with the Teasers group. The left side explains the row in focus.</figcaption></figure>
 
-<h2 id="playback">Playback</h2>
+<h2 id="playback">Playback <a class="anchor" href="#playback" aria-label="Link to this section">#</a></h2>
 <figure class="shot"><img src="/shots/settings-playback.webp" width="1600" height="900" loading="lazy" alt="Playback settings: Audio Language, Subtitles, Subtitle Language, SDH Subtitles, Generated Subtitles, then Resume and Streaming Quality."><figcaption>The top of Playback</figcaption></figure>
-<h3>Audio &amp; Subtitles</h3>
+<h3 id="audio-subtitles">Audio &amp; Subtitles <a class="anchor" href="#audio-subtitles" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Audio Language</td><td>Jellyfin Account, Original, or a language</td><td>The audio track to play when a title has several. Picking a track in the player also changes this.</td></tr>
@@ -88,14 +93,14 @@
 <tr><td>Generated Subtitles (English)</td><td>Off, On</td><td>With Subtitles set to Always, a title with no subtitles in your language gets them written from its dialogue. Downloads 230 MB.</td></tr>
 </table></div>
 
-<h3>Resume</h3>
+<h3 id="resume">Resume <a class="anchor" href="#resume" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Instant Resume</td><td>On, Off</td><td>Selecting a Continue Watching card resumes it at once. Off opens the preview instead.</td></tr>
 <tr><td>Resume or Restart Prompt</td><td>Off, On</td><td>Before playing something you have started, asks whether to resume or start from the beginning.</td></tr>
 </table></div>
 
-<h3>Streaming Quality</h3>
+<h3 id="streaming-quality">Streaming Quality <a class="anchor" href="#streaming-quality" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Home</td><td>Original, Auto, or a fixed rate</td><td>Quality on your home network. Original plays the file untouched.</td></tr>
@@ -103,14 +108,14 @@
 </table></div>
 <p>The fixed rates run from 20 Mbps 1080p down to 720 kbps. See <a href="/formats">Picture and sound formats</a>.</p>
 
-<h3>Remote</h3>
+<h3 id="remote">Remote <a class="anchor" href="#remote" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Skip Forward</td><td>30, 5, 10, 15 or 60 seconds</td><td>How far one press of Right skips ahead.</td></tr>
 <tr><td>Skip Back</td><td>The same</td><td>How far one press of Left skips back. It follows Skip Forward until you set it.</td></tr>
 </table></div>
 
-<h3>Skip Buttons</h3>
+<h3 id="skip-buttons">Skip Buttons <a class="anchor" href="#skip-buttons" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Intro</td><td>Manual, Automatic, Off</td><td>Manual shows Skip Intro. Automatic skips after a short countdown. Off never shows the button.</td></tr>
@@ -118,7 +123,7 @@
 <tr><td>Recap</td><td>Manual, Automatic, Off</td><td>The same, for a recap.</td></tr>
 </table></div>
 
-<h3>Autoplay</h3>
+<h3 id="autoplay">Autoplay <a class="anchor" href="#autoplay" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Countdown</td><td>5 seconds, Off, 10 or 20 seconds</td><td>How long to wait before playing the next episode. Off stops autoplay.</td></tr>
@@ -126,13 +131,13 @@
 <tr><td>Credits</td><td>Up Next, Skip Button, Off</td><td>What happens when the credits start: the Up Next card, only a Skip Credits button, or nothing until the end.</td></tr>
 </table></div>
 
-<h3>Home Theater</h3>
+<h3 id="home-theater">Home Theater <a class="anchor" href="#home-theater" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
 <tr><td>Upscale SD and 720p</td><td>Off, On</td><td>Sharpens low-resolution video with Apple's upscaler. HDR, Dolby Vision and Live TV are not changed.</td></tr>
 </table></div>
 
-<h3>Content Filtering</h3>
+<h3 id="content-filtering">Content Filtering <a class="anchor" href="#content-filtering" aria-label="Link to this section">#</a></h3>
 <p>Off unless you switch it on. It mutes language and skips scenes during playback without changing the file. Language is found in a title's English subtitles; scene skips come from a filter list you supply.</p>
 <div class="table"><table>
 <tr><th>Setting</th><th>Choices</th><th>What it does</th></tr>
@@ -144,7 +149,7 @@
 <tr><td>Filter List URL</td><td>An address</td><td>A folder or address holding filter files (MCF or EDL) for your titles.</td></tr>
 </table></div>
 
-<h2 id="live-tv">Live TV</h2>
+<h2 id="live-tv">Live TV <a class="anchor" href="#live-tv" aria-label="Link to this section">#</a></h2>
 <p>Until you have a Live TV source, this page has one row, <span class="on-tv">Live TV Sources</span>. The rest appear once a source exists.</p>
 <p>A profile with limits is not offered <span class="on-tv">Add Live TV Source</span>, and has no <span class="on-tv">Live TV</span> row in Settings while it has no Live TV. See <a href="/profiles#limits">Limits for a child</a>.</p>
 <div class="table"><table>
@@ -157,7 +162,7 @@
 <tr><td>Confirm Exit Multiview</td><td>On, Off</td><td>Asks before closing multiview.</td></tr>
 </table></div>
 
-<h2 id="server">Jellyfin Server</h2>
+<h2 id="server">Jellyfin Server <a class="anchor" href="#server" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <tr><th>Row</th><th>What it does</th></tr>
 <tr><td>A row for each user</td><td>Under <span class="on-tv">Users</span>: who is on this Apple TV. The one watching reads <span class="on-tv">Watching Now</span>, and one with a PIN reads <span class="on-tv">PIN</span>. With two or more users, select one to set, change or remove its PIN, or to remove it from this Apple TV. See <a href="/profiles">Profiles</a>.</td></tr>
@@ -169,17 +174,17 @@
 <tr><td>Sign Out</td><td>Signs every user out and removes the saved sign-ins. See <a href="/connect">Connect your Jellyfin server</a>.</td></tr>
 </table></div>
 
-<h2 id="seerr">Seerr</h2>
+<h2 id="seerr">Seerr <a class="anchor" href="#seerr" aria-label="Link to this section">#</a></h2>
 <p>Connects your own Seerr server, to see titles you do not have and request them. See <a href="/requests">Requesting a title</a>.</p>
 
-<h2 id="cache">Cache &amp; Storage</h2>
+<h2 id="cache">Cache &amp; Storage <a class="anchor" href="#cache" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <tr><th>Row</th><th>What it does</th></tr>
 <tr><td>Force Refresh Libraries</td><td>Reloads your libraries from your server. Saved pictures are kept.</td></tr>
 <tr><td>Clear All Cache</td><td>Removes all saved pictures and details. They download again as needed.</td></tr>
 </table></div>
 
-<h2 id="icloud">iCloud Sync</h2>
+<h2 id="icloud">iCloud Sync <a class="anchor" href="#icloud" aria-label="Link to this section">#</a></h2>
 <p>Off unless you switch it on. Each Apple TV has its own switch, and only those with it on take part. Watch progress is not part of it: that stays with your server.</p>
 <ul>
   <li><strong>Settings</strong> are kept the same on those Apple TVs.</li>
@@ -194,7 +199,7 @@
 </ul>
 <p>A profile with limits has no <span class="on-tv">iCloud Sync</span> row, and its <span class="on-tv">Sign Out</span> signs out that Apple TV alone. On an Apple TV where every profile has limits, nobody can switch iCloud Sync on or off. See <a href="/profiles#limits">Limits for a child</a>.</p>
 
-<h2 id="about">About</h2>
+<h2 id="about">About <a class="anchor" href="#about" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <tr><th>Row</th><th>What it does</th></tr>
 <tr><td>Version</td><td>The version and build you are running.</td></tr>
@@ -210,6 +215,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,7 +57,7 @@
 <h1>Subtitles</h1>
 <p class="lead">Subtitles follow the choice you make once in Settings, and can be changed for any title from the player.</p>
 
-<h2>Your usual choice</h2>
+<h2 id="your-usual-choice">Your usual choice <a class="anchor" href="#your-usual-choice" aria-label="Link to this section">#</a></h2>
 <p>In <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, under Audio &amp; Subtitles:</p>
 <ul>
   <li><span class="on-tv">Subtitles</span>: <span class="on-tv">Off</span>, <span class="on-tv">Foreign Audio</span> (only when a title is not in your language), or <span class="on-tv">Always</span>.</li>
@@ -61,7 +66,7 @@
   <li><span class="on-tv">Audio Language</span>: <span class="on-tv">Jellyfin Account</span> plays the track your server picks for your account, <span class="on-tv">Original</span> keeps the file's main track, or pick a language.</li>
 </ul>
 
-<h2>In the player</h2>
+<h2 id="in-the-player">In the player <a class="anchor" href="#in-the-player" aria-label="Link to this section">#</a></h2>
 <p>Press <span class="key">Up</span> and select the <span class="on-tv">Subtitles</span> button. Its menu has:</p>
 <ul>
   <li><span class="on-tv">On</span> and <span class="on-tv">Off</span>.</li>
@@ -74,17 +79,17 @@
 <p>Holding the <span class="on-tv">Subtitles</span> button switches them on or off without opening the menu.</p>
 <p>By voice, hold the remote's microphone button and say "Turn on subtitles" or "Turn off subtitles". See <a href="/player#voice">By voice</a>.</p>
 
-<h2>Styled subtitles</h2>
+<h2 id="styled-subtitles">Styled subtitles <a class="anchor" href="#styled-subtitles" aria-label="Link to this section">#</a></h2>
 <p>Subtitles in the ASS and SSA formats, common with anime, are drawn as their author made them: their own fonts, colours, positions and moving signs.</p>
 <p>The look of plain subtitles is your Apple TV's caption style, set in the Apple TV's Settings under Accessibility, Subtitles and Captioning. If you have made a style there that overrides the video's own, styled subtitles are drawn in your style too, keeping their positions.</p>
 
-<h2>Picture subtitles</h2>
+<h2 id="picture-subtitles">Picture subtitles <a class="anchor" href="#picture-subtitles" aria-label="Link to this section">#</a></h2>
 <p>Subtitles stored as pictures, as on Blu-ray and DVD (PGS and VobSub), are shown as they are.</p>
 
-<h2>Searching for subtitles</h2>
+<h2 id="searching-for-subtitles">Searching for subtitles <a class="anchor" href="#searching-for-subtitles" aria-label="Link to this section">#</a></h2>
 <p><span class="on-tv">Search for Subtitles</span> asks your Jellyfin server to find a subtitle for the title. It is offered when your server has a subtitle provider set up and your account is allowed to manage subtitles.</p>
 
-<h2>Generated subtitles</h2>
+<h2 id="generated-subtitles">Generated subtitles <a class="anchor" href="#generated-subtitles" aria-label="Link to this section">#</a></h2>
 <p>For a title with no subtitles in your language, Remedia can write English subtitles from the dialogue, on the Apple TV itself.</p>
 <ul>
   <li>Switch on <span class="on-tv">Generated Subtitles (English)</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, or pick the last entry in the player's <span class="on-tv">Language</span> list, marked <span class="on-tv">Generated</span>.</li>
@@ -100,6 +105,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

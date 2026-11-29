@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -54,7 +59,7 @@
 <p>With more than one <a href="/profiles">profile</a> on the Apple TV, it shows the titles of whoever watched last. Selecting a card opens Remedia, which asks who is watching first where it would ask anyway, and then opens the card's title.</p>
 <figure class="shot"><img src="/shots/top-shelf.webp" width="1600" height="900" loading="lazy" alt="The Apple TV Home Screen with Remedia's icon in the top row and, above it, two large Continue Watching cards with progress bars."><figcaption>Top Shelf in the Cards style</figcaption></figure>
 
-<h2>What it shows</h2>
+<h2 id="what-it-shows">What it shows <a class="anchor" href="#what-it-shows" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><strong>What you are watching</strong>, as large cards, two across. Each is the title's wide picture with its logo, and a bar showing how far in you are. An episode's card is its show's. A show you are in the middle of is here by the episode that comes next, where you last watched it, and that card has no bar.</li>
   <li><strong>What is new</strong>, as large cards too, after those: the ten newest titles of all your libraries, the newest first. A show is there once, however many new episodes it has, and so is a film that sits in two libraries. A title you have watched is left out. A new title's card has no progress bar, and a show you are already watching is not listed a second time.</li>
@@ -63,14 +68,14 @@
 <p>The card in focus shows its name underneath: the show and episode, or the film's title. Select a card to go to that title in Remedia.</p>
 <p>With nothing in progress, the row leads with the new titles.</p>
 
-<h2>Change its style</h2>
+<h2 id="change-its-style">Change its style <a class="anchor" href="#change-its-style" aria-label="Link to this section">#</a></h2>
 <p>Open <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Top Shelf</span>:</p>
 <ul>
   <li><span class="on-tv">Cards</span>, the default, is described above.</li>
   <li><span class="on-tv">Full Screen</span> fills the space with artwork from what you are watching.</li>
 </ul>
 
-<h2>If it shows nothing</h2>
+<h2 id="if-it-shows-nothing">If it shows nothing <a class="anchor" href="#if-it-shows-nothing" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>Top Shelf belongs to the apps in the top row of the Home Screen. To move Remedia there, hold <span class="key">Select</span> on its icon and choose to edit the Home Screen.</li>
   <li>The row is filled in when Remedia runs. Open Remedia once after signing in.</li>
@@ -84,6 +89,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,14 +57,14 @@
 <h1>Connect your Jellyfin server</h1>
 <p class="lead">Remedia needs one thing to start: your Jellyfin server. This page covers the first screen, how Remedia finds your server, both ways to sign in, setting an Apple TV up from a phone, and what the messages mean.</p>
 
-<h2>Before you start</h2>
+<h2 id="before-you-start">Before you start <a class="anchor" href="#before-you-start" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>Your server runs <strong>Jellyfin 10.10 or newer</strong>.</li>
   <li>The Apple TV can reach it: it is on the same network, or the address works from outside your home.</li>
   <li>For a server Remedia cannot find by itself, you know its address and port, for example <strong>http://192.168.1.100:8096</strong>.</li>
 </ul>
 
-<h2>Find your server</h2>
+<h2 id="find-your-server">Find your server <a class="anchor" href="#find-your-server" aria-label="Link to this section">#</a></h2>
 <figure class="shot"><img src="/shots/welcome.webp" width="1600" height="900" loading="lazy" alt="The Welcome to Remedia screen, with two cards: Jellyfin, Sign In, and QR Code, Set Up with Your Phone."><figcaption>The first screen: your Jellyfin server, or a phone to set the Apple TV up with</figcaption></figure>
 <ol>
   <li>On <span class="on-tv">Welcome to Remedia</span>, select the <span class="on-tv">Jellyfin</span> card. <span class="on-tv">Connect Your Jellyfin Server</span> opens and looks for servers on your home network by itself. It says <span class="on-tv">Searching your network…</span> for ten seconds, and lists servers as they answer.</li>
@@ -76,7 +81,7 @@
 <tr><td>Couldn't search your network. Try again or enter an address manually.</td><td>The Apple TV could not send the search. Check its network connection, or enter the address yourself.</td></tr>
 <tr><td>Search paused</td><td>You left Remedia while it was searching. It searches again when you come back.</td></tr>
 </table></div>
-<h3>Servers the search does not find</h3>
+<h3 id="servers-the-search-does-not-find">Servers the search does not find <a class="anchor" href="#servers-the-search-does-not-find" aria-label="Link to this section">#</a></h3>
 <ul>
   <li>A server away from home, or one you reach through an address on the internet.</li>
   <li>A server on a different network at home, such as another VLAN.</li>
@@ -84,7 +89,7 @@
 </ul>
 <p>Add any of these with <span class="on-tv">Enter Server Address Manually</span>. What the search sends, and to whom, is on the <a href="/privacy">Privacy</a> page.</p>
 
-<h2>Sign in with your password</h2>
+<h2 id="sign-in-with-your-password">Sign in with your password <a class="anchor" href="#sign-in-with-your-password" aria-label="Link to this section">#</a></h2>
 <ol>
   <li>If you chose a server from the list, <span class="on-tv">Server Address</span> is filled in. Otherwise select it and type your server's address. The keyboard opens as soon as you select a field.</li>
   <li>Fill in <span class="on-tv">Username</span> and <span class="on-tv">Password</span>. Leave the password empty if your account has none.</li>
@@ -94,7 +99,7 @@
 <figure class="shot"><img src="/shots/sign-in.webp" width="1600" height="900" loading="lazy" alt="The sign-in form: Server Address, Username, Password, Sign In and Quick Connect."><figcaption>The sign-in form. The panel on the left explains the row in focus.</figcaption></figure>
 <p>Your password is used once, to sign in. Remedia keeps the access token Jellyfin returns, not the password.</p>
 
-<h2>Sign in with Quick Connect</h2>
+<h2 id="sign-in-with-quick-connect">Sign in with Quick Connect <a class="anchor" href="#sign-in-with-quick-connect" aria-label="Link to this section">#</a></h2>
 <p>Quick Connect signs you in without typing a password on the TV.</p>
 <ol>
   <li>Choose your server from the list, or fill in <span class="on-tv">Server Address</span>. Leave the other fields empty.</li>
@@ -104,7 +109,7 @@
 </ol>
 <div class="note"><p>Quick Connect has to be switched on in the server's dashboard, under General. If it is off, Remedia says so.</p></div>
 
-<h2 id="phone">Set up from a phone</h2>
+<h2 id="phone">Set up from a phone <a class="anchor" href="#phone" aria-label="Link to this section">#</a></h2>
 <p>For an Apple TV that is far from whoever knows the server, a relative's for example, or when typing on the TV is a chore. Nobody types an address or a password on the Apple TV. A phone does it: yours, or the phone or computer of whoever runs the server.</p>
 <ol>
   <li>On <span class="on-tv">Welcome to Remedia</span>, select the <span class="on-tv">QR Code</span> card. <span class="on-tv">Set Up with Your Phone</span> opens with a QR code and, under <span class="on-tv">THIS APPLE TV</span>, a four-digit number.</li>
@@ -134,7 +139,7 @@
 <tr><td>Seerr Wasn't Connected<br>Live TV Wasn't Added<br>Seerr and Live TV Weren't Added</td><td>This Apple TV is signed in to Jellyfin, and that part of the setup did not work: a wrong address or login, or a server that did not answer. Select <span class="on-tv">OK</span>, and add it in <span class="on-tv">Settings</span> when you can.</td></tr>
 </table></div>
 
-<h3 id="phone-more">Seerr and Live TV in the same setup</h3>
+<h3 id="phone-more">Seerr and Live TV in the same setup <a class="anchor" href="#phone-more" aria-label="Link to this section">#</a></h3>
 <p>Under the page's three fields, <strong>Also set up Seerr or Live TV</strong> opens four more. Each can be left empty.</p>
 <ul>
   <li><strong>Seerr address</strong>: your Seerr server, for <a href="/requests">requests</a>. The page asks for no Seerr password. The Apple TV connects Seerr with the Jellyfin sign-in. That needs Quick Connect switched on on the Jellyfin server, Jellyfin sign-in switched on in Seerr's settings, and Seerr 3.4 or newer.</li>
@@ -147,7 +152,7 @@
 </ul>
 <p>What you enter is locked on the phone, and only that Apple TV can open it. What the page sends, what the service in between keeps and for how long is on the <a href="/privacy#pairing">Privacy</a> page.</p>
 
-<h2>How the address is read</h2>
+<h2 id="how-the-address-is-read">How the address is read <a class="anchor" href="#how-the-address-is-read" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>An address typed without <strong>http://</strong> or <strong>https://</strong> is taken as <strong>https://</strong>.</li>
   <li>The exception is a server at home: a private address such as 192.168.1.100, a <strong>.local</strong> name, or a name with no dot in it. Those are taken as <strong>http://</strong>.</li>
@@ -155,7 +160,7 @@
   <li>An address copied from a browser is trimmed back to the server, so the part after the port does not matter.</li>
 </ul>
 
-<h2>What the messages mean</h2>
+<h2 id="what-the-messages-mean">What the messages mean <a class="anchor" href="#what-the-messages-mean" aria-label="Link to this section">#</a></h2>
 <p>A sign-in that fails shows <span class="on-tv">Couldn't Sign In</span> with one of these.</p>
 <div class="table"><table>
 <tr><th>Message</th><th>What to do</th></tr>
@@ -168,10 +173,10 @@
 <tr><td>That code expired. Try again.</td><td>Select Quick Connect again for a new code.</td></tr>
 </table></div>
 
-<h2>One server, and a profile for each person</h2>
+<h2 id="one-server-and-a-profile-for-each-person">One server, and a profile for each person <a class="anchor" href="#one-server-and-a-profile-for-each-person" aria-label="Link to this section">#</a></h2>
 <p>Remedia is signed in to one Jellyfin server. More users of that server can be added beside the first, each with a Home of its own: see <a href="/profiles">Profiles</a>. To use another server, sign out and sign in again.</p>
 
-<h2>Sign out</h2>
+<h2 id="sign-out">Sign out <a class="anchor" href="#sign-out" aria-label="Link to this section">#</a></h2>
 <p>Open <span class="on-tv">Settings</span>, then <span class="on-tv">Jellyfin Server</span>, then <span class="on-tv">Sign Out</span>. With one user on the Apple TV it signs out at once, without asking. With more it asks first, because it signs every user out.</p>
 <p>If iCloud Sync is on and the sign-in is shared with your other Apple TVs, Remedia asks first whether to sign out of <span class="on-tv">This Device Only</span> or <span class="on-tv">All Devices</span>. <span class="on-tv">All Devices</span> signs out every Apple TV that has iCloud Sync on. You then sign in on each one again, and add its other users again. A profile with limits is not asked: its Sign Out signs out this Apple TV only.</p>
 <p>With nothing signed in, Remedia goes back to the Welcome screen.</p>
@@ -184,6 +189,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,11 +57,11 @@
 <h1>Journeys</h1>
 <p class="lead">A journey is your best films of one theme, in the order they were made, with how far along you are.</p>
 
-<h2>Opening them</h2>
+<h2 id="opening-them">Opening them <a class="anchor" href="#opening-them" aria-label="Link to this section">#</a></h2>
 <p>The first movie library in the <a href="/home#sidebar">sidebar</a> has a <span class="on-tv">Journeys</span> row set in under it, last of its rows. Select it and the page of journeys fills the screen. <span class="key">Back</span> closes the page, and you are in the open sidebar again, on the row.</p>
 <p>Journeys can be on the Search page instead. Switch off <span class="on-tv">Journeys in Sidebar</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>. The sidebar's row goes, and <a href="/discover">Search</a>, before you type, has a <span class="on-tv">Journeys</span> row of cards under <span class="on-tv">Moods</span>. A card there opens its journey over Search.</p>
 
-<h2>The page of journeys</h2>
+<h2 id="the-page-of-journeys">The page of journeys <a class="anchor" href="#the-page-of-journeys" aria-label="Link to this section">#</a></h2>
 <p>The page is headed <span class="on-tv">Journeys</span>. Each journey is a wide card, four across: its name over a wide picture of one of its films. The line under a card counts its films, <span class="on-tv">8 films</span>, until you have watched one, and then says how far along you are: <span class="on-tv">3 of 8 watched</span>. A journey you have finished carries a tick.</p>
 <figure class="shot"><img src="/shots/journeys.webp" width="1600" height="900" loading="lazy" alt="The page of journeys: the heading Journeys and seven wide cards, four across, each a journey's name over a wide picture: Leaving Earth, in focus, Against the Odds, Growing Up, Whodunit, Swords and Sorcery, On the High Seas and Out West. The lines under the first three say 2 of 6 watched, 1 of 6 watched and 1 of 6 watched. The others count their films, as in 5 films."><figcaption>The page of journeys. The ones you are part way through come first.</figcaption></figure>
 <ul>
@@ -68,7 +73,7 @@
   <li>With no journey to show, the page says <span class="on-tv">No journeys yet. A journey needs four films of one theme, told by their tags on the server.</span> Select <span class="on-tv">Back</span> to leave. When your server does not answer, it says <span class="on-tv">Check the connection to your server and try again.</span></li>
 </ul>
 
-<h2>A journey's page</h2>
+<h2 id="a-journey-s-page">A journey's page <a class="anchor" href="#a-journey-s-page" aria-label="Link to this section">#</a></h2>
 <p>From the top: the word <span class="on-tv">JOURNEY</span>, the journey's name, a sentence that says what its films are about, and a line of facts such as <span class="on-tv">8 films, 1968 to 2014</span>. Under them a bar fills as you watch, beside <span class="on-tv">3 of 8 watched</span>. Along the bottom the journey's films stand in a row of wide cards, in the order they were made, each with its year under it and a tick once you have watched it. The picture behind the page is the film in focus, or the film the large button plays.</p>
 <figure class="shot"><img src="/shots/journey.webp" width="1600" height="900" loading="lazy" alt="A journey's page: the word JOURNEY, the name Leaving Earth, the sentence Your best films about going out there., the line 6 films, 1996 to 2025, a bar beside 2 of 6 watched, and a large button that reads Continue with Tin Rocket. Along the bottom is a row of wide film cards on a line, each with its year under it: 1996, 2008, 2021 and 2023. The third and fourth have a tick."><figcaption>A journey. The large button names the film to watch next.</figcaption></figure>
 <ul>
@@ -79,7 +84,7 @@
   <li><span class="key">Back</span> closes the journey.</li>
 </ul>
 
-<h2>What a journey is made of</h2>
+<h2 id="what-a-journey-is-made-of">What a journey is made of <a class="anchor" href="#what-a-journey-is-made-of" aria-label="Link to this section">#</a></h2>
 <p>Your server has no journeys. A journey is a theme the app knows, and the app finds your films for it. What decides what shows:</p>
 <ul>
   <li>A journey holds films only, from the libraries in your sidebar.</li>
@@ -90,7 +95,7 @@
   <li>How far along you are comes from the watched marks your server keeps, so each <a href="/profiles">profile</a> has its own.</li>
 </ul>
 
-<h2 id="themes">The themes</h2>
+<h2 id="themes">The themes <a class="anchor" href="#themes" aria-label="Link to this section">#</a></h2>
 <p>There are 32 themes. A journey's page says what its films are about, in a sentence that begins <span class="on-tv">Your best films about</span>.</p>
 <div class="table"><table>
 <tr><th>Journey</th><th>Your best films about</th></tr>
@@ -136,6 +141,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

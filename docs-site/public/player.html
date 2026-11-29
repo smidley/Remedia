@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -53,7 +58,7 @@
 <p class="lead">While a title plays the screen is clear. Everything is one press away.</p>
 <figure class="shot"><img src="/shots/player.webp" width="1600" height="900" loading="lazy" alt="A film playing with its controls up: the title, a progress bar at 1:03:01, three round buttons, the Info and Details buttons, and a subtitle on the picture."><figcaption>The player with its controls up</figcaption></figure>
 
-<h2>The remote while a title plays</h2>
+<h2 id="the-remote-while-a-title-plays">The remote while a title plays <a class="anchor" href="#the-remote-while-a-title-plays" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <tr><th>Press</th><th>What happens</th></tr>
 <tr><td><span class="key">Play/Pause</span></td><td>Pauses or plays, at once.</td></tr>
@@ -71,7 +76,7 @@
 <p>The preview pictures come from your Jellyfin server when it has made them: that is the library setting Enable trickplay image extraction, in Jellyfin's dashboard. Otherwise Remedia makes them on the Apple TV, which is slower.</p>
 <p>The length of a skip is set in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, under Remote: <span class="on-tv">Skip Forward</span> and <span class="on-tv">Skip Back</span>, from 5 to 60 seconds.</p>
 
-<h2 id="voice">By voice</h2>
+<h2 id="voice">By voice <a class="anchor" href="#voice" aria-label="Link to this section">#</a></h2>
 <p>Hold the remote's microphone button, say what you want and let go. The Apple TV passes a request about what is playing on to Remedia, which answers these:</p>
 <ul>
   <li>"Turn on subtitles" shows subtitles: in your subtitle language when the title has them, otherwise in the language of the sound, otherwise the first it has. "Turn off subtitles" hides them.</li>
@@ -81,7 +86,7 @@
 </ul>
 <p>Which words Siri understands is the Apple TV's own, and depends on its language. A request to play a title by its name does nothing in Remedia: to find a title by voice, see <a href="/discover#voice">Search</a>.</p>
 
-<h2>The round buttons</h2>
+<h2 id="the-round-buttons">The round buttons <a class="anchor" href="#the-round-buttons" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><span class="on-tv">Subtitles</span>. Opens the subtitle menu. Holding the button switches subtitles on or off. See <a href="/subtitles">Subtitles</a>.</li>
   <li><span class="on-tv">Audio</span>. Choose the audio track and set a delay if sound and picture are out of step. Where your sound output supports them, <span class="on-tv">Enhance Dialogue</span> and <span class="on-tv">Reduce Loud Sounds</span> are here too.</li>
@@ -98,7 +103,7 @@
 <p>The tick marks the track in use.</p>
 <p>There is no quality button. A title plays at the quality set in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, under Streaming Quality. See <a href="/formats">Picture and sound formats</a>.</p>
 
-<h2>The panes under the progress bar</h2>
+<h2 id="the-panes-under-the-progress-bar">The panes under the progress bar <a class="anchor" href="#the-panes-under-the-progress-bar" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><span class="on-tv">Info</span>. The title's poster, summary and badges, and a <span class="on-tv">From Beginning</span> button.</li>
   <li><span class="on-tv">Chapters</span>. When the title has chapters. The chapter that is playing says <span class="on-tv">Watching</span>, and a thin line along the foot of its picture shows how far through it you are.</li>
@@ -107,7 +112,7 @@
 </ul>
 
 <figure class="shot"><img src="/shots/player-info.webp" width="1600" height="900" loading="lazy" alt="The Info pane: the poster, the title, a summary, genre and running time, and a From Beginning button."><figcaption>The Info pane</figcaption></figure>
-<h2>Skipping intros, recaps and credits</h2>
+<h2 id="skipping-intros-recaps-and-credits">Skipping intros, recaps and credits <a class="anchor" href="#skipping-intros-recaps-and-credits" aria-label="Link to this section">#</a></h2>
 <p>When your Jellyfin server has marked an intro, a recap, an ad break or the credits, a button appears a few seconds before it: <span class="on-tv">Skip Intro</span>, <span class="on-tv">Skip Recap</span>, <span class="on-tv">Skip Ad</span> or <span class="on-tv">Skip Credits</span>. </p>
 <p>The button stands alone at the lower right of the screen, highlighted. The title's name and the controls give way to it, at the very start of a title too, so one press of <span class="key">Select</span> skips. <span class="key">Play/Pause</span> still pauses. <span class="key">Up</span> or <span class="key">Down</span> bring the controls back with the button among them, and <span class="key">Back</span> puts the button away.</p>
 <figure class="shot"><img src="/shots/player-skip-intro.webp" width="1600" height="900" loading="lazy" alt="An episode playing with nothing on screen but a Skip Intro button at the lower right, highlighted."><figcaption>Skip Intro as an episode starts: alone on screen, and one press of Select away</figcaption></figure>
@@ -115,7 +120,7 @@
 <p>The marks come from your server. Jellyfin calls them media segments, and a server without them shows no skip buttons.</p>
 <p>In <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, under Skip Buttons, each of <span class="on-tv">Intro</span>, <span class="on-tv">Ads</span> and <span class="on-tv">Recap</span> can be <span class="on-tv">Manual</span> (show the button), <span class="on-tv">Automatic</span> (skip after a short countdown) or <span class="on-tv">Off</span>.</p>
 
-<h2>At the end of an episode or a film</h2>
+<h2 id="at-the-end-of-an-episode-or-a-film">At the end of an episode or a film <a class="anchor" href="#at-the-end-of-an-episode-or-a-film" aria-label="Link to this section">#</a></h2>
 <p>When the credits start, an <span class="on-tv">Up Next</span> card slides in with the next episode and a countdown. <span class="on-tv">Play Now</span> starts it straight away, and moving focus stops the countdown.</p>
 <p><span class="on-tv">Dismiss</span> folds the card into a small <span class="on-tv">Up Next</span> button at the lower right while the credits play. Select the button to bring the card back. The card also comes back by itself at the end of the episode, or when you skip to the end, and counts down to the next one. Once an episode is over, Dismiss closes the player.</p>
 <figure class="shot"><img src="/shots/player-up-next.webp" width="1600" height="900" loading="lazy" alt="The Up Next card at the right of the screen as the credits start: a ring counting down, the next episode's picture, its show, its number and name, its length, and the buttons Play Now, in focus, and Dismiss."><figcaption>Up Next, with its countdown in the corner of the card</figcaption></figure>
@@ -126,7 +131,7 @@
   <li><span class="on-tv">Credits</span>: open the Up Next card when the credits start, show only a Skip Credits button, or wait for the end.</li>
 </ul>
 <p>After a film that is part of a collection, the card offers the collection's next film and waits for you: there is no countdown, and nothing starts by itself. Its buttons are <span class="on-tv">Play Next</span> and <span class="on-tv">Dismiss</span>, and Dismiss once the film is over closes the player. Left alone for a minute once the film is over, the card closes the player too, and the next film is not started. If the film is in more than one collection, the next film comes from the smallest one that has a film after it.</p>
-<h3 id="also-like">You May Also Like</h3>
+<h3 id="also-like">You May Also Like <a class="anchor" href="#also-like" aria-label="Link to this section">#</a></h3>
 <p>After a film that no film of a collection follows, and after the last episode of a show, the card offers one title from your library instead, under the heading <span class="on-tv">You May Also Like</span>. A film is followed by a film and a show by a show. The pick is a title your server calls similar to the film or the show, and one you have not started. Where the two share something, a line under the heading says what, as on the <a href="/libraries#title">Related row</a>: <span class="on-tv">Same director</span>, <span class="on-tv">With</span>, <span class="on-tv">Same studio</span> or <span class="on-tv">Genre</span>, and the name.</p>
 <figure class="shot"><img src="/shots/player-also-like.webp" width="1600" height="900" loading="lazy" alt="The card at the right of the screen over the end of a film: the heading You May Also Like, the line With Emeka Solberg under it, the picked film's picture, 2022 and its name, Afterglow County, 131 min, and the buttons Play, in focus, and Dismiss. No ring counts down."><figcaption>You May Also Like, at the end of a film that nothing follows. It waits: there is no countdown.</figcaption></figure>
 <ul>
@@ -136,7 +141,7 @@
   <li>Nothing is offered after the last title of a playlist, or after the last film of a collection that <span class="on-tv">Play Next</span>, or the collection's own <span class="on-tv">Play</span> or <span class="on-tv">Shuffle</span>, brought you to. A collection's last film that you start by itself gets the card.</li>
 </ul>
 
-<h2>While paused</h2>
+<h2 id="while-paused">While paused <a class="anchor" href="#while-paused" aria-label="Link to this section">#</a></h2>
 <p>Ten seconds into a pause, the screen shows the title, what you are watching, how long is left and when it will end. After a while the title's artwork fades in. Any press brings the picture back.</p>
 <figure class="shot"><img src="/shots/player-paused.webp" width="1600" height="900" loading="lazy" alt="The pause screen: the show's logo, the season, the episode and its name, a line about it, a small bar with the words 47 min left and the time it ends, and the clock at the top right."><figcaption>Ten seconds into a pause</figcaption></figure>
 <p class="next">Next: <a href="/formats">Picture and sound formats</a></p>
@@ -148,6 +153,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

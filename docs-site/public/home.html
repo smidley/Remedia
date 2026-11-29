@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -53,7 +58,7 @@
 <p class="lead">Home is built on one idea: fewer choices on screen, but better ones. What you were watching is always within reach.</p>
 <figure class="shot"><img src="/shots/home.webp" width="1600" height="900" loading="lazy" alt="Home: a large picture of a film with its name, a line about it and a Play button. At the top left, the closed sidebar: the initial of whoever is watching, beside the word Home."><figcaption>Home opens on a large picture of one title</figcaption></figure>
 
-<h2 id="opening">When Remedia opens</h2>
+<h2 id="opening">When Remedia opens <a class="anchor" href="#opening" aria-label="Link to this section">#</a></h2>
 <p>Each fresh start of the app plays Remedia's film, five seconds long, with its sound: three notes. Then Home is there. With more than one <a href="/profiles">profile</a> on the Apple TV, <span class="on-tv">Who's Watching?</span> comes first, unless the app is set to open as one person.</p>
 <ul>
   <li>Any button on the remote ends the film at once.</li>
@@ -66,7 +71,7 @@
   <li>With no copy to show, Home says <span class="on-tv">Unable to Load</span> over the reason, for example <span class="on-tv">Couldn't reach the server.</span> Select <span class="on-tv">Try Again</span> to read your server again. Remedia also tries by itself about once a minute, so Home loads soon after your server answers.</li>
 </ul>
 
-<h2 id="sidebar">The sidebar</h2>
+<h2 id="sidebar">The sidebar <a class="anchor" href="#sidebar" aria-label="Link to this section">#</a></h2>
 <p>The sidebar is how you move between places. Move left past the edge of a page, or press <span class="key">Back</span>, to open it. It lists:</p>
 <ul>
   <li>Your name, then <span class="on-tv">Search</span> and <span class="on-tv">Home</span>. With more than one <a href="/profiles">profile</a> on the Apple TV, selecting your name opens Who's Watching, and so does holding <span class="key">Play/Pause</span> on any page. Search is also where Discover is: see <a href="/discover">Discover and search</a>.</li>
@@ -80,12 +85,12 @@
 <p>To hide a row or change the order, open <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Sidebar</span>. A <span class="on-tv">Favorites</span> row can be switched on there. A library hidden from the sidebar also loses its rows on Home.</p>
 <p>Music and photo libraries are not listed. Remedia is a video app.</p>
 
-<h2>The picture at the top</h2>
+<h2 id="the-picture-at-the-top">The picture at the top <a class="anchor" href="#the-picture-at-the-top" aria-label="Link to this section">#</a></h2>
 <p>Home opens on a large picture that moves through a handful of titles, each with its own buttons. Moving right past the last button, or left past the first, turns to the next or the previous title.</p>
 <p>What it shows is yours to choose in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, under Home, <span class="on-tv">Hero</span>. <span class="on-tv">Automatic</span>, the default, takes titles from Home's rows. You can pick Continue Watching, Recently Added, your favourites or a playlist instead, mix several, or switch them all off to hide it.</p>
 <p>While a holiday's section is on Home, the large picture shows none of the titles that section features. While the year's section is on Home, it does not show your top show of the year.</p>
 
-<h3 id="previews">Trailers and theme videos</h3>
+<h3 id="previews">Trailers and theme videos <a class="anchor" href="#previews" aria-label="Link to this section">#</a></h3>
 <p>Stay on the large picture's buttons. After three seconds the title's trailer plays in the picture, and its theme videos follow, each once. A title that has only one of the two plays that. Then the picture moves on to the next title.</p>
 <p>A clip plays with no sound until you switch the sound on. While one plays, a round button with a speaker on it shows among the picture's buttons: from <span class="on-tv">Play</span>, move right twice. Select it to hear the clip, and select it again to switch the sound off. The speaker is crossed out while the sound is off.</p>
 <figure class="shot"><img src="/shots/home-sound.webp" width="1600" height="900" loading="lazy" alt="Home's large picture while a film's clip plays: the film's name, a line about it, and a row of four buttons. Play, a round button with an i, a round button with a crossed-out speaker, which is in focus, and a round button with an arrow."><figcaption>The sound button, in focus while a clip plays with no sound</figcaption></figure>
@@ -100,7 +105,7 @@
 </ul>
 <p>A film's or a show's own page plays the same clips behind it: see <a href="/libraries#clips">A title's page</a>. If a trailer you expect does not play, see <a href="/troubleshooting#no-trailer">Troubleshooting</a>.</p>
 
-<h2>Continue Watching</h2>
+<h2 id="continue-watching">Continue Watching <a class="anchor" href="#continue-watching" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>The row lists the ten titles you watched last.</li>
   <li>A series appears once, as the episode you watched most recently or the one that comes next.</li>
@@ -110,7 +115,7 @@
 <figure class="shot"><img src="/shots/home-rows.webp" width="1600" height="900" loading="lazy" alt="The Continue Watching row: four wide cards. Three have a bar showing how far in they are and a line that says what is left, such as 1h 17m left. The second is the next episode of a show: its line says Next · S1, E4, and it has no bar. Under the row a bar across the screen says Find something to watch, and under that is the name of the next row, Recently Added in Movies."><figcaption>Continue Watching, with Find something to watch beneath it. The second card is a show's next episode: its line says Next, and it has no bar.</figcaption></figure>
 <p>If you would rather be asked whether to resume or start again, switch on <span class="on-tv">Resume or Restart Prompt</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>. To open a title's preview from this row, switch <span class="on-tv">Instant Resume</span> off there.</p>
 
-<h2>The other rows</h2>
+<h2 id="the-other-rows">The other rows <a class="anchor" href="#the-other-rows" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>While a holiday is near, a section under its name, right under Continue Watching: <span class="on-tv">Valentine's Day</span>, <span class="on-tv">St. Patrick's Day</span>, <span class="on-tv">Halloween</span>, <span class="on-tv">Thanksgiving</span> or <span class="on-tv">Christmas</span>. It is one large card of your best-rated film of that holiday that you have not watched since the holiday's days began, with a row of your other titles for it under the card. With nothing in Continue Watching it is Home's first row. See <a href="/discover#season">A holiday's section</a>.</li>
   <li>From the 26th of December to the 15th of January, a section named for the year, <span class="on-tv">Your 2026</span>, in the same place: one large card that says what you watched most, with cards for your top three kinds, your top mood and your top show under it. See <a href="/discover#year">Your year</a>.</li>
@@ -121,7 +126,7 @@
 </ul>
 <p>Choose the rows and their order in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Rows</span>. Select a row to show or hide it, and hold <span class="key">Select</span> to move it. <span class="on-tv">Networks</span> can be switched off there and stays last. The holiday's section, the year's and <span class="on-tv">Find something to watch</span> are not in that list: each follows Continue Watching wherever you move that row.</p>
 
-<h2 id="find">Find something to watch</h2>
+<h2 id="find">Find something to watch <a class="anchor" href="#find" aria-label="Link to this section">#</a></h2>
 <p>For an evening with no title in mind, select the bar named <span class="on-tv">Find something to watch</span>. It asks three questions:</p>
 <ol>
   <li><span class="on-tv">What would you like to watch?</span> <span class="on-tv">Movie</span> or <span class="on-tv">Show</span>.</li>
@@ -144,7 +149,7 @@
   <li>When the title you played ends, or you leave it, the first question is there again, with the answer you gave it.</li>
 </ul>
 
-<h2 id="new">When a title is added</h2>
+<h2 id="new">When a title is added <a class="anchor" href="#new" aria-label="Link to this section">#</a></h2>
 <p>While Remedia is open it looks at your server about once a minute. A film or an episode added there shows in Home's rows, and on <a href="/top-shelf">Top Shelf</a>, within about a minute, with nothing pressed.</p>
 <p>A small card at the top right of the screen tells you about:</p>
 <ul>
@@ -162,12 +167,12 @@
 </ul>
 <p>To switch the cards off, open <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">New Title Cards</span>. New titles still appear in the rows.</p>
 
-<h2>Opening a title</h2>
+<h2 id="opening-a-title">Opening a title <a class="anchor" href="#opening-a-title" aria-label="Link to this section">#</a></h2>
 <p>Selecting a movie or show opens a preview of it. From there you can move left and right through the other titles in the row, or move down to its full page: episodes, cast and related titles.</p>
 <figure class="shot"><img src="/shots/preview.webp" width="1600" height="900" loading="lazy" alt="A preview card of a show, with its name, a line about the next episode and a Resume button."><figcaption>The preview of a show. Left and right move through the row; down opens the full page.</figcaption></figure>
 <p>To go straight to the full page, switch on <span class="on-tv">Skip Preview</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>.</p>
 
-<h2 id="menu">The long-press menu</h2>
+<h2 id="menu">The long-press menu <a class="anchor" href="#menu" aria-label="Link to this section">#</a></h2>
 <p>Hold <span class="key">Select</span> on any poster or card for a menu of what you can do with it. On a poster, a short white line draws round one of its top corners as you hold, on the side where the menu will open.</p>
 <figure class="shot"><img src="/shots/long-press-menu.webp" width="1600" height="900" loading="lazy" alt="A menu over a card: Watch from Beginning, More Info, Add to Playlist, Mark as Watched, Remove from Continue Watching, Remove from Favorites."><figcaption>The menu of a film in Continue Watching</figcaption></figure>
 <div class="table"><table>
@@ -187,6 +192,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

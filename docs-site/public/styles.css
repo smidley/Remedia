@@ -21,6 +21,19 @@ img{display:block;max-width:100%}
 .top .out:hover{color:var(--text)}
 .top .pages-link{display:none}
 
+/* Search. The box stays hidden until search.js shows it, so a browser that runs no script shows none. */
+.search{position:relative;margin-left:8px}
+.search input{width:240px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:14px/24px Manrope,Arial,sans-serif}
+.search input::placeholder{color:var(--soft)}
+.search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search ol{position:absolute;z-index:4;right:0;top:44px;width:min(480px,calc(100vw - 40px));max-height:70vh;overflow-y:auto;margin:0;padding:8px;list-style:none;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:24px;color:var(--muted)}
+.search li a{display:block;padding:8px 12px;border-radius:8px}
+.search li a:hover,.search li a:focus-visible{background:var(--surface)}
+.search li a:focus-visible{outline-offset:-2px}
+.search li strong{display:block;color:var(--text);font-weight:500}
+.search li.none{padding:8px 12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
 .shell{display:grid;grid-template-columns:280px minmax(0,1fr);align-items:start}
 .side{padding:24px 24px 40px 28px;border-right:1px solid var(--line);min-height:calc(100vh - 77px);position:sticky;top:0;max-height:100vh;overflow-y:auto}
 .side h2{margin:24px 0 8px;padding:0 12px;font-size:12px;line-height:20px;color:var(--soft);font-weight:500}
@@ -36,6 +49,10 @@ h1{font-size:clamp(36px,4.4vw,52px);font-weight:500;letter-spacing:-.03em;line-h
 .lead{font-size:18px;line-height:32px;color:var(--text);max-width:680px;margin:0 0 8px}
 main h2{font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.02em;margin:48px 0 12px;padding-top:28px;border-top:1px solid var(--line)}
 main h3{font-size:18px;line-height:28px;font-weight:600;margin:28px 0 8px}
+/* The link to a section, in its heading: shown when the heading is pointed at or the link has focus. */
+.anchor{margin-left:4px;color:var(--soft);font-weight:400;opacity:0;transition:opacity var(--fast) var(--ease)}
+h2:hover .anchor,h3:hover .anchor,.anchor:focus-visible{opacity:1}
+@media(hover:none){.anchor{opacity:.5}}
 main p,main li{color:var(--muted);max-width:700px}
 main p{margin:0 0 16px}
 main ul,main ol{margin:0 0 16px;padding-left:24px}
@@ -79,7 +96,10 @@ td:first-child{color:var(--text);font-weight:500;white-space:nowrap}
 .foot a:hover{color:var(--text)}
 
 @media(max-width:900px){
-  .top{padding:0 20px;height:64px}
+  .top{padding:0 20px;height:auto;min-height:64px;flex-wrap:wrap}
+  .search{order:5;flex:1 0 100%;margin:0 0 12px}
+  .search input{width:100%}
+  .search ol{left:0;right:auto}
   .top .out{display:none}
   .top .pages-link{display:block;margin-left:auto}
   .shell{display:flex;flex-direction:column}

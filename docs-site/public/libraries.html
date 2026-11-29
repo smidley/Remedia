@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,7 +57,7 @@
 <h1>Libraries and collections</h1>
 <p class="lead">Each movie and TV library has a page of its own, opened from the sidebar.</p>
 
-<h2>A library's page</h2>
+<h2 id="a-library-s-page">A library's page <a class="anchor" href="#a-library-s-page" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><strong>At the top</strong>, a large picture moves through the newest titles in the library. Stay on it and it plays their trailers and theme videos, <a href="/home#previews">as on Home</a>.</li>
   <li><strong>Continue Watching</strong> for that library: the fifteen titles you watched last, a show only once, by the episode you are in or the one that comes next.</li>
@@ -66,7 +71,7 @@
 <figure class="shot"><img src="/shots/library-shows.webp" width="1600" height="900" loading="lazy" alt="A TV library: its Continue Watching row, then the heading TV Shows, 8 items, and wide cards four across, each with the show's name and a small count or tick in its corner."><figcaption>A TV library. The number on a card is the episodes you have left; a tick means you have seen them all.</figcaption></figure>
 <p>The picture at the top can be switched off in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, under Library, <span class="on-tv">Hero</span>.</p>
 
-<h2>Sorting and filtering</h2>
+<h2 id="sorting-and-filtering">Sorting and filtering <a class="anchor" href="#sorting-and-filtering" aria-label="Link to this section">#</a></h2>
 <p>Three buttons sit above the list.</p>
 <ul>
   <li><span class="on-tv">Shuffle</span> plays the library in a random order.</li>
@@ -76,11 +81,11 @@
 <figure class="shot"><img src="/shots/library-sort.webp" width="1600" height="900" loading="lazy" alt="The sort menu open: Recently Added, Oldest Added, Title A-Z with a tick, Title Z-A, Newest Releases, Oldest Releases, Highest Rated."><figcaption>The sort menu</figcaption></figure>
 <figure class="shot"><img src="/shots/library-filter.webp" width="1600" height="900" loading="lazy" alt="The view menu open: Titles, with a tick, and Collections, then Genre, Decade and Unwatched Only."><figcaption>The view menu</figcaption></figure>
 
-<h2>Jumping by letter</h2>
+<h2 id="jumping-by-letter">Jumping by letter <a class="anchor" href="#jumping-by-letter" aria-label="Link to this section">#</a></h2>
 <p>In a list sorted by title, a strip of letters runs down the edge. Move onto it and pick a letter to jump there.</p>
 <p>In a long list there is a faster way: hold <span class="key">Up</span> or <span class="key">Down</span>. After about a second and a half, focus moves to the letters and steps through them while you hold. While you hold, the strip widens to show the letter you are on, large, with the letter before it and the letter after it.</p>
 
-<h2 id="collections">Collections</h2>
+<h2 id="collections">Collections <a class="anchor" href="#collections" aria-label="Link to this section">#</a></h2>
 <p>A library that has collections shows them in up to three places:</p>
 <ul>
   <li>A <span class="on-tv">Collections</span> row above its list.</li>
@@ -101,7 +106,7 @@
 </ul>
 
 <figure class="shot"><img src="/shots/collection.webp" width="1600" height="900" loading="lazy" alt="A collection page: the name The Meridian Trilogy, 3 films, a bar reading 2 of 3 watched, a Play button naming the next film, its three posters, and at the top right the logo of the film Play starts."><figcaption>A collection. Play names the film you should watch next, and its logo stands at the top right.</figcaption></figure>
-<h2 id="title">A title's page</h2>
+<h2 id="title">A title's page <a class="anchor" href="#title" aria-label="Link to this section">#</a></h2>
 <figure class="shot"><img src="/shots/title-film.webp" width="1600" height="900" loading="lazy" alt="A film page: the title over a wide picture, its genres, a line about it, year, running time and rating, and the buttons Resume, a tick and three dots."><figcaption>A film you are partway through</figcaption></figure>
 <p id="clips">A film's or a show's page plays the title's clips behind it, as a <a href="/home#previews">large picture</a> does. Three seconds after the page opens, its artwork fades into the title's trailer, which plays once, for 45 seconds at most. The title's theme videos follow, each once, and the page then goes back to its picture and stays on it. A title with no trailer goes straight to its theme video. The preview of a title plays nothing: the clips start once its full page is open.</p>
 <p>Every clip starts with no sound. While one plays, a round button with a speaker on it is the last button of the row, after <span class="on-tv">More</span>. Select it to hear the clip, and select it again to switch the sound off. The speaker is crossed out while the sound is off. The sound also goes off when you move off the row of buttons, and when the page's last clip ends.</p>
@@ -128,7 +133,7 @@
 <figure class="shot"><img src="/shots/related-map.webp" width="1600" height="900" loading="lazy" alt="The related map of a film: its poster in the middle, with a Home button under it, and six related posters round it, three a side. A line joins each to the middle, with a word on it: Collection, Director or Cast. The poster in focus is larger, with a white rim, and its word, Director, is lit. The left of the screen says SAME DIRECTOR: EMEKA SOLBERG over that film's name, its year, genre, rating and length, and a line about it."><figcaption>The related map. The left of the screen describes the title in focus, and says why it is there.</figcaption></figure>
 <p><span class="on-tv">Details</span> opens a card with the title's ratings, release date, running time, age rating, languages and subtitles.</p>
 
-<h2>Favorites and playlists</h2>
+<h2 id="favorites-and-playlists">Favorites and playlists <a class="anchor" href="#favorites-and-playlists" aria-label="Link to this section">#</a></h2>
 <p><span class="on-tv">Add to Favorites</span> and <span class="on-tv">Add to Playlist</span> are in the <a href="/home#menu">long-press menu</a>. Your favourites are kept on your Jellyfin server, so they are the same in every Jellyfin app.</p>
 <p>A <span class="on-tv">Favorites</span> row for the sidebar, and favourites rows for Home, are switched on in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>.</p>
 <p class="next">Next: <a href="/time-machine">Time Machine</a></p>
@@ -140,6 +145,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

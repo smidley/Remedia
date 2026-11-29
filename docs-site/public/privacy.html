@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,7 +57,7 @@
 <h1>Privacy</h1>
 <p class="lead">There is no Remedia account, and the app has no analytics, no advertising and no crash reporting. Nothing about what you watch is sent to the developer. The app asks one service the developer runs, and only after you choose to set an Apple TV up from a phone, while the code it showed is still good: what that sends, and what the developer can see of it, is <a href="#pairing">below</a>.</p>
 
-<h2>What the app connects to</h2>
+<h2 id="what-the-app-connects-to">What the app connects to <a class="anchor" href="#what-the-app-connects-to" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><strong>Your Jellyfin server</strong>, at the address you give, and the addresses that server gives for your media. A picture you choose for a profile can also be sent to it, to become that user's picture on the server, where other Jellyfin apps show it. It is sent with that user's own sign-in, and only when it is chosen right after the user is added or after the profile's PIN was typed. See <a href="/profiles#picture-server">Profiles</a>.</li>
   <li><strong>Devices on your home network</strong>, on the screen where you add a Jellyfin server. The app asks the network one short question, whether any device is a Jellyfin server, and repeats it every two seconds for ten seconds. Each answer names an address. Only a private address, the kind a home network uses, is followed up: the app asks it, with no sign-in, whether it is a Jellyfin server, and reads its name, id and version. At most sixteen addresses are asked in one search, and an answer that names a public address is ignored. Nothing about you is sent. The search runs only while that screen is open: on a new install, after you sign out, or from Settings with no server signed in.</li>
@@ -65,7 +70,7 @@
   <li><strong>Apple</strong>, in three cases. With iCloud Sync on, your settings are kept in your own iCloud account, and so are the first user's Jellyfin sign-in, your Seerr server's address and your Live TV sources, those three encrypted. The Seerr address is kept there when an administrator of your Jellyfin server or the first user of the Apple TV connected it, or when it was connected before build 21. One that another user connects stays on that Apple TV. No other user's sign-in is kept there. When Remedia's first screen opens with nobody signed in, it can look in your own iCloud account for a Jellyfin sign-in to offer you, even with iCloud Sync off. That look only reads, and changes nothing there. If you select the card it shows, you are signed in and iCloud Sync is switched on for that Apple TV. And when the app needs the speech model, it asks Apple for it first, as the entry above says.</li>
 </ul>
 
-<h2 id="kept">What is kept on your Apple TV</h2>
+<h2 id="kept">What is kept on your Apple TV <a class="anchor" href="#kept" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>Your server's address and the access token it gave when you signed in, one for each <a href="/profiles">user on the Apple TV</a>. Your Jellyfin password is not kept, with one exception: a setup sent from a phone, while it waits. The next entry says how long.</li>
   <li>While you set up from a phone: the two secrets the code on screen is made from (a key that opens what is sent to the Apple TV, and one that shows the service which Apple TV is asking), how many setups it has seen, and when the code was opened and when it ends. Once a setup has arrived, also what it holds: the Jellyfin server's address, user name and password; a Seerr address and a Live TV address, user name and password, where the setup names them; and whether a sign-in with it has failed. They are kept in the Apple TV's Keychain, on that Apple TV only, and not in iCloud. Remedia deletes them when the sign-in succeeds, when you choose <span class="on-tv">Don't Connect</span> or <span class="on-tv">Show a New Code</span>, and when anyone signs in on that Apple TV another way. A setup whose sign-in failed stays, so that it can be tried again or, while the code is still good, replaced by a corrected one from the phone. What is left when the code's 24 hours are over is deleted the next time Remedia opens or comes back to the front. Remedia can delete only while it is installed. If the app is deleted first, they stay in the Keychain, and Remedia deletes them at the times above once it is installed again.</li>
@@ -78,25 +83,25 @@
   <li>What Home last showed: your libraries, Continue Watching and what was added lately. Remedia keeps it so Home is there at once when it next opens, and deletes it when you sign out. A profile with limits has no such copy.</li>
 </ul>
 
-<h2>Send Log</h2>
+<h2 id="send-log">Send Log <a class="anchor" href="#send-log" aria-label="Link to this section">#</a></h2>
 <p>If you choose <span class="on-tv">Settings</span>, <span class="on-tv">About</span>, <span class="on-tv">Send Log</span>, the app sends its recent log and setup to your own Jellyfin server and nowhere else. Tokens, server addresses and the private parts of web addresses are taken out first, and so is the user name, password or key of a Live TV source you added. A Jellyfin server deletes such a log after three days unless its settings say otherwise.</p>
 
-<h2>Your servers</h2>
+<h2 id="your-servers">Your servers <a class="anchor" href="#your-servers" aria-label="Link to this section">#</a></h2>
 <p>Your Jellyfin server keeps your watch history, and your Seerr server keeps your requests. What they record and who can see it is up to whoever runs them.</p>
 
-<h2>The App Store and test builds</h2>
+<h2 id="the-app-store-and-test-builds">The App Store and test builds <a class="anchor" href="#the-app-store-and-test-builds" aria-label="Link to this section">#</a></h2>
 <p>Remedia is installed from Apple's App Store. Builds that are still being tested are installed through Apple's TestFlight. Both are Apple's, with Apple's own terms.</p>
 <p>Apple shows the developer counts for the App Store: how often Remedia's page there was seen and how often the app was downloaded. If you have agreed on your Apple TV to share analytics with app developers, Apple also counts your use of the app in what it shows the developer: installs, how often the app is opened, and crashes, with a crash report where there is one. That choice is a setting of your Apple TV, not of Remedia, and the app itself sends none of this. TestFlight can share crash reports, and feedback you choose to send, with the developer.</p>
 
-<h2 id="websites">Remedia's websites</h2>
+<h2 id="websites">Remedia's websites <a class="anchor" href="#websites" aria-label="Link to this section">#</a></h2>
 <p>This part is about Remedia's two websites, remediatv.com and these documentation pages, not about the app. Both are served by Cloudflare. As with any website, the company that serves it sees your network address and which page you asked for. It shows the developer totals of that traffic and, for about a month, single requests too, or a sample of them when there are many, each with the page asked for, the kind of browser, its network address and what Cloudflare works out from that address, such as its country. If your browser cannot reach one of the websites, it may report that failure to Cloudflare, which uses such reports to find network faults.</p>
 <ul>
   <li><strong>remediatv.com</strong> also uses Cloudflare Web Analytics, which counts visits and measures how quickly pages load. A script of Cloudflare's runs in your browser for that. For each page opened it records the page, the page that linked to it, how long it took to load, the country the request came from, and the kind of device, browser and operating system. Cloudflare says it uses no cookies and does not track visitors over time. The developer sees totals, such as how many visits a page had, and nothing that says who you are.</li>
-  <li><strong>These documentation pages</strong>, docs.remediatv.com, load no scripts, so Web Analytics does not run here.</li>
+  <li><strong>These documentation pages</strong>, docs.remediatv.com, load one script, which is Remedia's own and is served from these pages: it runs the search box. What you type there is matched in your browser against a list of these pages' sections, and is sent nowhere. No script of anyone else's runs here, so Web Analytics does not run here.</li>
 </ul>
 <p>The app has none of this. It has no analytics, and it does not contact either website. The one address of the developer's that the app asks is the pairing service, in the next part.</p>
 
-<h2 id="pairing">Setting up an Apple TV from a phone</h2>
+<h2 id="pairing">Setting up an Apple TV from a phone <a class="anchor" href="#pairing" aria-label="Link to this section">#</a></h2>
 <p>pair.remediatv.com is a page and a small service the developer runs for setting up an Apple TV from another device, for example when the person who runs the Jellyfin server is far away. On Remedia's first screen, the <span class="on-tv">QR Code</span> card opens a screen with a QR code. Whoever scans it opens the page and enters a Jellyfin server's address, a user name and a password. The page can also take a Seerr server's address, and a Live TV source's address, user name and password. Those are optional.</p>
 <ul>
   <li>What is entered there is locked in the browser before it leaves. Only the Apple TV whose code was scanned can open it. The service passes the locked package on and cannot read it, and neither can the developer.</li>
@@ -112,10 +117,10 @@
   <li>The page has no analytics, loads nothing from anywhere else, and stores nothing in the browser. Your browser keeps the page's link in its history, as for any page, and may offer to save a password you typed. The page asks it not to, which a browser is free to ignore.</li>
 </ul>
 
-<h2>Questions</h2>
+<h2 id="questions">Questions <a class="anchor" href="#questions" aria-label="Link to this section">#</a></h2>
 <p>Ask on Remedia's repository on GitHub. See <a href="/support">Support</a>.</p>
 
-<h2>Changes</h2>
+<h2 id="changes">Changes <a class="anchor" href="#changes" aria-label="Link to this section">#</a></h2>
 <p>If any of this changes, this page will say so before the change reaches the app. Last updated 28 November 2026.</p>
 <p>A correction, made on 16 November 2026: until then this page said the speech model is downloaded from Apple. In every build so far it has been downloaded from Hugging Face.</p>
 <p>A change, made on 16 November 2026 ahead of build 20: the entry for Apple says what iCloud Sync keeps, now with your Seerr server's address, and that a first screen can look in your iCloud account for a sign-in to offer. The list of what is kept on your Apple TV gains the mark.</p>
@@ -127,6 +132,7 @@
 <p>A correction, made on 25 November 2026: until then the list of what is kept on your Apple TV said that no password is kept, and did not name the Live TV sources you add. A Live TV source is kept with its user name, password or key.</p>
 <p>A change, made on 25 November 2026 ahead of build 35: a setup sent from a phone can also name a Seerr server and a Live TV source. The entries for the pairing service, your Seerr server and Live TV sources, the list of what is kept on your Apple TV and the part on <a href="#pairing">setting up an Apple TV from a phone</a> say what is sent where, and how long it is kept.</p>
 <p>A change, made on 28 November 2026: Remedia is on the App Store. The part on test builds now also says what Apple shows the developer about the App Store.</p>
+<p>A change, made on 28 November 2026: these documentation pages gain a search box, so they now load one script, Remedia's own. What is typed there stays in your browser.</p>
 </main>
 <!-- shell:bottom -->
 <footer class="foot">
@@ -135,6 +141,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

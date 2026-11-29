@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,14 +57,14 @@
 <h1>Live TV</h1>
 <p class="lead">If your Jellyfin server has Live TV, it arrives when you sign in. You can also add a source of your own.</p>
 
-<h2>Where the channels come from</h2>
+<h2 id="where-the-channels-come-from">Where the channels come from <a class="anchor" href="#where-the-channels-come-from" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><strong>Your Jellyfin server's Live TV</strong> needs nothing more. A <span class="on-tv">Live TV</span> row appears in the sidebar.</li>
   <li><strong>A source of your own</strong> is added in <span class="on-tv">Settings</span>, <span class="on-tv">Live TV</span>, <span class="on-tv">Live TV Sources</span>, <span class="on-tv">Add Live TV Source</span>.</li>
 </ul>
 <p>Remedia provides no channels of its own.</p>
 
-<h3>Adding a source</h3>
+<h3 id="adding-a-source">Adding a source <a class="anchor" href="#adding-a-source" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
 <tr><th>Kind</th><th>What it asks for</th></tr>
 <tr><td>Dispatcharr</td><td>Server address. A username and password, and a channel profile, are optional.</td></tr>
@@ -71,7 +76,7 @@
 <p><span class="on-tv">Add Source</span> checks the connection first, and tells you why if it does not work.</p>
 <p>A Dispatcharr server away from home is often reached through a proxy that lets only its Xtream Codes login through. Add it with the Dispatcharr form all the same, with a Dispatcharr user's XC username and password and no channel profile: when the address has no Dispatcharr playlist, Remedia signs in with that login and saves the source as <span class="on-tv">Xtream Codes</span>. Such a source watches and does not record.</p>
 
-<h3 id="change">Changing or removing a source</h3>
+<h3 id="change">Changing or removing a source <a class="anchor" href="#change" aria-label="Link to this section">#</a></h3>
 <p><span class="on-tv">Live TV Sources</span> lists your sources. As you move through them, the panel on the left says what each one is: a source you added, or your server's own Live TV. Select a source to open its page.</p>
 <figure class="shot"><img src="/shots/live-source.webp" width="1600" height="900" loading="lazy" alt="A source's page, titled Source Details. Its rows: Status, which says Connected; Channels, which says 14; Refresh Channels; Edit Source, in focus; and Remove Source in red. The panel on the left says what Edit Source does."><figcaption>The page of a source you added, with Edit Source in focus</figcaption></figure>
 <ul>
@@ -84,7 +89,7 @@
 <p>A Dispatcharr source's form opens with its username and password empty, because Remedia keeps a key in their place. Leave both empty to keep that key. Type them again if you change the server's address.</p>
 <p>Your Jellyfin server's own Live TV has no Edit Source and no Remove Source. Its page has <span class="on-tv">Show in Live TV</span>, which shows or hides its channels. While they are shown, the page ends with the line <span class="on-tv">Change or Remove</span>, <span class="on-tv">In Jellyfin</span>. You set up its tuners and guide in Jellyfin, and it leaves Remedia when you sign out of the server.</p>
 
-<h2>The guide</h2>
+<h2 id="the-guide">The guide <a class="anchor" href="#the-guide" aria-label="Link to this section">#</a></h2>
 <p>Live TV opens on the guide, which lists every channel against the time.</p>
 <figure class="shot"><img src="/shots/live-guide.webp" width="1600" height="900" loading="lazy" alt="The guide. At the top, the programme in focus: its channel, its time and a line about it. Under that a row of buttons: All Channels, News, Entertainment, Sports, Movies and Kids. Then a grid with a channel on each line, its logo and number at the left, and its programmes along the time, some marked NEW or LIVE. The box over the channel column says TODAY, and on the time ruler the half hour at 12:00 AM says MON beside its time."><figcaption>The guide: a channel on each line, and its programmes along the time</figcaption></figure>
 <ul>
@@ -98,7 +103,7 @@
 <figure class="shot"><img src="/shots/live-guide-day.webp" width="1600" height="900" loading="lazy" alt="The guide moved right past midnight: the box over the channel column says MON in place of TODAY, and the first half hour on the time ruler says 12:00 AM with MON beside it. Focus has just moved down to the second channel, and a small white tick stands at the foot of the time ruler, at 3:00 AM."><figcaption>Past midnight the box names the day. The small tick under the ruler marks the time you are moving along.</figcaption></figure>
 <p>Select a channel to watch it full screen.</p>
 
-<h3 id="trouble">When a source does not answer</h3>
+<h3 id="trouble">When a source does not answer <a class="anchor" href="#trouble" aria-label="Link to this section">#</a></h3>
 <ul>
   <li>A source that stops answering keeps its channels, and they stay in the guide. If another source still answers, the rows of the one that stopped can say <span class="on-tv">No guide data available.</span> until it is back. <span class="on-tv">Live TV Sources</span> says <span class="on-tv">Offline</span> beside it, and its page says <span class="on-tv">Disconnected</span>.</li>
   <li>If Live TV cannot load the first time, the guide says <span class="on-tv">Unable to Load</span>, with <span class="on-tv">Try Again</span> in focus. Select it once your sources can be reached.</li>
@@ -107,7 +112,7 @@
 </ul>
 <figure class="shot"><img src="/shots/live-guide-note.webp" width="1600" height="900" loading="lazy" alt="The guide with a note under the programme's description: a yellow warning mark, the words Guide data unavailable, and under them Loft Box: EPG server returned HTTP 404. The row of buttons under it reads All Channels, Den TV, Loft Box, News, Entertainment, Sports, Movies and Kids."><figcaption>The note names the source whose guide link stopped working, and the reason</figcaption></figure>
 
-<h2>While watching</h2>
+<h2 id="while-watching">While watching <a class="anchor" href="#while-watching" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <tr><th>Press</th><th>What happens</th></tr>
 <tr><td><span class="key">Play/Pause</span></td><td>Pauses live TV. Playing again picks up where you paused, behind live.</td></tr>
@@ -122,14 +127,14 @@
 <p>The guide marks the channel that is playing: its whole row is a little brighter, its box and its programme that is on now have a white outline, and the programme says <span class="on-tv">WATCHING</span>, or shows a play mark alone where its box has no room for the word. Select that programme, or the picture in the corner, to return to full screen. To reach the picture, press <span class="key">Up</span> from the row that starts with <span class="on-tv">All Channels</span>.</p>
 <figure class="shot"><img src="/shots/live-guide-watching.webp" width="1600" height="900" loading="lazy" alt="The guide with a channel playing in a picture at its top right, outlined in white because it is in focus. In the grid that channel's row is brighter than the others, its box and its programme that is on now have a white outline, and the programme says WATCHING beside a play mark."><figcaption>Back in the guide. The channel plays on in the corner, and its row is marked.</figcaption></figure>
 
-<h2>Multiview</h2>
+<h2 id="multiview">Multiview <a class="anchor" href="#multiview" aria-label="Link to this section">#</a></h2>
 <p>Watch up to four channels at once. Start it from the player's <span class="on-tv">Multiview</span> button, or hold <span class="key">Select</span> on a channel and choose <span class="on-tv">Watch in Multiview</span>. The sound follows the channel in focus.</p>
 <p>Leaving multiview asks first, so one press cannot end every stream. That is <span class="on-tv">Confirm Exit Multiview</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Live TV</span>.</p>
 
-<h2>Favourites</h2>
+<h2 id="favourites">Favourites <a class="anchor" href="#favourites" aria-label="Link to this section">#</a></h2>
 <p>Hold <span class="key">Select</span> on a channel and choose <span class="on-tv">Add to Favorites</span>. Set their order in <span class="on-tv">Settings</span>, <span class="on-tv">Live TV</span>, <span class="on-tv">Favorites</span>.</p>
 
-<h2>Recording</h2>
+<h2 id="recording">Recording <a class="anchor" href="#recording" aria-label="Link to this section">#</a></h2>
 <p>With a source that can record, hold <span class="key">Select</span> on a programme that has not ended to <span class="on-tv">Record</span> it. A series also offers <span class="on-tv">Record Series</span> and <span class="on-tv">Record New Episodes</span>. A scheduled recording can be cancelled the same way.</p>
 <p>On a Jellyfin server, recording is offered to accounts allowed to manage Live TV.</p>
 <p class="next">Next: <a href="/top-shelf">Top Shelf</a></p>
@@ -141,6 +146,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

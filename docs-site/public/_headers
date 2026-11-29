@@ -1,9 +1,10 @@
 # no-transform: Cloudflare then serves a page as it is here. Without it, Cloudflare added its
 # Web Analytics script to every page (found 2026-11-15). It also means Cloudflare does not
 # compress these files. The Content-Security-Policy is what stops a browser running any
-# script, whoever adds one.
+# script but the site's own search.js, whoever adds one, and lets that script read nothing
+# but this site's own files (search.json).
 /*
-  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000

@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,7 +57,7 @@
 <h1>Networks</h1>
 <p class="lead">Browse your library the way a streaming service lays it out: by the network or studio a title came from.</p>
 
-<h2>The Networks row</h2>
+<h2 id="the-networks-row">The Networks row <a class="anchor" href="#the-networks-row" aria-label="Link to this section">#</a></h2>
 <p>Home ends with a <span class="on-tv">Networks</span> row, for streaming services and TV networks. Film studios have a row of their own, <span class="on-tv">Studios</span>, on Discover only, the page <span class="on-tv">Search</span> shows before you type: it ends with Networks, then Studios.</p>
 <ul>
   <li>A network or studio gets a tile once your library has at least three titles from it.</li>
@@ -62,7 +67,7 @@
 <p>To take the row off Home, open <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Rows</span> and switch <span class="on-tv">Networks</span> off. Discover keeps its rows.</p>
 <p>The rows are worked out from the studios your Jellyfin server lists for each title, in every movie and TV library the sidebar shows.</p>
 
-<h2>A network's page</h2>
+<h2 id="a-network-s-page">A network's page <a class="anchor" href="#a-network-s-page" aria-label="Link to this section">#</a></h2>
 <p>Select a tile to open the network's page. Under its name is a count, such as <span class="on-tv">38 titles in your library</span>. The page is rows, then a list:</p>
 <ul>
   <li>The large picture at the top moves through the network's newest titles.</li>
@@ -70,7 +75,7 @@
   <li><span class="on-tv">All Titles</span>: every title you have from that network, which you can sort and jump through by letter as in a library.</li>
 </ul>
 
-<h2>With Seerr connected</h2>
+<h2 id="with-seerr-connected">With Seerr connected <a class="anchor" href="#with-seerr-connected" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>A tile and the page show the network's logo in place of its name.</li>
   <li>The page's rows become what is popular, new and top rated on that network, twenty to a row, whether or not you have the title.</li>
@@ -90,6 +95,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

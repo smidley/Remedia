@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,7 +57,7 @@
 <h1>Picture and sound formats</h1>
 <p class="lead">When your Apple TV can play a file, Remedia plays it as it is. Nothing is converted on the way.</p>
 
-<h2>HDR and Dolby Vision</h2>
+<h2 id="hdr-and-dolby-vision">HDR and Dolby Vision <a class="anchor" href="#hdr-and-dolby-vision" aria-label="Link to this section">#</a></h2>
 <p>Remedia plays HDR10, HDR10+, HLG and Dolby Vision, on a TV that supports them.</p>
 <div class="table"><table>
 <tr><th>Dolby Vision in the file</th><th>How it plays</th></tr>
@@ -61,27 +66,27 @@
 <tr><td>Profile 7</td><td>Dolby Vision, converted as it plays to the single-layer kind an Apple TV shows. From a disc with a full enhancement layer, that layer's brightness is carried into the picture and its fine detail is not. On a TV without Dolby Vision, HDR10.</td></tr>
 </table></div>
 
-<h3>The Apple TV settings that matter</h3>
+<h3 id="the-apple-tv-settings-that-matter">The Apple TV settings that matter <a class="anchor" href="#the-apple-tv-settings-that-matter" aria-label="Link to this section">#</a></h3>
 <p>For the TV to switch into HDR or Dolby Vision for a title, the Apple TV has to be allowed to. In the Apple TV's own Settings, open Video and Audio, then Match Content, and switch on <span class="on-tv">Match Dynamic Range</span>. <span class="on-tv">Match Frame Rate</span> is worth switching on too.</p>
 
-<h2>Video</h2>
+<h2 id="video">Video <a class="anchor" href="#video" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>H.264 and HEVC, up to 4K, are decoded by the Apple TV's own hardware.</li>
   <li>AV1, VP9, MPEG-2, VC-1 and MPEG-4 Part 2 are decoded by Remedia itself.</li>
 </ul>
 
-<h2>Sound</h2>
+<h2 id="sound">Sound <a class="anchor" href="#sound" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>Dolby Atmos is passed to your sound system when it is carried in Dolby Digital Plus, which is how streaming services and most downloads carry it.</li>
   <li>Dolby TrueHD and DTS-HD Master Audio are decoded by Remedia and stay lossless, up to 7.1. No Apple TV app is allowed to pass them to a receiver untouched, so the receiver shows PCM.</li>
   <li>The height channels of Atmos in TrueHD, and of DTS:X, are not played. Those tracks play as their 5.1 or 7.1 sound.</li>
 </ul>
 
-<h2>Checking what is playing</h2>
+<h2 id="checking-what-is-playing">Checking what is playing <a class="anchor" href="#checking-what-is-playing" aria-label="Link to this section">#</a></h2>
 <p>The badges on a title's page (4K, HDR, Dolby Vision) are what your server says about the file. To see what is happening in the player, open the <span class="on-tv">Details</span> pane while the title plays. It shows whether the file is played directly or converted, the picture format and what it is playing as, and each audio track.</p>
 <figure class="shot"><img src="/shots/player-details.webp" width="1600" height="900" loading="lazy" alt="The Details pane: columns headed Video, Audio, Decode / Stream and Buffer / Network, each with a few values."><figcaption>The Details pane. This picture is from a simulator, which decodes video itself; an Apple TV names its own decoder there.</figcaption></figure>
 
-<h2>Streaming quality</h2>
+<h2 id="streaming-quality">Streaming quality <a class="anchor" href="#streaming-quality" aria-label="Link to this section">#</a></h2>
 <p>In <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, under Streaming Quality, there are two choices: <span class="on-tv">Home</span>, for your home network, and <span class="on-tv">Away</span>, for anywhere else.</p>
 <ul>
   <li><span class="on-tv">Original</span> plays the file untouched. It is the default at home.</li>
@@ -90,7 +95,7 @@
 </ul>
 <p>Converting is done by your Jellyfin server, so it needs a server allowed and able to transcode.</p>
 
-<h2>Sharpening older video</h2>
+<h2 id="sharpening-older-video">Sharpening older video <a class="anchor" href="#sharpening-older-video" aria-label="Link to this section">#</a></h2>
 <p><span class="on-tv">Upscale SD and 720p</span>, in <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, sharpens low-resolution video with Apple's upscaler. It uses more power, and stops by itself if the Apple TV cannot keep up. HDR, Dolby Vision and Live TV are left alone.</p>
 <p class="next">Next: <a href="/subtitles">Subtitles</a></p>
 </main>
@@ -101,6 +106,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

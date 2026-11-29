@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,13 +57,13 @@
 <h1>Troubleshooting</h1>
 <p class="lead">What to try, in the order worth trying it.</p>
 
-<h2>Remedia will not sign in</h2>
+<h2 id="remedia-will-not-sign-in">Remedia will not sign in <a class="anchor" href="#remedia-will-not-sign-in" aria-label="Link to this section">#</a></h2>
 <p>The message says which of a few things went wrong. <a href="/connect">Connect your Jellyfin server</a> lists each message and what to do. The usual causes are a missing port, an address that only works at home, and a server older than Jellyfin 10.10.</p>
 
-<h2>Remedia does not find your server</h2>
+<h2 id="remedia-does-not-find-your-server">Remedia does not find your server <a class="anchor" href="#remedia-does-not-find-your-server" aria-label="Link to this section">#</a></h2>
 <p>The search that runs when you add a server only finds a Jellyfin server on the same network as the Apple TV. A server away from home, on another network at home such as a separate VLAN, or in Docker without host networking is often not listed. Select <span class="on-tv">Enter Server Address Manually</span> and type its address. See <a href="/connect">Connect your Jellyfin server</a>.</p>
 
-<h2 id="home">Home says Unable to Load</h2>
+<h2 id="home">Home says Unable to Load <a class="anchor" href="#home" aria-label="Link to this section">#</a></h2>
 <p>Remedia could not read your Jellyfin server and has no copy of Home to show. The line under it gives the reason.</p>
 <ul>
   <li><span class="on-tv">Couldn't reach the server.</span> Check that the server is running and that the Apple TV is on a network that can reach it, then select <span class="on-tv">Try Again</span>. Remedia also tries again by itself, about once a minute.</li>
@@ -66,7 +71,7 @@
 </ul>
 <p>Remedia keeps a copy of Home from the last time it read your server, and shows that while the server is away. So this message comes only where there is no copy: on a first start, for a profile with limits, or after the Apple TV has cleared the copy to free space. See <a href="/home#opening">When Remedia opens</a>.</p>
 
-<h2 id="no-trailer">A trailer or theme video does not play</h2>
+<h2 id="no-trailer">A trailer or theme video does not play <a class="anchor" href="#no-trailer" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>In the large picture, stay on the buttons for three seconds. Nothing plays while focus is on a row, in the sidebar or on Search's letters.</li>
   <li>On a film's or a show's own page, the trailer starts three seconds after the page opens. The preview of a title plays nothing.</li>
@@ -80,7 +85,7 @@
 </ul>
 <p>A title whose trailer is passed over still plays its theme videos. See <a href="/home#previews">Trailers and theme videos</a>, and <a href="/libraries#clips">A title's page</a> for the clips behind a page.</p>
 
-<h2>A title will not play</h2>
+<h2 id="a-title-will-not-play">A title will not play <a class="anchor" href="#a-title-will-not-play" aria-label="Link to this section">#</a></h2>
 <p>Remedia already tries twice more by itself. If a file fails before its first picture, it starts the file again with the sound re-made on the Apple TV, and if that fails too, it asks your server to convert the title.</p>
 <p>If you still see a failure:</p>
 <ol>
@@ -90,7 +95,7 @@
   <li><a href="#log">Send a log</a> straight after the failure.</li>
 </ol>
 
-<h2>The TV does not switch to HDR or Dolby Vision</h2>
+<h2 id="the-tv-does-not-switch-to-hdr-or-dolby-vision">The TV does not switch to HDR or Dolby Vision <a class="anchor" href="#the-tv-does-not-switch-to-hdr-or-dolby-vision" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>In the Apple TV's Settings, open Video and Audio, Match Content, and switch on <span class="on-tv">Match Dynamic Range</span>.</li>
   <li>Open the player's <span class="on-tv">Details</span> pane while the title plays. It says what the picture is playing as.</li>
@@ -98,16 +103,16 @@
 </ul>
 <p>See <a href="/formats">Picture and sound formats</a>.</p>
 
-<h2>No Atmos</h2>
+<h2 id="no-atmos">No Atmos <a class="anchor" href="#no-atmos" aria-label="Link to this section">#</a></h2>
 <p>Atmos is passed along when it is carried in Dolby Digital Plus. Atmos in Dolby TrueHD plays as lossless 7.1, without the height channels. A converted title has no Atmos either.</p>
 
-<h2>No skip buttons</h2>
+<h2 id="no-skip-buttons">No skip buttons <a class="anchor" href="#no-skip-buttons" aria-label="Link to this section">#</a></h2>
 <p>Skip Intro and the others appear only where your Jellyfin server has marked the intro. A server with no media segments has nothing to show.</p>
 
-<h2>A skip button shows where there is nothing to skip</h2>
+<h2 id="a-skip-button-shows-where-there-is-nothing-to-skip">A skip button shows where there is nothing to skip <a class="anchor" href="#a-skip-button-shows-where-there-is-nothing-to-skip" aria-label="Link to this section">#</a></h2>
 <p>Remedia shows the marks your server holds. A <span class="on-tv">Skip Recap</span> on an episode with no recap means your server has one marked there. To hide that kind of button, open <span class="on-tv">Settings</span>, <span class="on-tv">Playback</span>, and under Skip Buttons set <span class="on-tv">Recap</span>, <span class="on-tv">Intro</span> or <span class="on-tv">Ads</span> to <span class="on-tv">Off</span>. Remedia leaves out one kind of wrong mark by itself: a recap marked as ending past the middle of an episode gets no button.</p>
 
-<h2>Discover or search shows nothing to request</h2>
+<h2 id="discover-or-search-shows-nothing-to-request">Discover or search shows nothing to request <a class="anchor" href="#discover-or-search-shows-nothing-to-request" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>Check <span class="on-tv">Settings</span>. The <span class="on-tv">Seerr</span> row should say <span class="on-tv">Connected</span>, and its page should show your server and user.</li>
   <li>After Seerr fails to answer, Remedia leaves it out for five minutes, then tries again.</li>
@@ -116,10 +121,10 @@
   <li>A profile with limits set in Jellyfin sees only the titles inside its limit, and no Trending or Upcoming rows. See <a href="/profiles">Profiles</a>.</li>
 </ul>
 
-<h2 id="live-tv">Live TV says Unable to Load</h2>
+<h2 id="live-tv">Live TV says Unable to Load <a class="anchor" href="#live-tv" aria-label="Link to this section">#</a></h2>
 <p>No Live TV source answered the first time the guide loaded. Check that the source's server is running, or that your provider is up, then select <span class="on-tv">Try Again</span>. A source that has loaded once keeps its channels when it later stops answering. While no source answers, the guide stays as it was. If another source still answers, the rows of the one that stopped can say <span class="on-tv">No guide data available.</span> until it is back.</p>
 
-<h2>The guide says Guide data unavailable</h2>
+<h2 id="the-guide-says-guide-data-unavailable">The guide says Guide data unavailable <a class="anchor" href="#the-guide-says-guide-data-unavailable" aria-label="Link to this section">#</a></h2>
 <p>A source's guide link has stopped working. The note under the programme's description names the source and the reason, such as <span class="on-tv">EPG server returned HTTP 404</span> or <span class="on-tv">EPG server didn't respond in time</span>. The channels still play.</p>
 <ul>
   <li>If you typed the guide link yourself, check it with <span class="on-tv">Edit Source</span> on the source's page.</li>
@@ -127,31 +132,31 @@
 </ul>
 <p>See <a href="/live-tv#trouble">When a source does not answer</a>.</p>
 
-<h2>A Live TV source has no Edit Source or Remove Source</h2>
+<h2 id="a-live-tv-source-has-no-edit-source-or-remove-source">A Live TV source has no Edit Source or Remove Source <a class="anchor" href="#a-live-tv-source-has-no-edit-source-or-remove-source" aria-label="Link to this section">#</a></h2>
 <p>That source is your Jellyfin server's own Live TV, listed because you are signed in to the server. Its page ends with <span class="on-tv">Change or Remove</span>, <span class="on-tv">In Jellyfin</span>. To hide its channels, switch <span class="on-tv">Show in Live TV</span> off on the same page. See <a href="/live-tv#change">Changing or removing a source</a>.</p>
 
-<h2>A profile's PIN is forgotten</h2>
+<h2 id="a-profile-s-pin-is-forgotten">A profile's PIN is forgotten <a class="anchor" href="#a-profile-s-pin-is-forgotten" aria-label="Link to this section">#</a></h2>
 <p>On the PIN screen, select <span class="on-tv">Forgot PIN</span> and type that user's Jellyfin password. The profile opens and its PIN is taken off; set a new one in <span class="on-tv">Settings</span>, <span class="on-tv">Jellyfin Server</span>. See <a href="/profiles">Profiles</a>.</p>
 
-<h2>An Apple TV signed out by itself</h2>
+<h2 id="an-apple-tv-signed-out-by-itself">An Apple TV signed out by itself <a class="anchor" href="#an-apple-tv-signed-out-by-itself" aria-label="Link to this section">#</a></h2>
 <p>That is what <span class="on-tv">Sign Out</span>, <span class="on-tv">All Devices</span> on another Apple TV does: every Apple TV with iCloud Sync on is signed out. Sign in on it again, and add its other users again. An Apple TV with a Live TV source of its own shows Live TV until then. See <a href="/settings#icloud">iCloud Sync</a>.</p>
 
-<h2>Settings has no iCloud Sync row</h2>
+<h2 id="settings-has-no-icloud-sync-row">Settings has no iCloud Sync row <a class="anchor" href="#settings-has-no-icloud-sync-row" aria-label="Link to this section">#</a></h2>
 <p>A profile with limits set in Jellyfin has none, and neither has a profile whose limits your server has not reported yet. Right after signing in, leave Settings and open it again: the row is there once your server has answered. See <a href="/settings#icloud">iCloud Sync</a>.</p>
 
-<h2>A profile's picture is not on your Jellyfin server</h2>
+<h2 id="a-profile-s-picture-is-not-on-your-jellyfin-server">A profile's picture is not on your Jellyfin server <a class="anchor" href="#a-profile-s-picture-is-not-on-your-jellyfin-server" aria-label="Link to this section">#</a></h2>
 <p>A picture chosen in Remedia is set on the server only when it is chosen right after the user is added, or from Who's Watching after the profile's PIN was typed, and only on Jellyfin 10.11.9 or newer. For a profile with no PIN it stays on the Apple TV. The card that asks whether to replace a picture opens on <span class="on-tv">Replace on Jellyfin</span>. <span class="on-tv">This Apple TV Only</span>, or <span class="key">Back</span>, leaves the server as it is. See <a href="/profiles#picture-server">Profiles</a>.</p>
 
-<h2>A library looks out of date</h2>
+<h2 id="a-library-looks-out-of-date">A library looks out of date <a class="anchor" href="#a-library-looks-out-of-date" aria-label="Link to this section">#</a></h2>
 <p>While Remedia is open, a title added to your server shows on Home within about a minute. Remedia does not look while a film, an episode or a channel fills the screen, so after one it shows once you are back on a page.</p>
 <p>When you come back to Remedia less than a minute after it last read your server, it does not read again. Something you watched on another device a moment ago may not be on Home yet.</p>
 <p><span class="on-tv">Settings</span>, <span class="on-tv">Jellyfin Server</span>, <span class="on-tv">Refresh</span> reloads your libraries and Home at once. If something still looks wrong, <span class="on-tv">Settings</span>, <span class="on-tv">Cache &amp; Storage</span>, <span class="on-tv">Force Refresh Libraries</span> starts from clean.</p>
 
-<h2>Siri does nothing in Remedia</h2>
+<h2 id="siri-does-nothing-in-remedia">Siri does nothing in Remedia <a class="anchor" href="#siri-does-nothing-in-remedia" aria-label="Link to this section">#</a></h2>
 <p>Two things work by voice. To find a title, press the remote's microphone button once and let go, then hold it and say the title: see <a href="/discover#voice">Search</a>. While a title plays, hold the button and say a request such as "Turn on subtitles": see <a href="/player#voice">By voice</a>.</p>
 <p>A held request to play a title by its name does nothing in Remedia. Finding a title by voice uses the Apple TV's dictation: check that Dictation is on, in the Apple TV's Settings under General.</p>
 
-<h2 id="log">Send a log</h2>
+<h2 id="log">Send a log <a class="anchor" href="#log" aria-label="Link to this section">#</a></h2>
 <ol>
   <li>Make the problem happen.</li>
   <li>Open <span class="on-tv">Settings</span>, <span class="on-tv">About</span>, and select <span class="on-tv">Send Log</span>.</li>
@@ -170,6 +175,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

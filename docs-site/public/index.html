@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -64,14 +69,14 @@
   <a class="card" href="/troubleshooting"><h2>Troubleshooting</h2><p>A title will not play, a server will not connect, or you need to send a log.</p></a>
 </div>
 
-<h2>What you need</h2>
+<h2 id="what-you-need">What you need <a class="anchor" href="#what-you-need" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>An Apple TV running tvOS 26 or later.</li>
   <li>Your own Jellyfin server, version 10.10 or later, with your own media on it.</li>
 </ul>
 <p>Remedia provides no video of its own. It is free, has no purchases, and is not affiliated with the Jellyfin project.</p>
 
-<h2>Languages</h2>
+<h2 id="languages">Languages <a class="anchor" href="#languages" aria-label="Link to this section">#</a></h2>
 <p>Remedia follows the language your Apple TV is set to, and has no language setting of its own. It is in English, German, French, Greek, Spanish, Italian, Dutch and Portuguese (Brazil).</p>
 <p>Spanish, Italian, Dutch and Portuguese were translated by machine, and so were Remedia's newer screens in German, French and Greek. Nobody who speaks those languages has read that work yet. If something reads wrong, <a href="/support">say so</a>.</p>
 <p>These pages are in English, and name each row and button as the app shows it in English.</p>
@@ -87,6 +92,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,14 +57,14 @@
 <h1>Time Machine</h1>
 <p class="lead">The Time Machine lays a movie library's films out by decade and by year. Each film sits in a case of its day: a film reel, a tape or a disc.</p>
 
-<h2>Opening it</h2>
+<h2 id="opening-it">Opening it <a class="anchor" href="#opening-it" aria-label="Link to this section">#</a></h2>
 <p>Each movie library has a <span class="on-tv">Time Machine</span> row set in under it in the <a href="/home#sidebar">sidebar</a>, after <span class="on-tv">Collections</span> where the library has collections.</p>
 <p>The row follows its library: move or hide the library in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>, <span class="on-tv">Sidebar</span>, and the row goes with it. To take the row away from every library, switch off <span class="on-tv">Time Machine in Sidebar</span> in <span class="on-tv">Settings</span>, <span class="on-tv">Appearance</span>. Nothing else opens the Time Machine, so it is then out of reach until you switch the row on again.</p>
 <figure class="shot"><img src="/shots/sidebar.webp" width="1600" height="900" loading="lazy" alt="The sidebar open over a library: the user's initial and name, Search, Home, then under the server's name Movies, in focus, with Collections, Time Machine and Journeys set in under it and joined to it by a thin line, then TV Shows, and Settings."><figcaption>The Time Machine row, under Movies</figcaption></figure>
 <p>Select the row and the Time Machine fills the screen, with a short sound. It opens on the 1990s, or on the nearest decade the library has films of. Focus starts on the dial at the bottom.</p>
 <figure class="shot"><img src="/shots/time-machine.webp" width="1600" height="900" loading="lazy" alt="The Time Machine on the 1990s, drawn as the inside of a spacecraft: a readout reading 1990s at the top left, a window on a ringed planet, an amber line reading Yearly picks, a shelf of three tapes and two DVD cases with each film's name and year, the On this day line, and the dial at the bottom with 1990s in the middle and Enter year under it. Exit and a button reading All titles are at the top right."><figcaption>The Time Machine, opened on the 1990s. The dial at the bottom has focus.</figcaption></figure>
 
-<h2>What is on the screen</h2>
+<h2 id="what-is-on-the-screen">What is on the screen <a class="anchor" href="#what-is-on-the-screen" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><strong>The readout</strong> at the top left says which decade or year the shelf is set to.</li>
   <li><strong>The window</strong> looks out on a sky of its own for each decade.</li>
@@ -70,7 +75,7 @@
   <li><span class="on-tv">Exit</span> is at the top right, with the button that switches the shelf's list under it.</li>
 </ul>
 
-<h2>The dial</h2>
+<h2 id="the-dial">The dial <a class="anchor" href="#the-dial" aria-label="Link to this section">#</a></h2>
 <p>With focus on the dial, <span class="key">Left</span> and <span class="key">Right</span> turn it one decade at a time, by a press or a swipe. Circling a thumb around the clickpad's ring turns it too. The dial stops at the decades the library has films of and passes over the rest.</p>
 <p><span class="key">Select</span> on the dial asks for a year, under <span class="on-tv">Enter year</span>. Type its four digits.</p>
 <ul>
@@ -81,7 +86,7 @@
 <figure class="shot"><img src="/shots/time-machine-year.webp" width="1600" height="900" loading="lazy" alt="The Time Machine set to 1999: the readout reads 1999, the amber line reads All titles, the shelf holds one DVD case, the dial shows the years 1996, 1997, 1999, 2003 and 2008, and the button at the top right reads Yearly picks."><figcaption>Set to a single year. The dial now steps through years.</figcaption></figure>
 <p>To return to decades, select the button at the top right. It reads <span class="on-tv">Yearly picks</span> while the dial is set to a year.</p>
 
-<h2>The shelf</h2>
+<h2 id="the-shelf">The shelf <a class="anchor" href="#the-shelf" aria-label="Link to this section">#</a></h2>
 <p><span class="key">Up</span> from the dial moves to the cases, and <span class="key">Left</span> and <span class="key">Right</span> move along them. From a case, <span class="key">Down</span> returns to the dial, and <span class="key">Up</span> reaches the list button and then <span class="on-tv">Exit</span>.</p>
 <p>A decade's shelf has two lists. The button at the top right names the one it switches to.</p>
 <ul>
@@ -91,7 +96,7 @@
 <p><span class="key">Select</span> on a case opens the <a href="/libraries#title">film's page</a>. <span class="key">Back</span> from there returns to the case.</p>
 <p>A decade you visited a moment ago is on the shelf at once. For any other, the Time Machine asks your server, and the cases of the decade you left stay on the shelf until its films come. Those cases cannot be selected, and <span class="key">Up</span> from the dial does not move to them. When the films are slow to come, dim, empty cases stand in their places and the amber line says <span class="on-tv">Finding titles…</span></p>
 
-<h2>A case for each era</h2>
+<h2 id="a-case-for-each-era">A case for each era <a class="anchor" href="#a-case-for-each-era" aria-label="Link to this section">#</a></h2>
 <p>A film's case goes by the year the film came out, whatever kind of file your server holds.</p>
 <div class="table"><table>
 <tr><th>The film came out</th><th>Its case</th></tr>
@@ -104,10 +109,10 @@
 <p>The case in focus turns to face you. A tape slides out of its sleeve. A disc case opens on its disc: the film's Disc image from your Jellyfin server, or a plain disc with the film's name where the server has none.</p>
 <figure class="shot"><img src="/shots/time-machine-case.webp" width="1600" height="900" loading="lazy" alt="The 1990s with a DVD case in focus: the case stands open on a silver disc that carries the film's name, its lid casts a soft shadow on the tray at the hinge, and the amber line reads the name and 1997."><figcaption>A disc case in focus stands open. This film has no Disc image on the server, so the disc carries its name.</figcaption></figure>
 
-<h2>Leaving</h2>
+<h2 id="leaving">Leaving <a class="anchor" href="#leaving" aria-label="Link to this section">#</a></h2>
 <p><span class="on-tv">Exit</span> closes the Time Machine, and so does <span class="key">Back</span>. You return to the open sidebar, on the <span class="on-tv">Time Machine</span> row.</p>
 
-<h2>Which films it shows</h2>
+<h2 id="which-films-it-shows">Which films it shows <a class="anchor" href="#which-films-it-shows" aria-label="Link to this section">#</a></h2>
 <ul>
   <li>Films, and only those of the library the row is under. A second movie library has a Time Machine of its own.</li>
   <li>A film is placed by its release year in Jellyfin. A film with no year is on no shelf, and a library with no dated film says <span class="on-tv">No movies with a release year.</span></li>
@@ -115,7 +120,7 @@
   <li>When your server does not answer, the amber line says <span class="on-tv">Couldn't load titles from Jellyfin.</span> Select <span class="on-tv">Try Again</span>.</li>
 </ul>
 
-<h2>Motion</h2>
+<h2 id="motion">Motion <a class="anchor" href="#motion" aria-label="Link to this section">#</a></h2>
 <p>The sidebar falls away in strips as the Time Machine opens. Inside there are bursts of steam and sparks, lamps that flicker, and star trails in the window when the decade changes.</p>
 <ul>
   <li>With Reduce Motion switched on in the Apple TV's own Settings, under Accessibility, Motion, none of that plays, and the amber line stands still. The opening sound still plays.</li>
@@ -130,6 +135,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>

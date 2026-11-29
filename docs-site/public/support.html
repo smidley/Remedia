@@ -17,6 +17,11 @@
   <a class="brand" href="/"><img src="/assets/mark.png" alt="" width="36" height="36">Remedia</a>
   <span class="tag">Docs</span>
   <a class="out" href="https://remediatv.com">remediatv.com →</a>
+  <div class="search" hidden>
+    <label class="vh" for="q">Search these pages</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="hits">
+    <ol id="hits" aria-label="Search results" aria-live="polite" hidden></ol>
+  </div>
   <a class="pages-link" href="#pages">All pages ↓</a>
 </header>
 <div class="shell">
@@ -52,14 +57,14 @@
 <h1>Support</h1>
 <p class="lead">Most problems are answered on the troubleshooting page. When one is not, a log tells the story.</p>
 
-<h2>First</h2>
+<h2 id="first">First <a class="anchor" href="#first" aria-label="Link to this section">#</a></h2>
 <ul>
   <li><a href="/troubleshooting">Troubleshooting</a> covers signing in, titles that will not play, HDR and Dolby Vision, and missing rows.</li>
   <li><a href="/connect">Connect your Jellyfin server</a> explains every sign-in message.</li>
   <li><a href="/requests">Requesting a title</a> explains every Seerr message.</li>
 </ul>
 
-<h2>Report a problem</h2>
+<h2 id="report-a-problem">Report a problem <a class="anchor" href="#report-a-problem" aria-label="Link to this section">#</a></h2>
 <p>Problems, questions and ideas go to Remedia's repository on GitHub: <a href="https://github.com/smidley/Remedia">github.com/smidley/Remedia</a>. Open an issue there.</p>
 <p>These make a report useful:</p>
 <ul>
@@ -69,7 +74,7 @@
   <li>For a title that did not play right: a log, sent straight after it happened. <a href="/troubleshooting#log">How to send a log</a>. Note the name the Apple TV shows once it is sent.</li>
 </ul>
 
-<h2>Where Remedia stands</h2>
+<h2 id="where-remedia-stands">Where Remedia stands <a class="anchor" href="#where-remedia-stands" aria-label="Link to this section">#</a></h2>
 <p>Remedia is on the App Store for Apple TV: <a href="https://apps.apple.com/app/remedia/id6833260562">Download on the App Store</a>. It is free and has no purchases. New builds are tested with a small group first.</p>
 <p>Remedia is not affiliated with the Jellyfin project. For questions about the server itself, see <a href="https://jellyfin.org/docs/">Jellyfin's documentation</a>.</p>
 <p class="next">Next: <a href="/privacy">Privacy</a></p>
@@ -81,6 +86,7 @@
 </footer>
 </div>
 </div>
+<script src="/search.js" defer></script>
 <!-- /shell:bottom -->
 </body>
 </html>
