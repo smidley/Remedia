@@ -16,7 +16,7 @@ the App Store is one of those builds, and holds that build's entry and every ent
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0.
 
-## Build 40 (2026-11-28)
+## Build 40 (2026-11-29)
 
 - On a show's page, episode cards are five across and 16:9, so an episode's whole picture shows, where six
   narrower cards cut its sides off. A picture of another shape, such as 4:3, is fitted whole.

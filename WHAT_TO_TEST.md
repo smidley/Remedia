@@ -4,7 +4,7 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Build 40 (2026-11-28)
+## Build 40 (2026-11-29)
 
 Episode cards on a show's page
 - Open a show: its episodes should be five across, each picture whole, with the episode's number and name under the picture and nothing written over it.
