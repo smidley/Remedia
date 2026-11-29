@@ -324,7 +324,7 @@ final class RemediaLogSecretsTests: XCTestCase {
 
     /// The engine writes a stream's whole address to the Apple TV's system log, which a paired Mac
     /// reads. It hides what it can tell is a login, and of the short Xtream form it can tell
-    /// nothing: for that it has to be told. The lines are the engine's own (AetherEngine 7.76.0),
+    /// nothing: for that it has to be told. The lines are the engine's own (AetherEngine 7.77.0),
     /// with a login where a stream's address carries one.
     func test_theEngine_isToldALoginTheAppKnows_andWritesItNowhereInAStreamsAddress() {
         _ = AetherPlayer()   // a stream plays through one
@@ -354,7 +354,7 @@ final class RemediaLogSecretsTests: XCTestCase {
         }
     }
 
-    /// The names the engine hides a value by are kept as a list here (AetherEngine 7.76.0), since
+    /// The names the engine hides a value by are kept as a list here (AetherEngine 7.77.0), since
     /// only the engine's own file can ask it. Each is still one: a name the engine dropped fails here.
     /// A name it gained does not: read its `LogRedaction.keys` when the engine is bumped.
     func test_theNamesTheEngineHidesAValueBy_areStillItsOwn() {

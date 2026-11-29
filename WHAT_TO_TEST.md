@@ -21,6 +21,14 @@ Seasonal section on Home
 - With two profiles, switch it off as one and pick the other on Who's Watching: Home should have no holiday section for that profile either.
 - From 26 December to 15 January the same switch should hide "Your 2026" on Home, and the Search page should keep it.
 
+Playback engine (AetherEngine 7.77.0)
+- Play a film and an episode, pause, skip back and forward, scrub, leave and resume: all should be as before.
+- With a receiver or soundbar: play an AV1, VP9, MPEG-2 or VC-1 title with 5.1 sound, then a stereo title. The stereo title should arrive as stereo.
+- A 7.1 title of those kinds on a 5.1 soundbar should arrive as 5.1, not stereo.
+- A film that used to hitch every few seconds after some minutes should play evenly.
+- Scrub a title that has no scrub pictures from the server: pictures should still come while it plays on a good connection, and once it has been paused for a few seconds.
+- Live TV: change channels a few times, pause one and return to live. The picture should not freeze.
+
 ## Build 40 (2026-11-29)
 
 Episode cards on a show's page

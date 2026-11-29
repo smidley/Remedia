@@ -28,6 +28,19 @@ is not in version 1.0.0 on the App Store. Builds from 41 on are numbered 1.0.1.
   holiday's section nor the year's ("Your 2026"), the server is asked for no holiday titles for Home, and Home's
   large picture no longer leaves those sections' titles out. The Search page keeps both sections.
 - The switch is the Apple TV's own, so it holds for every profile on it. Reset on that page switches it back on.
+- The playback engine is AetherEngine 7.77.0.
+- Fixed: a stereo title played after a title the engine decodes itself (AV1, VP9, MPEG-2, VC-1, MPEG-4 Part 2)
+  could go out to a receiver or soundbar as multichannel PCM until the app was started again.
+- Fixed: a 7.1 title the engine decodes itself could reach a 5.1 soundbar as stereo. It is now offered as 5.1.
+- Fixed: a film whose frames run a hair longer than the standard rate, as on some Blu-ray remuxes in Matroska,
+  could hitch every few seconds once it had played for some minutes.
+- Fixed: on a Live TV channel the engine decodes itself, going to the live edge after watching a channel that
+  Apple's player plays could freeze the picture until the stream caught up.
+- Fixed: a catch-up stream whose first keyframe comes after its first timestamp could fail within seconds of
+  its start.
+- Scrub pictures and chapter pictures the engine makes from the file now stand back while the stream is thin
+  on titles the engine decodes itself, so they cannot stall such a title on a slow connection. They come again
+  once the stream is healthy, or the title has been paused for a few seconds.
 
 ## Build 40 (2026-11-29)
 

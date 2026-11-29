@@ -2994,8 +2994,13 @@ final class RemediaScopeTests: XCTestCase {
         let start = Task { @MainActor in await player.startPlayback() }
         for _ in 0..<400 where player.playbackState != .playing { try await Task.sleep(for: .milliseconds(50)) }
 
-        player.scrubRelative(by: 10)
-        for _ in 0..<400 where player.scrubThumbnail == nil { try await Task.sleep(for: .milliseconds(50)) }
+        // The engine hands out no still until its pipeline has been healthy for three seconds
+        // (AetherEngine 7.77.0), and a step that got none is not asked for again. So this steps on, as
+        // a held scrub does, until a frame comes.
+        for _ in 0..<120 where player.scrubThumbnail == nil {
+            player.scrubRelative(by: 1)
+            try await Task.sleep(for: .milliseconds(250))
+        }
 
         let frame = try XCTUnwrap(player.scrubThumbnail, "the engine's frame")
         XCTAssertEqual(frame.cgImage?.width, 64, "the clip's own picture")
@@ -14834,13 +14839,13 @@ final class RemediaScopeTests: XCTestCase {
                           "the engine is \(version), older than \(oldest)")
     }
 
-    /// The engine is 7.76.0 (7.75.0 before).
-    /// A pin below it loses exact seeks that start at their own segment on a film played from its media
-    /// playlist, the lines of an ASS track whose muxer left them in the track's header, and upscaled
-    /// frames whose colour sits on its own edge, and fails here. At the next bump this version moves
-    /// with the pin.
+    /// The engine is 7.77.0 (7.76.0 before).
+    /// A pin below it loses a stereo title that goes out as stereo after a title the engine decoded
+    /// itself, 7.1 offered to a 5.1 soundbar as 5.1, scrub stills that stand back for a thin stream on
+    /// every path, and a constant-rate Matroska track that stays on its frame grid, and fails here. At
+    /// the next bump this version moves with the pin.
     func test_theEngine_isNoOlderThanTheOnePinnedLast() {
-        let oldest = "7.76.0"
+        let oldest = "7.77.0"
         let version = AetherPlayer.remediaEngineBuild["version"] as? String ?? ""
 
         XCTAssertNotEqual(version.compare(oldest, options: .numeric), .orderedAscending,
