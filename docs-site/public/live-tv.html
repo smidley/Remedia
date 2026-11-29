@@ -137,6 +137,14 @@
 <h2 id="recording">Recording <a class="anchor" href="#recording" aria-label="Link to this section">#</a></h2>
 <p>With a source that can record, hold <span class="key">Select</span> on a programme that has not ended to <span class="on-tv">Record</span> it. A series also offers <span class="on-tv">Record Series</span> and <span class="on-tv">Record New Episodes</span>. A scheduled recording can be cancelled the same way.</p>
 <p>On a Jellyfin server, recording is offered to accounts allowed to manage Live TV.</p>
+<p>With a source that can record, the row of buttons that starts with <span class="on-tv">All Channels</span> ends with <span class="on-tv">Recordings</span>. It lists what is scheduled or recording now, and your series rules. Select a recording for <span class="on-tv">Cancel Recording</span>, or for <span class="on-tv">Stop Recording</span> when it is in progress, which keeps what has been recorded so far. Select a rule for <span class="on-tv">Delete Rule</span>, which also takes away what the rule had scheduled.</p>
+
+<h3 id="finished-recordings">Finished recordings <a class="anchor" href="#finished-recordings" aria-label="Link to this section">#</a></h3>
+<p>Remedia has nothing that deletes a recording once it has finished, and <span class="on-tv">Recordings</span> does not list it. A finished recording stays on the server that made it, and is deleted there.</p>
+<ul>
+  <li>A Jellyfin server files a finished recording in one of its libraries, which Jellyfin names Recordings unless the server is set up otherwise. Remedia lists that library with your others. To delete the recording, use Jellyfin itself.</li>
+  <li>A Dispatcharr or Tvheadend server keeps its finished recordings to itself, and Remedia does not list them. Watch and delete them on that server.</li>
+</ul>
 <p class="next">Next: <a href="/top-shelf">Top Shelf</a></p>
 </main>
 <!-- shell:bottom -->
