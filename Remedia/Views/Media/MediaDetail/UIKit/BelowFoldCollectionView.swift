@@ -281,7 +281,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                     remediaRail: self.cachedCastOrder.map(\.1),
                     itemW: Self.castWidth,
                     itemH: 355,
-                    gap: MediaRowMetrics.tileGap,   // six across on the grid, the seventh peeking
+                    gap: MediaRowMetrics.tileGap,   // five across on the grid, the sixth peeking
                     header: true,
                     // Primary on a title with no extras or related: same peek,
                     // less the header gap, so the strip is the cast row.
