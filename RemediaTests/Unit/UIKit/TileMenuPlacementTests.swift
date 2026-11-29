@@ -30,7 +30,7 @@ final class TileMenuPlacementTests: XCTestCase {
     func test_tileOffTheBottomEdge_staysInsideTheSafeArea() {
         let tile = CGRect(x: 80, y: 900, width: 260, height: 390)
         let p = TileMenuPlacement.place(panel: panel, beside: tile, in: screen)
-        XCTAssertEqual(p.frame.maxY, screen.maxY - 50)
+        XCTAssertEqual(p.frame.maxY, screen.maxY - 60)   // Remedia: tvOS's safe area, where this said 50
         XCTAssertEqual(p.anchor.y, 1)
     }
 
@@ -50,7 +50,7 @@ final class TileMenuPlacementTests: XCTestCase {
     func test_panelTallerThanSafeArea_isCutToIt() {
         let tile = CGRect(x: 80, y: 600, width: 260, height: 390)
         let p = TileMenuPlacement.place(panel: CGSize(width: 440, height: 1200), beside: tile, in: screen)
-        XCTAssertEqual(p.frame.minY, 50)
-        XCTAssertEqual(p.frame.maxY, screen.maxY - 50)
+        XCTAssertEqual(p.frame.minY, 60)                 // Remedia: tvOS's safe area, where these said 50
+        XCTAssertEqual(p.frame.maxY, screen.maxY - 60)
     }
 }

@@ -114,7 +114,9 @@ enum TileLongPress {
 enum TileMenuPlacement {
     static func place(panel fullPanel: CGSize, beside tile: CGRect?, in bounds: CGRect)
         -> (frame: CGRect, anchor: CGPoint) {
-        let safe = bounds.insetBy(dx: 80, dy: 50)
+        // Remedia: tvOS's safe area, 60 pt from the top and bottom. At 50 the edge of a low or a tall menu
+        // stood in the strip a TV may cut off, and tvOS inset a cut menu's list by the 10 pt it was over.
+        let safe = bounds.insetBy(dx: 80, dy: 60)
         let panel = CGSize(width: fullPanel.width, height: min(fullPanel.height, safe.height))
         let gap: CGFloat = 16
         guard let tile else {
