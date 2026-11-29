@@ -16,12 +16,17 @@ the App Store is one of those builds, and holds that build's entry and every ent
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0.
 
-## Next build
+## Build 40 (2026-11-28)
 
 - On a show's page, episode cards are five across and 16:9, so an episode's whole picture shows, where six
   narrower cards cut its sides off. A picture of another shape, such as 4:3, is fitted whole.
 - An episode's number and name stand under its picture, where they were written over it and over any title
   that is part of the picture. The watched tick and the play mark stay on the picture.
+- Time Machine: a case in focus is marked by its title alone, in amber, and keeps the plain border it rests
+  with, where the border turned amber too.
+- Time Machine: the row of decades beside the dial slides with each turn, as the dial does, where it changed
+  in place. On a longer jump, such as a typed year, it runs through the decades between. With Reduce Motion
+  it changes in place.
 
 ## Build 39 (2026-11-28)
 

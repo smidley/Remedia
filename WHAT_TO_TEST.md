@@ -4,13 +4,20 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 40 (2026-11-28)
 
 Episode cards on a show's page
 - Open a show: its episodes should be five across, each picture whole, with the episode's number and name under the picture and nothing written over it.
 - Move along the episodes: the card in focus grows, its name brightens, and no card covers another's name. A long name ends in "…".
 - An older show with 4:3 pictures: each picture should show whole, between bands at its sides.
 - Press Down to the rows under the episodes and Up again, and switch seasons: focus should return to an episode each time.
+
+Time Machine
+- Move Up to a case: its title should turn amber and bold, and its border should stay as it is at rest.
+- On the dial, press Left and Right one decade at a time: the row of decades should slide with the dial and settle, the decade arriving under the pointer growing and turning amber.
+- Press Left or Right several times quickly: the row should follow each press and end on the right decade.
+- Select on the dial and type a year far from where you are: the row should run through to it. Turn the clickpad's ring too.
+- With Reduce Motion on, the row should simply change.
 
 ## Build 39 (2026-11-28)
 
