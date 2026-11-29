@@ -4,6 +4,12 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+Hold menus
+- Hold Select on a tile low on the screen: the whole menu should show, with its lower edge clear of the screen's edge.
+- With more than 14 playlists, hold Select on a title and choose Add to Playlist: the list should stop short of the top and bottom of the screen, and moving down should reach its last row.
+
 ## Build 40 (2026-11-29)
 
 Episode cards on a show's page

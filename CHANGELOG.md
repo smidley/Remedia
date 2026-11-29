@@ -17,6 +17,12 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store. Builds from 41 on are numbered 1.0.1.
 
+## Next build
+
+- A hold menu keeps 60 pt from the top and bottom of the screen, tvOS's own safe area, where it kept 50. The
+  edge of a menu beside a low tile, or of a menu too long for the screen, no longer stands in the strip a TV
+  may cut off.
+
 ## Build 40 (2026-11-29)
 
 - On a show's page, episode cards are five across and 16:9, so an episode's whole picture shows, where six
