@@ -19,8 +19,16 @@ final class RemediaTimeDial: UIControl {
     private var stopIndex = 0
     private let keypadHint = UILabel()
     private var input: DirectionalInputBinding?
-    private let stack = UIStackView()
-    private let stops = (0..<5).map { _ in UILabel() }
+    /// The five stops the well shows and one past each of its edges, where a stop comes in or leaves.
+    private let stops = (0..<7).map { _ in UILabel() }
+    private var stopsInTime: [Int] = []
+    private var exact = false
+    /// Where the scale is, in stops: the dial's stop at rest, between two while it travels (`RemediaTimeScale`).
+    private(set) var scalePosition: CGFloat = 0
+    private var travel: RemediaTimeScale.Travel?
+    private var travelBegan: CFTimeInterval = 0
+    private var link: CADisplayLink?
+    private static let stopSize: CGFloat = 42, restingSize: CGFloat = 28
     private let pointer = UIView()
     override var canBecomeFocused: Bool { !isHidden && isEnabled }
 
@@ -36,6 +44,8 @@ final class RemediaTimeDial: UIControl {
         scaleWell.layer.borderColor = UIColor(white: 0.45, alpha: 0.6).cgColor
         scaleWell.layer.cornerRadius = 9
         scaleWell.isUserInteractionEnabled = false
+        // A stop that comes in or leaves is cut at the well's edge.
+        scaleWell.clipsToBounds = true
         addSubview(scaleWell)
         for scale in [graduations, scaleMarks] {
             scale.fillColor = nil
@@ -43,15 +53,11 @@ final class RemediaTimeDial: UIControl {
             scale.lineWidth = 1.6
         }
         scaleWell.layer.addSublayer(scaleMarks)
-        stack.alignment = .center
-        stack.distribution = .fillEqually
-        stack.isUserInteractionEnabled = false
-        addSubview(stack)
-        for (i, stop) in stops.enumerated() {
-            stop.font = .monospacedDigitSystemFont(ofSize: i == 2 ? 42 : 28, weight: i == 2 ? .bold : .medium)
+        // Every stop is set at the pointer's size and drawn smaller away from it, so one can grow as it arrives.
+        for stop in stops {
+            stop.font = .monospacedDigitSystemFont(ofSize: Self.stopSize, weight: .bold)
             stop.textAlignment = .center
-            stop.textColor = i == 2 ? RemediaTimeCabin.amber : UIColor(white: 0.72, alpha: 1)
-            stack.addArrangedSubview(stop)
+            scaleWell.addSubview(stop)
         }
         pointer.backgroundColor = RemediaTimeCabin.amber
         addSubview(pointer)
@@ -130,11 +136,66 @@ final class RemediaTimeDial: UIControl {
         accessibilityLabel = exact ? String(localized: "Year") : String(localized: "Decade")
         stopIndex = index
         if wheel.state != .changed, wheel.state != .began { settleOnStop() }
-        for (position, label) in stops.enumerated() {
-            let neighbor = index + position - 2
-            label.text = stopsInTime[safe: neighbor].map { exact ? String($0) : LibraryFilter.decadeTitle($0) }
+        // The scale goes on from wherever it is. With nowhere to come from (its first stops, or years
+        // where decades stood) it runs in over a few stops, from the side its former stop lies on.
+        var from = scalePosition
+        if stopsInTime != self.stopsInTime {
+            let former = self.stopsInTime[safe: Int(scalePosition.rounded())] ?? .min
+            from = CGFloat(index) + (former <= stopsInTime[safe: index] ?? 0 ? -RemediaTimeScale.runIn : RemediaTimeScale.runIn)
         }
-        accessibilityValue = stops[2].text
+        self.stopsInTime = stopsInTime
+        self.exact = exact
+        accessibilityValue = stopsInTime[safe: index].map(title)
+        link?.invalidate()
+        link = nil
+        travel = RemediaTimeScale.travel(from: from, to: CGFloat(index), reduced: RemediaMotion.isReduced() || window == nil)
+        guard travel != nil else { return place(at: CGFloat(index)) }
+        place(at: from)
+        travelBegan = CACurrentMediaTime()
+        // The link keeps the dial only until the scale is at rest, which is at most a run's length away.
+        let link = CADisplayLink(target: self, selector: #selector(travelOn))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    private func title(_ stop: Int) -> String { exact ? String(stop) : LibraryFilter.decadeTitle(stop) }
+
+    @objc private func travelOn(_ link: CADisplayLink) {
+        let elapsed = link.targetTimestamp - travelBegan
+        guard let travel, elapsed < travel.duration else {
+            link.invalidate()
+            self.link = nil
+            travel = nil
+            return place(at: CGFloat(stopIndex))
+        }
+        let next = travel.position(at: elapsed)
+        let frame = max(link.targetTimestamp - link.timestamp, 1.0 / 120)
+        place(at: next, streak: RemediaTimeScale.streak(atStopsPerSecond: abs(next - scalePosition) / CGFloat(frame)))
+    }
+
+    /// Draws the scale at `position`: each stop where it stands, as large and as amber as it is near the
+    /// pointer, and the ruler's marks moved with them. A scale that runs fast is drawn dimmer and drawn
+    /// out along its way, as `streak` says.
+    private func place(at position: CGFloat, streak: CGFloat = 0) {
+        scalePosition = position
+        let face = scaleWell.bounds, pitch = face.width / 5
+        guard pitch > 0 else { return }
+        let nearest = Int(position.rounded()), small = Self.restingSize / Self.stopSize
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (slot, label) in stops.enumerated() {
+            let stop = nearest + slot - 3
+            let weight = RemediaTimeScale.emphasis(of: stop, at: position)
+            let size = small + (1 - small) * weight
+            label.text = stopsInTime[safe: stop].map(title)
+            label.textColor = weight >= 1 ? RemediaTimeCabin.amber : UIColor(red: 0.72 + 0.28 * weight, green: 0.72 + 0.02 * weight, blue: 0.72 - 0.32 * weight, alpha: 1)
+            label.alpha = 1 - streak * 0.5
+            label.center = CGPoint(x: face.midX + RemediaTimeScale.offset(of: stop, at: position, pitch: pitch), y: 13 + face.height * 0.26)
+            label.transform = CGAffineTransform(scaleX: size * (1 + streak * 0.5), y: size)
+        }
+        scaleMarks.setAffineTransform(CGAffineTransform(translationX: RemediaTimeScale.rulerShift(at: position, pitch: pitch, period: pitch / 2), y: 0))
+        scaleMarks.opacity = Float(1 - streak * 0.5)
+        CATransaction.commit()
     }
 
     override func accessibilityIncrement() { turn?(1) }
@@ -162,13 +223,19 @@ final class RemediaTimeDial: UIControl {
         scaleWell.frame = CGRect(x: left, y: bounds.height * 0.34, width: bounds.width - left, height: bounds.height * 0.66)
         let face = scaleWell.frame
         let ruler = UIBezierPath()
-        for i in 1..<80 {
+        // Eight marks make the pattern, and a stop is two patterns wide: one more pattern past the
+        // right edge lets the marks move with the stops by less than a pattern and still fill the well.
+        for i in 0...88 {
             let x = face.width * CGFloat(i) / 80
             ruler.move(to: CGPoint(x: x, y: 4))
             ruler.addLine(to: CGPoint(x: x, y: i.isMultiple(of: 8) ? 17 : i.isMultiple(of: 4) ? 12 : 8))
         }
         scaleMarks.path = ruler.cgPath
-        stack.frame = CGRect(x: face.minX + 10, y: face.minY + 13, width: face.width - 20, height: face.height * 0.52)
+        for stop in stops {
+            stop.transform = .identity
+            stop.bounds = CGRect(x: 0, y: 0, width: face.width / 5, height: face.height * 0.52)
+        }
+        place(at: scalePosition)
         keypadHint.frame = CGRect(x: face.midX - 140, y: face.maxY - face.height * 0.38, width: 280, height: face.height * 0.31)
         pointer.frame = CGRect(x: face.midX - 2, y: face.minY, width: 4, height: 13)
     }

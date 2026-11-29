@@ -40,6 +40,9 @@ enum RemediaMotion {
     static var timeMachineShelfSwap = quick
     /// A case's way from the shelf into its film's page, and the way back (`RemediaTimeCarry`).
     static var timeMachinePageOpen = quick * 2
+    /// The dial's scale running through several stops at once: the knob's own motion and a little more.
+    /// A `var` only so that a test can lengthen it and look at what is under way.
+    static var timeMachineScaleRun = settle + quick
     static let timeMachineLampDip = settle * 3
     /// A segment of the year readout that switches off fades into the glass.
     static let timeMachineAfterglow = settle + quick

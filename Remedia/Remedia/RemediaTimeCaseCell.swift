@@ -321,9 +321,11 @@ final class RemediaTimeCaseCell: UICollectionViewCell {
         // and the tape, and get to their places on the same clock.
         tray.lidShadow.lid(opened: focused && isDisc ? 1 : 0, animated: animated)
         reelLight.tape(out: focused && format == .vhs ? 1 : 0, animated: animated)
-        front.layer.borderColor = focused ? RemediaTimeCabin.amber.cgColor : UIColor.white.withAlphaComponent(0.28).cgColor
-        front.layer.borderWidth = focused ? 3 : 1
-        caption.textColor = focused ? RemediaTimeCabin.amber : .white
+        // A case in focus is told by its title alone: its face keeps the border it rests with.
+        front.layer.borderColor = UIColor.white.withAlphaComponent(0.28).cgColor
+        front.layer.borderWidth = 1
+        caption.textColor = focused ? RemediaTimeCabin.amber : UIColor(white: 1, alpha: 0.78)
+        caption.font = .systemFont(ofSize: 25, weight: focused ? .bold : .semibold)
     }
 
     private func move(_ layer: CALayer, to target: CATransform3D, animated: Bool) {
