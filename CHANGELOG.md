@@ -1,11 +1,25 @@
 # Changelog
 
-What changed in each TestFlight build of the Apple TV app, newest first. What to test in a build is in
+What changed in each build of the Apple TV app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
+
+The App Store shows a version, such as 1.0.0. The app shows its version and its build under Settings, About,
+such as 1.0.0 (39). Every build goes to TestFlight and has an entry below, under its build number. A version on
+the App Store is one of those builds, and holds that build's entry and every entry under it:
+
+<!-- When a build is sent to the App Store, add its row here, newest first. -->
+| Version on the App Store | Is build | Sent to Apple | New since the version before |
+| --- | --- | --- | --- |
+| 1.0.0 | 39 | 2026-11-28 | [Builds 36 to 39](#build-39-2026-11-28) |
+| 0.1.0 | 35 | 2026-11-25 | [Builds 1 to 35](#build-35-2026-11-25) |
+
+A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
+are not in version 0.1.0 on the App Store: they are new in 1.0.0.
 
 ## Build 39 (2026-11-28)
 
 - The version is 1.0.0, where it was 0.1.0. Nothing else in the app changed since build 38.
+- This is the build sent to the App Store as version 1.0.0.
 
 ## Build 38 (2026-11-27)
 

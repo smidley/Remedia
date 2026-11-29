@@ -31,7 +31,7 @@ The principle behind every screen: fewer choices on screen, but better choices a
 
 How Remedia compares with Infuse, Moonfin, Neptune and Zuno, feature by feature and in the player, is in [Docs/FEATURE_PARITY.md](Docs/FEATURE_PARITY.md).
 
-What changed in each TestFlight build is in [CHANGELOG.md](CHANGELOG.md), and what to test in it is in [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
+What changed in each build, and which build each App Store version is, is in [CHANGELOG.md](CHANGELOG.md), and what to test in it is in [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
 How to use the app is at [docs.remediatv.com](https://docs.remediatv.com). Its pages are `docs-site/`, published with `Scripts/docs-deploy.sh`.
 
