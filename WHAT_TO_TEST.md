@@ -4,7 +4,11 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 41 (2026-11-29)
+
+Version
+- Settings, About should say 1.0.1 (41).
+- After the update, your sign-in, profiles, Live TV sources and settings should be as you left them.
 
 Hold menus
 - Hold Select on a tile low on the screen: the whole menu should show, with its lower edge clear of the screen's edge.
