@@ -9,6 +9,8 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 Hold menus
 - Hold Select on a tile low on the screen: the whole menu should show, with its lower edge clear of the screen's edge.
 - With more than 14 playlists, hold Select on a title and choose Add to Playlist: the list should stop short of the top and bottom of the screen, and moving down should reach its last row.
+- In that long list, the lowest rows should fade out while more rows are below. Moving down, the top rows should fade too, and at the last row the foot should be clear, with the row in focus never dimmed.
+- An ordinary hold menu, whose rows all fit, should look as it did.
 
 ## Build 40 (2026-11-29)
 

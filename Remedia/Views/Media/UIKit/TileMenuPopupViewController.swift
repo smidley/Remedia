@@ -152,6 +152,8 @@ final class TileMenuPopupViewController: UIViewController {
     /// Remedia: every row, top to bottom, for the one capsule (`RemediaMenuCapsule`).
     private(set) var rows: [MenuRowButton] = []
     private var panel: UIVisualEffectView!
+    /// Remedia: fades a cut menu's rows toward an edge of the panel that hides more of them; nil where all fit.
+    private var remediaFade: RemediaMenuFade?
     /// The dim the backdrop animates to.
     private let dimColor = UIColor.black.withAlphaComponent(0.55)
     private var isDismissing = false
@@ -262,6 +264,9 @@ final class TileMenuPopupViewController: UIViewController {
         let placement = TileMenuPlacement.place(panel: CGSize(width: panelWidth, height: panelHeight),
                                                 beside: sourceFrame, in: view.bounds)
         panel.frame = placement.frame
+        // Remedia: a menu cut to the safe area says at its edges that rows follow.
+        remediaFade = RemediaMenuFade(scroll, in: panel.contentView, rows: panelHeight, panel: placement.frame.size,
+                                      padding: panelInset)
         view.addSubview(panel)
 
         // The system menu grows out of the tile-side corner and shrinks back into it.
