@@ -1003,9 +1003,9 @@ final class RemediaScopeTests: XCTestCase {
         cell.prepareForReuse()
         cell.configure(episode: episode("e2", watched: true), point: RemediaSeasonProgress.Point(isWatched: true, reached: 1))
         cell.layoutIfNeeded()
-        XCTAssertEqual(filledWidths(of: line), [137, 137], "the next episode's line, at once")
+        XCTAssertEqual(filledWidths(of: line), [167, 167], "the next episode's line, at once")
         RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        XCTAssertEqual(filledWidths(of: line), [137, 137])
+        XCTAssertEqual(filledWidths(of: line), [167, 167])
         XCTAssertFalse(isFlowing(line), "scrolling to a card does not play the fill")
     }
 
@@ -1022,15 +1022,15 @@ final class RemediaScopeTests: XCTestCase {
         cell.prepareForReuse()
         cell.configure(episode: episode("e2", watched: true), point: RemediaSeasonProgress.Point(isWatched: true, reached: 1))
         cell.layoutIfNeeded()
-        XCTAssertEqual(filledWidths(of: line), [137, 137], "the next episode's line, at once")
+        XCTAssertEqual(filledWidths(of: line), [167, 167], "the next episode's line, at once")
         XCTAssertFalse(isFlowing(line), "and the flow it left has let go of it")
 
         cell.prepareForReuse()
         cell.configure(episode: episode("e3", at: 0.5), point: RemediaSeasonProgress.Point(isNext: true, reached: 0.5))
         cell.layoutIfNeeded()
-        XCTAssertEqual(filledWidths(of: line), [68.5, 0])
+        XCTAssertEqual(filledWidths(of: line), [83.5, 0])
         RunLoop.main.run(until: Date().addingTimeInterval(RemediaMotion.settle + 0.2))
-        XCTAssertEqual(filledWidths(of: line), [68.5, 0], "the end of that flow does not touch it")
+        XCTAssertEqual(filledWidths(of: line), [83.5, 0], "the end of that flow does not touch it")
     }
 
     /// The lines of the cards on screen, by episode, left to right.
@@ -1084,9 +1084,9 @@ final class RemediaScopeTests: XCTestCase {
         try XCTSkipIf(UIAccessibility.isReduceMotionEnabled, "with Reduce Motion nothing moves")
         let rail = loadedRail((1...8).map { episode("a\($0)", season: "s1", watched: true) }
             + (1...8).map { episode("b\($0)", season: "s2", watched: true) })
-        // The six cards of a season the rail rests on. Its last two only pass by on a jump.
+        // The five cards of a season the rail rests on. Its last three only pass by on a jump.
         func lines(of season: String) -> [RemediaSeasonLineView] {
-            linesOnScreen(of: rail).filter { $0.episode.hasPrefix(season) && $0.episode.dropFirst() <= "6" }.map(\.line)
+            linesOnScreen(of: rail).filter { $0.episode.hasPrefix(season) && $0.episode.dropFirst() <= "5" }.map(\.line)
         }
         let settle = RemediaMotion.settle + 0.6
 
@@ -1108,7 +1108,7 @@ final class RemediaScopeTests: XCTestCase {
             XCTAssertGreaterThan(waited, 0, "cards of \(season) came on screen while the rail slid")
             XCTAssertTrue(startsMoving(lines(of: cards), within: 1), "the line of \(season) draws in once the rail is there")
             RunLoop.main.run(until: Date().addingTimeInterval(settle))
-            XCTAssertGreaterThanOrEqual(lines(of: cards).count, 6)
+            XCTAssertGreaterThanOrEqual(lines(of: cards).count, 5)
             XCTAssertTrue(lines(of: cards).allSatisfy { filledWidths(of: $0) == halves(of: $0) }, "and ends up filled")
         }
 
@@ -1116,26 +1116,27 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertFalse(startsMoving(lines(of: "b"), within: 0.6), "the season already showing: nothing plays")
     }
 
-    /// The mockup's card: six across, the episode's number and title on the still, a tick in the
+    /// The card: five across, the episode's number and name under the still, a tick in the still's
     /// upper right corner once it is watched, and a play mark on the one to watch next.
-    func test_episodeCards_areSixAcross_withNumberTitleAndMarksOnTheStill() throws {
+    func test_episodeCards_areFiveAcross_withNumberAndNameUnderTheStill_andMarksOnIt() throws {
         let names = ["Fight or Flight", "IFF", "Assured Destruction", "Reload", "Triple Point", "Immolation", "Delta-V"]
         let season = names.enumerated().map { index, name in
             episode("e\(index + 1)", watched: index < 3, at: index == 3 ? 0.5 : 0, number: index + 1, title: name)
         }
         let rail = loadedRail(season)
         let cards = views(RemediaEpisodeCardCell.self, in: rail).sorted { $0.frame.minX < $1.frame.minX }
-        XCTAssertGreaterThanOrEqual(cards.count, 6)
+        XCTAssertGreaterThanOrEqual(cards.count, 5)
 
-        // Six fit between the margins, with the grid's gap between them.
-        let width = MediaRowMetrics.gridWidth(columns: 6)
+        // Five fit between the margins, with the grid's gap between them.
+        let width = MediaRowMetrics.gridWidth(columns: 5)
         XCTAssertEqual(cards.map(\.frame.width), Array(repeating: width, count: cards.count))
         XCTAssertEqual(cards[1].frame.minX - cards[0].frame.minX, width + MediaRowMetrics.tileGap)
-        XCTAssertEqual(6 * width + 5 * MediaRowMetrics.tileGap, screen.width - 2 * MediaRowMetrics.rowLeading, accuracy: 6)
+        XCTAssertEqual(5 * width + 4 * MediaRowMetrics.tileGap, screen.width - 2 * MediaRowMetrics.rowLeading)
 
-        for (index, card) in cards.prefix(6).enumerated() {
+        for (index, card) in cards.prefix(5).enumerated() {
             let still = try XCTUnwrap(views(TVCardView.self, in: card).first?.contentView)
-            XCTAssertEqual(views(UILabel.self, in: still).compactMap(\.text), ["E\(index + 1)", names[index]])
+            XCTAssertEqual(views(UILabel.self, in: still).compactMap(\.text), [], "nothing is written on the still")
+            XCTAssertEqual(views(UILabel.self, in: card).compactMap(\.text), ["E\(index + 1)", names[index]])
             // A mark's place on the still: upper right for the tick, the middle for the play mark.
             let marks = views(UIImageView.self, in: still).filter { $0.bounds.width < still.bounds.width / 2 }
             let centres = marks.map { mark -> CGPoint in
@@ -1160,14 +1161,16 @@ final class RemediaScopeTests: XCTestCase {
     private func focusedView(in page: UIViewController) -> UIView? {
         UIFocusSystem.focusSystem(for: page.view)?.focusedItem as? UIView
     }
-    /// The number and title on an episode's card.
+    /// The number and name of an episode's card: under the card, in its cell.
     private func texts(on card: UIView?) -> [String] {
-        (card as? TVCardView).map { views(UILabel.self, in: $0.contentView).compactMap(\.text) } ?? []
+        guard let card = card as? TVCardView else { return [] }
+        let cell = sequence(first: card as UIView, next: \.superview).first { $0 is RemediaEpisodeCardCell }
+        return cell.map { views(UILabel.self, in: $0).compactMap(\.text) } ?? []
     }
 
     /// A show's page holds the buttons, the seasons, the line and the season's episodes, from the
     /// top, all on its first screen.
-    func test_showPage_firstScreen_holdsTheButtonsTheSeasonsTheLineAndSixEpisodes() async throws {
+    func test_showPage_firstScreen_holdsTheButtonsTheSeasonsTheLineAndFiveEpisodes() async throws {
         let (_, page) = try await openedPage(of: try await mockupShow(artwork: false))
         let buttons = views(FocusableActionButton.self, in: page.view)
         let pills = views(SeasonPillView.self, in: page.view)
@@ -1184,18 +1187,19 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertLessThan(buttonsBottom, pillsTop)
         XCTAssertLessThan(pillsBottom, line)
         XCTAssertLessThan(line, stillsTop)
-        XCTAssertEqual(stillsBottom, screen.height - MediaRowMetrics.rowLeading, accuracy: 0.5, "a margin under the cards")
+        XCTAssertEqual(stillsBottom, screen.height - RemediaSeasonTimeline.underArt, accuracy: 0.5,
+                       "the number, the name and a margin under the cards")
 
         // Nothing of it is faded, and the title's buttons still show above it.
         XCTAssertEqual((buttons + pills + cards).map(shownAlpha).min(), 1)
 
-        // The season from its start: six cards between the margins, the one to watch next among them.
+        // Five cards between the margins, the one to watch next in the middle of them.
         let between = cards.filter { card in
             let still = onScreen(card).insetBy(dx: reserve, dy: 0)
             return still.minX > MediaRowMetrics.rowLeading - 0.5 && still.maxX < screen.width - MediaRowMetrics.rowLeading + 0.5
         }
-        XCTAssertEqual(between.map { texts(on: $0).first }, ["E1", "E2", "E3", "E4", "E5", "E6"])
-        XCTAssertEqual(texts(on: between.first), ["E1", "Fight or Flight"], "season 3, the one being watched")
+        XCTAssertEqual(between.map { texts(on: $0).first }, ["E2", "E3", "E4", "E5", "E6"])
+        XCTAssertEqual(texts(on: between.first), ["E2", "IFF"], "season 3, the one being watched")
     }
 
     /// Down from the buttons goes to the episode to watch next, and nothing on the page moves.
@@ -1263,7 +1267,7 @@ final class RemediaScopeTests: XCTestCase {
         try await press(.select, on: page)
         XCTAssertLessThan(try buttonsBottom(), try XCTUnwrap(views(SeasonPillView.self, in: page.view).map { onScreen($0).minY }.min()))
         XCTAssertEqual(views(SeasonPillView.self, in: page.view).map(shownAlpha).min(), 1)
-        XCTAssertEqual(try stillsTop() + RemediaSeasonTimeline.card.art.height, screen.height - MediaRowMetrics.rowLeading,
+        XCTAssertEqual(try stillsTop() + RemediaSeasonTimeline.card.art.height, screen.height - RemediaSeasonTimeline.underArt,
                        accuracy: 0.5)
 
         // Up from the buttons goes back to the carousel, as Menu does.
@@ -9938,7 +9942,7 @@ final class RemediaScopeTests: XCTestCase {
                 RunLoop.main.run(until: Date().addingTimeInterval(0.02))
             }
             RunLoop.main.run(until: Date().addingTimeInterval(0.1))
-            XCTAssertGreaterThanOrEqual(linesOnScreen(of: rail).count, 6, "the rail came to rest on \(season)")
+            XCTAssertGreaterThanOrEqual(linesOnScreen(of: rail).count, 5, "the rail came to rest on \(season)")
 
             let reached = fronts(in: try flowMoments(of: rail, named: name))
             XCTAssertEqual(reached.first, 0, "\(season) starts empty once it has arrived")
@@ -9979,17 +9983,17 @@ final class RemediaScopeTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
         let scroller = try XCTUnwrap(views(RemediaEpisodeCardCell.self, in: rail).first?.superview as? UIScrollView)
 
-        // Half way through its time the front is on the fifth card.
+        // Half way through its time the front is on the fourth card.
         rail.window?.layer.timeOffset += RemediaMotion.settle / 2
         let before = Dictionary(uniqueKeysWithValues: linesOnScreen(of: rail).map { ($0.episode, filledWidths(of: $0.line)) })
-        XCTAssertEqual(before["e2"], [137, 137], "behind the front")
-        XCTAssertEqual(before["e6"], [0, 0], "ahead of it")
+        XCTAssertEqual(before["e2"], [167, 167], "behind the front")
+        XCTAssertEqual(before["e5"], [0, 0], "ahead of it")
 
         scroller.contentOffset.x += 2 * (RemediaSeasonTimeline.cellSize.width + BelowFoldCollectionView.episodeGap)
         rail.layoutIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         let after = linesOnScreen(of: rail)
-        XCTAssertEqual(after.last?.episode, "e8", "the rail moved on two cards")
+        XCTAssertEqual(after.last?.episode, "e7", "the rail moved on two cards")
         for (episode, line) in after {
             XCTAssertEqual(filledWidths(of: line), before[episode] ?? halves(of: line),
                            before[episode] == nil ? "\(episode), which the rail scrolled to, is simply there" : "\(episode) is where the front left it")
@@ -10002,7 +10006,7 @@ final class RemediaScopeTests: XCTestCase {
         }
     }
 
-    /// The show's own page, as the app opens it: the cards rest on the app's margin and a seventh
+    /// The show's own page, as the app opens it: the cards rest on the app's margin and a sixth
     /// peeks in at the right edge. A jump to another season fills its line as one there too, and
     /// the front runs off the edge with the line.
     func test_seasonLine_fillsAsOneFlow_onTheShowsOwnPage() async throws {
@@ -10020,7 +10024,7 @@ final class RemediaScopeTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(20))
         }
         try await Task.sleep(for: .milliseconds(100))
-        XCTAssertEqual(linesOnScreen(of: rail).map(\.episode), (1...7).map { "s1e\($0)" }, "six cards and the seventh peeking in")
+        XCTAssertEqual(linesOnScreen(of: rail).map(\.episode), (1...6).map { "s1e\($0)" }, "five cards and the sixth peeking in")
 
         let reached = fronts(in: try flowMoments(of: rail, named: "page-jump"))
         XCTAssertEqual(reached.first, 0, "the season starts empty once it has arrived")
@@ -10060,8 +10064,8 @@ final class RemediaScopeTests: XCTestCase {
             XCTAssertEqual(filled, filled.sorted(), "\(place): the line never gives back what it showed")
             XCTAssertLessThan(filled.first ?? .infinity, (filled.last ?? 0) / 2, "\(place): it is seen filling: \(filled.prefix(12))")
             // Three episodes watched and the fourth six tenths of the way: three stretches and a part.
-            let whole: CGFloat = 117 + 137 + 4 * 137
-            XCTAssertEqual(filled.last ?? 0, whole + 0.6 * 137, accuracy: 1, place)
+            let whole: CGFloat = 147 + 167 + 4 * 167
+            XCTAssertEqual(filled.last ?? 0, whole + 0.6 * 167, accuracy: 1, place)
             window.isHidden = true
         }
     }
@@ -10088,12 +10092,13 @@ final class RemediaScopeTests: XCTestCase {
     func test_seasonLine_runsBackAsOneFlow_whenTheShowIsMarkedUnwatched() throws {
         try XCTSkipIf(UIAccessibility.isReduceMotionEnabled, "with Reduce Motion nothing moves")
         let server = StubMediaProvider(id: "jellyfin:srv", kind: .jellyfin)
+        // A season of five, so the whole line is on screen: the rail rests on its first card.
         let rail = loadedRail([episode("e1", watched: true), episode("e2", watched: true), episode("e3", watched: true),
-                               episode("e4"), episode("e5"), episode("e6")], server: server, clockStopped: true)
+                               episode("e4"), episode("e5")], server: server, clockStopped: true)
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
         finishFlow(of: rail)
 
-        server.episodesByShow["show"] = (1...6).map { episode("e\($0)") }
+        server.episodesByShow["show"] = (1...5).map { episode("e\($0)") }
         rail.refreshWatchState()
         for _ in 0..<60 where linesOnScreen(of: rail).contains(where: \.line.point.isWatched) {
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))

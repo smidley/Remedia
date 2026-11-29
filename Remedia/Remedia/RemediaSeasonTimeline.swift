@@ -20,20 +20,36 @@ enum RemediaSeasonTimeline {
     static let lineCentre: CGFloat = 30
 
     /// How many episodes show between the margins.
-    static let across = 6
+    static let across = 5
 
-    /// An episode's card: six across on the grid, in the proportions of the mockup's (277 by 200).
+    /// An episode's card: five across on the grid and 16:9, an episode still's own shape, so the
+    /// whole picture shows.
     static let card: MediaRowMetrics.Tile = {
         let width = MediaRowMetrics.gridWidth(columns: across)
-        return MediaRowMetrics.Tile(art: CGSize(width: width, height: (width * 200 / 277).rounded()), lockup: .card)
+        return MediaRowMetrics.Tile(art: CGSize(width: width, height: (width * 9 / 16).rounded()), lockup: .card)
     }()
 
-    /// A cell of the rail: the strip, the card's frame, and the space left under the card on the
-    /// page's first screen, which is the app's content margin under the artwork. It is the
-    /// artwork's width, so the cells' edges, and with them the artwork, land on the grid.
+    /// The episode's number and name stand under the card's frame, clear of the picture at rest
+    /// and of the card grown in focus: a line for the number over a line for the name.
+    static let captionHeight: CGFloat = 56
+    /// The space left under the name on the page's first screen: tvOS's title-safe margin.
+    static let captionBottom: CGFloat = 60
+    /// From the foot of the resting picture to the foot of the cell.
+    static let underArt = (card.frame.height - card.art.height) / 2 + captionHeight + captionBottom
+
+    /// A cell of the rail: the strip, the card's frame, the number and name, and the space left
+    /// under them. It is the artwork's width, so the cells' edges, and with them the artwork,
+    /// land on the grid.
     static let cellSize = CGSize(
         width: card.art.width,
-        height: lineHeight + card.frame.height + MediaRowMetrics.rowLeading - (card.frame.height - card.art.height) / 2)
+        height: lineHeight + card.frame.height + captionHeight + captionBottom)
+
+    /// Whether a still of this size fills the card. One within a fiftieth of 16:9 does. Any
+    /// other shape (an older show's 4:3) is fitted on the card's dark ground, so it shows whole.
+    static func fills(_ still: CGSize) -> Bool {
+        guard still.width > 0, still.height > 0 else { return true }
+        return abs(still.width / still.height * 9 / 16 - 1) <= 0.02
+    }
 
     /// Where a season divider starts in the rail, so that its chip, which is centred for the
     /// taller card of `EpisodeCell`, is level with the middle of this one.
@@ -85,7 +101,7 @@ extension RemediaSeasonTimeline {
 
 extension RemediaSeasonTimeline {
     /// The cards a jump of the rail brings on screen, whose line draws itself in. They are the
-    /// season's cards around the item it comes to rest on (`leading`): the six between the
+    /// season's cards around the item it comes to rest on (`leading`): those between the
     /// margins and the one that peeks in at each side, less those on screen already.
     static func arriving(at leading: Int, in rail: [BelowFoldItem], besides shown: [UICollectionViewCell]) -> Set<String> {
         guard let season = season(around: leading, in: rail) else { return [] }

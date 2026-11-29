@@ -4,9 +4,10 @@
 //  RemediaEpisodeCardCell.swift
 //  Remedia
 //
-//  An episode on the show page's timeline: the still with
-//  the episode's number and title on it, a tick in the upper right corner once it is watched,
-//  a play mark on the one to watch next, and the episode's stretch of the season line over it.
+//  An episode on the show page's timeline: the still, whole, with a tick in its upper right
+//  corner once it is watched and a play mark on the one to watch next; the episode's number and
+//  name under it, so nothing covers a title that is part of the picture; and the episode's
+//  stretch of the season line over it.
 //  It takes the place of `EpisodeCollectionCell` in the page's rail and reports focus
 //  and presses through the same closures. The card is one focus stop: Select plays the episode,
 //  and a held Select opens its menu, where More Info is.
@@ -22,13 +23,12 @@ final class RemediaEpisodeCardCell: UICollectionViewCell {
     /// The app's episode thumbnail card: TVUIKit's own focus motion, and it reports focus.
     private let card = EpisodeThumbCardView()
     private let still = UIImageView()
-    /// Darkens the lower part of the still, under the number and title.
-    private let scrim = GradientView(.axial, from: CGPoint(x: 0.5, y: 0.3), to: CGPoint(x: 0.5, y: 1),
-                                     alphas: [0, 0.8], locations: nil)
     private let numberLabel = UILabel()
     private let titleLabel = UILabel()
-    private let tick = RemediaEpisodeCardCell.mark("checkmark.circle", size: 34, symbol: 26)
-    private let play = RemediaEpisodeCardCell.mark("play.circle", size: 64, symbol: 52)
+    /// The marks stand on the bare picture, so their discs are dark enough for a white symbol
+    /// to read 4.5 to 1 on a white still.
+    private let tick = RemediaEpisodeCardCell.mark("checkmark.circle", size: 34, symbol: 26, shade: 0.55)
+    private let play = RemediaEpisodeCardCell.mark("play.circle", size: 64, symbol: 52, shade: 0.55)
     private var imageToken: UInt64 = 0
     /// The load of the still this card shows, stopped when the card is given another episode or
     /// handed on: a rail scrolled fast left a load running for every card it had passed.
@@ -61,31 +61,38 @@ final class RemediaEpisodeCardCell: UICollectionViewCell {
 
         still.contentMode = .scaleAspectFill
         still.clipsToBounds = true
+        let content = card.contentView
+        for view in [still, tick, play] as [UIView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            content.addSubview(view)
+        }
+
+        // Under the card's frame, which is as far as the card grows in focus: its own growth
+        // never covers them, and a neighbour's stays inside the gap between two cards.
         numberLabel.font = .systemFont(ofSize: 25, weight: .semibold)
         numberLabel.textColor = .white
         titleLabel.font = .systemFont(ofSize: 21, weight: .medium)
         titleLabel.textColor = .white
         titleLabel.alpha = Self.titleAtRest
-        let content = card.contentView
-        for view in [still, scrim, numberLabel, titleLabel, tick, play] as [UIView] {
-            view.translatesAutoresizingMaskIntoConstraints = false
-            content.addSubview(view)
+        for label in [numberLabel, titleLabel] {
+            label.lineBreakMode = .byTruncatingTail
+            label.isAccessibilityElement = false   // The card reads both.
+            label.translatesAutoresizingMaskIntoConstraints = false
+            contentView.addSubview(label)
         }
         NSLayoutConstraint.activate([
             still.topAnchor.constraint(equalTo: content.topAnchor),
             still.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             still.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             still.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-            scrim.topAnchor.constraint(equalTo: content.topAnchor),
-            scrim.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-            scrim.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            scrim.bottomAnchor.constraint(equalTo: content.bottomAnchor),
 
-            titleLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 14),
-            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -14),
-            titleLabel.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -12),
-            numberLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
-            numberLabel.bottomAnchor.constraint(equalTo: titleLabel.topAnchor),
+            numberLabel.topAnchor.constraint(equalTo: card.bottomAnchor),
+            numberLabel.heightAnchor.constraint(equalToConstant: 30),
+            numberLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            numberLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            titleLabel.topAnchor.constraint(equalTo: numberLabel.bottomAnchor),
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
 
             tick.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
             tick.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -10),
@@ -120,12 +127,12 @@ final class RemediaEpisodeCardCell: UICollectionViewCell {
 
     /// A white symbol on a dark disc, so it reads on any still. A show's card in its library's
     /// list has the same tick (`RemediaShowCardCell`).
-    static func mark(_ symbol: String, size: CGFloat, symbol pointSize: CGFloat) -> UIImageView {
+    static func mark(_ symbol: String, size: CGFloat, symbol pointSize: CGFloat, shade: CGFloat = 0.35) -> UIImageView {
         let view = UIImageView(image: UIImage(
             systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)))
         view.tintColor = .white
         view.contentMode = .center
-        view.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        view.backgroundColor = UIColor.black.withAlphaComponent(shade)
         view.layer.cornerRadius = size / 2
         NSLayoutConstraint.activate([view.widthAnchor.constraint(equalToConstant: size),
                                      view.heightAnchor.constraint(equalToConstant: size)])
@@ -154,15 +161,21 @@ final class RemediaEpisodeCardCell: UICollectionViewCell {
         let token = imageToken
         let url = episode.artwork.thumbnail ?? episode.artwork.poster
         // A memory hit paints in this pass, with no pop after the rail's fade.
-        still.image = url.flatMap { ImageCacheManager.shared.cachedImage(for: $0) }
+        show(url.flatMap { ImageCacheManager.shared.cachedImage(for: $0) })
         guard let url, still.image == nil else { return }
         imageTask = Task { [weak self] in
             let image = await ImageCacheManager.shared.image(for: url)
             await MainActor.run {
                 guard let self, self.imageToken == token else { return }
-                self.still.image = image
+                self.show(image)
             }
         }
+    }
+
+    /// A 16:9 still fills the card; a still of another shape is fitted, so it shows whole.
+    private func show(_ image: UIImage?) {
+        still.contentMode = RemediaSeasonTimeline.fills(image?.size ?? .zero) ? .scaleAspectFill : .scaleAspectFit
+        still.image = image
     }
 
     /// Focus asked of the cell lands on its card.
