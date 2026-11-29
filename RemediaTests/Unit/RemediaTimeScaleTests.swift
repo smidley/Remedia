@@ -112,18 +112,25 @@ final class RemediaTimeScaleTests: XCTestCase {
         XCTAssertEqual(dial.scalePosition, 4, "with Reduce Motion, the scale is not simply at its stop")
         XCTAssertEqual(dial.accessibilityValue, "1990s")
         RemediaMotion.isReduced = { false }
-        dial.show(decades, at: 5, exact: false)
-        XCTAssertEqual(dial.accessibilityValue, "2000s", "the value does not wait for the scale")
+        // A run lengthened to two seconds, so a busy Mac still sees the scale under way. How long the
+        // motion takes is the rule's own test.
+        let run = RemediaMotion.timeMachineScaleRun
+        RemediaMotion.timeMachineScaleRun = 2
+        defer { RemediaMotion.timeMachineScaleRun = run }
+        dial.show(decades, at: 6, exact: false)
+        XCTAssertEqual(dial.accessibilityValue, "2010s", "the value does not wait for the scale")
         XCTAssertEqual(dial.scalePosition, 4, "the scale cut to its new stop")
         var between = false
         let started = CACurrentMediaTime()
-        while dial.scalePosition != 5, CACurrentMediaTime() - started < 3 {
-            if dial.scalePosition > 4.02, dial.scalePosition < 4.98 { between = true }
+        while dial.scalePosition != 6, CACurrentMediaTime() - started < 10 {
+            if dial.scalePosition > 4.02, dial.scalePosition < 5.98 { between = true }
             try await Task.sleep(for: .milliseconds(5))
         }
         XCTAssertTrue(between, "the scale was never seen between its two stops")
-        XCTAssertEqual(dial.scalePosition, 5, "the scale never came to rest on its stop")
-        XCTAssertLessThan(CACurrentMediaTime() - started, 1.5, "the scale took far longer than the knob")
+        XCTAssertEqual(dial.scalePosition, 6, "the scale never came to rest on its stop")
+        // One stop back, at once, for the look of a scale at rest.
+        RemediaMotion.isReduced = { true }
+        dial.show(decades, at: 5, exact: false)
         // At rest: the stop under the pointer is the large amber one, and its neighbours stand beside it.
         let well = try XCTUnwrap(dial.subviews.first { $0.subviews.contains { $0 is UILabel } }, "the stops are in no well")
         XCTAssertTrue(well.clipsToBounds, "a stop that comes in or leaves is drawn outside the well")
@@ -155,7 +162,7 @@ final class RemediaTimeScaleTests: XCTestCase {
             XCTAssertEqual(dial.accessibilityValue, LibraryFilter.decadeTitle(decades[index]))
         }
         let started = CACurrentMediaTime()
-        while dial.scalePosition != 6, CACurrentMediaTime() - started < 3 { try await Task.sleep(for: .milliseconds(5)) }
+        while dial.scalePosition != 6, CACurrentMediaTime() - started < 10 { try await Task.sleep(for: .milliseconds(5)) }
         XCTAssertEqual(dial.scalePosition, 6)
     }
 

@@ -160,6 +160,16 @@ final class RemediaTimeDial: UIControl {
 
     private func title(_ stop: Int) -> String { exact ? String(stop) : LibraryFilter.decadeTitle(stop) }
 
+    /// A dial that leaves its window is at rest on its stop: nothing keeps turning it off screen.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window == nil, link != nil else { return }
+        link?.invalidate()
+        link = nil
+        travel = nil
+        place(at: CGFloat(stopIndex))
+    }
+
     @objc private func travelOn(_ link: CADisplayLink) {
         let elapsed = link.targetTimestamp - travelBegan
         guard let travel, elapsed < travel.duration else {
