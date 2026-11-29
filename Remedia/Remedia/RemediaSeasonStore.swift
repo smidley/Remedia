@@ -12,6 +12,10 @@
 //  They are kept on disk for the next launch, as that row is: Home draws the section with its
 //  first frame, and nothing lands late under Continue Watching.
 //
+//  The section can be switched off in Settings (`isOn`), and the year's with it, which stands in
+//  its place on Home at the turn of the year. Off, this store holds and asks nothing, and keeps
+//  nothing for whoever is watching. What another saved user had kept stays on disk, not drawn.
+//
 //  Which titles is `RemediaSeasons`' rule and what the server is asked is `RemediaSeasonCatalog`'s,
 //  for Home and for the Search page alike, so both feature the same ones. The large card is a film
 //  not watched in the holiday's days: the read a watch mark brings moves it on to the next film,
@@ -31,6 +35,31 @@ final class RemediaSeasonStore {
     static let key = "remediaSeasonTitles"
     /// Where the titles are kept: each saved user's under a key of its own, as the Networks row's are.
     static var keptKey: String { RemediaProfiles.scoped(key) }
+
+    /// Settings, Appearance, Rows, Seasonal: whether Home has the holiday's section, and the year's, which stands in
+    /// its place at the turn of the year (`RemediaSeasonRow.onHome`). On until it is switched off. The Apple
+    /// TV's, not a user's: it holds for a profile that has no Settings too, and iCloud does not carry it.
+    static let switchKey = "remediaSeasonOnHome"
+    /// Off, nothing is held or asked for Home, what was kept for whoever is watching is removed, and Home
+    /// is told at the press. The Search page's sections are its own and stay. On again, the titles are
+    /// read at the press, of the server last asked: with none asked yet, at the next read of the servers.
+    var isOn: Bool {
+        get { defaults.object(forKey: Self.switchKey) as? Bool ?? true }
+        set {
+            guard newValue != isOn else { return }
+            defaults.set(newValue, forKey: Self.switchKey)
+            if newValue {
+                _ = Task { await again() }
+            } else {
+                asks += 1   // titles on their way are for a section Home no longer has
+                holiday = nil
+                titles = []
+                defaults.removeObject(forKey: Self.keptKey)
+            }
+            // At the press, whatever was held: the year's section follows the switch with no titles of this store.
+            changed()
+        }
+    }
 
     /// The holiday the titles are of. nil with none in hand.
     private(set) var holiday: RemediaHoliday?
@@ -72,7 +101,7 @@ final class RemediaSeasonStore {
         // Home draws its rows again on this one, as it does for the Networks row.
         self.changed = changed ?? { NotificationCenter.default.post(name: HomeRowSettings.changedNotification, object: nil) }
         let signedIn = signedIn?() ?? RemediaNetworkStore.signedIn?.id ?? JellyfinSession.account?.providerID
-        if let data = defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
+        if isOn, let data = defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
            kept.server == signedIn, let today = RemediaSeasonRow.holiday(), today.name == kept.holiday {
             holiday = today
             titles = kept.titles
@@ -116,7 +145,8 @@ final class RemediaSeasonStore {
         asks += 1
         let mine = asks
         last = server.map { ($0, libraries) }
-        guard let server, !libraries.isEmpty, let holiday = RemediaSeasonRow.holiday() else { return set(nil, [], of: server?.id) }
+        // Switched off in Settings: the server is asked nothing, and whom to ask is kept for the press that switches it on.
+        guard isOn, let server, !libraries.isEmpty, let holiday = RemediaSeasonRow.holiday() else { return set(nil, [], of: server?.id) }
         guard let found = await Self.read(of: holiday, in: libraries, of: server, saying: "Season on Home", note: note),
               mine == asks, server === watching() else { return }
         set(holiday, found, of: server.id)

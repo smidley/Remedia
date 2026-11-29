@@ -912,6 +912,7 @@ enum SettingsContent {
                 HomeRowOrder.reset()
                 PersonalRows.favoriteKinds.forEach { PersonalRows.setShowsFavorites(false, $0) }
                 HomePlaylistPins.removeAll()
+                RemediaSeasonStore.shared.isOn = true   // Remedia: and the holiday's section and the year's, whose switch is listed here too
                 (vc as? SettingsPageViewController)?.reloadRows()
             }
         }))

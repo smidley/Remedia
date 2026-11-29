@@ -44311,6 +44311,52 @@
         }
       }
     },
+    "Seasonal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisonales"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εποχιακά"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De temporada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De saison"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stagionali"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seizoen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sazonais"
+          }
+        }
+      }
+    },
     "Seerr Wasn't Connected" : {
       "localizations" : {
         "de" : {
@@ -45043,6 +45089,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecione um programa"
+          }
+        }
+      }
+    },
+    "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücke die Auswahltaste, um den Bereich der Startseite für einen nahen Feiertag und für dein Jahr zum Jahreswechsel ein- oder auszublenden. „Suchen“ zeigt beide in jedem Fall."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επίλεξε για εμφάνιση ή απόκρυψη της ενότητας της Αρχικής για μια γιορτή που πλησιάζει και για τη χρονιά σου στην αλλαγή του έτους. Η Αναζήτηση εμφανίζει και τις δύο σε κάθε περίπτωση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona para mostrar u ocultar la sección de Inicio de una fiesta cercana y la de tu año cuando cambia el año. Buscar muestra ambas de todos modos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez pour afficher ou masquer la section de l’accueil pour une fête proche et celle de votre année au changement d’année. Rechercher affiche les deux dans tous les cas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona per mostrare o nascondere la sezione della Home per una festa vicina e quella del tuo anno a cavallo d’anno. Cerca le mostra comunque entrambe."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecteer om het onderdeel op Home voor een feestdag die nadert en dat van jouw jaar rond de jaarwisseling te tonen of te verbergen. Zoek toont beide hoe dan ook."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecione para mostrar ou ocultar a seção do Início de uma data festiva próxima e a do seu ano na virada do ano. Buscar mostra as duas de qualquer forma."
           }
         }
       }

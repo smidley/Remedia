@@ -967,6 +967,10 @@
   "en": "Season %1$lld, Episode %2$lld · %3$@",
   "de": "Staffel %1$lld, Folge %2$lld · %3$@"
  },
+ "Seasonal": {
+  "en": "Seasonal",
+  "de": "Saisonales"
+ },
  "Seerr Wasn't Connected": {
   "en": "Seerr Wasn't Connected",
   "de": "Seerr wurde nicht verbunden"
@@ -1022,6 +1026,10 @@
  "Seerr will look for the other %lld seasons.": {
   "en": "Seerr will look for the other %lld seasons.",
   "de": "Seerr sucht nach den anderen %lld Staffeln."
+ },
+ "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.": {
+  "en": "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.",
+  "de": "Drücke die Auswahltaste, um den Bereich der Startseite für einen nahen Feiertag und für dein Jahr zum Jahreswechsel ein- oder auszublenden. „Suchen“ zeigt beide in jedem Fall."
  },
  "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
   "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",

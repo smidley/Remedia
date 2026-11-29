@@ -21,7 +21,7 @@ extension SettingsContent {
         }
         // Before the lines below, so a row one of them adds only beside a row this takes away is not added either.
         rows = heldFromLiveTVSources(rows, on: page)
-        if page == .homeRows { rows = withNetworksSwitch(rows) }
+        if page == .homeRows { rows = withHomeSwitches(rows) }
         if page == .appearance { rows = withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(rows))) }
         if page == .jellyfin { rows = withProfiles(rows) }
         // A Live TV source of the user's own can be changed: a row on its page, and its form's last row.
@@ -80,27 +80,40 @@ extension SettingsContent {
         }))
     }
 
-    /// Home Rows with a switch for Home's Networks row, which hides the row or
-    /// shows it. The page's own list of Home's rows does not hold
-    /// it. Its switch is last among the rows that are on, or under Hidden from Home, and is not
-    /// listed while Home has no such row to show. It does not move: the row is Home's last.
-    private static func withNetworksSwitch(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
-        guard RemediaNetworkRow.homeHasNetworks, rows.contains(where: { $0.id == "resetHomeRows" }) else { return rows }
-        let id = RemediaNetworkRow.hiddenID
-        let row = SettingsRowItem(id: "networksOnHome", title: "Networks", kind: .toggle(
-            get: { !HomeRowSettings.isHidden(id) },
-            set: { HomeRowSettings.setHidden(!$0, for: id) },
-            didChange: { _, page in (page as? SettingsPageViewController)?.reloadRows() }))   // it changes sides
+    /// Home Rows with the switches of Home's rows that are Remedia's own, which the page's own list of
+    /// Home's rows does not hold. Seasonal shows or hides the holiday's section and the year's
+    /// (`RemediaSeasonStore.isOn`): they are made of a Jellyfin server's titles, so it is listed with one
+    /// signed in, in season and out. Networks shows or hides Home's Networks row, and is not listed while
+    /// Home has no such row to show. Each is last among the rows that are on, or under Hidden from Home.
+    /// Neither moves: the sections follow Continue Watching, and the Networks row is Home's last.
+    private static func withHomeSwitches(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
+        guard rows.contains(where: { $0.id == "resetHomeRows" }) else { return rows }
+        let changesSides: (Bool, UIViewController) -> Void = { _, page in (page as? SettingsPageViewController)?.reloadRows() }
+        var switches: [(row: SettingsRowItem, isOn: Bool)] = []
+        if JellyfinSession.account != nil {
+            let season = RemediaSeasonStore.shared
+            switches.append((SettingsRowItem(id: "seasonalOnHome", title: "Seasonal", kind: .toggle(
+                get: { season.isOn }, set: { season.isOn = $0 }, didChange: changesSides)), season.isOn))
+        }
+        if RemediaNetworkRow.homeHasNetworks {
+            let id = RemediaNetworkRow.hiddenID
+            switches.append((SettingsRowItem(id: "networksOnHome", title: "Networks", kind: .toggle(
+                get: { !HomeRowSettings.isHidden(id) },
+                set: { HomeRowSettings.setHidden(!$0, for: id) },
+                didChange: changesSides)), !HomeRowSettings.isHidden(id)))
+        }
         var rows = rows
         let caption = SettingsRowItem.header("Hidden from Home")
-        // The rows that are on end at the first caption.
-        let on = rows.firstIndex(where: \.isHeader) ?? rows.count
-        if !HomeRowSettings.isHidden(id) {
-            rows.insert(row, at: on)
-        } else if let hidden = rows.firstIndex(where: { $0.id == caption.id }) {
-            rows.insert(row, at: rows[(hidden + 1)...].firstIndex(where: \.isHeader) ?? rows.count)
-        } else {
-            rows.insert(contentsOf: [caption, row], at: on)
+        for (row, isOn) in switches {
+            // The rows that are on end at the first caption.
+            let on = rows.firstIndex(where: \.isHeader) ?? rows.count
+            if isOn {
+                rows.insert(row, at: on)
+            } else if let hidden = rows.firstIndex(where: { $0.id == caption.id }) {
+                rows.insert(row, at: rows[(hidden + 1)...].firstIndex(where: \.isHeader) ?? rows.count)
+            } else {
+                rows.insert(contentsOf: [caption, row], at: on)
+            }
         }
         return rows
     }
@@ -221,6 +234,10 @@ extension SettingsDescriptorStore {
         "networksOnHome": SettingDescriptor(
             icon: "rectangle.grid.1x2",
             description: "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way."
+        ),
+        "seasonalOnHome": SettingDescriptor(
+            icon: "gift",
+            description: "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way."
         ),
         "newTitleCards": SettingDescriptor(
             icon: "rectangle.badge.plus",

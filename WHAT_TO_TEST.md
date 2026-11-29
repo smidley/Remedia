@@ -12,6 +12,15 @@ Hold menus
 - In that long list, the lowest rows should fade out while more rows are below. Moving down, the top rows should fade too, and at the last row the foot should be clear, with the row in focus never dimmed.
 - An ordinary hold menu, whose rows all fit, should look as it did.
 
+Seasonal section on Home
+- Settings, Appearance, Rows: a row named Seasonal should be listed with the rows that are on, and say On.
+- While a holiday is near (1 to 14 February, 1 to 17 March, or 1 October to 25 December), switch Seasonal off and go to Home: the holiday's section under Continue Watching should be gone at once, with no restart.
+- The Search page with nothing typed should still show the holiday's section.
+- Back in Settings the row should stand under Hidden from Home. Switch it on: the section should be back on Home.
+- Switch it off and choose Reset on that page: Seasonal should be on again.
+- With two profiles, switch it off as one and pick the other on Who's Watching: Home should have no holiday section for that profile either.
+- From 26 December to 15 January the same switch should hide "Your 2026" on Home, and the Search page should keep it.
+
 ## Build 40 (2026-11-29)
 
 Episode cards on a show's page

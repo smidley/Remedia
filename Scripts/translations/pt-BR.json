@@ -4231,6 +4231,10 @@
   "en": "Season %1$lld, Episode %2$lld · %3$@",
   "pt-BR": "Temporada %1$lld, episódio %2$lld · %3$@"
  },
+ "Seasonal": {
+  "en": "Seasonal",
+  "pt-BR": "Sazonais"
+ },
  "See how much Remedia has cached, and clear it.": {
   "en": "See how much Remedia has cached, and clear it.",
   "pt-BR": "Veja quanto o Remedia tem em cache e limpe."
@@ -4298,6 +4302,10 @@
  "Select a programme": {
   "en": "Select a programme",
   "pt-BR": "Selecione um programa"
+ },
+ "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.": {
+  "en": "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.",
+  "pt-BR": "Selecione para mostrar ou ocultar a seção do Início de uma data festiva próxima e a do seu ano na virada do ano. Buscar mostra as duas de qualquer forma."
  },
  "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
   "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",

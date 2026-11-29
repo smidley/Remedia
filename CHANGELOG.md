@@ -24,6 +24,10 @@ is not in version 1.0.0 on the App Store. Builds from 41 on are numbered 1.0.1.
   may cut off.
 - A hold menu with more rows than fit, such as Add to Playlist with many playlists, fades its rows out toward
   the top or the foot of the panel while more rows lie that way, where it cut them off at a hard edge.
+- Settings, Appearance, Rows has a new switch, Seasonal, on until it is switched off. Off, Home shows neither a
+  holiday's section nor the year's ("Your 2026"), the server is asked for no holiday titles for Home, and Home's
+  large picture no longer leaves those sections' titles out. The Search page keeps both sections.
+- The switch is the Apple TV's own, so it holds for every profile on it. Reset on that page switches it back on.
 
 ## Build 40 (2026-11-29)
 

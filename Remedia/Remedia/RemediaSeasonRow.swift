@@ -104,9 +104,10 @@ enum RemediaSeasonRow {
     /// are that page's. None out of season, the day after the holiday too, though the store has yet to ask again.
     ///
     /// With no holiday's section Home has the year's there, at the turn of the year (`RemediaYearRow`): the same
-    /// two ids, with cards of its own.
+    /// two ids, with cards of its own. Neither with the section switched off in Settings (`RemediaSeasonStore.isOn`).
     static func onHome() -> [HomeSectionData] {
         let store = RemediaSeasonStore.shared
+        guard store.isOn else { return [] }
         guard let held = store.holiday, held == holiday(), !store.titles.isEmpty else { return RemediaYearRow.sections() }
         return split([.hub(id: sectionID, title: held.name, items: store.titles, isContinueWatching: false, hubKey: nil, hubIdentifier: nil)])
     }
