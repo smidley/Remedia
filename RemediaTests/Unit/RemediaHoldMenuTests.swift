@@ -170,6 +170,8 @@ final class RemediaHoldMenuTests: XCTestCase {
         actions[20].startsInFocus = true
         let menu = try await shownMenu([actions], beside: CGRect(x: 80, y: 600, width: 260, height: 390), openingOn: 20)
         let list = try list(of: menu)
+        // tvOS eases the list to the row in focus: wait until it rests there, not for a fixed time.
+        for _ in 0..<50 where try edges(of: menu).foot < 1 { try await Task.sleep(for: .milliseconds(100)) }
         let panel = try panel(of: menu), last = menu.rows[20]
         XCTAssertTrue(panel.bounds.contains(last.convert(last.bounds, to: panel)),
                       "premise: tvOS has scrolled the list until the row in focus, its last, shows whole")
