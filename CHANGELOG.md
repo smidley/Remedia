@@ -14,7 +14,8 @@ the App Store is one of those builds, and holds that build's entry and every ent
 | [0.1.0](https://github.com/smidley/Remedia/releases/tag/v0.1.0) | 35 | 2026-11-25 | [Builds 1 to 35](#build-35-2026-11-25) |
 
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
-are not in version 0.1.0 on the App Store: they are new in 1.0.0.
+are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
+is not in version 1.0.0 on the App Store. Builds from 41 on are numbered 1.0.1.
 
 ## Build 40 (2026-11-29)
 
