@@ -18,6 +18,12 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Builds from 41 on are numbered 1.0.1.
 
+## Next build
+
+- SVG channel logos are drawn with SwiftDraw 0.30.0. Some logos that could not be drawn before now draw.
+- A logo file with a pattern fill, a dashed outline, a marker or text on a path is not drawn: the channel
+  shows its name. The newer SwiftDraw could crash or stall on such files.
+
 ## Build 41 (2026-11-29)
 
 - The version number is 1.0.1.

@@ -4,6 +4,13 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+SVG channel logos (SwiftDraw 0.30.0)
+- Open the Live TV guide on a source whose channel logos are SVG files. Logos should draw as before, and
+  the guide should scroll without stalls.
+- A channel whose logo cannot be drawn should show its name.
+
 ## Build 41 (2026-11-29)
 
 Version
