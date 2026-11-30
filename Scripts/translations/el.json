@@ -1105,6 +1105,10 @@
   "en": "Play Clips in Slideshow",
   "el": "Αναπαραγωγή βίντεο στην παρουσίαση"
  },
+ "Plays Remedia's logo video, with its sound, each time the app starts. Off: the app opens without it.": {
+  "en": "Plays Remedia's logo video, with its sound, each time the app starts. Off: the app opens without it.",
+  "el": "Παίζει το βίντεο με το λογότυπο του Remedia, με ήχο, κάθε φορά που ξεκινά η εφαρμογή. Ανενεργό: η εφαρμογή ανοίγει χωρίς αυτό."
+ },
  "Plays a title's trailer and theme video behind its own page.": {
   "en": "Plays a title's trailer and theme video behind its own page.",
   "el": "Παίζει το τρέιλερ και το βίντεο θέματος ενός τίτλου πίσω από τη σελίδα του."
@@ -1604,6 +1608,10 @@
  "Start with %@": {
   "en": "Start with %@",
   "el": "Έναρξη με %@"
+ },
+ "Startup Video": {
+  "en": "Startup Video",
+  "el": "Βίντεο εκκίνησης"
  },
  "Stop the Presses": {
   "en": "Stop the Presses",

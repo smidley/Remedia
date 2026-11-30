@@ -429,6 +429,65 @@ extension RemediaHeroPreviewTests {
         XCTAssertEqual(told.asked, ["film", "film"], "as a new visit: the title is asked for its clips again")
     }
 
+    /// The launch film covers the app's first five seconds, and Home takes focus beneath it. A clip
+    /// that started there would be a second player, with a sound track of its own, under a film
+    /// nobody can see past: it competes with the film's last seconds and its zoom. Fails when the
+    /// title is asked for its clips, or a clip plays, while the film's player is alive, or when the
+    /// title does not start over once the film has gone.
+    func test_whileTheLaunchFilmIsUp_aTopPictureAsksForNoClip_andOnceTheFilmHasGone_theTitleStartsOver() async throws {
+        let launch = try launchFilmUp()
+        let (hero, told) = try preview(of: [clip("trailer", .trailer)])
+
+        try await Task.sleep(for: .milliseconds(900))   // three of the theme player's looks
+        XCTAssertEqual(told.asked, [], "the title was asked for its clips beneath the launch film")
+        XCTAssertTrue(letGo(hero.view), "a clip plays beneath the launch film")
+
+        launch.end(.pressed)   // its cover fades, and its player goes with it
+        await until("once the film has gone the title is asked for its clips") { told.asked == ["film"] }
+        await until("and its trailer plays") { playing(hero.view) == "trailer" }
+    }
+
+    /// Beneath the launch film the top picture's eight seconds do not run either. Home takes focus
+    /// there about a second after the app starts, so most of them would be gone before the picture can
+    /// be seen, and its title's clip, which waits for the film, would lose to them. They begin when the
+    /// film has gone. Fails when the page's time runs beneath the film, or when nothing starts it once
+    /// the film has gone, which would keep the top picture on its first title for good.
+    func test_whileTheLaunchFilmIsUp_theTopPicturesEightSecondsDoNotRun_andBeginOnceTheFilmHasGone() async throws {
+        let launch = try launchFilmUp()
+        let cell = HeroOverlayCell(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        cell.configure(withMediaItems: .init(items: [film("first"), film("second")], initialIndex: 0,
+                                             onIndexChanged: { _, _, _ in }, onPlay: { _ in }, onInfo: { _ in }))
+        try page().view.addSubview(cell)
+        let top = cell.overlay
+        func timer() throws -> Timer? {
+            try XCTUnwrap(Mirror(reflecting: top).children.first { $0.label == "autoAdvanceTimer" },
+                          "the top picture keeps its timer under another name").value as? Timer
+        }
+        XCTAssertNotNil(try timer(), "premise: with two titles, at the page's top, its eight seconds run")
+
+        let hero = RemediaHeroPreview()
+        hero.bind(to: top)
+        XCTAssertNil(try timer(), "the top picture's eight seconds run beneath the launch film")
+
+        launch.end(.pressed)   // its cover fades, and its player goes with it
+        await until("once the film has gone the eight seconds run") { (try? timer()) != nil }
+    }
+
+    /// The launch film, up over a page as at the app's start, with no sound. It is ended, and the
+    /// app's own put back, when the test is over.
+    private func launchFilmUp() throws -> RemediaLaunchClip {
+        let armed = RemediaLaunchClip.current
+        let launch = RemediaLaunchClip(sound: false, reduceMotion: { false }, soundElsewhere: { false })
+        addTeardownBlock { @MainActor in
+            launch.end(.left)
+            RemediaLaunchClip.current = armed
+        }
+        RemediaLaunchClip.current = launch
+        launch.appear(over: try XCTUnwrap(try page().view.window))
+        XCTAssertNotNil(launch.player, "no launch film went up: this test would show nothing")
+        return launch
+    }
+
     /// The top picture holds its page only while something is
     /// actually playing. Fails when the page is told to stay before a clip's picture shows (during the
     /// rest or the lookup, where a slow server would hold it), or is not let go when the last clip is

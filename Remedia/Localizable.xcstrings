@@ -36233,6 +36233,52 @@
         }
       }
     },
+    "Plays Remedia's logo video, with its sound, each time the app starts. Off: the app opens without it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielt bei jedem Start der App das Remedia-Logovideo mit Ton ab. Aus: Die App öffnet sich ohne das Video."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παίζει το βίντεο με το λογότυπο του Remedia, με ήχο, κάθε φορά που ξεκινά η εφαρμογή. Ανενεργό: η εφαρμογή ανοίγει χωρίς αυτό."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduce el vídeo del logotipo de Remedia, con sonido, cada vez que se inicia la app. Desactivado: la app se abre sin él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit la vidéo du logo Remedia, avec le son, à chaque démarrage de l’app. Désactivé : l’app s’ouvre sans la vidéo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riproduce il video del logo di Remedia, con l’audio, a ogni avvio dell’app. No: l’app si apre senza il video."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speelt de logovideo van Remedia met geluid af telkens wanneer de app start. Uit: de app opent zonder de video."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduz o vídeo do logotipo do Remedia, com som, sempre que o app é iniciado. Desativado: o app abre sem ele."
+          }
+        }
+      }
+    },
     "Plays a title's trailer and theme video behind its own page." : {
       "localizations" : {
         "de" : {
@@ -49667,6 +49713,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em breve"
+          }
+        }
+      }
+    },
+    "Startup Video" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startvideo"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βίντεο εκκίνησης"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeo de inicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidéo de démarrage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video di avvio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opstartvideo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeo de abertura"
           }
         }
       }

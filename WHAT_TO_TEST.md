@@ -4,6 +4,15 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+Opening film
+- Close Remedia from the app switcher and open it again, several times: the film should play smoothly each time, with no stutter in its picture and no break in its three notes.
+- After the film, Home's large picture should show its first title for about three seconds before a trailer starts, and should not have moved on to a second title already.
+- Settings, Appearance: a row named Startup Video should be listed before Skip Preview, and say On.
+- Switch Startup Video off, close Remedia from the app switcher and open it again: the app should open with no film and no sound.
+- Switch it back on and open Remedia fresh again: the film should play.
+
 ## Build 41 (2026-11-29)
 
 Version

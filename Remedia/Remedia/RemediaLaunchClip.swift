@@ -21,6 +21,31 @@ final class RemediaLaunchClip {
     /// The clip armed for this start of the app. A test run has none.
     static var current: RemediaLaunchClip?
 
+    /// Whether the clip still plays: from its window going up until its picture and its sound have
+    /// gone. Whatever else would start a player waits for that (`RemediaHeroPreview`).
+    static var isPlaying: Bool { current?.player != nil }
+    /// Posted when a clip that went up has gone, so what waited for it can go on.
+    static let gone = Notification.Name("RemediaLaunchClipGone")
+
+    /// The key the Settings switch is kept under. The Apple TV's own: no part of iCloud.
+    nonisolated static let switchKey = "remediaLaunchFilm"
+    /// Whether the clip plays as the app starts: Settings, Appearance, Startup Video. On until
+    /// switched off.
+    static var isSwitchedOn: Bool {
+        get { UserDefaults.standard.object(forKey: switchKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: switchKey) }
+    }
+
+    /// Where the clip's log line goes. A test reads it here.
+    static var note: (String) -> Void = { DiagLog.notice(.launch, $0) }
+
+    /// How a clip ran, for its log line.
+    nonisolated static func ran(film: TimeInterval, in wall: TimeInterval, zoomLate: TimeInterval?, routeChanges: Int) -> String {
+        String(format: ": %.1f s of film in %.1f s", film.isFinite ? film : 0, wall)
+            + (zoomLate.flatMap { $0.isFinite ? String(format: ", zoom %.2f s late", $0) : nil } ?? "")
+            + (routeChanges > 0 ? ", sound route changes: \(routeChanges)" : "")
+    }
+
     /// Why a clip is over.
     enum End: String {
         /// The film ran to its end.
@@ -64,8 +89,8 @@ final class RemediaLaunchClip {
     /// What a start of the app plays, going by its environment: nil for no clip, else whether
     /// the clip has its sound. The app a test run starts has none. On an Apple TV the clip
     /// always has its sound.
-    static func asked(by environment: [String: String]) -> Bool? {
-        guard environment["XCTestConfigurationFilePath"] == nil else { return nil }
+    static func asked(by environment: [String: String], switchedOn: Bool = isSwitchedOn) -> Bool? {
+        guard switchedOn, environment["XCTestConfigurationFilePath"] == nil else { return nil }
         #if targetEnvironment(simulator)
         // A simulator plays through the Mac's speakers, so there the clip is silent unless the
         // start asks for its sound: REMEDIA_LAUNCH_CLIP=sound. =off plays no clip.
@@ -80,8 +105,8 @@ final class RemediaLaunchClip {
     }
 
     /// Called once, as the app starts. The clip goes up with the app's first window.
-    static func arm() {
-        guard let sound = asked(by: ProcessInfo.processInfo.environment) else { return }
+    static func arm(in environment: [String: String] = ProcessInfo.processInfo.environment) {
+        guard let sound = asked(by: environment) else { return }
         let clip = RemediaLaunchClip(sound: sound)
         current = clip
         clip.firstWindow = NotificationCenter.default.addObserver(
@@ -110,7 +135,9 @@ final class RemediaLaunchClip {
     private(set) var ended: End?
     /// The window it plays in, while it is on screen.
     private(set) var screen: UIWindow?
-    private(set) var player: AVPlayer?
+    private(set) var player: AVPlayer? {
+        didSet { if player == nil, oldValue != nil { NotificationCenter.default.post(name: Self.gone, object: nil) } }
+    }
     /// On screen and not yet over: the remote is the clip's.
     var isUp: Bool { screen != nil && ended == nil }
 
@@ -125,6 +152,14 @@ final class RemediaLaunchClip {
     private var wentUp = Date()
     /// Something else was playing, so the audio session was set to mix with it.
     private var mixes = false
+    /// When the film was told to play. The log's line sets the film's own time beside the time
+    /// since then: a film that stalled has played less of itself than the clock has run.
+    private var toldToPlay: Date?
+    /// How far past its cue the film was when the zoom began: the cue is handed over on the main
+    /// queue, so a busy main queue shows here.
+    private var zoomLate: TimeInterval?
+    /// How often the sound's route changed while the clip was up. A change can break the sound.
+    private var routeChanges = 0
     /// The presses that began while the clip was up.
     private let held = NSHashTable<UIPress>.weakObjects()
 
@@ -186,6 +221,7 @@ final class RemediaLaunchClip {
         when(AVPlayerItem.failedToPlayToEndTimeNotification, of: film) { $0.end(.failed) }
         when(UIApplication.willResignActiveNotification, of: nil) { $0.end(.left) }
         when(UIApplication.didBecomeActiveNotification, of: nil) { $0.start() }
+        when(AVAudioSession.routeChangeNotification, of: nil) { $0.routeChanges += 1 }
         failure = film.observe(\.status) { @Sendable [weak self] film, _ in
             guard film.status == .failed else { return }
             Task { @MainActor in self?.end(.failed) }
@@ -202,6 +238,7 @@ final class RemediaLaunchClip {
         Self.mixing(when: soundElsewhere) { [weak self] mixes in
             guard let self, self.isUp else { return }
             self.mixes = mixes
+            self.toldToPlay = Date()
             self.player?.play()
             self.deadline = Task { [weak self, limit] in
                 try? await Task.sleep(for: .seconds(limit))
@@ -220,6 +257,7 @@ final class RemediaLaunchClip {
         let video = picture.videoRect
         guard bounds.width > 0, bounds.height > 0, !video.isEmpty else { return }
         isZooming = true
+        zoomLate = (player?.currentTime().seconds).map { $0 - Self.zoomStart.seconds }
 
         let focalPoint = CGPoint(x: video.minX + video.width * Self.triangleCenter.x,
                                  y: video.minY + video.height * Self.triangleCenter.y)
@@ -279,8 +317,11 @@ final class RemediaLaunchClip {
         if let zoomObserver { player?.removeTimeObserver(zoomObserver) }
         zoomObserver = nil
         deadline?.cancel()
-        DiagLog.notice(.launch, "Launch clip \(why.rawValue)" + (wasUp ? String(format: " after %.1f s", Date().timeIntervalSince(wentUp)) : "")
-                       + (mixes ? ", mixed with what was playing" : ""))
+        let ran = toldToPlay.map {
+            Self.ran(film: player?.currentTime().seconds ?? 0, in: Date().timeIntervalSince($0), zoomLate: zoomLate, routeChanges: routeChanges)
+        }
+        Self.note("Launch clip \(why.rawValue)" + (wasUp ? String(format: " after %.1f s", Date().timeIntervalSince(wentUp)) : "")
+                  + (ran ?? "") + (mixes ? ", mixed with what was playing" : ""))
         player?.pause()
         guard let screen else { player = nil; return }
         let leave = { [self] in

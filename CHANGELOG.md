@@ -18,6 +18,16 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Builds from 41 on are numbered 1.0.1.
 
+## Next build
+
+- Settings, Appearance has a new switch, Startup Video, on unless switched off. Off, the app opens without its
+  opening film.
+- Fixed: on a fresh start, Home's large picture could start a title's trailer beneath the opening film, and move
+  on to its next title, while the film was still playing. Nothing plays beneath the film now, and the large
+  picture's first title has its full time once the film has gone.
+- The log's line for the opening film also says how the film ran: the film's own time beside the time since it
+  was told to play, how late its zoom began, and how often the sound's route changed.
+
 ## Build 41 (2026-11-29)
 
 - The version number is 1.0.1.

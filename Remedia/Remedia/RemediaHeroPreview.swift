@@ -64,8 +64,13 @@ final class RemediaHeroPreview {
             resolve: { [weak self] title in try await self?.first(of: title) },
             // Each place reads its own switch (Settings, Appearance): switched off, no clip plays there
             // and the server is asked for none. Only a top picture goes by focus.
+            //
+            // Beneath the launch film no place plays and the server is asked for nothing. Home takes
+            // focus there, so its top title's clip would start in the film's last seconds: a second
+            // player, with a sound track of its own, under a picture nobody can see past. The theme
+            // player asks again a few times a second, so the title starts over once the film has gone.
             systemAllows: { [weak self, place] in
-                guard ThemeBackdrop.systemAllowsVideo else { return false }
+                guard ThemeBackdrop.systemAllowsVideo, !RemediaLaunchClip.isPlaying else { return false }
                 switch place {
                 case .topPicture: return self?.focused == true && RemediaTeasers.inHeroRotation
                 case .titlePage: return RemediaTeasers.inBackdrop
@@ -145,7 +150,11 @@ final class RemediaHeroPreview {
                 .sink { [weak self] note in
                     let window = note.object as? UIWindow
                     Task { @MainActor in self?.tookTheRemote(window) }
-                }
+                },
+            // The launch film has gone: a top picture's eight seconds, which do not run beneath it, begin.
+            // The film says so on the default center, whichever center this preview was handed.
+            NotificationCenter.default.publisher(for: RemediaLaunchClip.gone)
+                .sink { @Sendable [weak self] _ in Task { @MainActor in self?.filmGone() } }
         ]
     }
 
@@ -250,7 +259,9 @@ final class RemediaHeroPreview {
             old.remediaButtons.remediaSound(nil)
         }
         self.hero = hero
-        onHold = { [weak hero] in hero?.remediaPreviewHolds = $0 }
+        // Beneath the launch film the top picture's eight seconds do not run either: Home takes focus
+        // there, so most of them would be gone before the picture can be seen. `filmGone` starts them.
+        onHold = { [weak hero] in hero?.remediaPreviewHolds = $0 || RemediaLaunchClip.isPlaying }
         onDone = { [weak hero] in hero?.remediaPreviewEnded() }
         hero.remediaFocusChanged = { [weak self] in self?.focused = $0 }
         // A press counts only while this top picture is the one in hand: one handed over before
@@ -259,9 +270,11 @@ final class RemediaHeroPreview {
             if let self, self.hero === hero { self.soundPressed() }
         }
         focused = hero.remediaHasFocus
-        hero.remediaPreviewHolds = holds
+        hero.remediaPreviewHolds = holds || RemediaLaunchClip.isPlaying
         offer()
     }
+
+    private func filmGone() { hero?.remediaPreviewHolds = holds }
 
     /// The theme player's lookup for the title it now wants: the title's first clip, once the title
     /// has been rested on. Cancelled when the title is left, so one left sooner is asked nothing.

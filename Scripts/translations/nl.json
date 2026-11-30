@@ -3543,6 +3543,10 @@
   "en": "Playlists",
   "nl": "Afspeellijsten"
  },
+ "Plays Remedia's logo video, with its sound, each time the app starts. Off: the app opens without it.": {
+  "en": "Plays Remedia's logo video, with its sound, each time the app starts. Off: the app opens without it.",
+  "nl": "Speelt de logovideo van Remedia met geluid af telkens wanneer de app start. Uit: de app opent zonder de video."
+ },
  "Plays a title's trailer and theme video behind its own page.": {
   "en": "Plays a title's trailer and theme video behind its own page.",
   "nl": "Speelt de trailer en de themavideo van een titel af achter de eigen pagina."
@@ -4726,6 +4730,10 @@
  "Starting Soon": {
   "en": "Starting Soon",
   "nl": "Begint zo"
+ },
+ "Startup Video": {
+  "en": "Startup Video",
+  "nl": "Opstartvideo"
  },
  "Status": {
   "en": "Status",

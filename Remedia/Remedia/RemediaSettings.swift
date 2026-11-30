@@ -22,7 +22,7 @@ extension SettingsContent {
         // Before the lines below, so a row one of them adds only beside a row this takes away is not added either.
         rows = heldFromLiveTVSources(rows, on: page)
         if page == .homeRows { rows = withHomeSwitches(rows) }
-        if page == .appearance { rows = withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(rows))) }
+        if page == .appearance { rows = withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(withStartupVideoSwitch(rows)))) }
         if page == .jellyfin { rows = withProfiles(rows) }
         // A Live TV source of the user's own can be changed: a row on its page, and its form's last row.
         // A server's own cannot, and its page ends by saying where it is.
@@ -115,6 +115,17 @@ extension SettingsContent {
                 rows.insert(contentsOf: [caption, row], at: on)
             }
         }
+        return rows
+    }
+
+    /// The opening film's switch, in the page's first group, before Skip Preview. The film plays for
+    /// everybody, so the row is there with or without a sign-in. Its reader is where the app's start
+    /// arms the film (`RemediaLaunchClip.asked`).
+    private static func withStartupVideoSwitch(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
+        var rows = rows
+        rows.insert(SettingsRowItem(id: "startupVideo", title: "Startup Video", kind: .toggle(
+            get: { RemediaLaunchClip.isSwitchedOn }, set: { RemediaLaunchClip.isSwitchedOn = $0 })),
+            at: rows.firstIndex { $0.id == "skipPreview" } ?? rows.firstIndex(where: \.isHeader) ?? rows.count)
         return rows
     }
 
@@ -246,6 +257,10 @@ extension SettingsDescriptorStore {
         "teasersHeroRotation": SettingDescriptor(
             icon: "play.rectangle.on.rectangle",
             description: "Plays a title's trailer and theme video in the large picture at the top of a page, once you rest on it for three seconds."
+        ),
+        "startupVideo": SettingDescriptor(
+            icon: "film",
+            description: "Plays Remedia's logo video, with its sound, each time the app starts. Off: the app opens without it."
         ),
         "teasersBackdrop": SettingDescriptor(
             icon: "play.rectangle",
