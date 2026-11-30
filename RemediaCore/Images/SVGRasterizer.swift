@@ -36,7 +36,9 @@ nonisolated enum SVGRasterizer {
               // stops the app on (RemediaSVGGate.swift).
               RemediaSVGGate.passes(data),
               SVGSafetyCheck.passes(data),
-              let svg = SVG(data: data),
+              // Remedia: no filter is drawn, as none was before SwiftDraw 0.30.0. Each blurred shape
+              // is a layer of up to sixteen megapixels there: one took 1.6 s and 540 MB, twelve 19 s.
+              let svg = SVG(data: data, options: .disableFilters),
               svg.size.width > 0, svg.size.height > 0
         else { return nil }
 

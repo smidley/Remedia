@@ -137,7 +137,7 @@ enum OpenSourceLicenses {
             ),
             Entry(
                 name: "SwiftDraw",
-                summary: "Used to draw SVG channel logos. SwiftDraw 0.29.0, statically linked and used under the zlib License. Source: https://github.com/swhitty/SwiftDraw",
+                summary: "Used to draw SVG channel logos. SwiftDraw 0.30.0, statically linked and used under the zlib License. Source: https://github.com/swhitty/SwiftDraw",
                 licenseText: swiftDrawZlib
             ),
             Entry(

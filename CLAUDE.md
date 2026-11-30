@@ -1065,8 +1065,12 @@ when ImageIO declines the bytes (ImageIO and `UIImage` have no SVG decoder, meas
 iOS 27). That file is the only importer of SwiftDraw, which crashes or hangs on hostile files, and
 a logo URL comes from the IPTV provider. So two checks run first: `RemediaSVGGate`, Remedia's own
 (`RemediaCore/Remedia/RemediaSVGGate.swift`), and then the inherited `SVGSafetyCheck`.
-`SVGRasterizerTests` pins each case. Fuzz again when bumping SwiftDraw: that rule says how, and
-what 0.30.0 still does.
+`SVGRasterizerTests` pins each case. SwiftDraw is 0.30.0, which draws more than 0.29.0 did: the gate
+refuses a text on a path, a marker, a pattern and every list of dashes but `none`, counts white space
+in a text and a stylesheet's selectors times the drawing, and the rasterizer draws with
+`.disableFilters`, so a filtered shape is drawn without its filter. Fuzz again when bumping
+SwiftDraw, on the old version and the new one: the gate's header names what to read again, and each
+kind a new version newly draws wants a rule before the bump.
 
 ## Build & Run
 

@@ -8,7 +8,11 @@
 //  the playlist, often over plain http, and SwiftDraw crashes, hangs or takes a gigabyte on files
 //  that `SVGSafetyCheck` (in `SVGRasterizer.swift`) lets through. Each rule here is one such case,
 //  found on 2026-11-18 by fuzzing SwiftDraw 0.29.0 and 0.30.0 behind that check or by trying files
-//  written for it, and `SVGRasterizerTests` has a file of each.
+//  written for it, and `SVGRasterizerTests` has a file of each. The app drew with 0.29.0 then.
+//  It draws with 0.30.0 since 2026-11-30, when the same files were run again and the rules for
+//  what 0.30.0 newly draws were added: text on a path, markers, pattern tiles, dashes, white
+//  space in a text and the selector matcher (`refusedElements`, `isNoDashes`, `spacesAUnit`,
+//  `maxRuleTests`). Filters are switched off where the file is drawn (`SVGRasterizer.swift`).
 //
 //  The rule of the whole file: read wider than SwiftDraw reads, never narrower. Whatever it might
 //  follow is counted, and what cannot be counted is refused. A refused logo is a channel shown by
@@ -55,6 +59,12 @@
 //  here mirror those. Five rules are for `SVGSafetyCheck` itself, which is not changed: read again
 //  what it keeps its counts under (`scopes`), where it looks for a reference (`urlReferences`) and
 //  how its parser is set (a namespace declaration is an attribute to it) when it is.
+//
+//  And read what a new SwiftDraw draws that the one before did not: each new kind wants a rule
+//  here before the bump. For 0.30.0 those were `makeTextPathContents`, `makeMarkerLayer` and
+//  `makePattern` in `LayerTree.Builder`, the dashes and their offset (`setLineDash`), `Matcher`
+//  in `DOM.StyleSheet.Selector` with `parseCSSBlocks`, which says where a rule's selectors begin
+//  and end, and the filter layers (`SVG.Options.disableFilters`).
 //
 
 import Foundation
@@ -177,13 +187,18 @@ nonisolated enum RemediaSVGGate {
     /// a `viewBox` with a pattern and keeps 400 bytes for each number it finds: a `viewBox` of
     /// two million numbers took 813 MB.
     static let maxSizeBytes = 256
-    /// A list of dashes is a few numbers too. SwiftDraw 0.30.0 reads one at 1.1 µs a byte and
-    /// keeps it once more for each shape that takes it, 25 bytes a dash: 100 KB of dashes on a
-    /// group of 1,000 shapes took 636 MB.
-    static let maxDashBytes = 256
-    /// Lists that are each that long add up: 13,000 shapes with 252 bytes of dashes each took
-    /// 0.30.0 five seconds and 0.29.0 two and a half. This many bytes of them in the whole file.
-    static let maxDashTotal = 256 * 1024
+    /// SwiftDraw 0.30.0 keeps about 260 bytes for each white space of a text while it lays the
+    /// text out (two million took 524 MB), and goes through them again each time the text is
+    /// drawn. This many count as one character.
+    static let spacesAUnit = 16
+    /// SwiftDraw 0.30.0 holds each element against each rule whose last step could pick it, a
+    /// step of the selector at a time, and keeps what it found for the element: 0.6 µs and 100
+    /// bytes for a rule of one name, 280 bytes for one of seven steps. 4,900 rules for one class
+    /// over 3,000 shapes took nine seconds, 1,000 of seven steps over 9,000 a gigabyte. A selector
+    /// is one and one more for every two bytes of it, which is more than its steps, and this many
+    /// are allowed. A selector that is one plain name, class or id is held against the elements
+    /// that have it, as SwiftDraw holds it, and any other against all the drawing comes to.
+    static let maxRuleTests = 2_000_000
     /// `SVGSafetyCheck` keeps what it counts under the id of the innermost element that has one,
     /// and looks that id up three times for each element under it and once for each reference: a
     /// long id is hashed each time. One of 200 KB over 19,000 shapes took it six seconds, and one
@@ -700,8 +715,9 @@ nonisolated enum RemediaSVGGate {
     /// as it is written here: no backslash but the escape of a digit that begins a class name in a
     /// stylesheet (0.30.0 takes an escaped mark for no mark), no embedded font (they would reach
     /// SwiftDraw's WOFF parsers, in whatever capitals the rule is written), no font list longer
-    /// than `maxFontNames`, and no list of dashes that goes on for more than `maxDashBytes` after
-    /// its name. A declaration ends at a ";", and in a stylesheet at a "}" as well.
+    /// than `maxFontNames`, and no list of dashes (`isNoDashes`): whatever follows a "dasharray",
+    /// in a selector too, is a colon and "none", to the next ";", and in a stylesheet to the next
+    /// "}" as well, which is where a declaration ends.
     static func isPlainStyle(_ bytes: [UInt8], endsAtBrace: Bool) -> Bool {
         guard !bytes.contains(0x5C) || (endsAtBrace && escapesOnlyLeadingDigits(bytes)),
               ends(of: "font-face", in: bytes).isEmpty else { return false }
@@ -709,9 +725,9 @@ nonisolated enum RemediaSVGGate {
         let dashes = ends(of: "dasharray", in: bytes)
         guard !lists.isEmpty || !dashes.isEmpty else { return true }
         guard isInert(bytes) else { return false }
-        for start in dashes where bytes.count - start > maxDashBytes {
-            let room = bytes[start..<(start + maxDashBytes)]
-            guard room.contains(where: { $0 == 0x3B || (endsAtBrace && $0 == 0x7D) }) else { return false }
+        for start in dashes {
+            let rest = bytes[start...].drop(while: isSpace)
+            guard rest.first == 0x3A, isNoDashes(rest.dropFirst().prefix { $0 != 0x3B && !(endsAtBrace && $0 == 0x7D) }) else { return false }
         }
         var upcoming = lists[...]
         var counting = false
@@ -731,12 +747,17 @@ nonisolated enum RemediaSVGGate {
         return true
     }
 
-    /// The bytes of the lists of dashes in a style text `isPlainStyle` let through: from each
-    /// "dasharray" to the end of its declaration.
-    static func dashBytes(in bytes: [UInt8], endsAtBrace: Bool) -> Int {
-        ends(of: "dasharray", in: bytes).reduce(0) { total, start in
-            total + (bytes[start...].firstIndex { $0 == 0x3B || (endsAtBrace && $0 == 0x7D) } ?? bytes.count) - start
-        }
+    /// Whether a `stroke-dasharray` is "none", in any capitals, with white space round it.
+    /// SwiftDraw 0.30.0 hands any other list, with its offset, to Core Graphics, which cuts the
+    /// whole outline into dashes whether or not it is in view: dashes of 0.05 along a line in a
+    /// drawing scaled up took 927 MB, and a dash of no length, or an offset of 3e38, did not
+    /// return.
+    // ponytail: what a list costs is the outline's length over the list's, in the units the
+    // drawing ends up in, and neither is known here. Count both to let a real dashed line draw.
+    static func isNoDashes(_ value: ArraySlice<UInt8>) -> Bool {
+        var value = value.drop(while: isSpace)
+        while let last = value.last, isSpace(last) { value = value.dropLast() }
+        return value.map(lowered) == Array("none".utf8)
     }
 
     /// A quote or a round bracket that opens: where SwiftDraw 0.29.0's scanner stops in a value
@@ -810,7 +831,7 @@ nonisolated enum RemediaSVGGate {
 /// One selector of a rule that applies a reference: a class, an id or an element's name, plain.
 /// Both SwiftDraws read those alike. Anything else 0.29.0 takes for a name with marks in it and
 /// 0.30.0 for a full CSS selector, and a rule under such a selector is refused.
-private nonisolated enum Pick {
+private nonisolated enum Pick: Hashable {
     case tag(String), cls(String), id(String)
 
     init?(_ selector: ArraySlice<UInt8>) {
@@ -890,6 +911,14 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
     ]
     /// and the size of an `<svg>`.
     private static let sizeInStyle: Set<String> = ["width", "height", "viewbox"]
+    /// What SwiftDraw 0.30.0 newly draws and is refused whole, by its name in any capitals and in
+    /// any namespace. A text path stops it on a path with a number it cannot place. A marker is
+    /// drawn again at each vertex of each path that names it, and nothing here counts vertices.
+    /// A pattern's tile is drawn as often as it fits the shape, in the units the drawing ends up
+    /// in: one 1e-39 wide under a rotation did not return.
+    // ponytail: a pattern is refused whatever its tile. Hold the tile's size against the shape's
+    // box, with every transform above both, to let one draw; count a path's vertices for a marker.
+    private static let refusedElements: Set<String> = ["textpath", "marker", "pattern"]
     /// What SwiftDraw keeps in lists that it goes through for each reference to one of them.
     private static let listed: Set<String> = [
         "pattern", "lineargradient", "radialgradient", "mask", "clippath", "filter", "marker", "symbol",
@@ -921,12 +950,12 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
     private var pieceBytes = 0
     private var readBytes = 0
     private var pictured = 0
-    /// The pictures and frames in the file's addresses (`maxPictures`), the bytes of its lists of
-    /// dashes (`maxDashTotal`), and the quotes and brackets SwiftDraw's scanner stops at
-    /// (`maxScannerStops`).
+    /// The pictures and frames in the file's addresses (`maxPictures`), the quotes and brackets
+    /// SwiftDraw's scanner stops at (`maxScannerStops`), and the white space in the file's texts
+    /// (`spacesAUnit`).
     private var pictures = 0
-    private var dashed = 0
     private var stops = 0
+    private var spaces = 0
     /// How long the text of each open element is that SwiftDraw keeps the text of, under what
     /// stands outside them all, in UTF-16 units, and how many units it has copied (`maxCopiedText`).
     private var texts = [0]
@@ -995,8 +1024,7 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
         case "points":
             pointsBytes += cost * text.count
         case "stroke-dasharray":
-            dashed += cost * text.count
-            guard text.count <= RemediaSVGGate.maxDashBytes, dashed <= RemediaSVGGate.maxDashTotal else { return false }
+            guard RemediaSVGGate.isNoDashes(text) else { return false }
         case "font-family":
             stops += cost * text.count(where: RemediaSVGGate.isScannerStop)
             guard text.count(where: { $0 == 0x2C }) < RemediaSVGGate.maxFontNames, stops <= RemediaSVGGate.maxScannerStops else { return false }
@@ -1084,6 +1112,7 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
         guard RemediaSVGGate.marksAreFew(elementName), RemediaSVGGate.marksAreFew(qualifiedName ?? ""),
               RemediaSVGGate.marksAreFew(namespaceURI ?? "") else { return stop(parser) }
         let tag = Self.local(elementName)
+        guard !Self.refusedElements.contains(tag) else { return stop(parser) }
         defaulted += defaults[tag] ?? 0
         guard defaulted <= RemediaSVGGate.maxDefaultedBytes else { return stop(parser) }
         if tag == "svg" { svgDepth += 1 }
@@ -1105,10 +1134,8 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
                   let pieces = stretches(in: text[...]) else { return stop(parser) }
             if RemediaSVGGate.namesOnlyClips(text[...]) { read.others += pieces } else { read.paints += pieces }
             declarations += cost * (text.count(where: { $0 == 0x3B }) + 1)
-            dashed += cost * RemediaSVGGate.dashBytes(in: text, endsAtBrace: false)
             stops += cost * text.count(where: RemediaSVGGate.isScannerStop)
-            guard declarations <= RemediaSVGGate.maxDeclarations, dashed <= RemediaSVGGate.maxDashTotal,
-                  stops <= RemediaSVGGate.maxScannerStops else { return stop(parser) }
+            guard declarations <= RemediaSVGGate.maxDeclarations, stops <= RemediaSVGGate.maxScannerStops else { return stop(parser) }
             // SwiftDraw looks an attribute up in the `style` first: `style="id:a"` names the element.
             for declaration in text.split(separator: 0x3B) {
                 guard let colon = declaration.firstIndex(of: 0x3A) else { continue }
@@ -1192,9 +1219,12 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
         copied += texts[texts.count - 1]
         guard copied <= RemediaSVGGate.maxCopiedText else { return stop(parser) }
         guard textDepth > 0 else { return }
-        // White space draws nothing: 100,000 spaces in a text take 12 ms.
+        // White space draws nothing, and is kept and gone through all the same (`spacesAUnit`).
         let characters = string.utf16.count(where: { !($0 == 0x20 || (0x09...0x0D).contains($0)) })
+        let before = spaces / RemediaSVGGate.spacesAUnit
+        spaces += (string.utf16.count - characters) * cost
         let drawn = (characters + (RemediaSVGGate.unitsOutsideASCII - 1) * string.utf16.count(where: { $0 >= 0x80 })) * cost
+            + spaces / RemediaSVGGate.spacesAUnit - before
         textCharacters += characters
         weight += drawn
         scopes[open[open.count - 1].scope].elements += drawn
@@ -1224,6 +1254,8 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
               (commas + 1) * inSheets <= RemediaSVGGate.maxSelectorDeclarations,
               selectors * inSheets <= RemediaSVGGate.maxSelectorCopies else { return false }
         var rules: [Rule] = []
+        var plain: [Pick: Int] = [:]
+        var others = 0
         for sheet in sheets {
             guard RemediaSVGGate.marksAreFew(sheet), RemediaSVGGate.readsAsBytes(sheet),
                   RemediaSVGGate.commentsScanQuickly(Array(sheet.utf8)) else { return false }
@@ -1232,18 +1264,33 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
             guard readings.allSatisfy(RemediaSVGGate.marksAreFew) else { return false }
             for text in Set(readings) {
                 let bytes = Array(text.utf8)
-                guard RemediaSVGGate.isPlainStyle(bytes, endsAtBrace: true) else { return false }
-                dashed += RemediaSVGGate.dashBytes(in: bytes, endsAtBrace: true)
+                guard RemediaSVGGate.isPlainStyle(bytes, endsAtBrace: true),
+                      let weight = Self.ruleWeight(of: bytes, into: &plain) else { return false }
+                others += weight
                 stops += bytes.count(where: RemediaSVGGate.isScannerStop)
-                guard dashed <= RemediaSVGGate.maxDashTotal, stops <= RemediaSVGGate.maxScannerStops,
-                      let found = self.rules(in: bytes) else { return false }
+                guard stops <= RemediaSVGGate.maxScannerStops, let found = self.rules(in: bytes) else { return false }
                 rules += found
             }
         }
         guard apply(rules), link() else { return false }
         measured = Array(repeating: nil, count: scopes.count)
         guard let whole = size(ofScope: 0, at: 0) else { return false }
-        return whole.elements * sheets.count <= RemediaSVGGate.maxSheetLookups
+        guard whole.elements * sheets.count <= RemediaSVGGate.maxSheetLookups else { return false }
+        // The matcher's work (`maxRuleTests`), in halves.
+        var tests = whole.elements * others
+        guard !plain.isEmpty else { return tests <= 2 * RemediaSVGGate.maxRuleTests }
+        for element in elements {
+            var weight = plain[.tag(element.tag)] ?? 0
+            for id in Set(element.ids.map { RemediaSVGGate.bare($0).lowercased() }) {
+                weight += plain[.id(id)] ?? 0
+            }
+            for name in Set(element.classes.split(whereSeparator: { !RemediaSVGGate.isNameByte($0) })) {
+                weight += plain[.cls(String(decoding: name, as: UTF8.self))] ?? 0
+            }
+            tests += element.times * weight
+            guard tests <= 2 * RemediaSVGGate.maxRuleTests else { return false }
+        }
+        return true
     }
 
     /// The ids a stretch names that an element of the file has.
@@ -1258,6 +1305,79 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
     /// The ids a piece of a stylesheet names with `url(...)`. Nil as `urlPieces` is.
     private func ids(namedIn bytes: ArraySlice<UInt8>) -> [String]? {
         stretches(in: bytes)?.flatMap(ids(named:))
+    }
+
+    /// What the selectors of a stylesheet weigh for the matcher of SwiftDraw 0.30.0
+    /// (`maxRuleTests`), in halves: two for each selector and one for each byte of it, eight for a
+    /// "~" or a "+", since what it keeps for a step that looks among an element's siblings is four
+    /// times what it keeps for another (1,000 selectors of six such steps over 300 shapes took
+    /// 280 MB). A plain selector weighs under its name, any other under `others`. Nil when a
+    /// quote holds a line end, and when a selector asks for a word or a part of an attribute
+    /// or asks in any capitals (`asksForNoSearch`): SwiftDraw splits, searches or rewrites the
+    /// whole attribute for each rule, and 100 rules over one attribute of 100 KB did not return.
+    ///
+    /// SwiftDraw reads the selectors of a rule from the end of the block before it to the next
+    /// "{" outside a quote, and a block to the "}" that closes it, braces inside it counted and
+    /// those in a quote not; a quote ends at the quote that began it or at any of Unicode's line
+    /// ends. With no line end in a quote, a quote and so a block end for it where they end here
+    /// (a backslash, which it reads on past, is let through only where it changes neither:
+    /// `escapesOnlyLeadingDigits`). A "}" that closes nothing is part of the selectors that
+    /// follow, and so is a rule that begins with "@", which it passes over: both are counted. It
+    /// cuts the selectors at each "," outside a quote and a bracket: here they are cut at every
+    /// one, and a piece that is no plain name is an other.
+    private static func ruleWeight(of bytes: [UInt8], into plain: inout [Pick: Int]) -> Int? {
+        var (others, depth, start) = (0, 0, 0)
+        var quote: UInt8?
+        for (index, byte) in bytes.enumerated() {
+            if let open = quote {
+                if byte == open {
+                    quote = nil
+                } else if (0x0A...0x0D).contains(byte)
+                    || (byte == 0x85 && index > 0 && bytes[index - 1] == 0xC2)
+                    || (byte | 1 == 0xA9 && index > 1 && bytes[index - 1] == 0x80 && bytes[index - 2] == 0xE2) {
+                    return nil
+                }
+            } else if byte == 0x22 || byte == 0x27 {
+                quote = byte
+            } else if byte == 0x7B {
+                if depth == 0 {
+                    guard asksForNoSearch(bytes[start..<index]) else { return nil }
+                    for selector in bytes[start..<index].split(separator: 0x2C, omittingEmptySubsequences: false) {
+                        let written = selector.drop(while: RemediaSVGGate.isSpace)
+                        let weight = 2 + written.count + 7 * written.count(where: { $0 == 0x7E || $0 == 0x2B })
+                        if let pick = Pick(written) { plain[pick, default: 0] += weight } else { others += weight }
+                    }
+                }
+                depth += 1
+            } else if byte == 0x7D, depth > 0 {
+                depth -= 1
+                if depth == 0 { start = index + 1 }
+            }
+        }
+        return others
+    }
+
+    /// Whether the selectors of a rule ask for no word or part of an attribute ("~=", "*=") and
+    /// for no match in any capitals (an "i" before a "]"), judged byte by byte with no regard to
+    /// quotes: SwiftDraw 0.30.0 passes over a pseudo-class's round brackets to the ")" whatever
+    /// quotes stand between, so what a quote seems to hold here can be a selector to it (ten
+    /// rules written so, over one attribute of 100 KB, did not return). It takes any of
+    /// Unicode's white space round the "i".
+    // ponytail: an "i" counts unless a name byte or the "=" stands right before it, and so does
+    // any byte that is not ASCII before the "]": `[a= i]` and `[a=é]` are refused, which no
+    // drawing tool writes. Read the selector as SwiftDraw's scanner does to let them through.
+    private static func asksForNoSearch(_ selectors: ArraySlice<UInt8>) -> Bool {
+        for (index, byte) in zip(selectors.indices, selectors) where index > selectors.startIndex {
+            let before = selectors[index - 1]
+            if byte == 0x3D, before == 0x7E || before == 0x2A { return false }
+            guard byte == 0x5D, let last = selectors[..<index].lastIndex(where: { !RemediaSVGGate.isSpace($0) }) else { continue }
+            if selectors[last] >= 0x80 { return false }
+            guard RemediaSVGGate.lowered(selectors[last]) == 0x69, last > selectors.startIndex else { continue }
+            let lead = RemediaSVGGate.lowered(selectors[last - 1])
+            let isName = (0x61...0x7A).contains(lead) || (0x30...0x39).contains(lead) || lead == 0x2D || lead == 0x5F
+            if !isName, lead != 0x3D { return false }
+        }
+        return true
     }
 
     /// The rules of a stylesheet that apply a reference, each under the selectors it is written

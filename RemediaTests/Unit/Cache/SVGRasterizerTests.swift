@@ -273,10 +273,10 @@ final class SVGRasterizerTests: XCTestCase {
                     + ##"<defs><rect id="a" class="a b" transform="translate(1 1) rotate(5)" width="1" height="1"/></defs>"##
                     + String(repeating: ##"<use xlink:href="#a"/>"##, count: 50)
             ),
-            "attribute selectors beside a list of dashes and a font, as a formula's stylesheet has them": svg(
+            "attribute selectors beside a font, as a formula's stylesheet has them": svg(
                 ##"<style>[data-frame],[data-line]{stroke-width:1px;fill:none}g[data-mml-node="merror"]>rect[data-background]{fill:yellow}"##
-                    + ##".dashed{stroke:red;stroke-dasharray:4 2}.dotted{stroke-linecap:round;stroke-dasharray:0,2}text[data-c]{font-family:serif}</style>"##
-                    + ##"<rect class="dashed" data-frame="true" width="5" height="5"/><text data-c="1" y="9" font-size="2">x</text>"##
+                    + ##".framed{stroke:red}.dotted{stroke-linecap:round;stroke-dasharray:none}text[data-c]{font-family:serif}</style>"##
+                    + ##"<rect class="framed" data-frame="true" width="5" height="5"/><text data-c="1" y="9" font-size="2">x</text>"##
             ),
         ]
         for (name, file) in files {
@@ -708,7 +708,8 @@ final class SVGRasterizerTests: XCTestCase {
     }
 
     /// SwiftDraw 0.30.0 keeps a list of dashes once more for each shape that takes it: 100 KB of
-    /// dashes on a group of 1,000 shapes took 636 MB, and over 19,000 it ran out of memory.
+    /// dashes on a group of 1,000 shapes took 636 MB, and over 19,000 it ran out of memory. A long
+    /// list is refused with every other (`test_rejectsEveryListOfDashes`).
     func test_rejectsAListOfDashesLongerThanAnyRealOne() {
         let dashes = String(repeating: "1 2 ", count: 100)
         XCTAssertFalse(gatePasses(##"<g stroke-dasharray="\##(dashes)">\##(rects(2))</g>"##), "400 bytes of dashes on a group")
@@ -719,9 +720,6 @@ final class SVGRasterizerTests: XCTestCase {
         // SwiftDraw 0.30.0 ends no value inside a bracket of either kind, so a ";" there is no end.
         XCTAssertFalse(gatePasses("<style>rect{stroke-dasharray:1 [;] \(dashes)}</style>" + rects(2)), "its end inside a square bracket")
         XCTAssertFalse(gatePasses("<style>rect{stroke-dasharray:1 (;) \(dashes)}</style>" + rects(2)), "its end inside a round one")
-        let dashed = ##"<style>.a{stroke:red;stroke-dasharray:4 2}</style><rect class="a" width="5" height="5"/>"##
-            + ##"<rect width="5" height="5" stroke="red" stroke-dasharray="4, 2"/><rect width="5" height="5" style="stroke:red;stroke-dasharray:1 2 3"/>"##
-        XCTAssertNotNil(image(svg(dashed)), "dashed outlines draw")
     }
 
     // Five more that got past those eight rules: an attribute
@@ -792,19 +790,6 @@ final class SVGRasterizerTests: XCTestCase {
         XCTAssertFalse(gatePasses(animated(65)), "one of 65 frames")
         XCTAssertTrue(gatePasses(String(repeating: animated(64), count: 10)), "ten of 64 frames are read")
         XCTAssertNotNil(image(svg(String(repeating: try picture(2), count: 20) + rects(1))), "twenty small pictures draw")
-    }
-
-    /// SwiftDraw reads a list of dashes where it is written, 0.30.0 at 1.1 µs a byte: 14,800 shapes
-    /// with 256 bytes of dashes each took it five seconds. A file's lists may come to 256 KB.
-    func test_rejectsListsOfDashesThatAddUpOverTheWholeFile() {
-        let dashes = String(repeating: "1 2 ", count: 60)
-        let shape = ##"<rect width="1" height="1" stroke-dasharray="\##(dashes)"/>"##
-        XCTAssertFalse(gatePasses(String(repeating: shape, count: 1200)), "288 KB of dashes on 1,200 shapes")
-        let styled = ##"<rect width="1" height="1" style="stroke-dasharray:\##(dashes)"/>"##
-        XCTAssertFalse(gatePasses(String(repeating: styled, count: 1200)), "in their styles")
-        let rules = (0..<1200).map { ".c\($0){stroke-dasharray:\(dashes)}" }.joined()
-        XCTAssertFalse(gatePasses("<style>\(rules)</style>" + rects(1)), "in the rules of a stylesheet")
-        XCTAssertTrue(gatePasses(String(repeating: shape, count: 500)), "120 KB of them is read")
     }
 
     /// SwiftDraw 0.29.0 looks for the end of each round bracket and each quote of a stylesheet with
@@ -940,6 +925,142 @@ final class SVGRasterizerTests: XCTestCase {
         XCTAssertNotNil(image(svg(label)), "and so do 1,026 bytes in a value")
         let text = ##"<text y="5" font-size="2">\##(String(repeating: "é", count: 100))</text><!-- \##(long) -->"##
         XCTAssertNotNil(image(svg(text + String(repeating: label, count: 3))), "in a text, in a comment and in three tags")
+    }
+
+    // MARK: - What SwiftDraw 0.30.0 newly draws (Remedia)
+
+    // SwiftDraw 0.30.0 draws text along a path, markers, pattern tiles, dashes with an offset and
+    // filters, and matches a stylesheet's selectors against every element, none of which 0.29.0
+    // did. Fuzzed behind both checks on 2026-11-30, it stopped on a text path, did not return from
+    // a dash of no length or a tile of no width, and took a gigabyte over a marker on a long path,
+    // over rules times elements and over white space in a text. Each is drawn within a second when
+    // `RemediaSVGGate` is not asked, and the first is put to the gate alone.
+
+    /// A `<textPath>` stops SwiftDraw 0.30.0 where its path has a number it cannot place. A marker
+    /// is drawn once for each vertex of each path that names it (3,000 shapes in one on a path of
+    /// 3,000 points are nine million), and a pattern's tile once for each time it fits the shape:
+    /// a tile 1e-39 wide under a rotation did not return. None is counted yet: each is refused.
+    func test_rejectsATextOnAPath_AMarkerAndAPattern() {
+        let onPath = ##"<path id="p" d="M0 5 L10 5"/><text><textPath xlink:href="#p">abc</textPath></text>"##
+        XCTAssertFalse(gatePasses(onPath), "a text on a path")
+        XCTAssertFalse(gatePasses("<text><TEXTPATH>abc</TEXTPATH></text>"), "in any capitals")
+        let line = ##"<path d="M0 0 L5 5 L9 0" stroke="red" marker-mid="url(#m)"/>"##
+        XCTAssertFalse(gatePasses(##"<marker id="m"><rect width="1" height="1"/></marker>"## + line), "a marker")
+        XCTAssertFalse(gatePasses(##"<x:marker xmlns:x="urn:x" id="m"><rect width="1" height="1"/></x:marker>"## + line), "in another namespace")
+        let tile = ##"<pattern id="t" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1"/></pattern>"##
+        XCTAssertFalse(gatePasses(tile + ##"<rect width="10" height="10" fill="url(#t)"/>"##), "a pattern")
+        XCTAssertNotNil(image(svg(line + ##"<text y="9" font-size="2">abc</text>"##)), "a text, and a path that names a marker the file has not, draw")
+    }
+
+    /// A filter is not drawn, as it was not before 0.30.0: there each filtered shape is a layer of
+    /// its own, up to sixteen megapixels, and one blur took 1.6 s and 540 MB. The shape is.
+    func test_drawsAShapeWithAFilter_withoutTheFilter() throws {
+        let blurred = ##"<filter id="f"><feGaussianBlur stdDeviation="3"/></filter><rect x="4" y="4" width="2" height="2" fill="#f00" filter="url(#f)"/>"##
+        let rendered = try XCTUnwrap(image(svg(blurred), maxPixelSize: 100))
+        XCTAssertEqual(rgb(of: rendered, x: 50, y: 50), [255, 0, 0], "the square, not blurred")
+        XCTAssertEqual(rgb(of: rendered, x: 30, y: 50), [0, 0, 0], "and nothing round it")
+    }
+
+    /// SwiftDraw 0.30.0 hands a list of dashes and its offset to Core Graphics, which cuts the
+    /// whole outline into dashes whatever is in view: dashes of 0.05 on a line through a drawing
+    /// scaled up took 927 MB, and a dash of no length or an offset of 3e38 did not return. What a
+    /// list costs depends on the length of the outline, which is not counted here: every list is
+    /// refused but "none".
+    func test_rejectsEveryListOfDashes() {
+        let shape = ##"<rect width="5" height="5" stroke="red""##
+        XCTAssertFalse(gatePasses(shape + ##" stroke-dasharray="4, 2"/>"##), "in an attribute")
+        XCTAssertFalse(gatePasses(shape + ##" style="stroke-dasharray:1 2 3"/>"##), "in a style")
+        XCTAssertFalse(gatePasses(shape + ##" style="STROKE-DASHARRAY : 4"/>"##), "in any capitals, with a space before the colon")
+        XCTAssertFalse(gatePasses("<style>.a{stroke:red;stroke-dasharray:4 2}</style>" + shape + ##" class="a"/>"##), "in a stylesheet")
+        XCTAssertFalse(gatePasses(shape + ##" stroke-dasharray="none 1"/>"##), "none and a number")
+        XCTAssertFalse(gatePasses(shape + ##" style="stroke-dasharray:none !important"/>"##), "none and a word")
+        XCTAssertFalse(gatePasses(shape + ##" style="stroke-dasharray"/>"##), "a name with no value")
+        let none = "<style>.a{stroke:red;stroke-dasharray:none}rect{stroke-dasharray: NONE ;fill:blue}</style>"
+            + shape + ##" class="a" stroke-dasharray="none" style="stroke-dasharray:none"/>"## + shape + ##" stroke-dashoffset="3"/>"##
+        XCTAssertNotNil(image(svg(none)), "none draws, and so does an offset with no list")
+    }
+
+    /// SwiftDraw 0.30.0 keeps about 260 bytes for each white space of a text while it lays the
+    /// text out: two million of them took 524 MB. Sixteen count as one character.
+    func test_rejectsWhiteSpaceByTheHundredThousandInAText() {
+        func text(_ spaces: Int) -> String {
+            ##"<text y="5" font-size="2">a\##(String(repeating: " ", count: spaces))b</text>"##
+        }
+        XCTAssertFalse(gatePasses(text(400_000)), "400,000 spaces in a text")
+        XCTAssertFalse(gatePasses(String(repeating: text(1_000), count: 400)), "and in 400 texts")
+        XCTAssertFalse(gatePasses(##"<text y="5" font-size="2">\##(String(repeating: "<tspan>a\(String(repeating: " ", count: 100))</tspan>", count: 3_000))</text>"##), "a hundred at a time")
+        XCTAssertNotNil(image(svg(text(2_000) + String(repeating: text(40), count: 50))), "the indentation a tool writes draws")
+    }
+
+    /// SwiftDraw 0.30.0 holds every element against every rule that could pick it, a step of the
+    /// selector at a time, and keeps what it found: 4,900 rules for one class over 3,000 shapes
+    /// took nine seconds, and 1,000 selectors of seven steps over 9,000 shapes a gigabyte. A
+    /// selector counts by its length, against the shapes it is held against, to two million.
+    func test_rejectsRulesTimesElementsThatTheMatcherGoesThrough() {
+        let shapes = String(repeating: ##"<rect class="a" width="1" height="1"/>"##, count: 3_000)
+        let rules = String(repeating: ".a{fill:red}", count: 1_000)
+        XCTAssertFalse(gatePasses("<style>\(rules)</style>" + shapes), "1,000 rules for one class over 3,000 shapes")
+        let deep = (0..<300).map { "g g g g .c\($0) > rect:not(.x) ~ *{fill:red}" }.joined()
+        XCTAssertFalse(gatePasses("<style>\(deep)</style><g><g><g><g>\(rects(1_000))</g></g></g></g>"), "300 selectors of seven steps over 1,000")
+        let listed = String(repeating: ".a,", count: 999) + ".a"
+        XCTAssertFalse(gatePasses("<style>\(listed){fill:red}</style>" + shapes), "1,000 selectors in one list")
+        XCTAssertFalse(gatePasses("<style>\(String(repeating: "*{fill:red}", count: 1_000))</style>" + shapes), "1,000 rules for every element")
+        XCTAssertFalse(gatePasses("<style>@media x{}\(rules)</style>" + shapes), "after a rule the matcher passes over")
+        let siblings = String(repeating: "*~*~*~*~*~*{fill:red}", count: 150)
+        XCTAssertFalse(gatePasses("<style>\(siblings)</style>" + rects(1_000)), "150 selectors of six steps among siblings over 1,000")
+        // SwiftDraw splits, searches or rewrites the whole attribute for each such rule.
+        let long = ##"<rect data-x="\##(String(repeating: "a ", count: 500))" width="1" height="1"/>"##
+        XCTAssertFalse(gatePasses(##"<style>[data-x~="b"]{fill:red}</style>"## + long), "a selector that asks for a word of an attribute")
+        XCTAssertFalse(gatePasses(##"<style>[data-x*="b"]{fill:red}</style>"## + long), "for a part of one")
+        XCTAssertFalse(gatePasses(##"<style>[data-x="b" i]{fill:red}</style>"## + long), "in any capitals")
+        XCTAssertFalse(gatePasses(##"<style>[data-x="b"I ]{fill:red}</style>"## + long), "with no space before the letter")
+        XCTAssertNotNil(image(svg(##"<style>[data-x^="a"],[data-x$="a"],[data-x|="a"],[data-xi],[data-x=i]{fill:red}</style>"## + long)), "how one begins or ends draws")
+        // A brace in a quote opens and closes nothing, and a quote ends at a line end for SwiftDraw.
+        let quoted = String(repeating: ##"g[x="{"] *{fill:red}"##, count: 1_000)
+        XCTAssertFalse(gatePasses("<style>\(quoted)</style>" + shapes), "1,000 rules with a brace in a quote")
+        XCTAssertFalse(gatePasses("<style>.a{content:\"x\n} g g *{fill:red}</style>" + rects(1)), "a quote that a line end closes")
+        let classes = (0..<100).map { ".cls-\($0){fill:#f00;stroke:#000}" }.joined(separator: "\n")
+        let drawn = (0..<500).map { ##"<rect class="cls-\##($0 % 100)" width="1" height="1"/>"## }.joined()
+        XCTAssertNotNil(image(svg("<style>\(classes)</style>" + drawn)), "a hundred classes over five hundred shapes draw")
+        // A rule for a class is held against the shapes of that class alone.
+        let each = (0..<1_000).map { ".c\($0){fill:red}" }.joined()
+        let own = (0..<3_000).map { ##"<rect class="c\##($0 % 1_000)" width="1" height="1"/>"## }.joined()
+        XCTAssertTrue(gatePasses("<style>\(each)</style>" + own), "1,000 rules, each for a class of its own, over 3,000 shapes")
+    }
+
+    /// SwiftDraw 0.30.0 passes over a pseudo-class's round brackets to the ")" whatever quotes
+    /// stand between, and takes any of Unicode's white space before an "i": a selector is judged
+    /// by its bytes, in a quote or out of one. None of these is drawn: the first did not return.
+    func test_rejectsASelectorThatHidesWhatItAsksBehindAQuote() {
+        let long = ##"<path d="M0 0L9 9" stroke="red" lang="\##(String(repeating: "a", count: 100_000))"/>"##
+        let part = String(repeating: ##"*:x(")[lang*="\##(String(repeating: "a", count: 2_000))b"]:z("){fill:red}"##, count: 10)
+        XCTAssertFalse(gatePasses("<style>\(part)</style>" + long), "a part of an attribute, asked for between two quotes in round brackets")
+        XCTAssertFalse(gatePasses(##"<style>*:x(')[lang~="y"]:z('){fill:red}</style>"## + long), "a word of one")
+        XCTAssertFalse(gatePasses(##"<style>*:x(")[lang="A" i]:z("){fill:red}</style>"## + long), "in any capitals")
+        for space in ["\u{A0}", "\u{2003}", "\u{3000}"] {
+            XCTAssertFalse(gatePasses("<style>*[lang=\"a\"\(space)i]{fill:red}</style>" + long), "an i after white space that is not ASCII")
+            XCTAssertFalse(gatePasses("<style>*[lang=\"a\" i\(space)]{fill:red}</style>" + long), "and before it")
+        }
+        XCTAssertTrue(gatePasses(##"<style>rect:not(.x),rect:nth-child(2),[data-x=i],[data-xi]{fill:red}</style>"## + rects(2)), "round brackets and a name that ends in i are read")
+    }
+
+    /// A step among siblings weighs eight bytes: the same selectors with steps among descendants pass.
+    func test_weighsAStepAmongSiblingsAsEightBytes() {
+        func rules(_ step: String) -> String {
+            "<style>" + String(repeating: ["*", "*", "*", "*", "*", "*"].joined(separator: step) + "{fill:red}", count: 150) + "</style>"
+        }
+        XCTAssertTrue(gatePasses(rules(" ") + rects(1_000)), "150 selectors of six steps among descendants over 1,000")
+        XCTAssertFalse(gatePasses(rules("+") + rects(1_000)), "the next sibling")
+        XCTAssertFalse(gatePasses(rules("~") + rects(1_000)), "any later sibling")
+    }
+
+    /// A list of dashes is found however it reaches a shape, and a declaration in a `style`
+    /// attribute ends at a ";" alone.
+    func test_rejectsAListOfDashes_whereverItIsWritten() {
+        let shape = ##"<rect width="5" height="5" stroke="red""##
+        XCTAssertFalse(gatePasses("<style>rect{stroke-dash/**/array:1 1}</style>" + shape + "/>"), "a name a comment splits")
+        XCTAssertFalse(RemediaSVGGate.passes(doctyped(##"<!ATTLIST rect stroke-dasharray CDATA "1 1">"##, shape + "/>")), "a default attribute")
+        XCTAssertFalse(gatePasses(shape + ##" style="stroke-dasharray:none}1 1"/>"##), "a brace in a style attribute ends nothing")
     }
 
     // MARK: - The legal screen (Remedia)
