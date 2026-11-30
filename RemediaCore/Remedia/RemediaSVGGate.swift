@@ -716,8 +716,8 @@ nonisolated enum RemediaSVGGate {
     /// stylesheet (0.30.0 takes an escaped mark for no mark), no embedded font (they would reach
     /// SwiftDraw's WOFF parsers, in whatever capitals the rule is written), no font list longer
     /// than `maxFontNames`, and no list of dashes (`isNoDashes`): whatever follows a "dasharray",
-    /// in a selector too, is a colon and "none", to the next ";" or "}". A declaration ends at a
-    /// ";", and in a stylesheet at a "}" as well.
+    /// in a selector too, is a colon and "none", to the next ";", and in a stylesheet to the next
+    /// "}" as well, which is where a declaration ends.
     static func isPlainStyle(_ bytes: [UInt8], endsAtBrace: Bool) -> Bool {
         guard !bytes.contains(0x5C) || (endsAtBrace && escapesOnlyLeadingDigits(bytes)),
               ends(of: "font-face", in: bytes).isEmpty else { return false }
@@ -727,7 +727,7 @@ nonisolated enum RemediaSVGGate {
         guard isInert(bytes) else { return false }
         for start in dashes {
             let rest = bytes[start...].drop(while: isSpace)
-            guard rest.first == 0x3A, isNoDashes(rest.dropFirst().prefix { $0 != 0x3B && $0 != 0x7D }) else { return false }
+            guard rest.first == 0x3A, isNoDashes(rest.dropFirst().prefix { $0 != 0x3B && !(endsAtBrace && $0 == 0x7D) }) else { return false }
         }
         var upcoming = lists[...]
         var counting = false
@@ -1313,9 +1313,8 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
     /// times what it keeps for another (1,000 selectors of six such steps over 300 shapes took
     /// 280 MB). A plain selector weighs under its name, any other under `others`. Nil when a
     /// quote holds a line end, and when a selector asks for a word or a part of an attribute
-    /// ("~=", "*=") or asks in any capitals (an "i" before the "]"): SwiftDraw splits, searches
-    /// or rewrites the whole attribute for each rule, and 100 rules over one attribute of 100 KB
-    /// did not return.
+    /// or asks in any capitals (`asksForNoSearch`): SwiftDraw splits, searches or rewrites the
+    /// whole attribute for each rule, and 100 rules over one attribute of 100 KB did not return.
     ///
     /// SwiftDraw reads the selectors of a rule from the end of the block before it to the next
     /// "{" outside a quote, and a block to the "}" that closes it, braces inside it counted and
@@ -1342,6 +1341,7 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
                 quote = byte
             } else if byte == 0x7B {
                 if depth == 0 {
+                    guard asksForNoSearch(bytes[start..<index]) else { return nil }
                     for selector in bytes[start..<index].split(separator: 0x2C, omittingEmptySubsequences: false) {
                         let written = selector.drop(while: RemediaSVGGate.isSpace)
                         let weight = 2 + written.count + 7 * written.count(where: { $0 == 0x7E || $0 == 0x2B })
@@ -1352,15 +1352,32 @@ private nonisolated final class Reader: NSObject, XMLParserDelegate {
             } else if byte == 0x7D, depth > 0 {
                 depth -= 1
                 if depth == 0 { start = index + 1 }
-            } else if depth == 0, index > 0 {
-                let before = bytes[index - 1]
-                if byte == 0x3D, before == 0x7E || before == 0x2A { return nil }
-                if byte == 0x5D, let flag = bytes[..<index].lastIndex(where: { !RemediaSVGGate.isSpace($0) }), flag > 0,
-                   RemediaSVGGate.lowered(bytes[flag]) == 0x69,
-                   RemediaSVGGate.isSpace(bytes[flag - 1]) || bytes[flag - 1] == 0x22 || bytes[flag - 1] == 0x27 { return nil }
             }
         }
         return others
+    }
+
+    /// Whether the selectors of a rule ask for no word or part of an attribute ("~=", "*=") and
+    /// for no match in any capitals (an "i" before a "]"), judged byte by byte with no regard to
+    /// quotes: SwiftDraw 0.30.0 passes over a pseudo-class's round brackets to the ")" whatever
+    /// quotes stand between, so what a quote seems to hold here can be a selector to it (ten
+    /// rules written so, over one attribute of 100 KB, did not return). It takes any of
+    /// Unicode's white space round the "i".
+    // ponytail: an "i" counts unless a name byte or the "=" stands right before it, and so does
+    // any byte that is not ASCII before the "]": `[a= i]` and `[a=é]` are refused, which no
+    // drawing tool writes. Read the selector as SwiftDraw's scanner does to let them through.
+    private static func asksForNoSearch(_ selectors: ArraySlice<UInt8>) -> Bool {
+        for (index, byte) in zip(selectors.indices, selectors) where index > selectors.startIndex {
+            let before = selectors[index - 1]
+            if byte == 0x3D, before == 0x7E || before == 0x2A { return false }
+            guard byte == 0x5D, let last = selectors[..<index].lastIndex(where: { !RemediaSVGGate.isSpace($0) }) else { continue }
+            if selectors[last] >= 0x80 { return false }
+            guard RemediaSVGGate.lowered(selectors[last]) == 0x69, last > selectors.startIndex else { continue }
+            let lead = RemediaSVGGate.lowered(selectors[last - 1])
+            let isName = (0x61...0x7A).contains(lead) || (0x30...0x39).contains(lead) || lead == 0x2D || lead == 0x5F
+            if !isName, lead != 0x3D { return false }
+        }
+        return true
     }
 
     /// The rules of a stylesheet that apply a reference, each under the selectors it is written

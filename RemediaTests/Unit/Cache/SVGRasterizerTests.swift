@@ -1028,6 +1028,41 @@ final class SVGRasterizerTests: XCTestCase {
         XCTAssertTrue(gatePasses("<style>\(each)</style>" + own), "1,000 rules, each for a class of its own, over 3,000 shapes")
     }
 
+    /// SwiftDraw 0.30.0 passes over a pseudo-class's round brackets to the ")" whatever quotes
+    /// stand between, and takes any of Unicode's white space before an "i": a selector is judged
+    /// by its bytes, in a quote or out of one. None of these is drawn: the first did not return.
+    func test_rejectsASelectorThatHidesWhatItAsksBehindAQuote() {
+        let long = ##"<path d="M0 0L9 9" stroke="red" lang="\##(String(repeating: "a", count: 100_000))"/>"##
+        let part = String(repeating: ##"*:x(")[lang*="\##(String(repeating: "a", count: 2_000))b"]:z("){fill:red}"##, count: 10)
+        XCTAssertFalse(gatePasses("<style>\(part)</style>" + long), "a part of an attribute, asked for between two quotes in round brackets")
+        XCTAssertFalse(gatePasses(##"<style>*:x(')[lang~="y"]:z('){fill:red}</style>"## + long), "a word of one")
+        XCTAssertFalse(gatePasses(##"<style>*:x(")[lang="A" i]:z("){fill:red}</style>"## + long), "in any capitals")
+        for space in ["\u{A0}", "\u{2003}", "\u{3000}"] {
+            XCTAssertFalse(gatePasses("<style>*[lang=\"a\"\(space)i]{fill:red}</style>" + long), "an i after white space that is not ASCII")
+            XCTAssertFalse(gatePasses("<style>*[lang=\"a\" i\(space)]{fill:red}</style>" + long), "and before it")
+        }
+        XCTAssertTrue(gatePasses(##"<style>rect:not(.x),rect:nth-child(2),[data-x=i],[data-xi]{fill:red}</style>"## + rects(2)), "round brackets and a name that ends in i are read")
+    }
+
+    /// A step among siblings weighs eight bytes: the same selectors with steps among descendants pass.
+    func test_weighsAStepAmongSiblingsAsEightBytes() {
+        func rules(_ step: String) -> String {
+            "<style>" + String(repeating: ["*", "*", "*", "*", "*", "*"].joined(separator: step) + "{fill:red}", count: 150) + "</style>"
+        }
+        XCTAssertTrue(gatePasses(rules(" ") + rects(1_000)), "150 selectors of six steps among descendants over 1,000")
+        XCTAssertFalse(gatePasses(rules("+") + rects(1_000)), "the next sibling")
+        XCTAssertFalse(gatePasses(rules("~") + rects(1_000)), "any later sibling")
+    }
+
+    /// A list of dashes is found however it reaches a shape, and a declaration in a `style`
+    /// attribute ends at a ";" alone.
+    func test_rejectsAListOfDashes_whereverItIsWritten() {
+        let shape = ##"<rect width="5" height="5" stroke="red""##
+        XCTAssertFalse(gatePasses("<style>rect{stroke-dash/**/array:1 1}</style>" + shape + "/>"), "a name a comment splits")
+        XCTAssertFalse(RemediaSVGGate.passes(doctyped(##"<!ATTLIST rect stroke-dasharray CDATA "1 1">"##, shape + "/>")), "a default attribute")
+        XCTAssertFalse(gatePasses(shape + ##" style="stroke-dasharray:none}1 1"/>"##), "a brace in a style attribute ends nothing")
+    }
+
     // MARK: - The legal screen (Remedia)
 
     /// The legal screen names the SwiftDraw the app links, which the lock file says: a bump changes both.
