@@ -4,7 +4,11 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 42 (2026-11-30)
+
+Version
+- Settings, About should say 1.0.2 (42).
+- After the update, your sign-in, profiles, Live TV sources and settings should be as you left them.
 
 Opening film
 - Close Remedia from the app switcher and open it again, several times: the film should play smoothly each time, with no stutter in its picture and no break in its three notes.

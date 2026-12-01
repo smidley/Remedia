@@ -16,10 +16,11 @@ the App Store is one of those builds, and holds that build's entry and every ent
 
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
-is not in version 1.0.0 on the App Store: it is new in 1.0.1. Builds from 41 on are numbered 1.0.1.
+is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Builds from 42 on are numbered 1.0.2.
 
-## Next build
+## Build 42 (2026-11-30)
 
+- The version number is 1.0.2.
 - Settings, Appearance has a new switch, Startup Video, on unless switched off. Off, the app opens without its
   opening film.
 - Fixed: on a fresh start, Home's large picture could start a title's trailer beneath the opening film, and move
