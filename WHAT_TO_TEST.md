@@ -19,6 +19,13 @@ Up Next during the credits
 - Let the film end: the card should come back, and a minute later the player should close.
 - A next episode's countdown should count down and start the episode, as before.
 
+Playback engine (AetherEngine 7.78.0)
+- Play a film and an episode, pause, skip back and forward, scrub, leave and resume: all should be as before.
+- Play an AV1 title: it should show its picture.
+- Turn subtitles on, off and on again, with text and picture (PGS) tracks: lines should show as before.
+- Press Play/Pause right as a title starts: it should play or pause, and a second press should always work.
+- Live TV: start a channel, pause it and play it again, change channels: all should be as before.
+
 ## Build 41 (2026-11-29)
 
 Version

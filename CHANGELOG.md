@@ -30,6 +30,14 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Builds from 41 on 
   button, and the credits play on. At the title's end the card is back, as before.
 - The log's line for the opening film also says how the film ran: the film's own time beside the time since it
   was told to play, how late its zoom began, and how often the sound's route changed.
+- The playback engine is AetherEngine 7.78.0.
+- Fixed: AV1 on an Apple TV that decodes AV1 in hardware could play its sound over a black picture. AV1 is
+  decoded in software on every Apple TV now.
+- Fixed: on a Matroska file whose first subtitle track is a forced track that starts late, a picture subtitle
+  (PGS) could miss its lines right after a skip.
+- Play/Pause pressed while a title is still loading does nothing until the title has loaded.
+- On a TV or cable that refuses the HDR signal, the first HDR title finds that out once, and later HDR titles
+  start without the same wait until the app next comes back from the background.
 
 ## Build 41 (2026-11-29)
 
