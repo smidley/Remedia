@@ -14,7 +14,12 @@
 //  So once the title is over and the card counts nothing down, the wait runs: `patience` with
 //  nothing pressed, and the player closes, as Dismiss there closes it. It never starts the next
 //  title: a film left running would play its whole collection through and mark each film
-//  watched. While the title still plays its credits the card stays for as long as they do.
+//  watched.
+//
+//  While the title still plays its credits the card is a glance: after `glance` with nothing
+//  pressed it folds into its button, as Dismiss there folds it, and the credits play on. At the
+//  title's end the card is back, and the wait above runs. A title paused in its credits keeps its
+//  card: the glance begins again when it plays.
 //
 //  A move between the card's buttons begins the wait again (`startOver`). A next title that is
 //  being made ready is left alone: the wait begins again for as long as that hand-over runs.
@@ -31,14 +36,24 @@ final class RemediaUpNextWait {
     /// `var`, so a test can shorten it.
     static var patience: Duration = .seconds(60)
 
-    /// Whether the wait runs: the card is up, the title is over, and no countdown is running.
-    static func runs(card: PostVideoState, over: Bool, counting: Bool) -> Bool {
-        card == .showingEpisodeSummary && over && !counting
+    /// How long an Up Next that asks stands over credits that still play, with nothing pressed,
+    /// before it folds into its button. A `var`, so a test can shorten it.
+    static var glance: Duration = .seconds(15)
+
+    /// Whether a wait runs: the card is up and no countdown is running.
+    static func runs(card: PostVideoState, counting: Bool) -> Bool {
+        card == .showingEpisodeSummary && !counting
     }
+
+    /// How long the card stands with nothing pressed: `patience` over a title that is over,
+    /// `glance` while it still plays.
+    static func length(over: Bool) -> Duration { over ? patience : glance }
 
     private weak var player: UniversalPlayerViewModel?
     private var watching: AnyCancellable?
     private var wait: Task<Void, Never>?
+    /// Whether the wait that runs was begun over a title that was over.
+    private var waitsOver = false
 
     /// Follows `player` from here on. The player keeps the wait, so the two go together.
     func follow(_ player: UniversalPlayerViewModel) {
@@ -63,15 +78,21 @@ final class RemediaUpNextWait {
             wait = nil
             return
         }
+        // A title that ends under its card begins the longer wait: the glance was for its credits.
+        let over = player.remediaIsOver
+        if wait != nil, waitsOver != over { wait?.cancel(); wait = nil }
         guard wait == nil else { return }
+        waitsOver = over
         wait = Task { [weak self] in
             repeat {
-                try? await Task.sleep(for: Self.patience)
+                try? await Task.sleep(for: Self.length(over: over))
                 if Task.isCancelled { return }
             } while self?.player?.remediaIsHandingOver == true
             guard let self else { return }
             self.wait = nil
-            if let player = self.player, player.remediaUpNextWaits { player.closePostVideo() }
+            guard let player = self.player, player.remediaUpNextWaits else { return }
+            // The title ended as the glance did: its end has the longer wait.
+            if player.remediaIsOver != over { self.look() } else { player.closePostVideo() }
         }
     }
 
@@ -91,7 +112,9 @@ extension UniversalPlayerViewModel {
 
     /// Whether Up Next is waiting for the remote with nothing to end its wait.
     var remediaUpNextWaits: Bool {
-        RemediaUpNextWait.runs(card: postVideoState, over: remediaIsOver,
-                               counting: countdownSeconds > 0 && !isCountdownPaused)
+        // The glance is for credits that play under a card with a button to fold into: a title
+        // the viewer paused keeps its card, and so does a card with no next title.
+        (remediaIsOver || (playbackState != .paused && nextEpisode != nil))
+            && RemediaUpNextWait.runs(card: postVideoState, counting: countdownSeconds > 0 && !isCountdownPaused)
     }
 }

@@ -25,6 +25,9 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Builds from 41 on 
 - Fixed: on a fresh start, Home's large picture could start a title's trailer beneath the opening film, and move
   on to its next title, while the film was still playing. Nothing plays beneath the film now, and the large
   picture's first title has its full time once the film has gone.
+- Fixed: an Up Next card that counts nothing down (You May Also Like, a collection's next film) stood over
+  the credits until they ended. Left alone for 15 seconds while the credits play, it now folds into its
+  button, and the credits play on. At the title's end the card is back, as before.
 - The log's line for the opening film also says how the film ran: the film's own time beside the time since it
   was told to play, how late its zoom began, and how often the sound's route changed.
 

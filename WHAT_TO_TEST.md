@@ -13,6 +13,12 @@ Opening film
 - Switch Startup Video off, close Remedia from the app switcher and open it again: the app should open with no film and no sound.
 - Switch it back on and open Remedia fresh again: the film should play.
 
+Up Next during the credits
+- Play a film that nothing follows to its credits: You May Also Like should come up. Press nothing: after about 15 seconds the card should fold into a small button, and the credits should play on.
+- Select on that button should bring the card back. Moving between the card's buttons should keep it up for another 15 seconds.
+- Let the film end: the card should come back, and a minute later the player should close.
+- A next episode's countdown should count down and start the episode, as before.
+
 ## Build 41 (2026-11-29)
 
 Version

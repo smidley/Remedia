@@ -7498,10 +7498,58 @@ final class RemediaScopeTests: XCTestCase {
 
     /// The length of the wait an unanswered Up Next is given over a title that is over, for the
     /// length of a test.
-    private func upNextWaits(_ length: Duration) {
-        let kept = RemediaUpNextWait.patience
+    private func upNextWaits(_ length: Duration, glance: Duration = .seconds(600)) {
+        let kept = (RemediaUpNextWait.patience, RemediaUpNextWait.glance)
         RemediaUpNextWait.patience = length
-        addTeardownBlock { @MainActor in RemediaUpNextWait.patience = kept }
+        RemediaUpNextWait.glance = glance
+        addTeardownBlock { @MainActor in (RemediaUpNextWait.patience, RemediaUpNextWait.glance) = kept }
+    }
+
+    /// An Up Next that asks is a glance over credits that still play: with nothing pressed it
+    /// folds into its button after a short time, where it stood until the credits' end. The film
+    /// plays on, and the player stays. At the film's end the card is back.
+    func test_anUpNextThatAsks_overCreditsThatStillPlay_foldsIntoItsButton_onceNothingIsPressedForAGlance() async throws {
+        upNextWaits(.seconds(600), glance: .seconds(1))
+        let player = try await filmWithUpNextAtItsCredits()
+
+        for _ in 0..<100 where player.postVideoState != .hidden { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(player.postVideoState, .hidden, "nothing was pressed, and the card stood over the credits")
+        XCTAssertTrue(player.upNextCollapsed, "the card left no button to bring it back")
+        XCTAssertFalse(player.shouldDismiss, "the glance closed a film that was still playing its credits")
+        XCTAssertEqual(player.playbackState, .playing, "the credits stopped")
+
+        await player.seek(to: 38, revealsControls: false, exact: true)
+        for _ in 0..<600 where player.postVideoState != .showingEpisodeSummary { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the card did not come back at the film's end")
+        XCTAssertFalse(player.shouldDismiss, "the glance's length closed the player at the film's end")
+    }
+
+    /// A film paused in its credits keeps its card: somebody is there. The glance begins again
+    /// when the film plays.
+    func test_aFilmPausedInItsCredits_keepsItsCard_andTheGlanceBeginsAgainWhenItPlays() async throws {
+        upNextWaits(.seconds(600), glance: .seconds(2))
+        let player = try await filmWithUpNextAtItsCredits()
+        player.pause()
+        for _ in 0..<100 where player.playbackState != .paused { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(player.playbackState, .paused, "premise: the film is paused")
+        try await Task.sleep(for: .seconds(4))   // well past the glance
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the glance took the card from a film that was paused")
+
+        player.resume()
+        for _ in 0..<160 where player.postVideoState != .hidden { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(player.postVideoState, .hidden, "the film plays again, and the card stood over its credits")
+        XCTAssertFalse(player.shouldDismiss)
+    }
+
+    /// A film that ends under its card is given the longer wait, counted from its end: the
+    /// glance begun in its credits does not close the player.
+    func test_aFilmThatEndsUnderItsCard_isGivenTheLongerWait_notWhatIsLeftOfTheGlance() async throws {
+        upNextWaits(.seconds(600), glance: .seconds(6))
+        let player = try await filmWithUpNextAtItsCredits()
+        try await playToItsEnd(player)
+        try await Task.sleep(for: .seconds(7))   // past the glance's end
+        XCTAssertFalse(player.shouldDismiss, "the glance closed the player over a film that had ended")
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the glance took the card away over a film that had ended")
     }
 
     /// A player on a film of a collection, on a real file in the engine (forty seconds, its
@@ -7542,9 +7590,8 @@ final class RemediaScopeTests: XCTestCase {
     /// ended its wait: over a film that had ended it stood on a black screen for as long as
     /// nothing was pressed. Once the title is over and nothing is pressed for the wait's length,
     /// the player closes, as Dismiss there closes it. The next film is not started: a film left
-    /// running would play its whole collection through. While the film still plays its credits
-    /// the card stays for as long as they do. On a real file in the engine, which is what says a
-    /// film is over.
+    /// running would play its whole collection through. The wait's length does not close a film
+    /// that still plays its credits. On a real file in the engine, which is what says a film is over.
     func test_anUpNextThatAsks_overAFilmThatIsOver_closesThePlayer_onceNothingIsPressedForItsWait() async throws {
         upNextWaits(.seconds(1))
         let player = try await filmWithUpNextAtItsCredits()
@@ -7605,11 +7652,13 @@ final class RemediaScopeTests: XCTestCase {
     /// counting down. A countdown that runs is left to start the next episode, and a card over
     /// credits that still play is left for as long as they do.
     func test_theUpNextWait_isForACardThatAsks_overATitleThatIsOver() {
-        XCTAssertTrue(RemediaUpNextWait.runs(card: .showingEpisodeSummary, over: true, counting: false))
-        XCTAssertFalse(RemediaUpNextWait.runs(card: .showingEpisodeSummary, over: true, counting: true), "a countdown that runs")
-        XCTAssertFalse(RemediaUpNextWait.runs(card: .showingEpisodeSummary, over: false, counting: false), "credits that still play")
-        XCTAssertFalse(RemediaUpNextWait.runs(card: .hidden, over: true, counting: false), "no card")
-        XCTAssertFalse(RemediaUpNextWait.runs(card: .loading, over: true, counting: false), "a card that is not up yet")
+        XCTAssertTrue(RemediaUpNextWait.runs(card: .showingEpisodeSummary, counting: false))
+        XCTAssertFalse(RemediaUpNextWait.runs(card: .showingEpisodeSummary, counting: true), "a countdown that runs")
+        XCTAssertFalse(RemediaUpNextWait.runs(card: .hidden, counting: false), "no card")
+        XCTAssertFalse(RemediaUpNextWait.runs(card: .loading, counting: false), "a card that is not up yet")
+        XCTAssertEqual(RemediaUpNextWait.length(over: true), RemediaUpNextWait.patience)
+        XCTAssertEqual(RemediaUpNextWait.length(over: false), RemediaUpNextWait.glance)
+        XCTAssertEqual(RemediaUpNextWait.glance, .seconds(15), "the glance as the app has it")
         XCTAssertEqual(RemediaUpNextWait.patience, .seconds(60), "the wait as the app has it")
     }
 
