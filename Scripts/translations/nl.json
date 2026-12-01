@@ -827,6 +827,10 @@
   "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
   "nl": "De collecties van een filmbibliotheek, als rij onder de bibliotheek. Uit: daar geen rij. De pagina van de bibliotheek toont haar collecties hoe dan ook."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.",
+  "nl": "De collecties van een filmbibliotheek, als rij onder de bibliotheek. Uit: daar geen rij. De pagina van de bibliotheek heeft nog steeds haar weergave Collecties."
+ },
  "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
   "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
   "nl": "De films van een filmbibliotheek per decennium en per jaar, als rij onder de bibliotheek. Uit: daar geen rij, en de Tijdmachine wordt niet aangeboden."
@@ -1402,6 +1406,10 @@
  "Collections": {
   "en": "Collections",
   "nl": "Collecties"
+ },
+ "Collections Row": {
+  "en": "Collections Row",
+  "nl": "Rij Collecties"
  },
  "Collections in Sidebar": {
   "en": "Collections in Sidebar",
@@ -2791,6 +2799,18 @@
   "en": "Limit",
   "nl": "Limiet"
  },
+ "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.",
+  "nl": "Toont de eigen rij Kijk verder van een seriebibliotheek op haar pagina. De rij op Thuis blijft hoe dan ook."
+ },
+ "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.": {
+  "en": "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.",
+  "nl": "Toont de collecties van een filmbibliotheek als rij op haar pagina. Uit: geen rij, en de weergave Collecties van de bibliotheek toont ze nog steeds."
+ },
+ "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.",
+  "nl": "Toont de eigen rij Kijk verder van een filmbibliotheek op haar pagina. De rij op Thuis blijft hoe dan ook."
+ },
  "Live": {
   "en": "Live",
   "nl": "Live"
@@ -2954,6 +2974,10 @@
  "Movie": {
   "en": "Movie",
   "nl": "Film"
+ },
+ "Movie Libraries": {
+  "en": "Movie Libraries",
+  "nl": "Filmbibliotheken"
  },
  "Movies": {
   "en": "Movies",
@@ -3590,6 +3614,10 @@
  "Popular on %@": {
   "en": "Popular on %@",
   "nl": "Populair op %@"
+ },
+ "Poster View": {
+  "en": "Poster View",
+  "nl": "Posterweergave"
  },
  "Posters": {
   "en": "Cards",
@@ -4467,6 +4495,10 @@
   "en": "Shows Recently Added and Recently Released rows in each library.",
   "nl": "Toont in elke bibliotheek de rijen Recent toegevoegd en Recent uitgebracht."
  },
+ "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.": {
+  "en": "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.",
+  "nl": "Toont series als posters, in hun bibliotheek en in elke rij met series. Uit: brede kaarten."
+ },
  "Shows a banner of featured titles at the top of each library.": {
   "en": "Shows a banner of featured titles at the top of each library.",
   "nl": "Toont boven aan elke bibliotheek een banner met uitgelichte titels."
@@ -4878,6 +4910,10 @@
  "TV Show": {
   "en": "TV Show",
   "nl": "Serie"
+ },
+ "TV Show Libraries": {
+  "en": "TV Show Libraries",
+  "nl": "Seriebibliotheken"
  },
  "Teasers": {
   "en": "Teasers",

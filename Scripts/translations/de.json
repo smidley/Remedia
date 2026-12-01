@@ -127,6 +127,10 @@
   "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
   "de": "Die Sammlungen einer Filmmediathek, als Zeile unter der Mediathek. Aus: dort keine Zeile. Die eigene Seite der Mediathek zeigt ihre Sammlungen in jedem Fall."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.",
+  "de": "Die Sammlungen einer Filmmediathek, als Reihe unter der Mediathek. Aus: dort keine Reihe. Die eigene Seite der Mediathek hat weiterhin ihre Ansicht Sammlungen."
+ },
  "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
   "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
   "de": "Die Filme einer Filmmediathek nach Jahrzehnt und Jahr, als Zeile unter der Mediathek. Aus: dort keine Zeile, und die Zeitmaschine wird nicht angeboten."
@@ -286,6 +290,10 @@
  "Cloak and Dagger": {
   "en": "Cloak and Dagger",
   "de": "Im Verborgenen"
+ },
+ "Collections Row": {
+  "en": "Collections Row",
+  "de": "Reihe Sammlungen"
  },
  "Collections in Sidebar": {
   "en": "Collections in Sidebar",
@@ -615,6 +623,18 @@
   "en": "Leaving Earth",
   "de": "Abschied von der Erde"
  },
+ "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.",
+  "de": "Zeigt die eigene Reihe „Weiter ansehen“ einer Serienmediathek auf ihrer Seite. Die Reihe auf der Startseite bleibt in jedem Fall."
+ },
+ "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.": {
+  "en": "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.",
+  "de": "Zeigt die Sammlungen einer Filmmediathek als Reihe auf ihrer Seite. Aus: keine Reihe, und die Ansicht Sammlungen der Mediathek zeigt sie weiterhin."
+ },
+ "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.",
+  "de": "Zeigt die eigene Reihe „Weiter ansehen“ einer Filmmediathek auf ihrer Seite. Die Reihe auf der Startseite bleibt in jedem Fall."
+ },
  "Live TV Wasn't Added": {
   "en": "Live TV Wasn't Added",
   "de": "Live-TV wurde nicht hinzugefügt"
@@ -646,6 +666,10 @@
  "Most played first, then community rating.": {
   "en": "Most played first, then community rating.",
   "de": "Nach Wiedergabehäufigkeit, dann nach Community-Bewertung."
+ },
+ "Movie Libraries": {
+  "en": "Movie Libraries",
+  "de": "Filmmediatheken"
  },
  "NEW": {
   "en": "NEW",
@@ -830,6 +854,10 @@
  "Popular on %@": {
   "en": "Popular on %@",
   "de": "Beliebt bei %@"
+ },
+ "Poster View": {
+  "en": "Poster View",
+  "de": "Posteransicht"
  },
  "Press Select to try again, or browse to another title.": {
   "en": "Press Select to try again, or browse to another title.",
@@ -1083,6 +1111,10 @@
   "en": "Show a New Code",
   "de": "Neuer Code"
  },
+ "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.": {
+  "en": "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.",
+  "de": "Zeigt Serien als Poster, in ihrer Mediathek und in jeder Reihe von Serien. Aus: breite Karten."
+ },
  "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.": {
   "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
   "de": "Zeigt in der Ecke eine kleine Karte, wenn ein Film dazukommt, eine Serie, die du schaust, eine neue Folge hat oder etwas Angefragtes da ist. Sie bleibt ein paar Sekunden, ganz ohne Tastendruck."
@@ -1162,6 +1194,10 @@
  "Swords and Sorcery": {
   "en": "Swords and Sorcery",
   "de": "Schwert und Magie"
+ },
+ "TV Show Libraries": {
+  "en": "TV Show Libraries",
+  "de": "Serienmediatheken"
  },
  "Teasers": {
   "en": "Teasers",

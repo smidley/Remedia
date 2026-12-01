@@ -6,7 +6,8 @@
 //
 //  How a library's list shows its titles: a show library lists its shows as landscape cards.
 //  Before, every library was listed as posters, six across. A row of a page that holds only shows
-//  is the same cards (`isRowOfShows`), where every row of titles was posters.
+//  is the same cards (`isRowOfShows`), where every row of titles was posters. Poster View, a switch
+//  of Settings, puts both back to posters.
 //
 
 import Foundation
@@ -21,9 +22,10 @@ nonisolated enum RemediaLibraryList {
 
     /// The tile of a library's list. A show library's shows are cards. Its Collections view
     /// (`collections`) lists collections, which have a poster and often no wide picture: they
-    /// stay posters, and so does every other kind of library.
-    static func tile(in kind: MediaLibrary.LibraryKind, collections: Bool) -> Tile {
-        kind == .shows && !collections ? .card : .poster
+    /// stay posters, and so does every other kind of library. With Poster View on (`posters`) a
+    /// show library's shows are posters too.
+    static func tile(in kind: MediaLibrary.LibraryKind, collections: Bool, posters: Bool = false) -> Tile {
+        kind == .shows && !collections && !posters ? .card : .poster
     }
 
     /// Whether a row of titles is a row of shows, which a page draws as these cards too: every title

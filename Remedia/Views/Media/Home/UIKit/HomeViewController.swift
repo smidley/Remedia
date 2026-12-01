@@ -421,6 +421,10 @@ final class HomeViewController: UIViewController {
     /// The Collections view. While on, `gridItems` is `libraryCollections`
     /// in server order.
     private var gridShowsCollections = false
+    /// Remedia: Poster View as the list was last drawn (RemediaLibrarySwitch.showsPosters). Changed only
+    /// while the list is drawn again: a card kept for a place in the list cannot become a poster.
+    private var remediaShowsAsPosters = RemediaLibrarySwitch.showsPosters.isOn()
+    private var remediaRowsDrawnAsPosters = RemediaLibrarySwitch.showsPosters.isOn()   // Remedia: Poster View as a row was last drawn
     /// Genre, Decade and Unwatched on the Titles grid of a video library, kept per library for the
     /// session (never persisted).
     private var libraryFilter = LibraryFilter.none
@@ -1405,6 +1409,30 @@ final class HomeViewController: UIViewController {
         lastFocusedSection = header
     }
 
+    /// Remedia: Poster View was switched (RemediaLibrarySwitch.showsPosters). Rows of shows change their
+    /// tiles on every page; a show library's list is drawn again as posters or cards, as the Collections
+    /// view does it (setGridShowsCollections).
+    private func remediaFollowPosterView() {
+        let posters = RemediaLibrarySwitch.showsPosters.isOn()
+        guard posters != remediaShowsAsPosters || posters != remediaRowsDrawnAsPosters else { return }
+        let wasCards = RemediaShowCard.lists(providerLibrary, collections: gridShowsCollections, posters: remediaShowsAsPosters)
+        remediaShowsAsPosters = posters
+        remediaRowsDrawnAsPosters = posters   // rows off screen read the switch when they are shown again
+        guard isViewLoaded else { return }   // a page not drawn yet draws with the new value
+        collectionView.collectionViewLayout.invalidateLayout()
+        guard wasCards != RemediaShowCard.lists(providerLibrary, collections: gridShowsCollections, posters: posters) else {
+            applySnapshot(animated: false)
+            return
+        }
+        resetGrid()
+        remediaDrawTheEmptiedList()
+        pageZero = .loading
+        applySnapshot(animated: false)
+        refreshSortHeaderCount()
+        loadGridPage(containing: 0)
+        loadAlphabetIndex()
+    }
+
     /// Runs after every library refresh. While the grid shows collections it
     /// holds its own copy of `libraryCollections`; a refreshed list replaces
     /// that copy in place (no `resetGrid()`, which is for user toggles only)
@@ -2155,7 +2183,7 @@ final class HomeViewController: UIViewController {
     /// Search-mode group grids add a row-style header when titled.
     private func makeGridSectionLayout(section data: HomeSectionData) -> NSCollectionLayoutSection {
         // Remedia: a show library's list is landscape cards, four across (RemediaShowCard).
-        if RemediaShowCard.lists(providerLibrary, collections: gridShowsCollections) { return RemediaShowCard.listSection() }
+        if RemediaShowCard.lists(providerLibrary, collections: gridShowsCollections, posters: remediaShowsAsPosters) { return RemediaShowCard.listSection() }   // Remedia: Poster View
         // Music libraries render 1:1 square tiles, playlists 16:9 cards; everything else 2:3.
         let isPlaylists = if case .playlists = mode { true } else { false }
         let tile = isPlaylists ? MediaRowMetrics.playlist
@@ -2433,7 +2461,7 @@ final class HomeViewController: UIViewController {
                 return cell
             }
             // Remedia: a show library's list is landscape cards (RemediaShowCard).
-            if RemediaShowCard.lists(providerLibrary, collections: gridShowsCollections) {
+            if RemediaShowCard.lists(providerLibrary, collections: gridShowsCollections, posters: remediaShowsAsPosters) {   // Remedia: Poster View
                 return RemediaShowCard.cell(in: collectionView, at: indexPath, showing: section.items[safe: indexPath.item])
             }
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: PosterCell.reuseID, for: indexPath) as! PosterCell
@@ -2575,7 +2603,10 @@ final class HomeViewController: UIViewController {
     private var librarySnapshotSettings: [Bool] {
         let defaults = UserDefaults.standard
         return [showHomeHero,
-                (defaults.object(forKey: "showLibraryRecentRows") as? Bool) ?? true]
+                (defaults.object(forKey: "showLibraryRecentRows") as? Bool) ?? true,
+                // Remedia: the Continue Watching and Collections rows' switches
+                providerLibrary.map { RemediaLibraryRows.listsContinueWatching(in: $0) } ?? true,
+                providerLibrary.map { RemediaLibraryRows.listsCollectionsRow(in: $0) } ?? true]
     }
     private var lastLibrarySnapshotSettings: [Bool] = []
 
@@ -2695,6 +2726,7 @@ final class HomeViewController: UIViewController {
                 // Rows gates at snapshot time, so flipping either only shows up
                 // on a re-apply. Cheap: the diffable snapshot is a no-op when
                 // the row set is unchanged.
+                self.remediaFollowPosterView()   // Remedia: Poster View switched (rows of shows on every page)
                 if case .library = self.mode {
                     let settings = self.librarySnapshotSettings
                     if settings != self.lastLibrarySnapshotSettings {
@@ -2867,6 +2899,7 @@ final class HomeViewController: UIViewController {
         cell.onOffsetChanged = { [weak self] offset in
             self?.shelfOffsets[sectionID] = offset
         }
+        remediaRowsDrawnAsPosters = RemediaLibrarySwitch.showsPosters.isOn()   // Remedia: what the rows of shows were drawn with, which another redraw can change
         if let kind = RemediaNetworkRow.shelf(of: section) { return cell.configure(kind: kind, realCount: shelfRealCount(section), hasSkeleton: false, contentToken: shelfContentToken(section), initialOffset: shelfOffsets[sectionID] ?? 0) }   // Remedia: the Networks row's tiles, and a row of shows, whose cards are that size
         cell.configure(
             kind: section.kind == .continueWatching ? .continueWatching
@@ -3520,6 +3553,7 @@ final class HomeViewController: UIViewController {
             // Remedia: a movie or show library's hero is made of its Recently Added row, and a network's of its newest titles, so the row is left out under it.
             if let providerLibrary, Self.isRecentRow(hub), !RemediaLibraryRows.listsRecentlyAdded(
                 in: providerLibrary, underAHero: showHomeHero && !providerHeroItems.isEmpty) { continue }
+            if hub.isContinueWatching, let providerLibrary, !RemediaLibraryRows.listsContinueWatching(in: providerLibrary) { continue }   // Remedia: a movie or show library's own Continue Watching row is off unless switched on
             hubRowKinds.append((isContinueWatching: hub.isContinueWatching, isRecent: Self.isRecentRow(hub)))
             let id = HomeSectionID(raw: hub.id)
             var items = hub.items
@@ -3540,7 +3574,7 @@ final class HomeViewController: UIViewController {
 
         // Collections: placed after the gates, so it follows whatever CW and
         // recent rows survive. It arrives with refreshThisLibraryHubs.
-        if !libraryCollections.isEmpty {
+        if !libraryCollections.isEmpty, providerLibrary.map({ RemediaLibraryRows.listsCollectionsRow(in: $0) }) ?? true {   // Remedia: a movie library's Collections row can be switched off
             sections.insert(.hub(
                 id: .libraryCollections,
                 title: String(localized: "Collections"),

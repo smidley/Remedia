@@ -22,7 +22,7 @@ extension SettingsContent {
         // Before the lines below, so a row one of them adds only beside a row this takes away is not added either.
         rows = heldFromLiveTVSources(rows, on: page)
         if page == .homeRows { rows = withHomeSwitches(rows) }
-        if page == .appearance { rows = withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(withStartupVideoSwitch(rows)))) }
+        if page == .appearance { rows = withLibrarySwitches(withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(withStartupVideoSwitch(rows))))) }
         if page == .jellyfin { rows = withProfiles(rows) }
         // A Live TV source of the user's own can be changed: a row on its page, and its form's last row.
         // A server's own cannot, and its page ends by saying where it is.
@@ -163,6 +163,29 @@ extension SettingsContent {
         return rows
     }
 
+    /// What a movie library's page and a show library's page list: each library's own Continue Watching
+    /// row (off unless switched on), a movie library's Collections row (on unless switched off), and a
+    /// show library's shows as posters (Poster View, off). After the Library group's Recent Rows, under
+    /// a header for each kind. The pages are a Jellyfin server's, so with none signed in there are no
+    /// rows. Their reader is where a library's page lists its rows (`RemediaLibraryRows`) and draws its
+    /// list (`RemediaShowCard.lists`); Poster View is also read for every row of shows (`RemediaShowCard.isRow`).
+    private static func withLibrarySwitches(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
+        guard JellyfinSession.account != nil, let recent = rows.firstIndex(where: { $0.id == "recentRows" }) else { return rows }
+        func toggle(_ id: String, _ title: String.LocalizationValue, _ one: RemediaLibrarySwitch) -> SettingsRowItem {
+            SettingsRowItem(id: id, title: title, kind: .toggle(get: { one.isOn() }, set: { one.set($0) }))
+        }
+        var rows = rows
+        rows.insert(contentsOf: [
+            .header("Movie Libraries"),
+            toggle("moviesContinueWatching", "Continue Watching", .moviesContinueWatching),
+            toggle("moviesCollectionsRow", "Collections Row", .moviesCollectionsRow),
+            .header("TV Show Libraries"),
+            toggle("showsContinueWatching", "Continue Watching", .showsContinueWatching),
+            toggle("showsPosters", "Poster View", .showsPosters),
+        ], at: recent + 1)
+        return rows
+    }
+
     /// A title's clips can be switched off in each of the two places they play by themselves,
     /// each by a switch of its own here in Appearance, on unless switched off.
     /// A group of its own, Teasers, after the page's first group and before Home's. The clips
@@ -268,7 +291,23 @@ extension SettingsDescriptorStore {
         ),
         "collectionsInSidebar": SettingDescriptor(
             icon: "square.stack",
-            description: "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way."
+            description: "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view."
+        ),
+        "moviesContinueWatching": SettingDescriptor(
+            icon: "play.circle",
+            description: "Lists a movie library's own Continue Watching row on its page. Home's row is there either way."
+        ),
+        "moviesCollectionsRow": SettingDescriptor(
+            icon: "square.stack",
+            description: "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them."
+        ),
+        "showsContinueWatching": SettingDescriptor(
+            icon: "play.circle",
+            description: "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way."
+        ),
+        "showsPosters": SettingDescriptor(
+            icon: "rectangle.portrait.on.rectangle.portrait",
+            description: "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards."
         ),
         "timeMachineInSidebar": SettingDescriptor(
             icon: "clock.arrow.circlepath",

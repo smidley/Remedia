@@ -38,6 +38,13 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Builds from 41 on 
 - Play/Pause pressed while a title is still loading does nothing until the title has loaded.
 - On a TV or cable that refuses the HDR signal, the first HDR title finds that out once, and later HDR titles
   start without the same wait until the app next comes back from the background.
+- A movie library's page and a TV show library's no longer list their own Continue Watching row. Settings,
+  Appearance has a switch for each, under Movie Libraries and TV Show Libraries, to list it again. Home's row
+  is as it was.
+- Settings, Appearance, Movie Libraries, Collections Row, on unless switched off. Off, a movie library's page
+  has no Collections row; its Collections view still lists them.
+- Settings, Appearance, TV Show Libraries, Poster View, off unless switched on. On, a TV show library lists its
+  shows as posters, and so does every row of shows, where they are wide cards.
 
 ## Build 41 (2026-11-29)
 

@@ -205,6 +205,10 @@
   "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
   "el": "Οι συλλογές μιας βιβλιοθήκης ταινιών, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί. Η σελίδα της βιβλιοθήκης δείχνει τις συλλογές της σε κάθε περίπτωση."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.",
+  "el": "Οι συλλογές μιας βιβλιοθήκης ταινιών, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί. Η σελίδα της βιβλιοθήκης έχει ακόμη την προβολή Συλλογές."
+ },
  "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
   "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
   "el": "Οι ταινίες μιας βιβλιοθήκης ανά δεκαετία και έτος, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί, και η Μηχανή του χρόνου δεν προσφέρεται."
@@ -412,6 +416,10 @@
  "Cloak and Dagger": {
   "en": "Cloak and Dagger",
   "el": "Μυστικές αποστολές"
+ },
+ "Collections Row": {
+  "en": "Collections Row",
+  "el": "Σειρά συλλογών"
  },
  "Collections in Sidebar": {
   "en": "Collections in Sidebar",
@@ -837,6 +845,18 @@
   "en": "Leaving Earth",
   "el": "Αφήνοντας τη Γη"
  },
+ "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.",
+  "el": "Δείχνει τη δική της σειρά «Συνέχεια παρακολούθησης» μιας βιβλιοθήκης σειρών στη σελίδα της. Η σειρά της αρχικής οθόνης μένει σε κάθε περίπτωση."
+ },
+ "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.": {
+  "en": "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.",
+  "el": "Δείχνει τις συλλογές μιας βιβλιοθήκης ταινιών ως σειρά στη σελίδα της. Ανενεργό: καμία σειρά, και η προβολή Συλλογές της βιβλιοθήκης τις δείχνει ακόμη."
+ },
+ "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.",
+  "el": "Δείχνει τη δική της σειρά «Συνέχεια παρακολούθησης» μιας βιβλιοθήκης ταινιών στη σελίδα της. Η σειρά της αρχικής οθόνης μένει σε κάθε περίπτωση."
+ },
  "Live TV Wasn't Added": {
   "en": "Live TV Wasn't Added",
   "el": "Η ζωντανή τηλεόραση δεν προστέθηκε"
@@ -884,6 +904,10 @@
  "Most played first, then community rating.": {
   "en": "Most played first, then community rating.",
   "el": "Ταξινόμηση κατά αριθμό προβολών και έπειτα κατά βαθμολογία της κοινότητας."
+ },
+ "Movie Libraries": {
+  "en": "Movie Libraries",
+  "el": "Βιβλιοθήκες ταινιών"
  },
  "Mutes swearing at the strength you pick. Also applies to imported filter lists.": {
   "en": "Mutes swearing at the strength you pick. Also applies to imported filter lists.",
@@ -1136,6 +1160,10 @@
  "Popular on %@": {
   "en": "Popular on %@",
   "el": "Δημοφιλή στο %@"
+ },
+ "Poster View": {
+  "en": "Poster View",
+  "el": "Προβολή αφισών"
  },
  "Press Select to try again, or browse to another title.": {
   "en": "Press Select to try again, or browse to another title.",
@@ -1497,6 +1525,10 @@
   "en": "Show a New Code",
   "el": "Νέος κωδικός"
  },
+ "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.": {
+  "en": "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.",
+  "el": "Δείχνει τις τηλεοπτικές σειρές ως αφίσες, στη βιβλιοθήκη τους και σε κάθε σειρά με σειρές. Ανενεργό: φαρδιές κάρτες."
+ },
  "Shows a banner of featured titles at the top of each library.": {
   "en": "Shows a banner of featured titles at the top of each library.",
   "el": "Εμφανίζει μια κεντρική προβολή με προτεινόμενους τίτλους στην κορυφή κάθε βιβλιοθήκης."
@@ -1640,6 +1672,10 @@
  "Swords and Sorcery": {
   "en": "Swords and Sorcery",
   "el": "Σπαθιά και μαγεία"
+ },
+ "TV Show Libraries": {
+  "en": "TV Show Libraries",
+  "el": "Βιβλιοθήκες σειρών"
  },
  "Teasers": {
   "en": "Teasers",

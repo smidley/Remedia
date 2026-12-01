@@ -26,6 +26,13 @@ Playback engine (AetherEngine 7.78.0)
 - Press Play/Pause right as a title starts: it should play or pause, and a second press should always work.
 - Live TV: start a channel, pause it and play it again, change channels: all should be as before.
 
+Library pages
+- Open a movie library and a TV show library: neither should list its own Continue Watching row. Home's Continue Watching row should be there as before.
+- Settings, Appearance: under Library, two new groups, Movie Libraries (Continue Watching Off, Collections Row On) and TV Show Libraries (Continue Watching Off, Poster View Off).
+- Switch Continue Watching on for movie libraries: a movie library's page should list its Continue Watching row again, and a TV show library's should not.
+- Switch Collections Row off: a movie library's page should have no Collections row, and its view button should still offer Collections.
+- Switch Poster View on: a TV show library should list its shows as posters, six across, and Home's TV row of shows should be posters too. Switch it off: wide cards again.
+
 ## Build 41 (2026-11-29)
 
 Version

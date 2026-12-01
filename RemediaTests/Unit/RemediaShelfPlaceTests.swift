@@ -513,6 +513,10 @@ final class RemediaShelfPlaceTests: XCTestCase {
         server.libraryList = [library]
         server.libraryItems = newest.items
         libraryRows(watching: (0..<10).map { title($0) })
+        for one in [RemediaLibrarySwitch.moviesContinueWatching, .showsContinueWatching] {   // a library's own Continue Watching row is off unless switched on
+            one.set(true)
+            addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: one.key) }
+        }
         MediaProviderRegistry.shared.register(server)
         return try shown(HomeViewController(mode: .library(key: library.settingsKey, title: library.title), providerLibrary: library))
     }

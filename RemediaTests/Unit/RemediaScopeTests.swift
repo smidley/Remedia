@@ -5477,6 +5477,10 @@ final class RemediaScopeTests: XCTestCase {
                                    writers: [], chapters: [], mediaSources: [], trailerURL: nil, contentRating: "TV-14",
                                    nextEpisode: nil, collections: [])
         }
+        for one in [RemediaLibrarySwitch.moviesContinueWatching, .showsContinueWatching] {   // a library's own Continue Watching row is off unless switched on
+            one.set(true)
+            addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: one.key) }
+        }
         MediaProviderRegistry.shared.register(server)
         addTeardownBlock { @MainActor in MediaProviderRegistry.shared.unregister(providerID: server.id) }
 
@@ -5579,6 +5583,10 @@ final class RemediaScopeTests: XCTestCase {
         }
         let rows = focusBeforeRows == nil ? nil : Gate()
         if let rows { server.hubsGate = { await rows.passed() } }
+        for one in [RemediaLibrarySwitch.moviesContinueWatching, .showsContinueWatching] {   // a library's own Continue Watching row is off unless switched on
+            one.set(true)
+            addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: one.key) }
+        }
         MediaProviderRegistry.shared.register(server)
         addTeardownBlock { @MainActor in MediaProviderRegistry.shared.unregister(providerID: server.id) }
 

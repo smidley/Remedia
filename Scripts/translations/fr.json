@@ -127,6 +127,10 @@
   "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
   "fr": "Les collections d’une bibliothèque de films, sur une ligne sous la bibliothèque. Désactivé : pas de ligne. La page de la bibliothèque liste ses collections dans tous les cas."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.",
+  "fr": "Les collections d’une bibliothèque de films, sur une rangée sous la bibliothèque. Désactivé : pas de rangée. La page de la bibliothèque garde sa vue Collections."
+ },
  "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
   "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
   "fr": "Les films d’une bibliothèque par décennie et par année, sur une ligne sous la bibliothèque. Désactivé : pas de ligne, et la Machine à voyager dans le temps n’est pas proposée."
@@ -286,6 +290,10 @@
  "Cloak and Dagger": {
   "en": "Cloak and Dagger",
   "fr": "De cape et d’épée"
+ },
+ "Collections Row": {
+  "en": "Collections Row",
+  "fr": "Rangée Collections"
  },
  "Collections in Sidebar": {
   "en": "Collections in Sidebar",
@@ -615,6 +623,18 @@
   "en": "Leaving Earth",
   "fr": "Quitter la Terre"
  },
+ "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.",
+  "fr": "Affiche la rangée Reprendre la lecture propre à une bibliothèque de séries sur sa page. La rangée de l’accueil reste dans tous les cas."
+ },
+ "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.": {
+  "en": "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.",
+  "fr": "Affiche les collections d’une bibliothèque de films sur une rangée de sa page. Désactivé : pas de rangée, et la vue Collections de la bibliothèque les liste toujours."
+ },
+ "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.",
+  "fr": "Affiche la rangée Reprendre la lecture propre à une bibliothèque de films sur sa page. La rangée de l’accueil reste dans tous les cas."
+ },
  "Live TV Wasn't Added": {
   "en": "Live TV Wasn't Added",
   "fr": "La TV en direct n’a pas été ajoutée"
@@ -646,6 +666,10 @@
  "Most played first, then community rating.": {
   "en": "Most played first, then community rating.",
   "fr": "Par nombre de lectures, puis par note du public."
+ },
+ "Movie Libraries": {
+  "en": "Movie Libraries",
+  "fr": "Bibliothèques de films"
  },
  "NEW": {
   "en": "NEW",
@@ -830,6 +854,10 @@
  "Popular on %@": {
   "en": "Popular on %@",
   "fr": "Populaires sur %@"
+ },
+ "Poster View": {
+  "en": "Poster View",
+  "fr": "Vue en affiches"
  },
  "Press Select to try again, or browse to another title.": {
   "en": "Press Select to try again, or browse to another title.",
@@ -1083,6 +1111,10 @@
   "en": "Show a New Code",
   "fr": "Nouveau code"
  },
+ "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.": {
+  "en": "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.",
+  "fr": "Affiche les séries en affiches, dans leur bibliothèque et dans chaque rangée de séries. Désactivé : cartes larges."
+ },
  "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.": {
   "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
   "fr": "Affiche une petite carte dans le coin à l’ajout d’un film, d’un nouvel épisode d’une série que vous regardez ou d’un titre que vous avez demandé. Elle reste quelques secondes, sans rien à presser."
@@ -1162,6 +1194,10 @@
  "Swords and Sorcery": {
   "en": "Swords and Sorcery",
   "fr": "Épées et sorcellerie"
+ },
+ "TV Show Libraries": {
+  "en": "TV Show Libraries",
+  "fr": "Bibliothèques de séries"
  },
  "Teasers": {
   "en": "Teasers",

@@ -827,6 +827,10 @@
   "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
   "es": "Las colecciones de una biblioteca de películas, como fila bajo la biblioteca. Desactivado: sin fila ahí. La página de la biblioteca muestra sus colecciones de todos modos."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.",
+  "es": "Las colecciones de una biblioteca de películas, como fila bajo la biblioteca. Desactivado: sin fila ahí. La página de la biblioteca sigue teniendo su vista Colecciones."
+ },
  "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
   "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
   "es": "Las películas de una biblioteca por década y por año, como fila bajo la biblioteca. Desactivado: sin fila ahí, y la Máquina del tiempo no se ofrece."
@@ -1402,6 +1406,10 @@
  "Collections": {
   "en": "Collections",
   "es": "Colecciones"
+ },
+ "Collections Row": {
+  "en": "Collections Row",
+  "es": "Fila de colecciones"
  },
  "Collections in Sidebar": {
   "en": "Collections in Sidebar",
@@ -2791,6 +2799,18 @@
   "en": "Limit",
   "es": "Límite"
  },
+ "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.",
+  "es": "Muestra la fila Seguir viendo propia de una biblioteca de series en su página. La fila de Inicio está en cualquier caso."
+ },
+ "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.": {
+  "en": "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.",
+  "es": "Muestra las colecciones de una biblioteca de películas como fila en su página. Desactivado: sin fila, y la vista Colecciones de la biblioteca las sigue mostrando."
+ },
+ "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.",
+  "es": "Muestra la fila Seguir viendo propia de una biblioteca de películas en su página. La fila de Inicio está en cualquier caso."
+ },
  "Live": {
   "en": "Live",
   "es": "En vivo"
@@ -2954,6 +2974,10 @@
  "Movie": {
   "en": "Movie",
   "es": "Película"
+ },
+ "Movie Libraries": {
+  "en": "Movie Libraries",
+  "es": "Bibliotecas de películas"
  },
  "Movies": {
   "en": "Movies",
@@ -3590,6 +3614,10 @@
  "Popular on %@": {
   "en": "Popular on %@",
   "es": "Popular en %@"
+ },
+ "Poster View": {
+  "en": "Poster View",
+  "es": "Vista de pósteres"
  },
  "Posters": {
   "en": "Cards",
@@ -4467,6 +4495,10 @@
   "en": "Shows Recently Added and Recently Released rows in each library.",
   "es": "Muestra las filas Añadidos recientemente y Estrenos recientes en cada biblioteca."
  },
+ "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.": {
+  "en": "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.",
+  "es": "Muestra las series como pósteres, en su biblioteca y en cada fila de series. Desactivado: tarjetas anchas."
+ },
  "Shows a banner of featured titles at the top of each library.": {
   "en": "Shows a banner of featured titles at the top of each library.",
   "es": "Muestra un banner de títulos destacados en la parte superior de cada biblioteca."
@@ -4878,6 +4910,10 @@
  "TV Show": {
   "en": "TV Show",
   "es": "Serie"
+ },
+ "TV Show Libraries": {
+  "en": "TV Show Libraries",
+  "es": "Bibliotecas de series"
  },
  "Teasers": {
   "en": "Teasers",

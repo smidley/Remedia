@@ -383,4 +383,26 @@ final class RemediaShowRowsTests: XCTestCase {
         XCTAssertTrue(areCards(again), "shows alone again: \(tiles(in: again).map { type(of: $0) })")
         XCTAssertEqual(again.bounds.height, cards, accuracy: 0.5)
     }
+
+    /// Poster View, switched while Home is on screen, makes a row of shows posters, as tall as posters, and
+    /// switched off again cards. Home hears the switch itself: nothing reads the servers again.
+    func test_posterView_makesHomesRowOfShowsPosters_whileItIsOnScreen_andCardsAgainWhenOff() async throws {
+        addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: RemediaLibrarySwitch.showsPosters.key) }
+        let home = try await openedHome()
+        let cards = RemediaShowCard.tile.frame.height + MediaRowMetrics.focusGrowthPadding
+        let posters = MediaRowMetrics.poster.frame.height + MediaRowMetrics.focusGrowthPadding
+        func tvRow() -> ShelfRowCell? { rows(of: home)[safe: 1] }
+        XCTAssertTrue(try areCards(XCTUnwrap(tvRow())), "premise: a row of cards")
+
+        RemediaLibrarySwitch.showsPosters.set(true)
+        await eventually { tvRow().map { self.arePosters($0) && abs($0.bounds.height - posters) < 0.5 } ?? false }
+        let switched = try XCTUnwrap(tvRow())
+        XCTAssertTrue(arePosters(switched), "Poster View on: posters: \(tiles(in: switched).map { type(of: $0) })")
+        XCTAssertEqual(switched.bounds.height, posters, accuracy: 0.5, "and as tall as a row of posters")
+
+        RemediaLibrarySwitch.showsPosters.set(false)
+        await eventually { tvRow().map { self.areCards($0) && abs($0.bounds.height - cards) < 0.5 } ?? false }
+        let back = try XCTUnwrap(tvRow())
+        XCTAssertTrue(areCards(back), "Poster View off: cards again: \(tiles(in: back).map { type(of: $0) }), \(back.bounds.height)")
+    }
 }

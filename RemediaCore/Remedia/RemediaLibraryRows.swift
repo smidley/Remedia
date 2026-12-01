@@ -13,6 +13,11 @@
 //  network's newest titles, the first ten that have a wide picture, and its row was the newest
 //  twenty.
 //
+//  Three switches of Settings, Appearance say more: a movie library's page and a show
+//  library's each list their own Continue Watching row only when switched on, and a movie
+//  library's page lists its Collections row unless switched off. Poster View lists a show
+//  library's shows as posters, where they are wide cards.
+//
 
 import Foundation
 
@@ -29,5 +34,38 @@ nonisolated enum RemediaLibraryRows {
     /// library of the server's own keeps its row.
     static func listsRecentlyAdded(in library: MediaLibrary, underAHero: Bool) -> Bool {
         !(underAHero && (recentlyAddedInHero.contains(library.kind) || RemediaNetworkPage.isNetwork(library)))
+    }
+}
+
+/// What a movie library's page and a show library's page list, each switch the Apple TV's own
+/// (not carried by iCloud). A key never set reads as the app comes.
+nonisolated enum RemediaLibrarySwitch: String, CaseIterable, Sendable {
+    case moviesContinueWatching = "remediaMoviesContinueWatching"
+    case showsContinueWatching = "remediaShowsContinueWatching"
+    case moviesCollectionsRow = "remediaMoviesCollectionsRow"
+    case showsPosters = "remediaShowsPosters"
+
+    var key: String { rawValue }
+    /// Only the Collections row is on as the app comes.
+    var asTheAppComes: Bool { self == .moviesCollectionsRow }
+    func isOn(defaults: UserDefaults = .standard) -> Bool { defaults.object(forKey: key) as? Bool ?? asTheAppComes }
+    func set(_ on: Bool, defaults: UserDefaults = .standard) { defaults.set(on, forKey: key) }
+}
+
+extension RemediaLibraryRows {
+    /// A movie library's page and a show library's list their own Continue Watching row only with
+    /// their switch on. Any other page (a mixed library, a network's) lists it as before.
+    static func listsContinueWatching(in library: MediaLibrary, defaults: UserDefaults = .standard) -> Bool {
+        switch library.kind {
+        case .movies: RemediaLibrarySwitch.moviesContinueWatching.isOn(defaults: defaults)
+        case .shows: RemediaLibrarySwitch.showsContinueWatching.isOn(defaults: defaults)
+        default: true
+        }
+    }
+
+    /// A movie library's page lists its Collections row unless switched off. Its Collections view
+    /// is the list and stays either way.
+    static func listsCollectionsRow(in library: MediaLibrary, defaults: UserDefaults = .standard) -> Bool {
+        library.kind != .movies || RemediaLibrarySwitch.moviesCollectionsRow.isOn(defaults: defaults)
     }
 }

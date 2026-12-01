@@ -827,6 +827,10 @@
   "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
   "it": "Le collezioni di una libreria di film, come riga sotto la libreria. No: nessuna riga lì. La pagina della libreria elenca comunque le sue collezioni."
  },
+ "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.": {
+  "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view.",
+  "it": "Le collezioni di una libreria di film, come riga sotto la libreria. No: nessuna riga lì. La pagina della libreria ha ancora la sua vista Collezioni."
+ },
  "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
   "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
   "it": "I film di una libreria per decennio e per anno, come riga sotto la libreria. No: nessuna riga lì, e la Macchina del tempo non viene proposta."
@@ -1402,6 +1406,10 @@
  "Collections": {
   "en": "Collections",
   "it": "Collezioni"
+ },
+ "Collections Row": {
+  "en": "Collections Row",
+  "it": "Riga Collezioni"
  },
  "Collections in Sidebar": {
   "en": "Collections in Sidebar",
@@ -2791,6 +2799,18 @@
   "en": "Limit",
   "it": "Limite"
  },
+ "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way.",
+  "it": "Mostra la riga Continua a guardare propria di una libreria di serie sulla sua pagina. La riga della Home resta comunque."
+ },
+ "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.": {
+  "en": "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them.",
+  "it": "Mostra le collezioni di una libreria di film come riga sulla sua pagina. No: nessuna riga, e la vista Collezioni della libreria le elenca ancora."
+ },
+ "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.": {
+  "en": "Lists a movie library's own Continue Watching row on its page. Home's row is there either way.",
+  "it": "Mostra la riga Continua a guardare propria di una libreria di film sulla sua pagina. La riga della Home resta comunque."
+ },
  "Live": {
   "en": "Live",
   "it": "In diretta"
@@ -2954,6 +2974,10 @@
  "Movie": {
   "en": "Movie",
   "it": "Film"
+ },
+ "Movie Libraries": {
+  "en": "Movie Libraries",
+  "it": "Librerie di film"
  },
  "Movies": {
   "en": "Movies",
@@ -3590,6 +3614,10 @@
  "Popular on %@": {
   "en": "Popular on %@",
   "it": "Popolari su %@"
+ },
+ "Poster View": {
+  "en": "Poster View",
+  "it": "Vista locandine"
  },
  "Posters": {
   "en": "Cards",
@@ -4467,6 +4495,10 @@
   "en": "Shows Recently Added and Recently Released rows in each library.",
   "it": "Mostra le righe Aggiunti di recente e Usciti di recente in ogni libreria."
  },
+ "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.": {
+  "en": "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards.",
+  "it": "Mostra le serie come locandine, nella loro libreria e in ogni riga di serie. No: schede larghe."
+ },
  "Shows a banner of featured titles at the top of each library.": {
   "en": "Shows a banner of featured titles at the top of each library.",
   "it": "Mostra un banner di titoli in evidenza in cima a ogni libreria."
@@ -4878,6 +4910,10 @@
  "TV Show": {
   "en": "TV Show",
   "it": "Serie TV"
+ },
+ "TV Show Libraries": {
+  "en": "TV Show Libraries",
+  "it": "Librerie di serie"
  },
  "Teasers": {
   "en": "Teasers",

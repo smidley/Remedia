@@ -5435,6 +5435,52 @@
         }
       }
     },
+    "A movie library's collections, as a row under the library. Off: no row there. The library's own page still has its Collections view." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sammlungen einer Filmmediathek, als Reihe unter der Mediathek. Aus: dort keine Reihe. Die eigene Seite der Mediathek hat weiterhin ihre Ansicht Sammlungen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι συλλογές μιας βιβλιοθήκης ταινιών, ως γραμμή κάτω από τη βιβλιοθήκη. Ανενεργό: καμία γραμμή εκεί. Η σελίδα της βιβλιοθήκης έχει ακόμη την προβολή Συλλογές."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las colecciones de una biblioteca de películas, como fila bajo la biblioteca. Desactivado: sin fila ahí. La página de la biblioteca sigue teniendo su vista Colecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les collections d’une bibliothèque de films, sur une rangée sous la bibliothèque. Désactivé : pas de rangée. La page de la bibliothèque garde sa vue Collections."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le collezioni di una libreria di film, come riga sotto la libreria. No: nessuna riga lì. La pagina della libreria ha ancora la sua vista Collezioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De collecties van een filmbibliotheek, als rij onder de bibliotheek. Uit: daar geen rij. De pagina van de bibliotheek heeft nog steeds haar weergave Collecties."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As coleções de uma biblioteca de filmes, como fileira abaixo da biblioteca. Desativado: sem fileira ali. A página da biblioteca ainda tem sua vista Coleções."
+          }
+        }
+      }
+    },
     "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered." : {
       "localizations" : {
         "de" : {
@@ -12229,6 +12275,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coleções"
+          }
+        }
+      }
+    },
+    "Collections Row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihe Sammlungen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σειρά συλλογών"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fila de colecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rangée Collections"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riga Collezioni"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rij Collecties"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fileira de coleções"
           }
         }
       }
@@ -27561,6 +27653,144 @@
         }
       }
     },
+    "Lists a TV show library's own Continue Watching row on its page. Home's row is there either way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die eigene Reihe „Weiter ansehen“ einer Serienmediathek auf ihrer Seite. Die Reihe auf der Startseite bleibt in jedem Fall."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δείχνει τη δική της σειρά «Συνέχεια παρακολούθησης» μιας βιβλιοθήκης σειρών στη σελίδα της. Η σειρά της αρχικής οθόνης μένει σε κάθε περίπτωση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra la fila Seguir viendo propia de una biblioteca de series en su página. La fila de Inicio está en cualquier caso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la rangée Reprendre la lecture propre à une bibliothèque de séries sur sa page. La rangée de l’accueil reste dans tous les cas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra la riga Continua a guardare propria di una libreria di serie sulla sua pagina. La riga della Home resta comunque."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont de eigen rij Kijk verder van een seriebibliotheek op haar pagina. De rij op Thuis blijft hoe dan ook."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra a fileira Continuar assistindo própria de uma biblioteca de séries na sua página. A fileira do Início fica de qualquer forma."
+          }
+        }
+      }
+    },
+    "Lists a movie library's collections as a row on its page. Off: no row, and the library's Collections view still lists them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die Sammlungen einer Filmmediathek als Reihe auf ihrer Seite. Aus: keine Reihe, und die Ansicht Sammlungen der Mediathek zeigt sie weiterhin."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δείχνει τις συλλογές μιας βιβλιοθήκης ταινιών ως σειρά στη σελίδα της. Ανενεργό: καμία σειρά, και η προβολή Συλλογές της βιβλιοθήκης τις δείχνει ακόμη."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las colecciones de una biblioteca de películas como fila en su página. Desactivado: sin fila, y la vista Colecciones de la biblioteca las sigue mostrando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les collections d’une bibliothèque de films sur une rangée de sa page. Désactivé : pas de rangée, et la vue Collections de la bibliothèque les liste toujours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le collezioni di una libreria di film come riga sulla sua pagina. No: nessuna riga, e la vista Collezioni della libreria le elenca ancora."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont de collecties van een filmbibliotheek als rij op haar pagina. Uit: geen rij, en de weergave Collecties van de bibliotheek toont ze nog steeds."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra as coleções de uma biblioteca de filmes como fileira na sua página. Desativado: sem fileira, e a vista Coleções da biblioteca ainda as lista."
+          }
+        }
+      }
+    },
+    "Lists a movie library's own Continue Watching row on its page. Home's row is there either way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die eigene Reihe „Weiter ansehen“ einer Filmmediathek auf ihrer Seite. Die Reihe auf der Startseite bleibt in jedem Fall."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δείχνει τη δική της σειρά «Συνέχεια παρακολούθησης» μιας βιβλιοθήκης ταινιών στη σελίδα της. Η σειρά της αρχικής οθόνης μένει σε κάθε περίπτωση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra la fila Seguir viendo propia de una biblioteca de películas en su página. La fila de Inicio está en cualquier caso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la rangée Reprendre la lecture propre à une bibliothèque de films sur sa page. La rangée de l’accueil reste dans tous les cas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra la riga Continua a guardare propria di una libreria di film sulla sua pagina. La riga della Home resta comunque."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont de eigen rij Kijk verder van een filmbibliotheek op haar pagina. De rij op Thuis blijft hoe dan ook."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra a fileira Continuar assistindo própria de uma biblioteca de filmes na sua página. A fileira do Início fica de qualquer forma."
+          }
+        }
+      }
+    },
     "Live" : {
       "localizations" : {
         "de" : {
@@ -29489,6 +29719,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filme"
+          }
+        }
+      }
+    },
+    "Movie Libraries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filmmediatheken"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βιβλιοθήκες ταινιών"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas de películas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothèques de films"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Librerie di film"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filmbibliotheken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas de filmes"
           }
         }
       }
@@ -36833,6 +37109,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Populares em %@"
+          }
+        }
+      }
+    },
+    "Poster View" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteransicht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προβολή αφισών"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista de pósteres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vue en affiches"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista locandine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posterweergave"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista de pôsteres"
           }
         }
       }
@@ -46761,6 +47083,52 @@
         }
       }
     },
+    "Shows TV shows as posters, in their library and in every row of shows. Off: wide cards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Serien als Poster, in ihrer Mediathek und in jeder Reihe von Serien. Aus: breite Karten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δείχνει τις τηλεοπτικές σειρές ως αφίσες, στη βιβλιοθήκη τους και σε κάθε σειρά με σειρές. Ανενεργό: φαρδιές κάρτες."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las series como pósteres, en su biblioteca y en cada fila de series. Desactivado: tarjetas anchas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les séries en affiches, dans leur bibliothèque et dans chaque rangée de séries. Désactivé : cartes larges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le serie come locandine, nella loro libreria e in ogni riga di serie. No: schede larghe."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont series als posters, in hun bibliotheek en in elke rij met series. Uit: brede kaarten."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra as séries como pôsteres, na sua biblioteca e em cada fileira de séries. Desativado: cartões largos."
+          }
+        }
+      }
+    },
     "Shows a banner of featured titles at the top of each library." : {
       "localizations" : {
         "de" : {
@@ -51243,6 +51611,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espadas e feitiçaria"
+          }
+        }
+      }
+    },
+    "TV Show Libraries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serienmediatheken"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βιβλιοθήκες σειρών"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas de series"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothèques de séries"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Librerie di serie"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seriebibliotheken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas de séries"
           }
         }
       }

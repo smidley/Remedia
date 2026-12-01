@@ -17,6 +17,9 @@
 //  and its cells through the lines it has for those (`RemediaNetworkRow.shelf`, `tile(for:)`,
 //  `cell(in:at:section:)`). An episode or a season in such a row is drawn as its show.
 //
+//  Poster View (`RemediaLibrarySwitch.showsPosters`, Settings, Appearance) makes both posters again:
+//  the list and every row of shows.
+//
 
 import TVUIKit
 import UIKit
@@ -33,17 +36,18 @@ enum RemediaShowCard {
     static var pitch: CGFloat { tile.art.height + MediaRowMetrics.posterGridPitch - MediaRowMetrics.poster.art.height }
 
     /// Whether a library's list is cards. `collections`: the list is showing the library's collections.
-    static func lists(_ library: MediaLibrary?, collections: Bool) -> Bool {
-        library.map { RemediaLibraryList.tile(in: $0.kind, collections: collections) == .card } ?? false
+    /// `posters`: Poster View is on, as the page last drew its list.
+    static func lists(_ library: MediaLibrary?, collections: Bool, posters: Bool) -> Bool {
+        library.map { RemediaLibraryList.tile(in: $0.kind, collections: collections, posters: posters) == .card } ?? false
     }
 
     /// Whether a row of a page is a row of shows, drawn as cards: a row of titles that holds only shows,
     /// each show once (`RemediaLibraryList.isRowOfShows`). Not Continue Watching, whose cards are its own, nor a search's
     /// results, which change with every letter typed and stay posters. Not one of the rows of tiles
     /// (the holiday's row has cards of its own), and not a row of a collection's page, whose posters
-    /// carry a line under them.
+    /// carry a line under them. Nor any row with Poster View on.
     static func isRow(_ section: HomeSectionData) -> Bool {
-        section.kind == .recentlyAdded && !RemediaNetworkRow.isRow(section) && !RemediaCollectionPage.isRow(section)
+        !RemediaLibrarySwitch.showsPosters.isOn() && section.kind == .recentlyAdded && !RemediaNetworkRow.isRow(section) && !RemediaCollectionPage.isRow(section)
             && RemediaLibraryList.isRowOfShows(section.items)
     }
 
