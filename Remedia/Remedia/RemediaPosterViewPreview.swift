@@ -23,11 +23,12 @@ final class RemediaPosterViewPreview: UIView {
     static let count = 3
 
     /// The first three shows of the server's rows (Home's and the libraries' Recently Added), each
-    /// once. Never Continue Watching, whose cards are its own.
+    /// once: a show, or a lone new episode or season standing for its show, as a row of shows draws
+    /// them (`RemediaLibraryList.show(of:)`). Never Continue Watching, whose cards are its own.
     static func shows(in rows: CachedHomeRail) -> [MediaItem] {
         var seen = Set<MediaItemRef>()
         return rows.filter { !$0.isContinueWatching }.flatMap(\.items)
-            .filter { $0.kind == .show && seen.insert($0.ref).inserted }
+            .filter { RemediaLibraryList.show(of: $0).map { seen.insert($0).inserted } ?? false }
             .prefix(count).map { $0 }
     }
 

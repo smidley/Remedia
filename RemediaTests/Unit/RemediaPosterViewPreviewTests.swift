@@ -24,9 +24,11 @@ final class RemediaPosterViewPreviewTests: XCTestCase {
             row("cw", [show("watching")], continueWatching: true),
             row("films", [JellyfinFixtures.mediaItem("a-film")]),
             row("shows", [show("one"), JellyfinFixtures.mediaItem("an-episode", kind: .episode, grandparent: "nine"),
-                          show("two"), show("one"), show("three"), show("four")]),
+                          JellyfinFixtures.mediaItem("one-new", kind: .episode, grandparent: "one"),
+                          show("one"), show("two"), show("three")]),
         ]
-        XCTAssertEqual(RemediaPosterViewPreview.shows(in: rows).map(\.title), ["one", "two", "three"])
+        XCTAssertEqual(RemediaPosterViewPreview.shows(in: rows).map(\.title), ["one", "an-episode", "two"],
+                       "a lone new episode stands for its show, as on a row of shows")
     }
 
     private func panel() -> SettingsLeftPanelView {
