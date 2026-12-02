@@ -18,8 +18,8 @@ nonisolated enum RemediaScrubOffset {
     /// A little quieter than the time it stands beside.
     static let color = UIColor.white.withAlphaComponent(0.7)
 
-    /// The offset of `scrub` from `origin`, or nil where the two read alike. Whole seconds as the bar shows
-    /// them, so it is what the two times on screen differ by.
+    /// The offset of `scrub` from `origin`, or nil where the two read alike. Whole seconds, truncated as the
+    /// bar's own elapsed time is.
     static func text(from origin: TimeInterval, to scrub: TimeInterval) -> String? {
         guard origin.isFinite, scrub.isFinite else { return nil }
         let seconds = Int(max(0, scrub)) - Int(max(0, origin))
@@ -63,10 +63,13 @@ nonisolated enum RemediaScrubOffset {
         label.text = text
         label.sizeToFit()
         let x = left(of: label.bounds.width, after: trailing, before: leading, in: bar)
-        // One coming in is placed outright; the bar's animation would slide it in from its last place.
+        let after = x > trailing
+        // One coming in, or changing sides, is placed outright; the bar's animation would slide it
+        // across the time. The label's tag keeps the side it stood on.
         let place = { label.frame.origin = CGPoint(x: x, y: rowTop) }
-        if label.alpha == 0 { UIView.performWithoutAnimation(place) } else { place() }
+        if label.alpha == 0 || label.tag != (after ? 1 : 2) { UIView.performWithoutAnimation(place) } else { place() }
+        label.tag = after ? 1 : 2
         label.alpha = 1
-        if x > trailing { trailing = label.frame.maxX } else { leading = min(leading, x) }
+        if after { trailing = label.frame.maxX } else { leading = min(leading, x) }
     }
 }
