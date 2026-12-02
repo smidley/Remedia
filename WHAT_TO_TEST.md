@@ -4,13 +4,27 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 43 (2026-12-02)
+
+Version
+- Settings, About should say 1.0.2 (43).
+
+Opening a library
+- Open a movie library, a TV show library and a network from Home: the page should show Loading, then appear whole, with nothing pushed down after it appears.
+- With a library's large picture switched off (Settings, Appearance, Library), the same.
 
 Up Next when the server marks no credits
 - Play a film whose Jellyfin server has no credits segment for it (no plugin that marks intros and credits), and that has no film of its collection after it. About three minutes before its end, the You May Also Like card should come up, not at the last frame.
 - If the film's file has a chapter named End Credits or Credits, the card should come up as that chapter starts.
 - A film whose server marks its credits should open the card where the credits start, as before.
 - An episode should open Up Next as before: one countdown before its end, or at its credits where they are marked or where a chapter is named for them.
+
+Smaller changes
+- Settings, Appearance: with focus on Poster View, the left panel should show a sample shelf that matches the switch.
+- Search for part of an episode's title: on its card, the matching letters should be bolder.
+- Open a film with more than one cut and choose its line under the buttons: each cut should show its running time, and the cut in focus how much longer or shorter it is.
+- Live TV's guide: a long programme at the right edge should end square with a small notch, and round off once scrolled into view.
+- Turn the Time Machine's dial: its rim should catch a light as it turns.
 
 ## Build 42 (2026-11-30)
 

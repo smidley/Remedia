@@ -20,9 +20,19 @@ are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went 
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Builds from 42 on are numbered 1.0.2. Version 1.0.2 has
 not been sent to Apple yet.
 
-## Next build
+## Build 43 (2026-12-02)
 
 - Fixed: You May Also Like and Up Next came up only at the very end of a film whose server marks no credits. They now come up at a chapter named for the credits, and otherwise about three minutes before a film's end.
+- Fixed: a library's page, and a network's, genre's or mood's, showed its list first and then pushed it down as
+  the large picture and the rows above it arrived. The page now shows Loading until those have answered, then
+  appears whole.
+- Settings, Appearance, Poster View: the left panel shows a sample shelf, as wide cards or as posters.
+- Search: on an episode's card, the letters of its title that match what was typed are bolder.
+- A film's Versions list shows each cut's running time in a column, and the cut in focus says how much longer or
+  shorter it is than the chosen cut.
+- Live TV's guide: a programme that runs past the right edge is cut square there with a notch, and its rounded
+  end comes back once it is scrolled into view.
+- The Time Machine's dial catches the window's light on its rim as it turns.
 
 ## Build 42 (2026-11-30)
 
