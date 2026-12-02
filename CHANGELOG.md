@@ -20,6 +20,10 @@ are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went 
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Builds from 42 on are numbered 1.0.2. Version 1.0.2 has
 not been sent to Apple yet.
 
+## Next build
+
+- Fixed: You May Also Like and Up Next came up only at the very end of a film whose server marks no credits. They now come up at a chapter named for the credits, and otherwise about three minutes before a film's end.
+
 ## Build 42 (2026-11-30)
 
 - The version number is 1.0.2.

@@ -4461,9 +4461,15 @@ final class UniversalPlayerViewModel: ObservableObject {
 
         // No credits markers: Up Next opens one countdown before the end, so autoplay lands at the
         // end. Countdown off opens it at the end. At least 85% watched, for short videos.
-        if metadata.creditsMarkers.isEmpty && duration > 60 && opensUpNextAtCredits {
-            let triggerTime = duration - TimeInterval(autoplayCountdownSetting)
-            let minCompletionTime = duration * 0.85  // At least 85% watched
+        // Remedia: with no marker, a chapter named for the credits opens Up Next there, and a film with nothing
+        // to go by is guessed three minutes from its end, unless a list counts down to start the next title.
+        let chapter = metadata.creditsMarkers.isEmpty && duration > 0
+            ? RemediaMarkers.creditsStart(metadata.Chapter ?? [], duration: duration) : nil
+        if metadata.creditsMarkers.isEmpty && (duration > 60 || chapter != nil) && opensUpNextAtCredits {
+            let guessed = metadata.type == "movie" && (playQueue == nil || RemediaCollectionQueue.asks(playQueue))
+                ? RemediaMarkers.guessedCreditsStart(ofAFilmLasting: duration) : nil
+            let triggerTime = chapter ?? min(guessed ?? .infinity, duration - TimeInterval(autoplayCountdownSetting))
+            let minCompletionTime = chapter == nil ? duration * 0.85 : 0  // At least 85% watched
 
             // Reset flag if user rewound before trigger point
             if time < triggerTime - 10 && hasTriggeredPostVideo {

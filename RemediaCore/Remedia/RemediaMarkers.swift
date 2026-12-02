@@ -21,5 +21,27 @@ nonisolated enum RemediaMarkers {
         return "Markers: \(spans.isEmpty ? "none" : spans.joined(separator: ", ")); the title is \(Int(duration)) s"
     }
 
+    /// Where the credits start when the server marks none: the first chapter named for them
+    /// ("End Credits", "Credits", "Outro", never "Opening Credits") in the title's second half that
+    /// reads as end credits. Nil when no chapter says so.
+    static func creditsStart(_ chapters: [TitleChapter], duration: TimeInterval) -> TimeInterval? {
+        chapters.compactMap { chapter -> TimeInterval? in
+            guard let name = chapter.tag?.lowercased(), let ms = chapter.startTimeOffset,
+                  name.contains("credits") || name == "outro" || name == "end titles",
+                  !name.contains("open") else { return nil }
+            let start = TimeInterval(ms) / 1000
+            guard start * 2 >= duration else { return nil }  // in the second half, so a short title is not cut at its start
+            let marker = TitleMarker(id: nil, type: "credits", startTimeOffset: ms, endTimeOffset: ms + 1)
+            return MarkerRules.readsAsEndCredits(marker, duration: duration) ? start : nil
+        }.min()
+    }
+
+    /// With nothing to go by, a film's credits are guessed to start three minutes from its end.
+    /// ponytail: a fixed guess, can land in a long final scene; the server's credits marker or a
+    /// credits chapter wins wherever there is one. A film of ten minutes or less is not guessed.
+    static func guessedCreditsStart(ofAFilmLasting duration: TimeInterval) -> TimeInterval? {
+        duration > 600 ? duration - 180 : nil
+    }
+
     nonisolated(unsafe) static var note: (String) -> Void = { DiagLog.notice(.playback, $0) }
 }

@@ -7442,7 +7442,8 @@ final class RemediaScopeTests: XCTestCase {
     /// film after it. With `clip`, the engine plays that file, `seconds` long, with its credits
     /// marked from `credits` to a second before its end.
     private func playerOfAFilm(_ films: [MediaItem], at place: Int, queue: PlayQueue<PlaylistEntry>?, server: StubMediaProvider,
-                               clip: URL? = nil, seconds: TimeInterval = 6000, credits: TimeInterval? = nil) -> UniversalPlayerViewModel {
+                               clip: URL? = nil, seconds: TimeInterval = 6000, credits: TimeInterval? = nil,
+                               chapters: [MediaChapter] = []) -> UniversalPlayerViewModel {
         func source(_ url: URL?) -> MediaSource {
             MediaSource(id: "src", container: "mkv", duration: seconds, bitrate: nil, fileSize: nil, fileName: "x.mkv",
                         videoResolution: "1080", videoTracks: [], audioTracks: [], subtitleTracks: [],
@@ -7450,7 +7451,8 @@ final class RemediaScopeTests: XCTestCase {
         }
         func detail(_ item: MediaItem, _ url: URL?) -> MediaItemDetail {
             MediaItemDetail(item: item, tagline: nil, genres: [], studios: [], cast: [], directors: [], writers: [],
-                            chapters: [], mediaSources: [source(url)], trailerURL: nil, contentRating: nil,
+                            chapters: item.ref == films[place].ref ? chapters : [], mediaSources: [source(url)],
+                            trailerURL: nil, contentRating: nil,
                             nextEpisode: nil, collections: [])
         }
         let file = clip ?? URL(string: "http://media.local/film")
@@ -8035,6 +8037,34 @@ final class RemediaScopeTests: XCTestCase {
         for _ in 0..<200 where player.currentTime < opened + 1 { try await Task.sleep(for: .milliseconds(50)) }
         XCTAssertGreaterThanOrEqual(player.currentTime, opened + 1, "the film stopped under Up Next")
         XCTAssertEqual(player.metadata.ratingKey, films[2].ref.itemID, "still the film that was started")
+        _ = start
+    }
+
+    /// A film whose server marks no credits, and whose file has a chapter named for them, opens
+    /// Up Next at that chapter, not one countdown before its end.
+    func test_aFilmWithACreditsChapter_andNoCreditsMarker_opensUpNextAtThatChapter() async throws {
+        autoplayAsANewInstallHasIt()
+        let bundle = Bundle(for: RemediaScopeTests.self)
+        let clip = try XCTUnwrap(bundle.url(forResource: "muted-subtitles", withExtension: "mkv")
+            ?? bundle.url(forResource: "muted-subtitles", withExtension: "mkv", subdirectory: "Fixtures"))
+        let films = collectionMembers()
+        let server = serverOfCollections([(boxSet("set-a", "The Long Orbit Collection"), films)], holding: films[2])
+        let found = await RemediaCollectionQueue.finding(startingAt: films[2], given: nil, provider: server).value
+        let chapters = [MediaChapter(id: "1", title: "Chapter 1", start: 0, end: 22, thumbnailURL: nil),
+                        MediaChapter(id: "2", title: "End Credits", start: 22, end: nil, thumbnailURL: nil)]
+        let player = playerOfAFilm(films, at: 2, queue: try XCTUnwrap(found), server: server, clip: clip, seconds: 40,
+                                   chapters: chapters)
+        addTeardownBlock { @MainActor in
+            player.cancelCountdown()
+            player.stopPlayback()
+        }
+
+        let start = Task { @MainActor in await player.startPlayback() }
+        for _ in 0..<600 where player.postVideoState != .showingEpisodeSummary { try await Task.sleep(for: .milliseconds(50)) }
+
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "Up Next did not open")
+        XCTAssertGreaterThanOrEqual(player.currentTime, 22, "before the credits")
+        XCTAssertLessThan(player.currentTime, 34, "at the film's end, not at its credits chapter")
         _ = start
     }
 

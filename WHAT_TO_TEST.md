@@ -4,6 +4,14 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+Up Next when the server marks no credits
+- Play a film whose Jellyfin server has no credits segment for it (no plugin that marks intros and credits), and that has no film of its collection after it. About three minutes before its end, the You May Also Like card should come up, not at the last frame.
+- If the film's file has a chapter named End Credits or Credits, the card should come up as that chapter starts.
+- A film whose server marks its credits should open the card where the credits start, as before.
+- An episode should open Up Next as before: one countdown before its end, or at its credits where they are marked or where a chapter is named for them.
+
 ## Build 42 (2026-11-30)
 
 Version

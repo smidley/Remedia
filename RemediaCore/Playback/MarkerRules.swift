@@ -20,7 +20,8 @@ enum MarkerRules {
     }
 
     /// Credits starting in the second half, or under five minutes from the end. `duration` 0 is unknown.
-    static func readsAsEndCredits(_ marker: TitleMarker, duration: TimeInterval) -> Bool {
+    // Remedia: nonisolated, so the credits chapter rule can read it too.
+    nonisolated static func readsAsEndCredits(_ marker: TitleMarker, duration: TimeInterval) -> Bool {
         guard duration > 0 else { return true }
         return marker.startTimeSeconds / duration >= 0.5 || duration - marker.startTimeSeconds < 300
     }
