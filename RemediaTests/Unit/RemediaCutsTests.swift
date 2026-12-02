@@ -524,6 +524,39 @@ final class RemediaCutsTests: XCTestCase {
         XCTAssertLessThanOrEqual(title.maxX, noteFrame.minX, "and after the name: nothing overlaps")
     }
 
+    func test_aRowsSecondLine_isNotCutForTheNoteAndTheTimeBesideTheName() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let appWindow = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in window.isHidden = true; appWindow?.makeKey() }
+        var first = TileMenuAction(verbatim: "Theatrical", systemImage: "checkmark") {}
+        first.aside = "1h 57m"
+        first.startsInFocus = true
+        var second = TileMenuAction(verbatim: "Director's Cut", systemImage: "") {}
+        second.aside = "2h 21m"
+        second.focusNote = "24m longer"
+        // Longer than the room left beside the note and the time, shorter than the widest panel.
+        let long = "Resume \u{B7} 38m in \u{B7} 1080p \u{B7} HDR10 \u{B7} HEVC"
+        second.detail = long
+        let menu = TileMenuPopupViewController(sections: [[first, second]], sourceFrame: CGRect(x: 200, y: 600, width: 300, height: 44))
+        window.rootViewController?.present(menu, animated: false)
+        await until("the menu opens") { menu.rows.count == 2 && menu.rows[0].isFocused }
+        menu.rows[1].layoutIfNeeded()
+
+        var lines: [UILabel] = [], queue: [UIView] = [menu.rows[1]]
+        while let view = queue.popLast() {
+            if let label = view as? UILabel, label.text == long { lines.append(label) }
+            queue += view.subviews
+        }
+        XCTAssertFalse(lines.isEmpty, "the row holds its second line")
+        for line in lines {
+            XCTAssertLessThanOrEqual(line.intrinsicContentSize.width, line.bounds.width + 0.5,
+                                     "the second line is whole: only the name stops before the note and the time")
+        }
+    }
+
     func test_aMenuRowWithASecondLine_showsIt_isTallerByIt_andTheMenuOpensOnTheRowThatStartsInFocus() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let appWindow = scene.keyWindow

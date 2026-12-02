@@ -571,6 +571,7 @@ final class MenuRowContent: UIView {
         // Remedia: the title and its second line are one column, centred as the title alone was.
         lines.axis = .vertical
         lines.spacing = 3
+        lines.alignment = .leading   // Remedia: so the title alone can stop short of a row's aside
         lines.addArrangedSubview(labelView)
         for view in [iconView, spinner, lines] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -622,7 +623,8 @@ final class MenuRowContent: UIView {
                 asideView.firstBaselineAnchor.constraint(equalTo: labelView.firstBaselineAnchor),
                 noteView.trailingAnchor.constraint(equalTo: asideView.leadingAnchor, constant: -Self.asideGap),
                 noteView.firstBaselineAnchor.constraint(equalTo: labelView.firstBaselineAnchor),
-                lines.trailingAnchor.constraint(lessThanOrEqualTo: noteView.leadingAnchor, constant: -Self.asideGap),
+                // The title stops before the note and the value; a second line keeps the row's width.
+                labelView.trailingAnchor.constraint(lessThanOrEqualTo: noteView.leadingAnchor, constant: -Self.asideGap),
             ])
             (self.asideView, self.noteView) = (asideView, noteView)
         }
