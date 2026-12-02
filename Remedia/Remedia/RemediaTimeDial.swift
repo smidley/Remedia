@@ -15,6 +15,8 @@ final class RemediaTimeDial: UIControl {
     private let scaleMarks = CAShapeLayer()
     private let scaleWell = UIView()
     private lazy var glint = RemediaTimeReflection(on: bezel.layer)
+    /// The light the knob's knurled rim catches from the cockpit window as it turns.
+    private(set) lazy var rimLight = RemediaTimeRimLight(on: bezel.layer)
     private var angle: CGFloat = 0
     private var stopIndex = 0
     private let keypadHint = UILabel()
@@ -120,6 +122,7 @@ final class RemediaTimeDial: UIControl {
         angle = next
         knob.layer.removeAnimation(forKey: "detent")
         knob.layer.setValue(next, forKeyPath: "transform.rotation.z")
+        defer { rimLight.follow(knob.layer) }
         guard animated else { return }
         let motion = CAKeyframeAnimation(keyPath: "transform.rotation.z")
         motion.values = [start, next + (next - start) * 0.045, next]
@@ -163,6 +166,7 @@ final class RemediaTimeDial: UIControl {
     /// A dial that leaves its window is at rest on its stop: nothing keeps turning it off screen.
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        if window == nil { rimLight.stop() }
         guard window == nil, link != nil else { return }
         link?.invalidate()
         link = nil
@@ -229,6 +233,7 @@ final class RemediaTimeDial: UIControl {
         }
         graduations.path = ring.cgPath
         glint.layout(in: bezel.bounds)
+        rimLight.layout(in: bezel.bounds)
         let left = bezel.frame.maxX + 38
         scaleWell.frame = CGRect(x: left, y: bounds.height * 0.34, width: bounds.width - left, height: bounds.height * 0.66)
         let face = scaleWell.frame
