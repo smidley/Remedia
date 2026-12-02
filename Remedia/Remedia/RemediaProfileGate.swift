@@ -145,7 +145,7 @@ final class RemediaProfileGate {
     @discardableResult
     func picked(_ userID: String) async -> Outcome {
         guard case .asking(let canClose) = screen else { return .refused }
-        return await go(to: userID, orAsk: canClose)
+        return await go(to: userID, orAsk: canClose, carries: true)
     }
 
     private func comeUp(closing: Bool) {
@@ -165,7 +165,10 @@ final class RemediaProfileGate {
         }
     }
 
-    private func go(to userID: String, orAsk canClose: Bool) async -> Outcome {
+    /// `carries`: the face travels into the sidebar's picture, for a face the viewer picked that is
+    /// not the one already watching (never for the start user the app opens as by itself).
+    private func go(to userID: String, orAsk canClose: Bool, carries: Bool = false) async -> Outcome {
+        let carries = carries && userID != JellyfinSession.account?.userID
         show(.entering(userID))
         let outcome = await enter(userID)
         guard outcome == .entered else {
@@ -174,7 +177,7 @@ final class RemediaProfileGate {
         }
         let end = Date().addingTimeInterval(hold)
         while !loaded(), Date() < end { try? await Task.sleep(for: .milliseconds(50)) }
-        carrying = userID
+        carrying = carries ? userID : nil
         show(.none)
         carrying = nil
         return .entered

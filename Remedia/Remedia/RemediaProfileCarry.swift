@@ -57,13 +57,22 @@ enum RemediaProfileCarry {
         return view.convert(view.bounds, to: window).intersects(window.bounds)
     }
 
+    /// The border the picture had before it was lit, and which lighting is the latest: a second
+    /// lighting inside the first's time keeps the first's border to put back.
+    private static var unlit: (width: CGFloat, color: CGColor?)?
+    private static var lighting = 0
+
     private static func light(_ face: UIView) {
-        let was = face.layer.borderWidth, color = face.layer.borderColor
+        if unlit == nil { unlit = (face.layer.borderWidth, face.layer.borderColor) }
+        lighting += 1
+        let this = lighting
         face.layer.borderColor = UIColor.white.cgColor
         face.layer.borderWidth = 4
         DispatchQueue.main.asyncAfter(deadline: .now() + lit) {
-            face.layer.borderWidth = was
-            face.layer.borderColor = color
+            guard this == lighting, let was = unlit else { return }
+            face.layer.borderWidth = was.width
+            face.layer.borderColor = was.color
+            unlit = nil
         }
     }
 }

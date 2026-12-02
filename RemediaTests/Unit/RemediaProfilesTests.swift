@@ -4675,6 +4675,17 @@ extension RemediaProfilesTests {
         XCTAssertEqual(picture.alpha, 1)
     }
 
+    func test_pickingWhoeverIsWatchingAlready_carriesNothing() async throws {
+        try await twoUsers()
+        let (app, picture) = try await appWithAPicture()
+        let watching = try XCTUnwrap(JellyfinSession.account?.userID)
+
+        _ = try await pickedOver(app, watching)
+
+        XCTAssertNil(RemediaProfileCarry.flying, "nothing changed: nothing travels")
+        XCTAssertEqual(picture.alpha, 1)
+    }
+
     func test_aSidebarPictureThatIsNotOnScreen_isNotTravelledTo() async throws {
         try await twoUsers()
         let (app, picture) = try await appWithAPicture()
