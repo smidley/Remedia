@@ -10,18 +10,19 @@ the App Store is one of those builds, and holds that build's entry and every ent
 <!-- When a build is sent to the App Store, add its row here, newest first, and a GitHub release named for the version, tagged v<version> on the build's commit. -->
 | Version on the App Store | Is build | Sent to Apple | New since the version before |
 | --- | --- | --- | --- |
-| [1.0.2](https://github.com/smidley/Remedia/releases/tag/v1.0.2) | 42 | not yet | [Build 42](#build-42-2026-11-30) |
+| [1.0.2](https://github.com/smidley/Remedia/releases/tag/v1.0.2) | 42 | 2026-11-30 | [Build 42](#build-42-2026-11-30) |
 | [1.0.1](https://github.com/smidley/Remedia/releases/tag/v1.0.1) | 41 | 2026-11-29 | [Builds 40 and 41](#build-41-2026-11-29) |
 | [1.0.0](https://github.com/smidley/Remedia/releases/tag/v1.0.0) | 39 | 2026-11-28 | [Builds 36 to 39](#build-39-2026-11-28) |
 | [0.1.0](https://github.com/smidley/Remedia/releases/tag/v0.1.0) | 35 | 2026-11-25 | [Builds 1 to 35](#build-35-2026-11-25) |
 
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
-is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Builds from 42 on are numbered 1.0.2. Version 1.0.2 has
-not been sent to Apple yet.
+is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds from 43 on are numbered
+1.0.3.
 
 ## Build 43 (2026-12-02)
 
+- The version number is 1.0.3.
 - Fixed: You May Also Like and Up Next came up only at the very end of a film whose server marks no credits. They now come up at a chapter named for the credits, and otherwise about three minutes before a film's end.
 - Fixed: a library's page, and a network's, genre's or mood's, showed its list first and then pushed it down as
   the large picture and the rows above it arrived. The page now shows Loading until those have answered, then

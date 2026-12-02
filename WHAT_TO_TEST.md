@@ -7,7 +7,8 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 ## Build 43 (2026-12-02)
 
 Version
-- Settings, About should say 1.0.2 (43).
+- Settings, About should say 1.0.3 (43).
+- After the update, your sign-in, profiles, Live TV sources and settings should be as you left them.
 
 Opening a library
 - Open a movie library, a TV show library and a network from Home: the page should show Loading, then appear whole, with nothing pushed down after it appears.
