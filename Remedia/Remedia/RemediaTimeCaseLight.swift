@@ -11,7 +11,13 @@ import UIKit
 /// cuts no move short. Not `animated`, or with Reduce Motion on, the property is simply there.
 private func take<Layer: CALayer, Value: Equatable>(_ layer: Layer, _ property: ReferenceWritableKeyPath<Layer, Value>,
                                                     _ key: String, to target: Value, animated: Bool) {
-    guard layer[keyPath: property] != target else { return }
+    take(layer, property, key, to: target, same: ==, animated: animated)
+}
+
+/// `take`, for a value that says whether it is `same` as another in its own way (a layer's transform).
+private func take<Layer: CALayer, Value>(_ layer: Layer, _ property: ReferenceWritableKeyPath<Layer, Value>, _ key: String,
+                                         to target: Value, same: (Value, Value) -> Bool, animated: Bool) {
+    guard !same(layer[keyPath: property], target) else { return }
     let current = layer.presentation()?[keyPath: property] ?? layer[keyPath: property]
     CATransaction.begin()
     CATransaction.setDisableActions(true)
@@ -141,4 +147,90 @@ final class RemediaTimeReelLight {
 
     /// The case is handed on to another film: nothing is left on its way.
     func stop() { glint.removeAllAnimations() }
+}
+
+/// The light a disc catches as its case opens: one muted streak of the decade's window colour on the
+/// disc's mirror ring, the clear band between the centre hole and the printed label. It turns across the
+/// ring with the lid, in step with it, and comes as the lid lifts, so a lid that turns back midway takes
+/// it back from where it is. Under a shut lid it is not drawn. It keeps to the disc's lower half: where
+/// a disc has no picture, its title is printed on the upper half.
+final class RemediaTimeDiscStreak {
+    /// Where the streak points, clockwise from the top of the disc, and how strong it is, with the lid
+    /// `opening` of the way open: 0 shut, 1 as far as a held case opens. Straight lines in `opening`, as
+    /// the lid's own turn is, so on the lid's clock the streak is at every moment the lid's.
+    static func cast(opening: CGFloat) -> (angle: CGFloat, strength: Float) {
+        let far = min(max(opening, 0), 1)
+        return (2.1 + 2 * far, Float(0.4 * far))
+    }
+
+    /// The mirror ring of a disc drawn in `disc`, in parts of its width: clear of the spindle that fills
+    /// the hole (to 0.063, with its rim), and inside the line where a disc's printed label begins.
+    static func surface(in disc: CGRect) -> CGPath {
+        let middle = CGPoint(x: disc.midX, y: disc.midY), path = CGMutablePath()
+        // The two rims wind opposite ways, so the ring is the surface under either fill rule.
+        for (radius, turn, clockwise) in [(disc.width * 0.17, 2 * CGFloat.pi, false), (disc.width * 0.085, -2 * CGFloat.pi, true)] {
+            path.move(to: CGPoint(x: middle.x + radius, y: middle.y))
+            path.addArc(center: middle, radius: radius, startAngle: 0, endAngle: turn, clockwise: clockwise)
+            path.closeSubpath()
+        }
+        return path
+    }
+
+    /// The decade's window colour, muted: the hue of its sky, with little of its colour and bright, as
+    /// light on silver is.
+    static func colour(decade: Int) -> UIColor? {
+        if let kept = colours[decade] { return kept }
+        guard let sky = RemediaTimeSky(decade: decade).still.flatMap(RemediaPosterGlow.average(of:)) else { return nil }
+        var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(red: sky.red, green: sky.green, blue: sky.blue, alpha: 1)
+            .getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        let colour = UIColor(hue: hue, saturation: min(saturation, 0.4), brightness: 0.92, alpha: 1)
+        colours[decade] = colour
+        return colour
+    }
+
+    private static var colours: [Int: UIColor] = [:]
+
+    /// The streak: a narrow wedge of light from the disc's middle, pointing at the top of the disc until
+    /// it is turned, cut to the mirror ring.
+    let layer = CAGradientLayer()
+
+    init(on disc: CALayer) {
+        layer.type = .conic
+        layer.startPoint = CGPoint(x: 0.5, y: 0.5)
+        layer.endPoint = CGPoint(x: 0.5, y: 0)
+        layer.locations = [0, 0.045, 0.955, 1]
+        layer.mask = CAShapeLayer()
+        disc.addSublayer(layer)
+        decade(2000)
+        lid(opened: 0, animated: false)
+    }
+
+    /// Lays the streak over the disc drawn in `disc`. Its bounds and place, not its frame: it is turned.
+    func layout(in disc: CGRect) {
+        layer.bounds = CGRect(origin: .zero, size: disc.size)
+        layer.position = CGPoint(x: disc.midX, y: disc.midY)
+        (layer.mask as? CAShapeLayer)?.path = Self.surface(in: layer.bounds)
+    }
+
+    /// The case is of `decade`'s films: its window's colour is the one the disc catches.
+    func decade(_ decade: Int) {
+        let colour = Self.colour(decade: decade) ?? .white, clear = colour.withAlphaComponent(0)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.colors = [colour, clear, clear, colour].map(\.cgColor)
+        CATransaction.commit()
+    }
+
+    /// The lid stands `opened` of the way open, or is on its way there, and the streak with it. With
+    /// Reduce Motion it is simply where it settles.
+    func lid(opened: CGFloat, animated: Bool) {
+        let cast = Self.cast(opening: opened)
+        take(layer, \.transform, "transform", to: CATransform3DMakeRotation(cast.angle, 0, 0, 1),
+             same: CATransform3DEqualToTransform, animated: animated)
+        take(layer, \.opacity, "opacity", to: cast.strength, animated: animated)
+    }
+
+    /// The case is handed on to another film: nothing is left on its way.
+    func stop() { layer.removeAllAnimations() }
 }

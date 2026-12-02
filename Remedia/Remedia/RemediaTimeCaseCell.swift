@@ -126,6 +126,7 @@ final class RemediaTimeCaseCell: UICollectionViewCell {
         format = .init(year: releaseYear)
         tray.label(movieTitle, image: nil)
         tray.bluRay = format == .bluRay
+        if isDisc { tray.discStreak.decade(releaseYear / 10 * 10) }
         liner.bluRay = tray.bluRay
         tray.isHidden = !isDisc
         liner.isHidden = !isDisc
@@ -218,6 +219,7 @@ final class RemediaTimeCaseCell: UICollectionViewCell {
         stopReflection()
         for part in [solid, lid, tape] { part.layer.removeAnimation(forKey: "handling") }
         tray.lidShadow.stop()
+        tray.discStreak.stop()
         reelLight.stop()
         art.image = nil
     }
@@ -320,6 +322,7 @@ final class RemediaTimeCaseCell: UICollectionViewCell {
         // The lid's shadow on the tray and the light in the tape's window go by the same progress as the lid
         // and the tape, and get to their places on the same clock.
         tray.lidShadow.lid(opened: focused && isDisc ? 1 : 0, animated: animated)
+        tray.discStreak.lid(opened: focused && isDisc ? 1 : 0, animated: animated)
         reelLight.tape(out: focused && format == .vhs ? 1 : 0, animated: animated)
         // A case in focus is told by its title alone: its face keeps the border it rests with.
         front.layer.borderColor = UIColor.white.withAlphaComponent(0.28).cgColor

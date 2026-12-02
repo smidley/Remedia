@@ -399,6 +399,141 @@ final class RemediaTimeCaseLightTests: XCTestCase {
         }
     }
 
+    // MARK: The streak on a disc: the rule
+
+    func test_theDiscsStreak_isNotDrawnUnderAShutLid_andTurnsAcrossTheLowerHalfAsTheLidOpens() {
+        let shut = RemediaTimeDiscStreak.cast(opening: 0), opened = RemediaTimeDiscStreak.cast(opening: 1)
+        XCTAssertEqual(shut.strength, 0, "a streak is drawn under a shut lid")
+        XCTAssertGreaterThan(opened.strength, 0.15, "an open disc's streak is too faint to be seen")
+        XCTAssertLessThan(opened.strength, 0.6, "an open disc's streak is not muted")
+        XCTAssertNotEqual(shut.angle, opened.angle, "the streak does not move as the lid opens")
+        for step in 0...10 {
+            let cast = RemediaTimeDiscStreak.cast(opening: CGFloat(step) / 10)
+            // Over the lower half of the disc only: the title, when there is no disc picture, is printed on its upper half.
+            XCTAssertTrue(cast.angle > .pi / 2 + 0.3 && cast.angle < 3 * .pi / 2 - 0.3,
+                          "at step \(step) of 10 the streak points at \(cast.angle), outside the disc's lower half")
+        }
+        // Straight lines, as the lid's own turn is: on one clock the two are in step at every moment.
+        let half = RemediaTimeDiscStreak.cast(opening: 0.5)
+        XCTAssertEqual(half.angle, (shut.angle + opened.angle) / 2, accuracy: 0.0001)
+        XCTAssertEqual(half.strength, (shut.strength + opened.strength) / 2, accuracy: 0.0001)
+        XCTAssertEqual(RemediaTimeDiscStreak.cast(opening: -1).angle, shut.angle, "a lid cannot be more than shut")
+        XCTAssertEqual(RemediaTimeDiscStreak.cast(opening: 4).angle, opened.angle, "a lid cannot be more than open")
+    }
+
+    func test_theDiscsReflectiveSurface_isTheMirrorRing_clearOfTheCentreHole_andOfThePrintedLabel() {
+        let disc = CGRect(x: 0, y: 0, width: 200, height: 200), middle = CGPoint(x: 100, y: 100)
+        let surface = RemediaTimeDiscStreak.surface(in: disc)
+        func at(_ radius: CGFloat, _ angle: CGFloat) -> CGPoint {
+            CGPoint(x: middle.x + radius * sin(angle), y: middle.y - radius * cos(angle))
+        }
+        for angle in stride(from: 0, to: 2 * CGFloat.pi, by: 0.3) {
+            // The tray's spindle fills the hole out to 0.063 of the disc's width, its rim with it.
+            XCTAssertFalse(surface.contains(at(14, angle)), "the streak can lie over the centre hole, at \(angle)")
+            XCTAssertTrue(surface.contains(at(25, angle)), "the mirror ring is not part of the surface, at \(angle)")
+            // The printed label begins where the ring ends, and goes out to the rim.
+            XCTAssertFalse(surface.contains(at(40, angle)), "the streak can lie over the printed label, at \(angle)")
+            XCTAssertFalse(surface.contains(at(95, angle)), "the streak can lie over the printed label, at \(angle)")
+        }
+    }
+
+    func test_theStreaksColour_isTheDecadesWindowColour_muted() throws {
+        let fifties = try XCTUnwrap(RemediaTimeDiscStreak.colour(decade: 1950), "the 1950s' window gives no colour")
+        let noughties = try XCTUnwrap(RemediaTimeDiscStreak.colour(decade: 2000), "the 2000s' window gives no colour")
+        XCTAssertNotEqual(fifties, noughties, "two decades with different windows give their discs one colour")
+        // The window's own colour: its hue is the hue of the decade's sky.
+        for decade in [1950, 1980, 2000, 2020] {
+            let colour = try XCTUnwrap(RemediaTimeDiscStreak.colour(decade: decade))
+            let sky = try XCTUnwrap(RemediaTimeSky(decade: decade).still.flatMap(RemediaPosterGlow.average(of:)))
+            var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+            colour.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+            var skyHue: CGFloat = 0, skySaturation: CGFloat = 0, skyBrightness: CGFloat = 0
+            UIColor(red: sky.red, green: sky.green, blue: sky.blue, alpha: 1)
+                .getHue(&skyHue, saturation: &skySaturation, brightness: &skyBrightness, alpha: &alpha)
+            XCTAssertEqual(hue, skyHue, accuracy: 0.02, "the \(decade)s' streak is of another hue than its window")
+            XCTAssertLessThanOrEqual(saturation, 0.45, "the \(decade)s' streak is not muted")
+            XCTAssertGreaterThan(brightness, 0.6, "the \(decade)s' streak is too dark to read as light on silver")
+        }
+    }
+
+    // MARK: The streak on a disc: on the case
+
+    func test_onADiscCase_theStreakIsOnTheDisc_cutToItsMirrorRing_inTheDecadesColour_andShowsOnlyWithTheLidOpen() throws {
+        let rest = try parts(of: restingCase(of: 2003)), held = try parts(of: heldCase(of: 2003))
+        for (parts, open) in [(rest, false), (held, true)] {
+            let streak = parts.tray.discStreak.layer
+            let disc = try XCTUnwrap(streak.superlayer, "the streak is drawn nowhere")
+            XCTAssertTrue(layers(in: parts.tray.layer).contains { $0 === disc }, "the streak is not on the tray's disc")
+            XCTAssertEqual(disc.cornerRadius, disc.bounds.width / 2, accuracy: 0.01, "premise: the disc is round")
+            XCTAssertEqual(streak.bounds.size, disc.bounds.size, "the streak is not as large as the disc")
+            XCTAssertEqual(streak.position, CGPoint(x: disc.bounds.midX, y: disc.bounds.midY), "the streak is not laid over the disc")
+            let mask = try XCTUnwrap((streak.mask as? CAShapeLayer)?.path, "the streak is not cut to the disc's surface")
+            XCTAssertEqual(mask, RemediaTimeDiscStreak.surface(in: streak.bounds), "the streak is cut to something else than the mirror ring")
+            let cast = RemediaTimeDiscStreak.cast(opening: open ? 1 : 0)
+            XCTAssertEqual(streak.opacity, cast.strength, accuracy: 0.0001, "lid \(open ? "open" : "shut"): the streak is not as strong as the lid's pose says")
+            XCTAssertEqual(atan2(streak.transform.m12, streak.transform.m11), atan2(sin(cast.angle), cos(cast.angle)), accuracy: 0.0001,
+                           "lid \(open ? "open" : "shut"): the streak does not point where the lid's pose says")
+            let colour = try XCTUnwrap(RemediaTimeDiscStreak.colour(decade: 2000))
+            XCTAssertTrue((streak.colors as? [CGColor] ?? []).contains { $0.alpha > 0.5 && same(UIColor(cgColor: $0), colour) },
+                          "the streak is not in the 2000s' window colour")
+        }
+    }
+
+    func test_asADiscCaseComesIntoFocus_theStreakTurnsWithTheLid_onTheLidsOwnClock_andTurnsBackFromWhereItStands() async throws {
+        try XCTSkipIf(UIAccessibility.isReduceMotionEnabled, "with Reduce Motion nothing is on its way")
+        slowCases()
+        let machine = try await machine(films: 2000...2004)
+        defer { machine.close() }
+        let parts = try parts(of: shownCase(0, in: machine))
+        let streak = parts.tray.discStreak.layer
+        XCTAssertEqual(streak.opacity, 0, "at rest, under its shut lid, the streak is drawn")
+        try await focus(parts.cell, in: machine.page)
+        let lid = try XCTUnwrap(move(of: parts.lid.layer, "transform"), "premise: a disc case's lid opens as the case comes into focus")
+        let turn = try XCTUnwrap(move(of: streak, "transform"), "the streak does not turn with the lid: it is simply there")
+        let strength = try XCTUnwrap(move(of: streak, "opacity"), "the streak does not come with the lid: it is simply there")
+        assertOneClock(turn, lid, "the streak turns on another clock than the lid")
+        assertOneClock(strength, lid, "the streak comes on another clock than the lid")
+
+        let full = self.turn(parts.lid.layer.transform)
+        try await wait("the lid is part of the way open") {
+            let now = self.turn(parts.lid.layer.presentation()?.transform ?? parts.lid.layer.transform) / full
+            return now > 0.1 && now < 0.9
+        }
+        try await focus(machine.dial, in: machine.page)
+        let back = try XCTUnwrap(move(of: parts.lid.layer, "transform"), "premise: the lid turns back as focus leaves the case")
+        let from = try XCTUnwrap((back.fromValue as? NSValue)?.caTransform3DValue)
+        let stood = self.turn(from) / full
+        let cast = RemediaTimeDiscStreak.cast(opening: stood)
+        let returning = try XCTUnwrap(move(of: streak, "opacity"), "the streak does not turn back with the lid")
+        XCTAssertEqual(number(returning.fromValue) ?? -1, cast.strength, accuracy: 0.03,
+                       "the streak turns back from another strength than the lid's pose has, \(stood) of the way open")
+        let turning = try XCTUnwrap(move(of: streak, "transform"), "the streak does not turn back with the lid")
+        let at = try XCTUnwrap((turning.fromValue as? NSValue)?.caTransform3DValue)
+        XCTAssertEqual(atan2(at.m12, at.m11), atan2(sin(cast.angle), cos(cast.angle)), accuracy: 0.05,
+                       "the streak turns back from another place than where the lid stands, \(stood) of the way open")
+        assertOneClock(turning, back, "the streak turns back on another clock than the lid")
+        XCTAssertEqual(streak.opacity, 0, "the streak is not on its way back to a shut lid's")
+
+        parts.cell.prepareForReuse()
+        XCTAssertTrue((streak.animationKeys() ?? []).isEmpty, "a case handed on to another film still has its streak on its way")
+    }
+
+    func test_withReduceMotionOn_anOpenDiscsStreakIsSimplyThere_whereItSettles() async throws {
+        let real = RemediaMotion.isReduced
+        addTeardownBlock { @MainActor in RemediaMotion.isReduced = real }
+        RemediaMotion.isReduced = { true }
+        slowCases()
+        let machine = try await machine(films: 2000...2004)
+        defer { machine.close() }
+        let parts = try parts(of: shownCase(0, in: machine))
+        let streak = parts.tray.discStreak.layer, opened = RemediaTimeDiscStreak.cast(opening: 1)
+        try await focus(parts.cell, in: machine.page)
+        XCTAssertTrue((streak.animationKeys() ?? []).isEmpty, "with Reduce Motion on, the streak is on its way somewhere")
+        XCTAssertEqual(streak.opacity, opened.strength, accuracy: 0.0001, "with Reduce Motion on, the streak is not the settled pose's")
+        XCTAssertEqual(atan2(streak.transform.m12, streak.transform.m11), atan2(sin(opened.angle), cos(opened.angle)), accuracy: 0.0001,
+                       "with Reduce Motion on, the streak does not point where it settles")
+    }
+
     // MARK: - What the tests read
 
     /// The parts of a case that the tests read, each found by what it is and not by where it stands in a list.
@@ -438,6 +573,13 @@ final class RemediaTimeCaseLightTests: XCTestCase {
 
     /// How far a lid is turned about its hinge, whichever way.
     private func turn(_ transform: CATransform3D) -> CGFloat { abs(atan2(transform.m13, transform.m11)) }
+
+    private func same(_ one: UIColor, _ other: UIColor) -> Bool {
+        var a: (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0), b = a
+        one.getRed(&a.0, green: &a.1, blue: &a.2, alpha: &a.3)
+        other.getRed(&b.0, green: &b.1, blue: &b.2, alpha: &b.3)
+        return abs(a.0 - b.0) < 0.01 && abs(a.1 - b.1) < 0.01 && abs(a.2 - b.2) < 0.01
+    }
 
     private func layers(in layer: CALayer) -> [CALayer] { [layer] + (layer.sublayers ?? []).flatMap(layers(in:)) }
 

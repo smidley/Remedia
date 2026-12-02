@@ -15,6 +15,8 @@ final class RemediaTimeDiscTray: UIView {
     /// The shadow the lid casts on this half's hinge side, over the disc. Only the half that
     /// holds the disc is asked for it.
     private(set) lazy var lidShadow = RemediaTimeLidShadow(on: layer)
+    /// The streak of the decade's window colour the disc catches as its lid opens.
+    private(set) lazy var discStreak = RemediaTimeDiscStreak(on: disc.layer)
 
     init(holdsDisc: Bool) {
         self.holdsDisc = holdsDisc
@@ -70,6 +72,7 @@ final class RemediaTimeDiscTray: UIView {
         metal.frame = disc.bounds
         glint.layout(in: disc.bounds)
         lidShadow.layout(in: bounds)
+        discStreak.layout(in: disc.bounds)
         CATransaction.commit()
         print.frame = disc.bounds.insetBy(dx: 1, dy: 1)
         title.frame = CGRect(x: size * 0.13, y: size * 0.20, width: size * 0.74, height: size * 0.22)
