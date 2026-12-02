@@ -110,6 +110,8 @@ final class PlayerProgressBarView: UIView {
     let remediaUnfold = RemediaScrubUnfold()
     /// Remedia: a hollow tick where the film is while a scrub is elsewhere: the place Back returns to.
     let remediaOrigin = RemediaScrubOrigin.tick()
+    /// Remedia: how far the scrub is from the film, signed, beside the scrub's time.
+    let remediaOffset = RemediaScrubOffset.label()
     private let ringView = UIView()
     private let ringBand = UIView()
     private let ringPointer = UIView()
@@ -267,6 +269,7 @@ final class PlayerProgressBarView: UIView {
         [track, elapsedRing, playheadMarker, scrubNeedle, ringView, thumbnailContainer, eyebrowLabel,
          elapsedLabel, leadingLabel, remainingLabel, pauseGlyph, indicatorGlyph, scanLevelLabel].forEach { addSubview($0) }
         insertSubview(remediaOrigin, belowSubview: scrubNeedle)   // Remedia: the tick is on the track, under the needle
+        addSubview(remediaOffset)   // Remedia: the scrub's offset from the film, on the row of times
     }
 
     private func styleNeedle(_ view: UIView) {
@@ -525,6 +528,10 @@ final class PlayerProgressBarView: UIView {
         }
         indicatorGlyph.alpha = indicator == nil ? 0 : 1
         scanLevelLabel.alpha = indicator?.level == nil ? 0 : 1
+
+        // Remedia: the scrub's offset from the film, after its time, or before it where the bar ends
+        RemediaScrubOffset.place(remediaOffset, text: isScrubbing ? RemediaScrubOffset.text(from: currentTime, to: scrubTime) : nil,
+                                 rowTop: rowTop, in: width, trailing: &trailingEdge, leading: &leadingEdge)
 
         // The playhead label wins; an end label it would overlap fades.
         let clearance: CGFloat = 12

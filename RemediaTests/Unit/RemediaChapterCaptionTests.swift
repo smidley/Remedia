@@ -281,7 +281,8 @@ final class RemediaChapterCaptionTests: XCTestCase {
 
         // Among what was compared are the bar's two times: the scrub's own, and the time left.
         scrub(bar, to: 1234, in: wholeFilm(named: endless))
-        let times = bar.subviews.compactMap { $0 as? UILabel }.filter { $0 !== caption && $0.alpha == 1 && !$0.isHidden }
+        let times = bar.subviews.compactMap { $0 as? UILabel }
+            .filter { $0 !== caption && $0 !== bar.remediaOffset && $0.alpha == 1 && !$0.isHidden }   // the offset is no time
         XCTAssertEqual(times.count, 2, "premise: the bar shows two times in the middle of a scrub")
     }
 
