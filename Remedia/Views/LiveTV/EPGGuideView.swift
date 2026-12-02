@@ -1335,6 +1335,8 @@ final class EPGCellAttributes: UICollectionViewLayoutAttributes {
     nonisolated(unsafe) var leftClip: CGFloat = 0
     nonisolated(unsafe) var topClip: CGFloat = 0
     nonisolated(unsafe) var pastWidth: CGFloat = 0
+    // Remedia: how much of a programme's cell lies past the window's right edge, where it is cut with a notch.
+    nonisolated(unsafe) var remediaRightCut: CGFloat = 0
 
     override func copy(with zone: NSZone? = nil) -> Any {
         let c = super.copy(with: zone) as! EPGCellAttributes
@@ -1342,6 +1344,7 @@ final class EPGCellAttributes: UICollectionViewLayoutAttributes {
         c.leftClip = leftClip
         c.topClip = topClip
         c.pastWidth = pastWidth
+        c.remediaRightCut = remediaRightCut   // Remedia: the cut at the window's right edge
         return c
     }
     nonisolated override func isEqual(_ object: Any?) -> Bool {
@@ -1349,6 +1352,7 @@ final class EPGCellAttributes: UICollectionViewLayoutAttributes {
         return super.isEqual(object) && o.titleInset == titleInset
             && o.leftClip == leftClip && o.topClip == topClip
             && o.pastWidth == pastWidth
+            && o.remediaRightCut == remediaRightCut   // Remedia: the cut at the window's right edge
     }
 }
 
@@ -1425,6 +1429,9 @@ final class EPGLayout: UICollectionViewLayout {
             a.leftClip = min(max(0, raw), width)
             let visibleTop = off.y + rulerTop + headerH + gap
             a.topClip = min(max(0, visibleTop - frameY), height)
+            // Remedia: a programme that runs on past the window's right edge is cut there, with a notch.
+            a.remediaRightCut = RemediaGuideNotch.cut(
+                frame: a.frame, windowRight: RemediaGuideNotch.windowRight(offsetX: off.x, width: collectionView?.bounds.width ?? 0))
         }
         return a
     }
@@ -1491,6 +1498,10 @@ final class ProgramCellView: UICollectionViewCell, KeepsUpAtTop {
     private let stack = UIStackView()
     private let card = UIView()
     private var stackLeading: NSLayoutConstraint!
+    // Remedia: the title's and the recording dot's right ends, kept clear of a cut at the window's right edge.
+    private var remediaStackTrailing: NSLayoutConstraint!
+    private var remediaDotTrailing: NSLayoutConstraint?
+    private var remediaRightCut: CGFloat = 0
     private let baseLeading: CGFloat = 14
 
     /// Hide text below this width so short programmes stay blank (no overlap).
@@ -1542,13 +1553,17 @@ final class ProgramCellView: UICollectionViewCell, KeepsUpAtTop {
         card.addSubview(stack)
 
         stackLeading = stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: baseLeading)
+        // Remedia: just below required, so a cell cut down to less than its title needs gives way and logs
+        // nothing, while a long title is still cut short with its dots.
+        remediaStackTrailing = stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -10)
+        remediaStackTrailing.priority = .required - 1
         NSLayoutConstraint.activate([
             card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             card.topAnchor.constraint(equalTo: contentView.topAnchor),
             card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             stackLeading,
-            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -10),
+            remediaStackTrailing,   // Remedia: in place of the stack's fixed trailing constraint
             stack.centerYAnchor.constraint(equalTo: card.centerYAnchor),
         ])
     }
@@ -1564,6 +1579,10 @@ final class ProgramCellView: UICollectionViewCell, KeepsUpAtTop {
         leftClip = attrs?.leftClip ?? 0
         topClip = attrs?.topClip ?? 0
         pastWidth = attrs?.pastWidth ?? 0
+        // Remedia: the cut at the window's right edge, which the title and the dot keep clear of.
+        remediaRightCut = attrs?.remediaRightCut ?? 0
+        remediaStackTrailing.constant = -10 - (remediaRightCut > 0 ? remediaRightCut + RemediaGuideNotch.depth : 0)
+        remediaDotTrailing?.constant = -10 - remediaRightCut
         applyClip()
         applyElapsed()
     }
@@ -1583,7 +1602,7 @@ final class ProgramCellView: UICollectionViewCell, KeepsUpAtTop {
     private func applyClip() {
         defer { RemediaGuidePlaying.fit(self) }   // Remedia: the mark's outline goes round what shows of the cell
         guard transparent, bounds.width > 0, bounds.height > 0,
-              (leftClip > 0 || topClip > 0) else {
+              (leftClip > 0 || topClip > 0 || remediaRightCut > 0) else {   // Remedia: or a cut at the right
             contentView.layer.mask = nil
             return
         }
@@ -1593,7 +1612,10 @@ final class ProgramCellView: UICollectionViewCell, KeepsUpAtTop {
         // All four corners: the unclipped ones coincide with the card's own,
         // and this initializer (unlike `byRoundingCorners:`) draws the same
         // continuous curve as `cornerCurve = .continuous`.
-        clipMask.path = UIBezierPath(roundedRect: rect, cornerRadius: EPGTheme.columnCorner).cgPath
+        // Remedia: a cell that runs on past the window's right edge is cut there, square, with a notch.
+        clipMask.path = remediaRightCut > 0
+            ? RemediaGuideNotch.path(showing: rect.divided(atDistance: remediaRightCut, from: .maxXEdge).remainder)
+            : UIBezierPath(roundedRect: rect, cornerRadius: EPGTheme.columnCorner).cgPath
         contentView.layer.mask = clipMask
     }
 
@@ -1622,8 +1644,11 @@ final class ProgramCellView: UICollectionViewCell, KeepsUpAtTop {
                 recordingDot.widthAnchor.constraint(equalToConstant: 12),
                 recordingDot.heightAnchor.constraint(equalToConstant: 12),
                 recordingDot.topAnchor.constraint(equalTo: card.topAnchor, constant: 10),
-                recordingDot.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -10),
             ])
+            // Remedia: kept, so the dot keeps clear of a cut at the window's right edge.
+            let dotTrailing = recordingDot.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -10 - remediaRightCut)
+            dotTrailing.isActive = true
+            remediaDotTrailing = dotTrailing
         }
         recordingDot.isHidden = !recording
     }
