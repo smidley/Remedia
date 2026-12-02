@@ -384,6 +384,8 @@ final class RemediaProfileFace: UIButton {
 
     /// What the face is drawn from.
     var shown: RemediaProfilePictures.Face? { disc.face }
+    /// The round picture, as it is drawn: what is carried into the closed sidebar once the user is entered.
+    var picture: UIView { disc }
     /// The colour the backdrop takes behind the face.
     var tint: UIColor? { disc.tint }
     /// The face has drawn its picture, or given up on one.

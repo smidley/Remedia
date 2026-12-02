@@ -81,6 +81,8 @@ final class RemediaProfileGate {
     /// sets it.
     @ObservationIgnored var tookTheKeyboard = false
     @ObservationIgnored private var watching: [NSObjectProtocol] = []
+    /// The user just entered, whose face is carried into the closed sidebar as the screen goes.
+    @ObservationIgnored private var carrying: String?
 
     /// `links` is the app's own handler unless a test passes another.
     init(links: DeepLinkHandler? = nil) {
@@ -172,7 +174,9 @@ final class RemediaProfileGate {
         }
         let end = Date().addingTimeInterval(hold)
         while !loaded(), Date() < end { try? await Task.sleep(for: .milliseconds(50)) }
+        carrying = userID
         show(.none)
+        carrying = nil
         return .entered
     }
 
@@ -381,7 +385,12 @@ final class RemediaProfileGate {
             over.isUserInteractionEnabled = false
             app.makeKey()
             if tookTheKeyboard { NotificationCenter.default.post(name: Self.gaveTheKeyboardBack, object: app) }
-            RemediaMotion.animate(RemediaMotion.settle, { over.alpha = 0 }, done: {
+            // The page fades, not the window: a face carried into the sidebar lies on the window.
+            let page = over.rootViewController?.view
+            if let carrying, let screen = over.rootViewController as? RemediaWhoIsWatchingViewController {
+                RemediaProfileCarry.carry(screen.faces.first { $0.userID == carrying }?.picture, in: over)
+            }
+            RemediaMotion.animate(RemediaMotion.settle, { page?.alpha = 0 }, done: {
                 over.isHidden = true
                 over.rootViewController = nil
             })

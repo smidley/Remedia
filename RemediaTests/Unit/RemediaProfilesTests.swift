@@ -4618,3 +4618,103 @@ private nonisolated final class ProfileServer: @unchecked Sendable {
         }
     }
 }
+
+// MARK: - The picked face, carried into the closed sidebar
+
+extension RemediaProfilesTests {
+    /// A stand-in for the closed sidebar's picture, on a page of the app's window.
+    private func appWithAPicture(at frame: CGRect = CGRect(x: 96, y: 52, width: 62, height: 62)) async throws -> (UIWindow, UIView) {
+        let home = UIViewController()
+        let picture = UIView(frame: frame)
+        home.view.addSubview(picture)
+        let app = try await window(showing: home)
+        RemediaProfileCarry.face = picture
+        RemediaMotion.isReduced = { false }
+        addTeardownBlock { @MainActor in
+            RemediaProfileCarry.face = nil
+            RemediaMotion.isReduced = { UIAccessibility.isReduceMotionEnabled }
+        }
+        return (app, picture)
+    }
+
+    private func pickedOver(_ app: UIWindow, _ userID: String) async throws -> (RemediaProfileGate, UIWindow, CGRect) {
+        let gate = aGate()
+        addTeardownBlock { @MainActor in gate.uncover() }
+        gate.cover(app)
+        gate.arm(testRun: false)
+        let over = try XCTUnwrap(gate.window)
+        let screen = try XCTUnwrap(over.rootViewController as? RemediaWhoIsWatchingViewController)
+        let face = try XCTUnwrap(screen.faces.first { $0.userID == userID })
+        let outcome = await gate.picked(userID)
+        XCTAssertEqual(outcome, .entered)
+        // The face as it is drawn when the carry begins: marked, so larger than at rest.
+        let start = face.picture.convert(face.picture.bounds, to: over)
+        return (gate, over, start)
+    }
+
+    func test_aPickedFace_isCarriedFromWhosWatching_intoTheClosedSidebarsPicture() async throws {
+        try await twoUsers()
+        let (app, picture) = try await appWithAPicture()
+
+        let (_, over, start) = try await pickedOver(app, "u2")
+
+        let copy = try XCTUnwrap(RemediaProfileCarry.flying, "a copy of the face is on its way")
+        XCTAssertTrue(copy.isDescendant(of: over), "over the app")
+        XCTAssertFalse(copy.isDescendant(of: try XCTUnwrap(over.rootViewController?.view)), "and not in the screen that fades")
+        XCTAssertFalse(copy.isUserInteractionEnabled, "it takes no press")
+        XCTAssertEqual(copy.center.x, start.midX, accuracy: 1, "it leaves from the face")
+        XCTAssertEqual(copy.bounds.width, start.width, accuracy: 1)
+        let lands = copy.convert(copy.bounds, to: nil), stands = picture.convert(picture.bounds, to: nil)
+        XCTAssertEqual(lands.midX, stands.midX, accuracy: 1, "and lands on the sidebar's picture")
+        XCTAssertEqual(lands.midY, stands.midY, accuracy: 1)
+        XCTAssertEqual(lands.width, stands.width, accuracy: 1)
+        XCTAssertEqual(picture.alpha, 0, "one face is seen to move")
+        XCTAssertTrue(app.isKeyWindow, "the remote is Home's meanwhile")
+
+        await eventually("the copy is gone at its end") { copy.superview == nil }
+        XCTAssertEqual(picture.alpha, 1)
+    }
+
+    func test_aSidebarPictureThatIsNotOnScreen_isNotTravelledTo() async throws {
+        try await twoUsers()
+        let (app, picture) = try await appWithAPicture()
+        picture.superview?.isHidden = true
+
+        _ = try await pickedOver(app, "u2")
+
+        XCTAssertNil(RemediaProfileCarry.flying, "the capsule is hidden: nothing travels")
+        XCTAssertEqual(picture.alpha, 1)
+    }
+
+    func test_whereAPictureShows() async throws {
+        let (app, picture) = try await appWithAPicture()
+        XCTAssertTrue(RemediaProfileCarry.shows(picture))
+        picture.alpha = 0
+        XCTAssertFalse(RemediaProfileCarry.shows(picture), "faded out")
+        picture.alpha = 1
+        picture.superview?.alpha = 0
+        XCTAssertFalse(RemediaProfileCarry.shows(picture), "in a view faded out")
+        picture.superview?.alpha = 1
+        picture.frame.origin.x = -500
+        XCTAssertFalse(RemediaProfileCarry.shows(picture), "off the screen")
+        picture.frame.origin.x = 96
+        app.isHidden = true
+        XCTAssertFalse(RemediaProfileCarry.shows(picture), "in a window not shown")
+        app.isHidden = false
+        picture.removeFromSuperview()
+        XCTAssertFalse(RemediaProfileCarry.shows(picture), "in no window")
+    }
+
+    func test_withReduceMotion_theSidebarsPictureIsLitBriefly_andNothingTravels() async throws {
+        try await twoUsers()
+        let (app, picture) = try await appWithAPicture()
+        RemediaMotion.isReduced = { true }
+
+        _ = try await pickedOver(app, "u2")
+
+        XCTAssertNil(RemediaProfileCarry.flying)
+        XCTAssertGreaterThan(picture.layer.borderWidth, 0, "the picture is lit")
+        await eventually("and put out again", within: 3) { picture.layer.borderWidth == 0 }
+        XCTAssertEqual(picture.alpha, 1)
+    }
+}

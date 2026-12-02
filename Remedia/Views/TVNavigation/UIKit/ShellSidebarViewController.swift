@@ -1001,6 +1001,7 @@ final class ShellSidebarViewController: UIViewController {
         pillIconDisc.layer.cornerRadius = Metrics.pillDiscSize / 2
         pillIconDisc.addSubview(pillIcon)
         pillIconDisc.addSubview(pillAvatar)
+        RemediaProfileCarry.face = pillAvatar   // Remedia: where a face picked on Who's Watching lands
         pillLabel.font = emphasizedFont(.body)
         pillLabel.textColor = .white
         pillStack.addArrangedSubview(pillIconDisc)
