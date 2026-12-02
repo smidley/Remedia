@@ -653,7 +653,6 @@ final class RemediaFilterGlideTests: XCTestCase {
             await collections.open()
             await filtered.open()
         }
-        await collections.shut()   // the library's collections are slow: the page is drawn again when they land
         let server = self.server
         let library = try await openLibrary(transport: { request in
             let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
@@ -669,9 +668,12 @@ final class RemediaFilterGlideTests: XCTestCase {
         let place = try middles(in: list)
 
         await filtered.shut()
+        await collections.shut()   // the library's collections, read again, are slow: the page is drawn again when they land
         try choose("Sci-Fi", in: library)
         XCTAssertTrue(library.glide.isHolding, "premise: the list on screen is held")
         let drawn = library.page.remediaPageApplies
+        NotificationCenter.default.post(name: .watchStateChanged, object: nil)   // the page reads its rows and collections again
+        try await Task.sleep(for: .milliseconds(200))
         await collections.open()
         await until { library.page.remediaPageApplies > drawn }
         XCTAssertGreaterThan(library.page.remediaPageApplies, drawn, "premise: the page is drawn again, its collections having landed")

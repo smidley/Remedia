@@ -876,7 +876,7 @@ final class HomeViewController: UIViewController {
     /// `refreshThisLibraryHubs`'s work: rows, collections and hero. A failed
     /// fetch keeps what was there.
     private func refreshProviderLibrary(_ library: MediaLibrary) async {
-        guard let provider = MediaProviderRegistry.shared.provider(for: library.providerID) else { return }
+        guard let provider = MediaProviderRegistry.shared.provider(for: library.providerID) else { remediaRowsAnswered = true; return }   // Remedia: nothing to wait for
         async let rows = provider.hubs(in: library)
         async let collections = provider.collections(in: library)
         var heroChanged = false
@@ -897,16 +897,8 @@ final class HomeViewController: UIViewController {
             homeUIKitLog.debug("[Library] provider collections fetch failed: \(error.localizedDescription, privacy: .public)")
         }
         if heroChanged { heroCurrentIndex = 0 }
-        let listWasFirst = sectionsSnapshot.first?.kind == .sortHeader   // Remedia: read before the apply, for the lines after it
+        remediaRowsAnswered = true   // Remedia: the page waits no longer for its rows (shouldWaitForHeroBeforeContent)
         applySnapshotKeepingFocusedRowStill()
-        // Remedia: with no top picture a page opens on its first row. A library's list comes before its rows, so the
-        // page's first focus is on the list or its header. The rows then land above it: focus went down the page with
-        // the list, or the page was moved down to keep it still. Focus the viewer has not moved goes to the first row.
-        if listWasFirst, needsInitialHeroFocus, heroSectionIndex == nil, sectionsSnapshot.first?.kind != .sortHeader, focusedSectionForHandoff != nil {
-            aimFocusAtTopRow()
-            setNeedsFocusUpdate()
-            updateFocusIfNeeded()
-        }
         if collectionsChanged { refreshSortHeaderCount() }
         // The hero cell's item id is constant, so the apply above never
         // re-vends it; without this it keeps the first list while the
@@ -1956,8 +1948,13 @@ final class HomeViewController: UIViewController {
         }
     }
 
+    // Remedia: a library's page, a network's, a genre's and a mood's waits for its rows and collections, answered or
+    // failed, before it shows its list: shown first, the list was pushed down when its top picture and rows landed above it.
+    private var remediaRowsAnswered = false
+
     // Remedia: Home waits for its own big picture before it shows its rows.
     private func shouldWaitForHeroBeforeContent(hubsEmpty: Bool) -> Bool {
+        if case .library = mode, !hubsEmpty, !remediaRowsAnswered, !RemediaDiscoverPage.isDiscover(providerLibrary) { return true }   // Remedia: see remediaRowsAnswered
         guard case .home = mode else { return false }
         return showHomeHero && !hubsEmpty && remediaWaitsForTheBigPicture()
     }

@@ -5542,12 +5542,13 @@ final class RemediaScopeTests: XCTestCase {
     /// (`continueWatching` when it is given, else the titles `inProgress` names, three unless told
     /// otherwise, and none when `watching` is false) and Recently Added (the twelve newest, each with a backdrop unless `backdrops` is
     /// false). `artwork` gives every title its pictures at full size. `collections` gives the library that many
-    /// collections. With `focusBeforeRows` the server's rows are held back until focus is on the page's list, and the
-    /// closure is run then, before they land: left alone, either can come first.
+    /// collections. With `listBeforeRows` the server's rows are held back until the list's first page has landed, and
+    /// the closure is run then, before they land: left alone, either can come first. `rowsFail` has the rows fail.
     private func openedLibrary(_ kind: MediaLibrary.LibraryKind, watching: Bool = true, backdrops: Bool = true,
                                artwork withArtwork: Bool = false, inProgress: [Int] = [3, 15, 17],
                                continueWatching: [MediaItem]? = nil, collections: Int = 0,
-                               focusBeforeRows: ((HomeViewController, UICollectionView) -> Void)? = nil) async throws -> OpenedLibrary {
+                               listBeforeRows: ((HomeViewController, UICollectionView) async throws -> Void)? = nil,
+                               rowsFail: Bool = false) async throws -> OpenedLibrary {
         let server = StubMediaProvider(id: "jellyfin:library-rows", kind: .jellyfin)
         let library = MediaLibrary(id: "lib", providerID: server.id, title: kind == .shows ? "Shows" : "Films", kind: kind)
         let names = ["Amber Coast", "Borrowed Light", "Cold Harbour", "Dust and Echo", "Ember Road", "Glasshouse",
@@ -5581,8 +5582,9 @@ final class RemediaScopeTests: XCTestCase {
         server.collectionsByLibrary[library.id] = (0..<collections).map {
             JellyfinFixtures.mediaItem("collection-\($0)", kind: .collection, providerID: server.id)
         }
-        let rows = focusBeforeRows == nil ? nil : Gate()
+        let rows = listBeforeRows == nil ? nil : Gate()
         if let rows { server.hubsGate = { await rows.passed() } }
+        if rowsFail { server.failingHubLibraries = [library.id] }
         for one in [RemediaLibrarySwitch.moviesContinueWatching, .showsContinueWatching] {   // a library's own Continue Watching row is off unless switched on
             one.set(true)
             addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: one.key) }
@@ -5600,14 +5602,14 @@ final class RemediaScopeTests: XCTestCase {
         window.makeKeyAndVisible()
         addTeardownBlock { @MainActor in window.isHidden = true }
         let list = try XCTUnwrap(page.view.subviews.compactMap { $0 as? UICollectionView }.first)
-        if let rows {
-            // The page's first focus is on its list, which is there before its rows.
+        if let rows, let listBeforeRows {
+            // The list's first page lands while the server's rows, the hero's source, are held back.
             await eventually {
-                if !window.isKeyWindow { window.makeKey() }   // the app's own window can take key back, and focus goes with it
-                return page.focusedSectionForHandoff != nil
+                let sections = self.sections(of: list)
+                return sections.last == "grid" && list.numberOfItems(inSection: sections.count - 1) == names.count
             }
-            XCTAssertNotNil(page.focusedSectionForHandoff, "premise: focus is on the page's list before its rows land")
-            focusBeforeRows?(page, list)
+            XCTAssertEqual(list.numberOfItems(inSection: max(0, sections(of: list).count - 1)), names.count, "premise: the list has landed")
+            try await listBeforeRows(page, list)
             rows.open()
         }
         // The server's rows and the list's first page arrive apart.
@@ -10480,11 +10482,9 @@ final class RemediaScopeTests: XCTestCase {
         focusedView(in: library.page).map { String(describing: type(of: $0)) } ?? "nothing"
     }
 
-    /// A library's list comes before its rows, so the page's first focus is on the list or its header. The rows then
-    /// land above the list and push it down the page, past the foot of the screen, with focus on it. With no top
-    /// picture to take focus the page opens on its first row.
+    /// With no top picture to take focus the page opens on its first row.
     func test_aLibrarysPageWithNoTopPicture_opensOnItsFirstRow() async throws {
-        let library = try await openedLibrary(.movies, backdrops: false, focusBeforeRows: { _, _ in })
+        let library = try await openedLibrary(.movies, backdrops: false)
         XCTAssertEqual(sections(of: library.list).first, "continueWatching", "premise: rows over the list, and no top picture")
 
         let row = await firstRowInFocus(of: library)
@@ -10492,10 +10492,42 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertNotNil(row, "focus is on \(inFocus(on: library)), not in the page's first row")
     }
 
-    /// A Collections row lands with the rows, and the page is then moved down to keep whatever has focus where it
-    /// was: the page opened on its list, with every row above the top of the screen.
+    // MARK: - A page's first appearance: nothing lands above what is on screen
+
+    /// A library's top picture is made of its rows, which can come after its list. The page showed the list alone, and
+    /// the top picture then came in above it and pushed it down. Until its rows have answered, a page with a top
+    /// picture shows its Loading, and it then comes on screen whole, the top picture first.
+    func test_aLibrarysPage_waitsForTheRowsItsTopPictureIsMadeOf_soNothingIsPushedDown() async throws {
+        let library = try await openedLibrary(.movies, listBeforeRows: { page, list in
+            try await Task.sleep(for: .milliseconds(300))   // the page has had its turn to show what it holds
+            XCTAssertTrue(list.isHidden, "the list is on screen before the rows its top picture is made of, so the top picture would push it down")
+        })
+        await eventually { !library.list.isHidden }
+        XCTAssertFalse(library.list.isHidden, "the page comes on screen once its rows are in")
+        XCTAssertEqual(sections(of: library.list).first, "hero", "it comes on screen with its top picture")
+    }
+
+    /// Rows that fail end the wait: the page shows its list, with no top picture to wait for.
+    func test_aLibrarysPage_whoseRowsFail_showsItsList() async throws {
+        let library = try await openedLibrary(.movies, rowsFail: true)
+        await eventually { !library.list.isHidden && self.sections(of: library.list).last == "grid" }
+        XCTAssertFalse(library.list.isHidden, "rows that failed leave nothing to wait for")
+        XCTAssertNotEqual(sections(of: library.list).first, "hero")
+    }
+
+    /// A page with no top picture waits too: its rows land above its list all the same, and pushed it down.
+    func test_aLibrarysPage_withNoTopPicture_waitsForItsRows_too() async throws {
+        let library = try await openedLibrary(.movies, backdrops: false, listBeforeRows: { _, list in
+            try await Task.sleep(for: .milliseconds(300))   // the page has had its turn to show what it holds
+            XCTAssertTrue(list.isHidden, "the list is on screen before the rows that land above it")
+        })
+        await eventually { !library.list.isHidden }
+        XCTAssertEqual(sections(of: library.list).first, "continueWatching", "it comes on screen with its rows over its list")
+    }
+
+    /// A Collections row lands with the rows: the page opens at its top, on its first row, not on its list.
     func test_aLibrarysPageWithNoTopPicture_andACollectionsRow_opensAtItsTop_onItsFirstRow() async throws {
-        let library = try await openedLibrary(.movies, backdrops: false, collections: 4, focusBeforeRows: { _, _ in })
+        let library = try await openedLibrary(.movies, backdrops: false, collections: 4)
         XCTAssertEqual(Array(sections(of: library.list).prefix(3)), ["continueWatching", "recentlyAdded", "collections"],
                        "premise: rows over the list, the Collections row among them, and no top picture")
 
@@ -10508,7 +10540,7 @@ final class RemediaScopeTests: XCTestCase {
     /// Rows that are on the page send focus nowhere when they are read again: focus that has come to the list since
     /// stays there. Only rows that land above a list that was the page's first row take it.
     func test_aLibrarysPageThatHasOpened_leavesFocusOnItsList_whenItsRowsAreReadAgain() async throws {
-        let library = try await openedLibrary(.movies, backdrops: false, focusBeforeRows: { _, _ in })
+        let library = try await openedLibrary(.movies, backdrops: false)
         let row = await firstRowInFocus(of: library)
         XCTAssertNotNil(row, "premise: the page opened on its first row")
         let list = try XCTUnwrap(sections(of: library.list).firstIndex(of: "grid"))
@@ -10526,42 +10558,6 @@ final class RemediaScopeTests: XCTestCase {
         NotificationCenter.default.post(name: .watchStateChanged, object: nil)
         await eventually { self.sections(of: library.list).contains("collections") }
         XCTAssertTrue(sections(of: library.list).contains("collections"), "premise: the page's rows were read again")
-        try await Task.sleep(for: .milliseconds(300))   // a focus move would have been made by now
-
-        XCTAssertTrue(focusIsOnTheList(of: library), "focus is on \(inFocus(on: library)), taken off the list")
-    }
-
-    /// A move the viewer makes on a page, as tvOS tells the page of one. tvOS makes these itself and refuses `init()`,
-    /// so this one is made without it and answers for itself.
-    private final class ViewersMove: UICollectionViewFocusUpdateContext {
-        private var from: UIView?
-        private var to: UIView?
-
-        static func make(from: UIView, to: UIView) -> ViewersMove {
-            let move = class_createInstance(ViewersMove.self, 0) as! ViewersMove
-            move.from = from
-            move.to = to
-            return move
-        }
-
-        override var focusHeading: UIFocusHeading { .right }
-        override var previouslyFocusedView: UIView? { from }
-        override var previouslyFocusedItem: UIFocusItem? { from }
-        override var previouslyFocusedIndexPath: IndexPath? { nil }
-        override var nextFocusedView: UIView? { to }
-        override var nextFocusedItem: UIFocusItem? { to }
-        override var nextFocusedIndexPath: IndexPath? { nil }
-    }
-
-    /// Once the viewer has moved on the page its opening is over: rows that land after that leave focus where the
-    /// viewer put it.
-    func test_aLibrarysPageOnWhichTheViewerHasMoved_leavesFocusOnItsList_asItsRowsLand() async throws {
-        let library = try await openedLibrary(.movies, backdrops: false, focusBeforeRows: { page, list in
-            // No test has a press: the page is told of a move along its list as tvOS tells it.
-            guard let focused = UIFocusSystem.focusSystem(for: page.view)?.focusedItem as? UIView else { return }
-            page.collectionView(list, didUpdateFocusIn: ViewersMove.make(from: focused, to: focused), with: UIFocusAnimationCoordinator())
-        })
-        XCTAssertEqual(sections(of: library.list).first, "continueWatching", "premise: the rows have landed over the list")
         try await Task.sleep(for: .milliseconds(300))   // a focus move would have been made by now
 
         XCTAssertTrue(focusIsOnTheList(of: library), "focus is on \(inFocus(on: library)), taken off the list")
