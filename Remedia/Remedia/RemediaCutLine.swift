@@ -168,6 +168,17 @@ final class RemediaCutLine {
             .compactMap { $0 }.joined(separator: " · ")
     }
 
+    /// "17m longer", "1h 15m shorter": how far a cut's running time is from the reference's, in the whole
+    /// minutes the list shows beside each cut (`formatRuntime` drops the seconds), so the difference agrees with
+    /// the column. Nothing where either time is unknown or both show the same minute.
+    static func comparison(_ runtime: TimeInterval?, _ reference: TimeInterval?) -> String? {
+        guard let runtime, let reference else { return nil }
+        let minutes = Int(runtime / 60) - Int(reference / 60)
+        guard minutes != 0 else { return nil }
+        let amount = MediaDetailChromeView.formatRuntime(TimeInterval(abs(minutes) * 60))
+        return minutes > 0 ? String(localized: "\(amount) longer") : String(localized: "\(amount) shorter")
+    }
+
     /// A version's second line: "Resume · 38m in" where it was begun, then what tells two files of one cut apart.
     static func detail(of version: RemediaCuts.Version) -> String {
         let source = version.source
@@ -186,13 +197,20 @@ final class RemediaCutLine {
     // MARK: - The list
 
     /// The list's rows, in the cuts' order: the cut the page shows is ticked, and is where the list opens.
+    /// Each cut's running time stands at the row's end, in one column; a row in focus says, before its time,
+    /// how far it is from the cut the page shows. Focus only shows: Select chooses.
     func rows() -> [TileMenuAction] {
         guard let cuts else { return [] }
+        let reference = cuts.chosen.runtime
         return cuts.versions.map { version in
             let isChosen = version.id == cuts.chosenID
-            var row = TileMenuAction(verbatim: Self.title(of: version), systemImage: isChosen ? "checkmark" : "") { [weak self] in
+            let time = version.runtime.map(MediaDetailChromeView.formatRuntime)
+            let name = version.name.isEmpty ? (time ?? "") : version.name
+            var row = TileMenuAction(verbatim: name, systemImage: isChosen ? "checkmark" : "") { [weak self] in
                 self?.choose(version.id)
             }
+            row.aside = version.name.isEmpty ? nil : time
+            row.focusNote = isChosen ? nil : Self.comparison(version.runtime, reference)
             let detail = Self.detail(of: version)
             row.detail = detail.isEmpty ? nil : detail
             row.startsInFocus = isChosen

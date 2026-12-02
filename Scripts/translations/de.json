@@ -31,9 +31,17 @@
   "en": "%1$@ left · Ends at %2$@",
   "de": "Noch %1$@ · Endet um %2$@"
  },
+ "%@ longer": {
+  "en": "%@ longer",
+  "de": "%@ länger"
+ },
  "%@ of your year": {
   "en": "%@ of your year",
   "de": "%@ deines Jahres"
+ },
+ "%@ shorter": {
+  "en": "%@ shorter",
+  "de": "%@ kürzer"
  },
  "%@ wrote and directed the film.": {
   "en": "%@ wrote and directed the film.",

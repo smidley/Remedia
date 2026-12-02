@@ -22,6 +22,10 @@ struct TileMenuAction {
     var detail: String?
     /// Remedia: the menu opens with focus on this row, where it opens on its first row otherwise.
     var startsInFocus = false
+    /// Remedia: a value at the trailing end of the title's line, so the rows' values stand in one column.
+    var aside: String?
+    /// Remedia: words shown before `aside` only while the row holds focus.
+    var focusNote: String?
 
     /// A literal `title` is extracted to the string catalog; a server's text goes through `verbatim:`.
     init(title: String.LocalizationValue, systemImage: String, destructive: Bool = false, handler: @escaping () -> Void) {
@@ -342,6 +346,10 @@ final class TileMenuPopupViewController: UIViewController {
             let text = (detail as NSString).size(withAttributes: [.font: MenuRowContent.detailFont]).width
             widest = max(widest, MenuRowButton.contentWidth(forTitleWidth: text))
         }
+        // Remedia: and for a title with its focus note and its value beside it.
+        for action in sections.joined() where action.aside != nil || action.focusNote != nil {
+            widest = max(widest, MenuRowContent.width(of: action))
+        }
         return ceil(widest)
     }
 
@@ -372,6 +380,10 @@ final class TileMenuPopupViewController: UIViewController {
     func remediaFocusMoved(to next: UIView?, from previous: UIView?) {
         guard let next = rows.firstIndex(where: { $0 === next }) else { return }
         RemediaMenuCapsule.move(rows.map(\.ink), to: next, from: rows.firstIndex { $0 === previous })
+        // A row's focus note shows while the row holds focus, and only then.
+        RemediaMotion.animate(RemediaMotion.quick) { [rows] in
+            for (index, row) in rows.enumerated() { row.showsNote(index == next) }
+        }
     }
 
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
@@ -499,10 +511,16 @@ final class MenuRowButton: UIView {
             side.iconView.image = UIImage(systemName: action.systemImage)
             side.labelView.text = action.title
             side.say(action.detail)   // Remedia: the second line, where the row has one
+            side.set(aside: action.aside, note: action.focusNote)   // Remedia
         }
         content.paint(destructive ? .systemRed : .white, pending: isPending)
         inkContent.paint(destructive ? .white : .black, pending: isPending)
         ink.backgroundColor = destructive ? .systemRed : .white
+    }
+
+    /// Remedia: shows or hides the row's focus note, on the glass and in the capsule alike.
+    func showsNote(_ shows: Bool) {
+        [content, inkContent].forEach { $0.noteView?.alpha = shows ? 1 : 0 }
     }
 }
 
@@ -527,6 +545,20 @@ final class MenuRowContent: UIView {
     static let detailFont = UIFont.systemFont(ofSize: 21, weight: .regular)
     private(set) var detailView: UILabel?
     private let lines = UIStackView()
+    // Remedia: a value at the end of the title's line (`aside`), and words before it shown in focus alone.
+    static let asideFont = UIFont.monospacedDigitSystemFont(ofSize: 26, weight: .regular)
+    private static let asideGap: CGFloat = 16
+    private(set) var asideView: UILabel?
+    private(set) var noteView: UILabel?
+
+    /// Remedia: how wide a row has to be to show its title, its focus note and its aside on one line.
+    static func width(of action: TileMenuAction) -> CGFloat {
+        func measure(_ text: String?, _ font: UIFont) -> CGFloat {
+            text.map { ($0 as NSString).size(withAttributes: [.font: font]).width + asideGap } ?? 0
+        }
+        let title = (action.title as NSString).size(withAttributes: [.font: titleFont]).width
+        return width(forTitleWidth: title + measure(action.focusNote, detailFont) + measure(action.aside, asideFont))
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -572,9 +604,37 @@ final class MenuRowContent: UIView {
         detailView?.isHidden = detail == nil
     }
 
+    /// Remedia: the row's value at its end, and the note before it, which starts unseen.
+    func set(aside: String?, note: String?) {
+        if aside != nil || note != nil, asideView == nil {
+            let asideView = UILabel(), noteView = UILabel()
+            asideView.font = Self.asideFont
+            noteView.font = Self.detailFont
+            noteView.alpha = 0
+            for label in [asideView, noteView] {
+                label.translatesAutoresizingMaskIntoConstraints = false
+                label.setContentCompressionResistancePriority(.required, for: .horizontal)
+                label.setContentHuggingPriority(.required, for: .horizontal)
+                addSubview(label)
+            }
+            NSLayoutConstraint.activate([
+                asideView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.trailingPad),
+                asideView.firstBaselineAnchor.constraint(equalTo: labelView.firstBaselineAnchor),
+                noteView.trailingAnchor.constraint(equalTo: asideView.leadingAnchor, constant: -Self.asideGap),
+                noteView.firstBaselineAnchor.constraint(equalTo: labelView.firstBaselineAnchor),
+                lines.trailingAnchor.constraint(lessThanOrEqualTo: noteView.leadingAnchor, constant: -Self.asideGap),
+            ])
+            (self.asideView, self.noteView) = (asideView, noteView)
+        }
+        asideView?.text = aside
+        noteView?.text = note
+    }
+
     func paint(_ color: UIColor, pending: Bool) {
         labelView.textColor = pending ? color.withAlphaComponent(0.5) : color
         detailView?.textColor = color.withAlphaComponent(0.6)   // Remedia
+        asideView?.textColor = labelView.textColor   // Remedia
+        noteView?.textColor = color.withAlphaComponent(0.6)   // Remedia
         iconView.tintColor = color
         spinner.color = color
     }

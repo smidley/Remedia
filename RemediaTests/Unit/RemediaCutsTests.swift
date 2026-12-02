@@ -444,7 +444,10 @@ final class RemediaCutsTests: XCTestCase {
     func test_theList_namesEachCutAndItsTimeFirst_withResumeBesideTheCutThatWasBegun_andOpensOnTheCutThePageShows() async throws {
         let (chrome, _) = try await page(of: signedIn(toJellyfin: "12.4.0").item)
         let rows = chrome.remediaCuts.rows()
-        XCTAssertEqual(rows.map(\.title), ["Theatrical \u{B7} 1h 57m", "Director's Cut \u{B7} 2h 21m", "Extended \u{B7} 2h 33m"], "by running time")
+        XCTAssertEqual(rows.map(\.title), ["Theatrical", "Director's Cut", "Extended"], "by running time")
+        XCTAssertEqual(rows.map(\.aside), ["1h 57m", "2h 21m", "2h 33m"], "each cut's own time, in a column of its own")
+        XCTAssertEqual(rows.map(\.focusNote), ["24m shorter", nil, "12m longer"],
+                       "in focus, how far each cut is from the one the page shows, which says nothing of itself")
         XCTAssertEqual(rows.map { $0.detail?.hasPrefix("Resume \u{B7} 38m in \u{B7} 1080p") }, [false, true, false],
                        "the point stands beside its own cut, ahead of what tells two files apart: \(rows.map(\.detail))")
         XCTAssertTrue(rows.allSatisfy { $0.detail?.contains("HEVC") ?? false }, "each row keeps its file's details")
@@ -454,6 +457,71 @@ final class RemediaCutsTests: XCTestCase {
         rows[2].handler()
         XCTAssertEqual(labels(in: chrome.remediaCuts.button), ["Extended \u{B7} 2h 33m"], "a row chooses its cut")
         XCTAssertEqual(chrome.remediaCuts.rows().map(\.startsInFocus), [false, false, true])
+    }
+
+    func test_aCutsDifference_isSaidInWholeMinutes_andNothingWhereThereIsNone() {
+        let say = RemediaCutLine.comparison
+        XCTAssertEqual(say(134 * 60, 117 * 60), "17m longer", "a director's cut against the theatrical")
+        XCTAssertEqual(say(117 * 60, 134 * 60), "17m shorter", "and the other way")
+        XCTAssertEqual(say(177 * 60, 117 * 60), "1h longer", "an hour, on the hour")
+        XCTAssertEqual(say(117 * 60, 192 * 60), "1h 15m shorter", "past the hour")
+        XCTAssertEqual(say(59 * 60 + 40, 117 * 60 - 1), "57m shorter", "in the minutes the list shows: 59m against 1h 56m")
+        XCTAssertNil(say(117 * 60 + 50, 117 * 60), "a difference the list's minutes do not show")
+        XCTAssertNil(say(117 * 60, 117 * 60), "the reference itself")
+        XCTAssertNil(say(nil, 117 * 60), "a cut with no running time")
+        XCTAssertNil(say(117 * 60, nil), "a reference with no running time")
+    }
+
+    func test_aCutWithNoRunningTime_hasNoTimeAndNoDifference() async throws {
+        let (chrome, _) = try await page(of: signedIn(with: [source("film", "Unrated", minutes: 0), source("b", "Theatrical", minutes: 98)]))
+        let rows = chrome.remediaCuts.rows()
+        XCTAssertEqual(rows.map(\.title), ["Theatrical", "Unrated"], "premise: a cut with no time stands last")
+        XCTAssertEqual(rows.map(\.aside), ["1h 38m", nil])
+        XCTAssertTrue(rows.allSatisfy { $0.focusNote == nil }, "no difference beside or against an unknown time: \(rows.map(\.focusNote))")
+    }
+
+    func test_aMenuRowsFocusNote_showsOnlyWhileTheRowHoldsFocus_besideItsAside() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let appWindow = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in window.isHidden = true; appWindow?.makeKey() }
+        var first = TileMenuAction(verbatim: "Theatrical", systemImage: "checkmark") {}
+        first.aside = "1h 57m"
+        first.startsInFocus = true
+        var second = TileMenuAction(verbatim: "Director's Cut", systemImage: "") {}
+        second.aside = "2h 14m"
+        second.focusNote = "17m longer"
+        let menu = TileMenuPopupViewController(sections: [[first, second]], sourceFrame: CGRect(x: 200, y: 600, width: 300, height: 44))
+        window.rootViewController?.present(menu, animated: false)
+        await until("the menu opens on the reference") { menu.rows.count == 2 && menu.rows[0].isFocused }
+
+        func found(_ text: String, in row: UIView) -> [UILabel] {
+            var out: [UILabel] = [], queue = [row]
+            while let view = queue.popLast() {
+                if let label = view as? UILabel, label.text == text { out.append(label) }
+                queue += view.subviews
+            }
+            return out
+        }
+        let note = found("17m longer", in: menu.rows[1])
+        XCTAssertFalse(note.isEmpty, "the row holds its note")
+        await until("at rest the note is not seen") { note.allSatisfy { $0.alpha == 0 } }
+
+        menu.remediaFocusMoved(to: menu.rows[1], from: menu.rows[0])
+        await until("in focus the note shows") { note.allSatisfy { $0.alpha == 1 } }
+        menu.remediaFocusMoved(to: menu.rows[0], from: menu.rows[1])
+        await until("and goes with focus") { note.allSatisfy { $0.alpha == 0 } }
+
+        let list = try XCTUnwrap(menu.rows[0].superview)
+        list.layoutIfNeeded()
+        func frame(_ label: UILabel?) throws -> CGRect { let label = try XCTUnwrap(label); return label.convert(label.bounds, to: list) }
+        let asides = try [found("1h 57m", in: menu.rows[0]).first, found("2h 14m", in: menu.rows[1]).first].map(frame)
+        XCTAssertEqual(asides[0].maxX, asides[1].maxX, accuracy: 0.5, "the running times end in one column")
+        let noteFrame = try frame(note.first), title = try frame(found("Director's Cut", in: menu.rows[1]).first)
+        XCTAssertLessThanOrEqual(noteFrame.maxX, asides[1].minX, "the note stands before the time")
+        XCTAssertLessThanOrEqual(title.maxX, noteFrame.minX, "and after the name: nothing overlaps")
     }
 
     func test_aMenuRowWithASecondLine_showsIt_isTallerByIt_andTheMenuOpensOnTheRowThatStartsInFocus() async throws {

@@ -31,9 +31,17 @@
   "en": "%1$@ left · Ends at %2$@",
   "fr": "Il reste %1$@ · Fin à %2$@"
  },
+ "%@ longer": {
+  "en": "%@ longer",
+  "fr": "%@ de plus"
+ },
  "%@ of your year": {
   "en": "%@ of your year",
   "fr": "%@ de votre année"
+ },
+ "%@ shorter": {
+  "en": "%@ shorter",
+  "fr": "%@ de moins"
  },
  "%@ wrote and directed the film.": {
   "en": "%@ wrote and directed the film.",

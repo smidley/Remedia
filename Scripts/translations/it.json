@@ -47,9 +47,17 @@
   "en": "%1$@ left · Ends at %2$@",
   "it": "Ancora %1$@ · Termina alle %2$@"
  },
+ "%@ longer": {
+  "en": "%@ longer",
+  "it": "%@ in più"
+ },
  "%@ of your year": {
   "en": "%@ of your year",
   "it": "%@ del tuo anno"
+ },
+ "%@ shorter": {
+  "en": "%@ shorter",
+  "it": "%@ in meno"
  },
  "%@ to %@": {
   "en": "%1$@ to %2$@",

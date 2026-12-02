@@ -47,9 +47,17 @@
   "en": "%1$@ left · Ends at %2$@",
   "nl": "Nog %1$@ · Eindigt om %2$@"
  },
+ "%@ longer": {
+  "en": "%@ longer",
+  "nl": "%@ langer"
+ },
  "%@ of your year": {
   "en": "%@ of your year",
   "nl": "%@ van je jaar"
+ },
+ "%@ shorter": {
+  "en": "%@ shorter",
+  "nl": "%@ korter"
  },
  "%@ to %@": {
   "en": "%1$@ to %2$@",
