@@ -62,12 +62,20 @@ final class RemediaTimeGlintTests: XCTestCase {
 
     func test_theLight_flickers_asTheTeethPassUnderIt() throws {
         let tooth = 2 * CGFloat.pi / CGFloat(RemediaTimeGlint.teeth)
-        let crest = try XCTUnwrap(RemediaTimeGlint.light(at: 0, turning: 4))
-        let between = try XCTUnwrap(RemediaTimeGlint.light(at: tooth / 2, turning: 4))
-        let next = try XCTUnwrap(RemediaTimeGlint.light(at: tooth, turning: 4))
+        let crest = try XCTUnwrap(RemediaTimeGlint.light(at: 0, turning: 1))
+        let between = try XCTUnwrap(RemediaTimeGlint.light(at: tooth / 2, turning: 1))
+        let next = try XCTUnwrap(RemediaTimeGlint.light(at: tooth, turning: 1))
         XCTAssertGreaterThan(crest.strength, between.strength + 0.1, "the light does not follow the knob's angle")
         XCTAssertEqual(crest.strength, next.strength, accuracy: 0.0001)
         XCTAssertGreaterThan(between.strength, 0, "between two teeth the light goes out")
+    }
+
+    func test_aTurnTooQuickForTheFrameRate_doesNotStrobe() throws {
+        // At 4 rad/s and 60 frames a second more than half a tooth passes each frame.
+        let tooth = 2 * CGFloat.pi / CGFloat(RemediaTimeGlint.teeth)
+        let crest = try XCTUnwrap(RemediaTimeGlint.light(at: 0, turning: 4, frame: 1.0 / 60))
+        let between = try XCTUnwrap(RemediaTimeGlint.light(at: tooth / 2, turning: 4, frame: 1.0 / 60))
+        XCTAssertEqual(crest.strength, between.strength, accuracy: 0.0001, "a coarse sampling of the teeth strobes")
     }
 
     func test_theLightOnThePanel_isFaint() throws {

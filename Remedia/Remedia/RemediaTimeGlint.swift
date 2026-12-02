@@ -32,11 +32,13 @@ enum RemediaTimeGlint {
     static var quiet: () -> Bool = { RemediaMotion.isReduced() || MADimFlashingLightsEnabled() }
 
     /// The light for a knob at `angle` (radians, clockwise) turning at `speed` (radians a second, clockwise
-    /// positive), or nil for a knob at rest.
-    static func light(at angle: CGFloat, turning speed: CGFloat) -> Light? {
+    /// positive), drawn once each `frame` seconds, or nil for a knob at rest. The teeth's flicker fades out where
+    /// more than half a tooth passes in one frame: sampled that coarsely it would strobe, or seem to run backwards.
+    static func light(at angle: CGFloat, turning speed: CGFloat, frame: CGFloat = 1.0 / 60) -> Light? {
         guard abs(speed) >= rest else { return nil }
         let pace = min(1, (abs(speed) - rest) / (fullSpeed - rest))
-        let teethUnder = 0.65 + 0.35 * cos(CGFloat(teeth) * angle)
+        let depth = 0.35 * max(0, 1 - CGFloat(teeth) * abs(speed) * frame / .pi)
+        let teethUnder = 1 - depth + depth * cos(CGFloat(teeth) * angle)
         let strength = pace.squareRoot() * teethUnder
         let lean = max(-furthestLean, min(furthestLean, speed * 0.05))
         return Light(center: window + lean, span: 0.25 + 0.25 * pace, strength: strength, spill: strength * 0.12)
@@ -134,7 +136,7 @@ final class RemediaTimeRimLight: NSObject {
         speed += (turned / CGFloat(dt) - speed) * min(1, CGFloat(dt) / smoothing)
         lastAngle = angle
         lastTime = now
-        let light = RemediaTimeGlint.light(at: angle, turning: speed)
+        let light = RemediaTimeGlint.light(at: angle, turning: speed, frame: CGFloat(link.duration))
         draw(light)
         if light == nil, knob.animation(forKey: "detent") == nil, abs(turned) < 0.0001 { stop() }
     }
@@ -150,7 +152,7 @@ final class RemediaTimeRimLight: NSObject {
         guard let light else { rim.opacity = 0; spill.opacity = 0; return }
         let half = light.span / 2 / (2 * .pi)
         let warm = UIColor(red: 1, green: 0.97, blue: 0.88, alpha: 1)
-        let colors = [warm, warm.withAlphaComponent(0.55), .clear, .clear, warm.withAlphaComponent(0.55), warm].map(\.cgColor)
+        let colors = [warm, warm.withAlphaComponent(0.55), warm.withAlphaComponent(0), warm.withAlphaComponent(0), warm.withAlphaComponent(0.55), warm].map(\.cgColor)
         let locations = [0, half * 0.55, half, 1 - half, 1 - half * 0.55, 1].map { NSNumber(value: Double($0)) }
         let turn = CATransform3DMakeRotation(light.center, 0, 0, 1)
         for (layer, opacity) in [(rim, light.strength), (spill, light.spill)] {

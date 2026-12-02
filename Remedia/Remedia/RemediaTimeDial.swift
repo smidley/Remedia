@@ -71,6 +71,9 @@ final class RemediaTimeDial: UIControl {
         addSubview(bezel)
         bezel.layer.addSublayer(graduations)
         bezel.addSubview(knob)
+        // Both lights lie over the knob, the rim's over the window's reflection, whichever is used first.
+        _ = glint
+        _ = rimLight
         knob.contentMode = .scaleAspectFit
         keypadHint.text = String(localized: "Enter year")
         keypadHint.font = .systemFont(ofSize: 21, weight: .medium)
@@ -122,7 +125,8 @@ final class RemediaTimeDial: UIControl {
         angle = next
         knob.layer.removeAnimation(forKey: "detent")
         knob.layer.setValue(next, forKeyPath: "transform.rotation.z")
-        defer { rimLight.follow(knob.layer) }
+        // A dial in no window is never drawn, so its knob never settles: nothing to follow there.
+        defer { if window != nil { rimLight.follow(knob.layer) } }
         guard animated else { return }
         let motion = CAKeyframeAnimation(keyPath: "transform.rotation.z")
         motion.values = [start, next + (next - start) * 0.045, next]
