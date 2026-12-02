@@ -4,6 +4,28 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Build 44 (2026-12-02)
+
+Version
+- Settings, About should say 1.0.3 (44).
+- After the update, your sign-in, profiles, Live TV sources and settings should be as you left them.
+
+Who's Watching
+- With two or more profiles, pick another face: it should travel into the picture of the closed side menu as the screen fades.
+- Pick the profile already watching: nothing should travel.
+
+Scrubbing
+- While a film plays, swipe or hold Right: beside the time over the bar, the distance from where the film is should show (+0:30, then more). Go back past the film's place: it should show −.
+- Let the scrub go away, or press Select: the offset should go with it.
+
+Time Machine
+- Rest on a DVD or Blu-ray case: as its lid opens, a faint streak of light in its decade's colour should cross it once.
+- With Reduce Motion on, no streak.
+
+Setting up from a phone
+- On a new install, open the QR Code card and send a setup from a phone: the card should turn over to show the server and the user, with Connect in focus.
+- Press Connect: a tick should show once the sign-in has worked. With a wrong password, the card should say so and keep its details.
+
 ## Build 43 (2026-12-02)
 
 Version

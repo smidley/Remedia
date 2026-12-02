@@ -20,6 +20,13 @@ are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went 
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds from 43 on are numbered
 1.0.3.
 
+## Build 44 (2026-12-02)
+
+- Who's Watching: the face you pick travels into the closed side menu's picture.
+- Scrubbing shows how far ahead or back of the film you are, beside the time (+2:10, −0:35).
+- The Time Machine: a DVD or Blu-ray case catches a faint streak of its decade's colour as it opens.
+- Setting up from a phone: when the setup arrives, the QR card turns over to show the server and the user, with Connect in focus, and a tick once the sign-in has worked.
+
 ## Build 43 (2026-12-02)
 
 - The version number is 1.0.3.
