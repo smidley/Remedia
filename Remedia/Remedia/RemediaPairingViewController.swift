@@ -9,8 +9,11 @@
 //  session decides what happens. A session outlives its screens, so nothing the session held
 //  before this screen appeared is drawn or acted on.
 //
-//  The question names every server the setup names. Once somebody is signed in, a Seerr or a Live
-//  TV source the Apple TV could not add is said on a card, before the screen is left.
+//  The question names every server the setup names. It is asked on the card's back: once a setup
+//  arrives, the card that held the code turns over in place, and focus moves to Connect. A tick on
+//  the back says the sign-in succeeded; a sign-in that fails turns the card back to the code, with
+//  what went wrong. With Reduce Motion the card's face is changed in place. Once somebody is signed
+//  in, a Seerr or a Live TV source the Apple TV could not add is said on a card, before the screen is left.
 //
 
 import CoreImage
@@ -29,7 +32,23 @@ final class RemediaPairingViewController: UIViewController {
     private var told = false           // onConnected was called
     private var closing = false        // the screen asked to be dismissed
 
+    /// The card: the code on its face, the question on its back.
+    let card = UIView()
     private let tile = UIView()
+    var qrFace: UIView { tile }
+    let cardBack = UIView()
+    /// Shown on the back once the sign-in has succeeded.
+    let tick = UIImageView(image: UIImage(systemName: "checkmark.circle.fill"))
+    private let backStack = UIStackView()
+    private var backRows: UIView?
+    private lazy var connectPill = PopupPillButton(title: String(localized: "Connect"), destructive: false) { [weak self] in
+        self?.session.connect()
+    }
+    private lazy var declinePill = PopupPillButton(title: String(localized: "Don't Connect"), destructive: false) { [weak self] in
+        self?.session.decline()
+    }
+    /// The back's foot: Connect and Don't Connect while it asks, the tick once the sign-in has succeeded.
+    private lazy var foot = UIStackView(arrangedSubviews: [connectPill, declinePill, tick])
     private let picture = UIImageView()
     private let spinner = UIActivityIndicatorView(style: .large)
     private let number = UILabel()
@@ -61,7 +80,8 @@ final class RemediaPairingViewController: UIViewController {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
-        row.arrangedSubviews.first { !$0.isHidden }.map { [$0 as UIFocusEnvironment] } ?? []
+        if !cardBack.isHidden, !connectPill.isHidden { return [connectPill] }
+        return row.arrangedSubviews.first { !$0.isHidden }.map { [$0 as UIFocusEnvironment] } ?? []
     }
 
     // MARK: the code
@@ -87,7 +107,7 @@ final class RemediaPairingViewController: UIViewController {
 
     /// The type the question's rows are set in: the question's own 24 points, and smaller only as far
     /// as rows as long as the rules allow need to stand whole on the card. What is asked about is never cut.
-    static func rowType(for lines: [(String, String)]) -> CGFloat {
+    static func rowType(for lines: [(String, String)], in rowsRoom: CGSize = rowsRoom) -> CGFloat {
         let sizes: [CGFloat] = [24, 20, 17, 14, 12]
         return sizes.first { size in
             let column = labelColumn(of: lines, size: size)
@@ -108,7 +128,7 @@ final class RemediaPairingViewController: UIViewController {
 
     /// The question's rows: a label in one column and what was sent in the other. The server and
     /// the user always, and a row each for a Seerr and a Live TV source the setup names.
-    static func detail(of setup: RemediaPairing.Setup) -> UIView {
+    static func detail(of setup: RemediaPairing.Setup, in room: CGSize = rowsRoom) -> UIView {
         var lines = [(String(localized: "Server"), setup.serverLine), (String(localized: "User"), setup.username)]
         // A brand's name, the same in every language.
         if let seerr = setup.seerrLine { lines.append(("Seerr", seerr)) }
@@ -116,7 +136,7 @@ final class RemediaPairingViewController: UIViewController {
             lines.append((String(localized: "Live TV"), liveTV.username.isEmpty
                 ? liveTV.serverLine : String(localized: "\(liveTV.serverLine) as \(liveTV.username)")))
         }
-        let size = rowType(for: lines)
+        let size = rowType(for: lines, in: room)
         let font = UIFont.systemFont(ofSize: size)
         let column = labelColumn(of: lines, size: size)
         let rows: [UIView] = lines.map { name, value in
@@ -191,6 +211,7 @@ final class RemediaPairingViewController: UIViewController {
             view.translatesAutoresizingMaskIntoConstraints = false
             tile.addSubview(view)
         }
+        buildBack()
 
         let title = label(String(localized: "Set Up with Your Phone"), size: 48, weight: .bold)
         let lines = [String(localized: "Point your phone's camera at the code."),
@@ -240,9 +261,11 @@ final class RemediaPairingViewController: UIViewController {
         }
 
         let block = UIView()
-        for view in [block, tile, column, row] { view.translatesAutoresizingMaskIntoConstraints = false }
+        for view in [block, card, tile, cardBack, column, row] { view.translatesAutoresizingMaskIntoConstraints = false }
         view.addSubview(block)
-        for view in [tile, column, row] { block.addSubview(view) }
+        for view in [card, column, row] { block.addSubview(view) }
+        // The back is as tall as the face, and grows downward only for rows as long as the rules allow.
+        for view in [tile, cardBack] { card.addSubview(view) }
         let under = row.topAnchor.constraint(equalTo: tile.bottomAnchor, constant: 40)
         // Below the labels' own resistance to being squeezed: words that need room push the row down.
         under.priority = .defaultLow
@@ -250,10 +273,20 @@ final class RemediaPairingViewController: UIViewController {
             block.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             block.centerYAnchor.constraint(equalTo: view.centerYAnchor),
 
-            tile.topAnchor.constraint(equalTo: block.topAnchor),
-            tile.leadingAnchor.constraint(equalTo: block.leadingAnchor),
-            tile.widthAnchor.constraint(equalToConstant: 624),
-            tile.heightAnchor.constraint(equalToConstant: 624),
+            card.topAnchor.constraint(equalTo: block.topAnchor),
+            card.leadingAnchor.constraint(equalTo: block.leadingAnchor),
+            card.widthAnchor.constraint(equalToConstant: 624),
+            card.heightAnchor.constraint(equalToConstant: 624),
+            tile.topAnchor.constraint(equalTo: card.topAnchor),
+            tile.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            tile.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            tile.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            cardBack.topAnchor.constraint(equalTo: card.topAnchor),
+            cardBack.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            cardBack.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            cardBack.heightAnchor.constraint(greaterThanOrEqualTo: card.heightAnchor),
+            // As tall as the face, and taller only as far as its words need.
+            { let face = cardBack.heightAnchor.constraint(equalTo: card.heightAnchor); face.priority = .defaultLow - 1; return face }(),
             picture.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
             picture.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
             picture.widthAnchor.constraint(equalToConstant: 552),
@@ -274,6 +307,8 @@ final class RemediaPairingViewController: UIViewController {
             row.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
             row.trailingAnchor.constraint(lessThanOrEqualTo: block.trailingAnchor),
             row.bottomAnchor.constraint(equalTo: block.bottomAnchor),
+            // As tall as a button with none shown: the card stands still while the question takes the row's buttons.
+            row.heightAnchor.constraint(greaterThanOrEqualTo: setUpHere.heightAnchor),
         ])
 
         // Until the session is told the screen is in front, the screen shows it opening.
@@ -301,10 +336,14 @@ final class RemediaPairingViewController: UIViewController {
         guard inFront else { return }
         let focused = UIFocusSystem.focusSystem(for: view)?.focusedItem as? UIView
         RemediaMotion.swap(in: view) { self.render(state) }
-        if let focused, row.arrangedSubviews.contains(focused), focused.isHidden {
+        let turned = turn(for: state)
+        // Focus on something that went away (a row button, or Connect once pressed) moves on.
+        let gone = focused.map { sequence(first: $0, next: \.superview).contains { $0.isHidden } } ?? false
+        if turned || gone {
             setNeedsFocusUpdate()
             updateFocusIfNeeded()
         }
+        if turned { UIAccessibility.post(notification: .screenChanged, argument: cardBack.isHidden ? nil : cardBack) }
         stayAwake({ if case .code(let shown) = state { shown.looking } else { false } }())
         act(on: state)
     }
@@ -335,7 +374,10 @@ final class RemediaPairingViewController: UIViewController {
             if retry { buttons.append(tryAgain) }
         case .connecting:
             buttons = [connecting]
-        case .idle, .question, .connected, .declined:
+        case .question, .connected, .declined:
+            // The card's back holds the buttons, and on the way out nothing else takes a press.
+            buttons = []
+        case .idle:
             break
         }
 
@@ -362,6 +404,8 @@ final class RemediaPairingViewController: UIViewController {
         for view in [header, number, goodUntil] { hide(view, code == nil) }
         hide(line, words == nil)
         for button in row.arrangedSubviews { hide(button, !buttons.contains { $0 === button }) }
+        // An empty row takes no room from the card's back that may grow over it, and no focus from its buttons.
+        hide(row, buttons.isEmpty)
         for (index, button) in buttons.enumerated() where row.arrangedSubviews.firstIndex(of: button) != index {
             row.insertArrangedSubview(button, at: index)
         }
@@ -370,36 +414,105 @@ final class RemediaPairingViewController: UIViewController {
     /// What a state asks of the screen beyond drawing it, each once.
     private func act(on state: State) {
         switch state {
-        case .question(let setup) where presentedViewController == nil:
-            let question = ConfirmationPopupViewController(
-                title: String(localized: "Connect This Apple TV?"),
-                message: String(localized: "Connect only if you were expecting this."),
-                confirmTitle: String(localized: "Connect"), cancelTitle: nil,
-                alternateTitle: String(localized: "Don't Connect"),
-                onAlternate: { [weak self] in self?.session.decline() },
-                width: Self.questionWidth,
-                onConfirm: { [weak self] in self?.session.connect() },
-                onCancel: { [weak self] in
-                    self?.session.setAside()
-                    self?.close()
-                })
-            question.detail = Self.detail(of: setup)
-            present(question, animated: true)
         case .connected where !told:
             told = true
-            // What the setup named and was not added is said before the screen is left. A screen that is
-            // on its way out leaves it to whoever presented it.
-            if presentedViewController == nil, !isBeingDismissed,
-               let notice = Self.notice(of: session.takeMissed(), then: { [weak self] in self?.onConnected?() }) {
-                present(notice, animated: true)
-            } else {
-                onConnected?()
+            guard !cardBack.isHidden else { return leaveConnected() }
+            // The tick on the card's back, seen for a moment before the screen goes.
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(RemediaMotion.settle * 2))
+                // Menu may have closed the screen meanwhile: whoever presented it then takes what was missed.
+                guard let self, view.window != nil, !isBeingDismissed else { return }
+                leaveConnected()
             }
         case .declined:
             close()
         default:
             break
         }
+    }
+
+    /// What the setup named and was not added is said before the screen is left. A screen that is
+    /// on its way out leaves it to whoever presented it.
+    private func leaveConnected() {
+        if presentedViewController == nil, !isBeingDismissed,
+           let notice = Self.notice(of: session.takeMissed(), then: { [weak self] in self?.onConnected?() }) {
+            present(notice, animated: true)
+        } else {
+            onConnected?()
+        }
+    }
+
+    // MARK: the card's back
+
+    /// The back's room for the question's rows: its width inside the padding, and what its title,
+    /// its message and its buttons leave of the face's height.
+    private static let backPad: CGFloat = 40
+    private static let backRoom = CGSize(width: 624 - 2 * backPad, height: 300)
+
+    private func buildBack() {
+        cardBack.backgroundColor = UIColor(white: 1, alpha: 0.1)
+        cardBack.layer.cornerRadius = 28
+        cardBack.layer.cornerCurve = .continuous
+        cardBack.isHidden = true
+        let title = label(String(localized: "Connect This Apple TV?"), size: 34, weight: .bold)
+        title.numberOfLines = 2
+        let message = label(String(localized: "Connect only if you were expecting this."), size: 24, alpha: 0.7)
+        message.numberOfLines = 0
+        foot.axis = .vertical
+        foot.spacing = 16
+        tick.tintColor = .white
+        tick.contentMode = .scaleAspectFit
+        tick.isHidden = true
+        tick.isAccessibilityElement = true
+        tick.accessibilityLabel = String(localized: "Connected")
+        tick.heightAnchor.constraint(equalToConstant: 96).isActive = true
+        backStack.axis = .vertical
+        backStack.spacing = 24
+        for view in [title, message, foot] { backStack.addArrangedSubview(view) }
+        backStack.translatesAutoresizingMaskIntoConstraints = false
+        cardBack.addSubview(backStack)
+        let pad = Self.backPad
+        NSLayoutConstraint.activate([
+            backStack.topAnchor.constraint(equalTo: cardBack.topAnchor, constant: pad),
+            backStack.leadingAnchor.constraint(equalTo: cardBack.leadingAnchor, constant: pad),
+            backStack.trailingAnchor.constraint(equalTo: cardBack.trailingAnchor, constant: -pad),
+            backStack.bottomAnchor.constraint(lessThanOrEqualTo: cardBack.bottomAnchor, constant: -pad),
+        ])
+    }
+
+    /// Turns the card over for a question, and back to the code where no question waits: a sign-in
+    /// under way, or done, keeps whichever side shows. True when it turned.
+    private func turn(for state: State) -> Bool {
+        let back: Bool
+        switch state {
+        case .question(let setup):
+            backRows?.removeFromSuperview()
+            let rows = Self.detail(of: setup, in: Self.backRoom)
+            backStack.insertArrangedSubview(rows, at: 2)
+            backRows = rows
+            back = true
+        case .connecting, .connected, .declined:
+            back = !cardBack.isHidden
+        default:
+            back = false
+        }
+        let asking = back && { if case .question = state { true } else { false } }()
+        for pill in [connectPill, declinePill] where pill.isHidden == asking { pill.isHidden = !asking }
+        let done = back && state == .connected
+        if tick.isHidden == done { tick.isHidden = !done }
+        guard back == cardBack.isHidden else { return false }
+        let faces = {
+            self.cardBack.isHidden = !back
+            self.tile.isHidden = back
+        }
+        if RemediaMotion.isReduced() || view.window == nil {
+            faces()
+        } else {
+            UIView.transition(with: card, duration: RemediaMotion.settle,
+                              options: [back ? .transitionFlipFromRight : .transitionFlipFromLeft, .allowAnimatedContent],
+                              animations: faces)
+        }
+        return true
     }
 
     /// The screen that turned the idle timer off. The flag is the whole app's: a screen that is

@@ -212,17 +212,17 @@ final class RemediaPairingScreenTests: XCTestCase {
     func test_aSetupThatArrives_isAskedAbout_byServerAndUser() async throws {
         let (bench, _, screen) = try await shownScreen()
         let question = try await asked(bench, on: screen)
-        let words = words(in: question.view)
+        let words = words(in: question)
         for word in ["Connect This Apple TV?", "Connect only if you were expecting this.", "Server", "jellyfin.example.com",
                      "User", "Pat", "Connect", "Don't Connect"] {
             XCTAssertTrue(words.contains(word), "no \(word): \(words)")
         }
-        let pills = views(question.view).compactMap { $0 as? PopupPillButton }
-            .sorted { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX }
-        XCTAssertEqual(pills.map { self.words(in: $0) }, [["Don't Connect"], ["Connect"]])
+        let pills = views(question).compactMap { $0 as? PopupPillButton }
+            .sorted { $0.convert($0.bounds, to: nil).minY < $1.convert($1.bounds, to: nil).minY }
+        XCTAssertEqual(pills.map { self.words(in: $0) }, [["Connect"], ["Don't Connect"]])
         await eventually { self.focusedPill(in: question) == ["Connect"] }
         XCTAssertEqual(focusedPill(in: question), ["Connect"])
-        XCTAssertGreaterThan((UIFocusSystem.focusSystem(for: question.view)?.focusedItem as? UIView)?.bounds.width ?? 0, 0)
+        XCTAssertGreaterThan((UIFocusSystem.focusSystem(for: question)?.focusedItem as? UIView)?.bounds.width ?? 0, 0)
     }
 
     func test_nothingSent_canStandWhereALabelStands() async throws {
@@ -235,8 +235,8 @@ final class RemediaPairingScreenTests: XCTestCase {
             bench.stepping = true
             let (_, screen) = try await shownScreen(bench)
             let question = try await asked(bench, on: screen, json: package(address: address, username: username))
-            question.view.layoutIfNeeded()
-            let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+            question.window?.layoutIfNeeded()
+            let stack = try XCTUnwrap(views(question).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
             XCTAssertEqual(stack.arrangedSubviews.count, 4)
             let detail = stack.arrangedSubviews[2]
             let labels = views(detail).compactMap { $0 as? UILabel }.filter { !($0.text ?? "").isEmpty }
@@ -253,17 +253,17 @@ final class RemediaPairingScreenTests: XCTestCase {
                 XCTAssertTrue(value.clipsToBounds, "\(value.text ?? "")")
             }
             XCTAssertEqual(Set(values.compactMap(\.text)), [address, username])
-            let card = try XCTUnwrap(question.view.subviews.first)
-            XCTAssertTrue(question.view.bounds.contains(card.convert(card.bounds, to: question.view)),
-                          "\(card.convert(card.bounds, to: question.view))")
+            let card = question
+            XCTAssertTrue(try XCTUnwrap(question.window).bounds.contains(card.convert(card.bounds, to: nil)),
+                          "\(card.convert(card.bounds, to: nil))")
         }
     }
 
     func test_aSetupWithSeerrAndLiveTV_isAskedAbout_withARowForEach() async throws {
         let (bench, _, screen) = try await shownScreen()
         let question = try await asked(bench, on: screen, json: PairingVectors.full)
-        question.view.layoutIfNeeded()
-        let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+        question.window?.layoutIfNeeded()
+        let stack = try XCTUnwrap(views(question).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
         XCTAssertEqual(stack.arrangedSubviews.count, 4)
         let detail = stack.arrangedSubviews[2]
         let rows = (detail as? UIStackView)?.arrangedSubviews ?? []
@@ -280,9 +280,9 @@ final class RemediaPairingScreenTests: XCTestCase {
         for value in labels where !names.contains(value) {
             XCTAssertGreaterThanOrEqual(value.convert(value.bounds, to: detail).minX, column, value.text ?? "")
         }
-        let card = try XCTUnwrap(question.view.subviews.first)
-        XCTAssertTrue(question.view.bounds.contains(card.convert(card.bounds, to: question.view)),
-                      "\(card.convert(card.bounds, to: question.view))")
+        let card = question
+        XCTAssertTrue(try XCTUnwrap(question.window).bounds.contains(card.convert(card.bounds, to: nil)),
+                      "\(card.convert(card.bounds, to: nil))")
     }
 
     func test_aLiveTVSourceWithNoLogin_isAskedAbout_byItsAddressAlone() async throws {
@@ -290,7 +290,7 @@ final class RemediaPairingScreenTests: XCTestCase {
         let json = #"{"v":1,"jellyfin":{"address":"jellyfin.example.com","username":"Pat","password":"pw"},"#
             + #""liveTV":{"address":"tv.example.com","username":"","password":""}}"#
         let question = try await asked(bench, on: screen, json: json)
-        let words = words(in: question.view)
+        let words = words(in: question)
         XCTAssertTrue(words.contains("Live TV"), "\(words)")
         XCTAssertTrue(words.contains("tv.example.com"), "\(words)")
         XCTAssertFalse(words.contains("Seerr"), "\(words)")
@@ -340,12 +340,12 @@ final class RemediaPairingScreenTests: XCTestCase {
             "liveTV": ["address": "http://tv.example.com:9191", "username": "pat", "password": "xc pass"]]
         let json = String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
         let question = try await asked(bench, on: screen, json: json)
-        question.view.layoutIfNeeded()
-        let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+        question.window?.layoutIfNeeded()
+        let stack = try XCTUnwrap(views(question).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
         let rows = (stack.arrangedSubviews[2] as? UIStackView)?.arrangedSubviews ?? []
         // Nothing is shown of an address that could not be read: nothing of it is asked.
         XCTAssertEqual(rows.map(\.accessibilityLabel), ["Server", "User", "Live TV"])
-        XCTAssertFalse(words(in: question.view).contains { $0.contains("requests") }, "\(words(in: question.view))")
+        XCTAssertFalse(words(in: question).contains { $0.contains("requests") }, "\(words(in: question))")
         try press("Connect", in: question)
         let found = await notice(over: screen, titled: "Seerr Wasn't Connected")
         let card = try XCTUnwrap(found)
@@ -373,11 +373,11 @@ final class RemediaPairingScreenTests: XCTestCase {
             XCTAssertNotNil(premise.liveTV)
             let (bench, _, screen) = try await shownScreen()
             let question = try await asked(bench, on: screen, json: json)
-            question.view.layoutIfNeeded()
-            let card = try XCTUnwrap(question.view.subviews.first)
-            let frame = card.convert(card.bounds, to: question.view)
-            XCTAssertTrue(question.view.bounds.contains(frame), "the card is taller than the screen: \(frame)")
-            let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+            question.window?.layoutIfNeeded()
+            let card = question
+            let frame = card.convert(card.bounds, to: nil)
+            XCTAssertTrue(try XCTUnwrap(question.window).bounds.contains(frame), "the card is taller than the screen: \(frame)")
+            let stack = try XCTUnwrap(views(question).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
             let rows = (stack.arrangedSubviews[2] as? UIStackView)?.arrangedSubviews ?? []
             XCTAssertEqual(rows.count, 4)
             // No value is cut: each label is as tall as its words need at its width.
@@ -392,8 +392,8 @@ final class RemediaPairingScreenTests: XCTestCase {
     func test_aSetupOfOrdinaryLength_isAskedAboutInTheTypeItAlwaysHad() async throws {
         let (bench, _, screen) = try await shownScreen()
         let question = try await asked(bench, on: screen, json: PairingVectors.full)
-        question.view.layoutIfNeeded()
-        let stack = try XCTUnwrap(views(question.view).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
+        question.window?.layoutIfNeeded()
+        let stack = try XCTUnwrap(views(question).compactMap { $0 as? UIStackView }.first { $0.axis == .vertical })
         let labels = views(stack.arrangedSubviews[2]).compactMap { $0 as? UILabel }
         XCTAssertEqual(labels.count, 8)
         XCTAssertEqual(Set(labels.map(\.font.pointSize)), [24])
@@ -451,16 +451,102 @@ final class RemediaPairingScreenTests: XCTestCase {
     }
 
     func test_menuOnTheQuestion_closesTheScreen_andKeepsTheSetup() async throws {
-        let (bench, _, screen) = try await shownScreen()
-        let question = try await asked(bench, on: screen)
-        try menu(on: question)
-        await eventually { screen.viewIfLoaded?.window == nil && question.viewIfLoaded?.window == nil }
+        let (bench, session, screen) = try await shownScreen()
+        _ = try await asked(bench, on: screen)
+        // Menu on a screen presented full screen: UIKit dismisses it.
+        screen.presentingViewController?.dismiss(animated: false)
+        await eventually { screen.viewIfLoaded?.window == nil }
         XCTAssertNil(screen.viewIfLoaded?.window)
-        XCTAssertNil(question.viewIfLoaded?.window)
         await aMoment()
         XCTAssertNotNil(bench.kept?.setup)
         XCTAssertTrue(bench.signIns.isEmpty)
         XCTAssertFalse(bench.desk.isClosed)
+        // Opened again, the card is turned over at once to what was kept.
+        let again = Screen(session: session)
+        try await show(again)
+        let back = try await turned(again)
+        XCTAssertTrue(words(in: back).contains("jellyfin.example.com"), "\(words(in: back))")
+    }
+
+    // MARK: the card turns over
+
+    func test_aSetupThatArrives_turnsTheCardOver_inPlace_withNothingPresented() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        await eventually { self.code(bench) != nil }
+        screen.view.layoutIfNeeded()
+        let front = screen.card.convert(screen.card.bounds, to: nil)
+        XCTAssertTrue(screen.cardBack.isHidden, "the question shows before a setup arrived")
+        let back = try await asked(bench, on: screen)
+        screen.view.layoutIfNeeded()
+        let turned = back.convert(back.bounds, to: nil)
+        XCTAssertNil(screen.presentedViewController, "the question was presented over the screen")
+        XCTAssertEqual(turned.minX, front.minX, accuracy: 0.5)
+        XCTAssertEqual(turned.minY, front.minY, accuracy: 0.5)
+        XCTAssertEqual(turned.width, front.width, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(turned.height, front.height - 0.5)
+        XCTAssertTrue(screen.qrFace.isHidden, "the code still shows on the card's back")
+        await eventually { self.focusedPill(in: back) == ["Connect"] }
+        XCTAssertEqual(focusedPill(in: back), ["Connect"])
+        XCTAssertTrue(row(of: screen).isEmpty, "\(row(of: screen))")
+        screen.view.layoutIfNeeded()
+        XCTAssertEqual(views(screen.view).filter { !$0.isHidden && $0.hasAmbiguousLayout }.map { "\(type(of: $0)) \($0.frame)" }, [], "a view of the turned card has no one place")
+    }
+
+    func test_theCard_turnsOver_withAFlip_butWithReduceMotion_isChangedInPlace() async throws {
+        for reduced in [false, true] {
+            let was = RemediaMotion.isReduced
+            RemediaMotion.isReduced = { reduced }
+            defer { RemediaMotion.isReduced = was }
+            let (bench, _, screen) = try await shownScreen()
+            await eventually { self.code(bench) != nil }
+            bench.desk.put(try PairingLock.seal(package(), to: try XCTUnwrap(code(bench)).publicKey))
+            bench.step()
+            await eventually { !screen.cardBack.isHidden }
+            let keys = screen.card.layer.animationKeys() ?? []
+            if reduced {
+                XCTAssertTrue(keys.isEmpty, "with Reduce Motion the card moved: \(keys)")
+            } else {
+                XCTAssertFalse(keys.isEmpty, "the card did not turn over")
+            }
+            _ = try await turned(screen)
+            await eventually { self.focusedPill(in: screen.cardBack) == ["Connect"] }
+            XCTAssertEqual(focusedPill(in: screen.cardBack), ["Connect"], "reduced: \(reduced)")
+        }
+    }
+
+    func test_theSignIn_startsOnlyOnSelect_andTheTickShowsOnlyOnceItSucceeds() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        bench.signInHeld = true
+        var connected = 0
+        screen.onConnected = { connected += 1 }
+        let back = try await asked(bench, on: screen)
+        await aMoment()
+        XCTAssertTrue(bench.signIns.isEmpty, "it connected before Select")
+        XCTAssertTrue(screen.tick.isHidden)
+        try press("Connect", in: back)
+        await eventually { bench.signIns.count == 1 }
+        await aMoment()
+        XCTAssertTrue(screen.tick.isHidden, "the tick shows while it still connects")
+        XCTAssertFalse(screen.cardBack.isHidden)
+        bench.signInHeld = false
+        await eventually { !screen.tick.isHidden }
+        XCTAssertFalse(screen.tick.isHidden)
+        XCTAssertEqual(row(of: screen), [], "a button stood under the tick, to be pressed by mistake")
+        await eventually { connected == 1 }
+        XCTAssertEqual(connected, 1)
+    }
+
+    func test_aSignInThatFails_turnsTheCardBack_withTheErrorAndTryAgain() async throws {
+        let (bench, _, screen) = try await shownScreen()
+        bench.signInFails = MediaProviderError.unauthorized
+        let back = try await asked(bench, on: screen)
+        try press("Connect", in: back)
+        await eventually { screen.cardBack.isHidden }
+        XCTAssertTrue(screen.cardBack.isHidden, "the card stayed turned over")
+        XCTAssertFalse(screen.qrFace.isHidden)
+        XCTAssertTrue(screen.tick.isHidden)
+        await eventually { self.row(of: screen).contains("Try Again") }
+        XCTAssertTrue(row(of: screen).contains("Try Again"), "\(row(of: screen))")
     }
 
     func test_setUpHereInstead_isTold() async throws {
@@ -1109,10 +1195,10 @@ final class RemediaPairingScreenTests: XCTestCase {
         return (page, row)
     }
 
-    /// The question the card's screen asks, once a ready setup is shown.
-    private func questionOver(_ page: UIViewController) async throws -> ConfirmationPopupViewController {
-        await eventually { (page.presentedViewController?.presentedViewController as? ConfirmationPopupViewController)?.viewIfLoaded?.window != nil }
-        return try XCTUnwrap(page.presentedViewController?.presentedViewController as? ConfirmationPopupViewController)
+    /// The question the card's screen asks, once a ready setup is shown: the back of its card.
+    private func questionOver(_ page: UIViewController) async throws -> UIView {
+        await eventually { (page.presentedViewController as? Screen)?.viewIfLoaded?.window != nil }
+        return try await turned(try XCTUnwrap(page.presentedViewController as? Screen))
     }
 
     private func titled(_ title: String) -> UIButton.Configuration {
@@ -1268,14 +1354,21 @@ final class RemediaPairingScreenTests: XCTestCase {
         return String(decoding: try! JSONSerialization.data(withJSONObject: object), as: UTF8.self)
     }
 
-    /// Sends `json` to the code the screen shows, lets one look take it, and returns the question.
-    private func asked(_ bench: PairingBench, on screen: Screen, json: String? = nil) async throws -> ConfirmationPopupViewController {
+    /// Sends `json` to the code the screen shows, lets one look take it, and returns the card's back, once
+    /// the card has turned over to it.
+    private func asked(_ bench: PairingBench, on screen: Screen, json: String? = nil) async throws -> UIView {
         await eventually { self.code(bench) != nil }
         let code = try XCTUnwrap(code(bench))
         bench.desk.put(try PairingLock.seal(json ?? package(), to: code.publicKey))
         bench.step()
-        await eventually { (screen.presentedViewController as? ConfirmationPopupViewController)?.viewIfLoaded?.window != nil }
-        return try XCTUnwrap(screen.presentedViewController as? ConfirmationPopupViewController)
+        return try await turned(screen)
+    }
+
+    /// The back of `screen`'s card, once it shows.
+    private func turned(_ screen: Screen) async throws -> UIView {
+        await eventually { screen.cardBack.window != nil && !screen.cardBack.isHidden }
+        XCTAssertFalse(screen.cardBack.isHidden, "the card did not turn over")
+        return screen.cardBack
     }
 
     /// The row's titles, in order.
@@ -1298,14 +1391,18 @@ final class RemediaPairingScreenTests: XCTestCase {
         (UIFocusSystem.focusSystem(for: screen.view)?.focusedItem as? UIView)?.bounds.width ?? 0
     }
 
-    private func focusedPill(in question: UIViewController) -> [String] {
-        words(in: UIFocusSystem.focusSystem(for: question.view)?.focusedItem as? PopupPillButton)
+    private func focusedPill(in question: UIViewController) -> [String] { focusedPill(in: question.view) }
+
+    private func focusedPill(in question: UIView) -> [String] {
+        words(in: UIFocusSystem.focusSystem(for: question)?.focusedItem as? PopupPillButton)
     }
 
+    private func press(_ title: String, in question: UIViewController) throws { try press(title, in: question.view) }
+
     /// Presses a question's pill by its words, through what its own recognizer calls.
-    private func press(_ title: String, in question: UIViewController) throws {
-        let pill = try XCTUnwrap(views(question.view).compactMap { $0 as? PopupPillButton }.first { words(in: $0) == [title] },
-                                 "the question has no \(title): \(words(in: question.view))")
+    private func press(_ title: String, in question: UIView) throws {
+        let pill = try XCTUnwrap(views(question).compactMap { $0 as? PopupPillButton }.first { !$0.isHidden && words(in: $0) == [title] },
+                                 "the question has no \(title): \(words(in: question))")
         let pressed = NSSelectorFromString("pressed")
         _ = try XCTUnwrap(pill.responds(to: pressed) ? pressed : nil, "the button is pressed another way now")
         pill.perform(pressed)
