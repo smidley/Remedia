@@ -2882,6 +2882,7 @@ final class HomeViewController: UIViewController {
                 hasher.combine(item.grandparentArtwork)
                 hasher.combine(item.isRequested)   // Remedia: a title asked for since the row was drawn turns its plus into the clock
             }
+            if section.isEpisodeRow { hasher.combine(lastSubmittedQuery) }   // Remedia: a card's emphasized title follows the query
         }
         return hasher.finalize()
     }
@@ -2962,7 +2963,7 @@ final class HomeViewController: UIViewController {
         case .searchGrid where section.isEpisodeRow:
             // Select and hold reach the row (`handleShelfTap`, the tile menu); the card's own handlers stay unset.
             let cell = innerCV.dequeueReusableCell(withReuseIdentifier: EpisodeCollectionCell.reuseID, for: indexPath) as! EpisodeCollectionCell
-            cell.configure(searchResult: section.items[indexPath.item])
+            cell.configure(searchResult: section.items[indexPath.item], query: lastSubmittedQuery)   // Remedia: the query, for the title's emphasis
             return cell
         case .recentlyAdded, .searchGrid:
             let cell = innerCV.dequeueReusableCell(withReuseIdentifier: PosterCell.reuseID, for: indexPath) as! PosterCell

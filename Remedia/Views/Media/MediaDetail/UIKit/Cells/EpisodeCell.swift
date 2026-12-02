@@ -125,6 +125,8 @@ final class EpisodeCell: UIView {
     private var glassTrailing: NSLayoutConstraint!
     private let episodeLabel = UILabel()
     private let titleLabel = UILabel()
+    /// Remedia: the title's font, set again before plain text, since an emphasized title changes the label's.
+    static let titleFont = UIFont.systemFont(ofSize: 24, weight: .bold)
     private let summaryLabel = UILabel()
     private let footerRow = UIStackView()
     private let dateLabel = UILabel()
@@ -265,7 +267,7 @@ final class EpisodeCell: UIView {
         descriptionBlock.addSubview(episodeLabel)
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = .systemFont(ofSize: 24, weight: .bold)
+        titleLabel.font = Self.titleFont   // Remedia: one font, which a search title's emphasis starts from
         titleLabel.textColor = .white
         titleLabel.numberOfLines = 1
         descriptionBlock.addSubview(titleLabel)
@@ -407,6 +409,7 @@ final class EpisodeCell: UIView {
         splitFocus = true
         descriptionBlock.isFocusEligible = false
         episodeLabel.text = Self.episodeLabel(for: episode, showSeasonPrefix: showSeasonPrefix).uppercased()
+        titleLabel.font = Self.titleFont   // Remedia: a search title's emphasis left the label another font
         titleLabel.text = episode.title.isEmpty ? String(localized: "Episode") : episode.title
         summaryLabel.text = episode.overview
         summaryLabel.isHidden = (episode.overview ?? "").isEmpty
@@ -452,8 +455,9 @@ final class EpisodeCell: UIView {
 
     /// Search's tile: the rail's card as one focus stop, its label naming the season and the
     /// footer the show, since no show page surrounds it. A season shows the show's backdrop.
-    func configure(searchResult item: MediaItem) {
+    func configure(searchResult item: MediaItem, query: String) {   // Remedia: the query, for the title's emphasis
         configure(episode: item)
+        RemediaSearchTitle.show(titleLabel.text ?? "", matching: query, in: titleLabel, font: Self.titleFont)   // Remedia:
         splitFocus = false
         let show = item.seriesTitle
         if item.kind == .season {
@@ -480,6 +484,9 @@ final class EpisodeCell: UIView {
         glassTrailing.constant = reserve
         coordinator.addCoordinatedAnimations({ self.descriptionBlock.layoutIfNeeded() }, completion: nil)
     }
+
+    /// Remedia: the stretches of the title drawn heavier (tests).
+    var emphasizedTitleText: [String] { RemediaSearchTitle.emphasized(in: titleLabel, besides: Self.titleFont) }
 
     /// The thumbnail's artwork and its focus-free corner radius, for the carousel's entry morph.
     var artworkView: UIView { thumbnailCard.contentView }
@@ -511,6 +518,7 @@ final class EpisodeCell: UIView {
         episodeLabel.text = nil
         episodeLabel.isHidden = true
         trailerTitleLabel.text = trailer.title
+        titleLabel.font = Self.titleFont   // Remedia: as in configure(episode:)
         titleLabel.text = trailer.title
         summaryLabel.text = nil
         summaryLabel.isHidden = true

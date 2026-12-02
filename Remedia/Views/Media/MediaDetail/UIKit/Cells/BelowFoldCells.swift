@@ -45,10 +45,13 @@ final class EpisodeCollectionCell: UICollectionViewCell {
         episodeView.configure(episode: episode, showSeasonPrefix: showSeasonPrefix)
     }
 
-    func configure(searchResult item: MediaItem) {
+    func configure(searchResult item: MediaItem, query: String) {   // Remedia: the query, for the title's emphasis
         isSearchTile = true
-        episodeView.configure(searchResult: item)
+        episodeView.configure(searchResult: item, query: query)
     }
+
+    /// Remedia: the stretches of the title drawn heavier (tests).
+    var emphasizedTitleText: [String] { episodeView.emphasizedTitleText }
 
     /// Search's row focuses this cell as one target; the detail rail focuses the card's parts.
     private var isSearchTile = false
