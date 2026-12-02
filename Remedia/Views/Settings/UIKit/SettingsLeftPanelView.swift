@@ -24,6 +24,8 @@ final class SettingsLeftPanelView: UIView {
     private let iconView = UIImageView()
     /// The focused App Icon option's artwork, shown in place of the page tile.
     private let artworkView = UIImageView()
+    /// Remedia: the Poster View row's sample shelf, shown in place of the page tile.
+    let remediaPosterPreview = RemediaPosterViewPreview()
     private let descriptionLabel = UILabel()
     private let subtextLabel = UILabel()
     /// Page-level instruction shown under the icon (e.g. the reorder hint on the
@@ -57,6 +59,10 @@ final class SettingsLeftPanelView: UIView {
         artworkView.isHidden = true
         artworkView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(artworkView)
+
+        remediaPosterPreview.isHidden = true // Remedia: the Poster View row's sample shelf
+        remediaPosterPreview.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(remediaPosterPreview)
 
         descriptionLabel.font = Self.descriptionFont
         descriptionLabel.textColor = .secondaryLabel
@@ -93,6 +99,11 @@ final class SettingsLeftPanelView: UIView {
             artworkView.centerYAnchor.constraint(equalTo: iconContainer.centerYAnchor),
             artworkView.widthAnchor.constraint(equalTo: iconContainer.widthAnchor),
             artworkView.heightAnchor.constraint(equalTo: artworkView.widthAnchor, multiplier: 3.0 / 5.0),
+
+            remediaPosterPreview.leadingAnchor.constraint(equalTo: leadingAnchor), // Remedia: the sample fills the panel
+            remediaPosterPreview.trailingAnchor.constraint(equalTo: trailingAnchor),
+            remediaPosterPreview.topAnchor.constraint(equalTo: topAnchor),
+            remediaPosterPreview.bottomAnchor.constraint(equalTo: bottomAnchor),
 
             iconView.centerXAnchor.constraint(equalTo: iconContainer.centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: iconContainer.centerYAnchor),
@@ -185,10 +196,13 @@ final class SettingsLeftPanelView: UIView {
     func show(id: String?, subtext: String? = nil) {
         let descriptor = id.flatMap { SettingsDescriptorStore.descriptor(for: $0) }
         let artwork = id.flatMap(Self.appIconArtwork)
+        let sample = id == RemediaPosterViewPreview.rowID // Remedia: the Poster View row's sample shelf
+        if sample { remediaPosterPreview.show() }
         UIView.transition(with: self, duration: 0.25, options: .transitionCrossDissolve) {
             self.artworkView.image = artwork
             self.artworkView.isHidden = artwork == nil
-            self.iconContainer.isHidden = artwork != nil
+            self.remediaPosterPreview.isHidden = !sample // Remedia:
+            self.iconContainer.isHidden = artwork != nil || sample // Remedia: `|| sample`
             self.descriptionLabel.text = descriptor?.description ?? " "
             self.descriptionLabel.alpha = descriptor != nil ? 1 : 0
             self.subtextLabel.text = subtext
