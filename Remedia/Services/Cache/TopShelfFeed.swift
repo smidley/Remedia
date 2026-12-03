@@ -17,6 +17,10 @@ enum TopShelfFeed {
     static let limit = 10
 
     static func refresh() async {
+        // Remedia: the TopShelfRefresh interval.
+        let perf = PerfTrace.begin(.topShelfRefresh)
+        var perfDetail = "dropped"
+        defer { PerfTrace.end(perf, perfDetail) }
         let serverStore = ServerDataStore.shared
         let sources = serverStore.sources
         // Top Shelf shows the rows Home shows: a row hidden in Settings > Home Rows stays off it.
@@ -43,6 +47,7 @@ enum TopShelfFeed {
             return
         }
         DiagLog.notice(.topShelf, "Refresh: \(items.count) items from \(source), \(recent.count) recently added, \(items.filter { $0.compositeFileName != nil }.count) composites")
+        perfDetail = "\(items.count) items, \(recent.count) recent"   // Remedia
         TopShelfCache.shared.writeItems(items, sectionTitle: source, recent: recent)
     }
 }

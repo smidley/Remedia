@@ -1445,7 +1445,9 @@ final class UniversalPlayerViewModel: ObservableObject {
         switch state {
         case .playing: diagnostics.noteStarted()
         case .ended: diagnostics.noteEnd(.ended, position: currentTime)
-        case .failed(let error): diagnostics.noteError("failed: \(error)")
+        case .failed(let error):
+            diagnostics.noteError("failed: \(error)")
+            PerfPlayStart.end("failed")   // Remedia: a start that failed closes its PlayToFirstFrame interval
         default: break
         }
 
@@ -1454,6 +1456,8 @@ final class UniversalPlayerViewModel: ObservableObject {
             // replays the OUTGOING episode's `.playing` into the re-bind, and
             // taking that as "the new item started" would re-arm the funnel for
             // the old stream's EOF.
+            // Remedia: the first frame closes the PlayToFirstFrame interval, with its route.
+            if !isSwappingItem, !currentItemHasStarted { PerfPlayStart.end(activeRoute?.description ?? "unknown") }
             if !isSwappingItem { currentItemHasStarted = true }
             startControlsHideTimer()
             UIApplication.shared.isIdleTimerDisabled = true

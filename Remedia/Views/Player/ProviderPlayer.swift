@@ -44,6 +44,7 @@ enum ProviderPlayer {
             return
         }
         guard claimStart() else { onFailedToStart?(); return }
+        PerfPlayStart.begin()   // Remedia: the PlayToFirstFrame interval, closed at the first frame or a failed start
         Task { @MainActor in
             defer { finishStart() }
             var target = item
@@ -95,6 +96,7 @@ enum ProviderPlayer {
 
     @MainActor
     static func presentError(_ error: Error, from presenter: UIViewController) {
+        PerfPlayStart.end("failed")   // Remedia: closes the PlayToFirstFrame interval of a start that failed
         RemediaPlayCarry.failed()   // Remedia: a start that failed takes the picture off the page Play was pressed on, whose words and buttons are as they were
         let popup = ConfirmationPopupViewController(
             title: String(localized: "Couldn't Play"), message: errorMessage(for: error),

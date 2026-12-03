@@ -660,7 +660,10 @@ actor ImageCacheManager: NSObject {
     /// Decode original bytes to a display-sized bitmap, off the actor (and off the main thread).
     private func decodeDownsampled(data: Data, maxPixelSize: CGFloat) async -> UIImage? {
         await Task.detached(priority: .userInitiated) { [self] in
-            await self.downsampledImage(from: data, maxPixelSize: maxPixelSize)
+            // Remedia: the ImageFileDecode interval, a download's decode.
+            let perf = PerfTrace.begin(.imageFileDecode, "download \(Int(maxPixelSize)) px")
+            defer { PerfTrace.end(perf) }
+            return await self.downsampledImage(from: data, maxPixelSize: maxPixelSize)
         }.value
     }
 
@@ -672,6 +675,9 @@ actor ImageCacheManager: NSObject {
     @concurrent
     nonisolated private func loadFromDisk(cacheDir: URL, key: String, maxPixelSize: CGFloat) async -> UIImage? {
         guard !Task.isCancelled else { return nil }
+        // Remedia: the ImageFileDecode interval, a read from disk and its decode.
+        let perf = PerfTrace.begin(.imageFileDecode, "disk \(Int(maxPixelSize)) px")
+        defer { PerfTrace.end(perf) }
         let fileURL = cacheDir.appendingPathComponent(key)
         guard let data = try? Data(contentsOf: fileURL) else {
             return nil

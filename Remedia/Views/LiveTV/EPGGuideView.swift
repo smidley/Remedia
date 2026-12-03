@@ -264,8 +264,13 @@ struct EPGGuide: UIViewRepresentable {
         /// Pushes data into the layout. Returns true if channels/programs changed.
         @discardableResult
         func apply(_ p: EPGGuide, to layout: EPGLayout) -> Bool {
+            // Remedia: the GuideApply interval: how many channels, and whether the rows were kept or made.
+            let perf = PerfTrace.begin(.guideApply, "\(p.channels.count) channels")
+            var perfRows = "kept"
+            defer { PerfTrace.end(perf, perfRows) }
             // Remedia: rows that are still the rows of this data are kept, and only the clock moves on.
             if remediaRows.has(p, for: sections) { sections = p.channels; layout.remediaSet(now: p.now); return false }
+            perfRows = "made"   // Remedia
             let ppm = EPGTheme.pointsPerMinute
             let total = Double(p.totalMinutes)
             var rows: [[EPGLayout.Span]] = []

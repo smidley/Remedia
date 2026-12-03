@@ -4,10 +4,13 @@
 // `os_signpost` Points of Interest for the Home perf traces (subsystem `com.smidley.remedia.perf`).
 // Names: AppLaunch, HomeFirstFrameOnScreen (events); HomeDataFetch, HomeFirstRender,
 // CellPrepare, ImageDecode, FocusUpdate (intervals).
+// Remedia: and, from any thread through `PerfTrace`, PlayToFirstFrame, GuideApply,
+// ImageFileDecode, CardCompose, TopShelfRefresh (intervals).
 
 import Foundation
 import os.log
 import os.signpost
+import Synchronization
 
 /// Subsystem-scoped logger for perf signposts. Custom subsystem keeps perf
 /// events isolated from the app's normal logging firehose so Instruments
@@ -26,6 +29,12 @@ enum PerfSignpost: String {
     case cellPrepare = "CellPrepare"
     case imageDecode = "ImageDecode"
     case focusUpdate = "FocusUpdate"
+    // Remedia: the intervals `PerfTrace` marks.
+    case playToFirstFrame = "PlayToFirstFrame"
+    case guideApply = "GuideApply"
+    case imageFileDecode = "ImageFileDecode"
+    case cardCompose = "CardCompose"
+    case topShelfRefresh = "TopShelfRefresh"
 }
 
 /// Lightweight wrapper around `os_signpost` so callers don't have to deal
@@ -98,9 +107,75 @@ enum Perf {
     }
 }
 
+// MARK: - Remedia: intervals from any thread
+
+/// An interval `PerfTrace.begin` opened, handed back to `PerfTrace.end`.
+nonisolated struct PerfSpan: Sendable {
+    let signpost: PerfSignpost
+    fileprivate let state: OSSignpostIntervalState?
+}
+
+/// Remedia: `os_signpost` intervals through `OSSignposter`, callable off the main actor,
+/// in the same subsystem and category as `Perf`. What an interval says is a count, a route
+/// or a kind, never a title, an address or a user. With nobody recording and no test
+/// watching, a begin and an end cost a flag read each: the detail is not even made.
+nonisolated enum PerfTrace {
+    static let signposter = OSSignposter(subsystem: "com.smidley.remedia.perf", category: .pointsOfInterest)
+
+    /// For the tests: told of each begin (`true`) and end (`false`), with its detail.
+    static let watcher = Mutex<(@Sendable (PerfSignpost, Bool, String) -> Void)?>(nil)
+
+    static func begin(_ signpost: PerfSignpost, _ detail: @autoclosure () -> String = "") -> PerfSpan {
+        let watch = watcher.withLock { $0 }
+        guard signposter.isEnabled || watch != nil else { return PerfSpan(signpost: signpost, state: nil) }
+        let text = detail()
+        watch?(signpost, true, text)
+        guard signposter.isEnabled else { return PerfSpan(signpost: signpost, state: nil) }
+        let state = signposter.beginInterval(signpost.rawValue.staticString, id: signposter.makeSignpostID(),
+                                             "\(text, privacy: .public)")
+        return PerfSpan(signpost: signpost, state: state)
+    }
+
+    static func end(_ span: PerfSpan, _ detail: @autoclosure () -> String = "") {
+        let watch = watcher.withLock { $0 }
+        guard span.state != nil || watch != nil else { return }
+        let text = detail()
+        watch?(span.signpost, false, text)
+        if let state = span.state {
+            signposter.endInterval(span.signpost.rawValue.staticString, state, "\(text, privacy: .public)")
+        }
+    }
+
+    /// Time `work` as one interval.
+    static func measure<T>(_ signpost: PerfSignpost, _ detail: @autoclosure () -> String = "",
+                           _ work: () throws -> T) rethrows -> T {
+        let span = begin(signpost, detail())
+        defer { end(span) }
+        return try work()
+    }
+}
+
+/// Remedia: Play pressed to the title's first frame. Opened by `ProviderPlayer.play`, closed by the
+/// player's first `.playing` (with its route) or a failed start. One start at a time.
+@MainActor
+enum PerfPlayStart {
+    private static var open: PerfSpan?
+
+    static func begin() {
+        end("abandoned")   // a start that never reached a frame (left, or replaced)
+        open = PerfTrace.begin(.playToFirstFrame)
+    }
+
+    static func end(_ outcome: @autoclosure () -> String) {
+        guard let span = open else { return }
+        open = nil
+        PerfTrace.end(span, outcome())
+    }
+}
+
 // MARK: - StaticString bridging
 
-private extension String {
+nonisolated private extension String {  // Remedia: nonisolated, for PerfTrace
     /// `os_signpost` requires `StaticString`. We can't synthesize one from
     /// arbitrary input at runtime, so this helper hand-maps known PerfSignpost
     /// names. Keeps the rest of the API ergonomic (callers pass the enum).
@@ -114,6 +189,11 @@ private extension String {
         case "CellPrepare": return "CellPrepare"
         case "ImageDecode": return "ImageDecode"
         case "FocusUpdate": return "FocusUpdate"
+        case "PlayToFirstFrame": return "PlayToFirstFrame"
+        case "GuideApply": return "GuideApply"
+        case "ImageFileDecode": return "ImageFileDecode"
+        case "CardCompose": return "CardCompose"
+        case "TopShelfRefresh": return "TopShelfRefresh"
         default: return "Unknown"
         }
     }

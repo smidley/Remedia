@@ -58,6 +58,9 @@ nonisolated extension ContinueWatchingCardCompositor {
         if rendered == nil {
             guard let source = await ImageCacheManager.shared.image(for: url)?.cgImage else { return nil }
             rendered = await offPool {
+                // Remedia: the CardCompose interval, with the layer's kind.
+                let perf = PerfTrace.begin(.cardCompose, layer.rawValue)
+                defer { PerfTrace.end(perf) }
                 let built: CGImage? = switch layer {
                 case .card: render(still: source, geometry: geometry, scale: scale)
                 case .title: renderTitle(logo: source, geometry: geometry, scale: scale)
