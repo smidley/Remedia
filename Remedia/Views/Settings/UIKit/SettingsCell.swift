@@ -22,6 +22,18 @@ final class CapsuleBackgroundView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         layer.cornerRadius = bounds.height / 2
+        // Remedia: the shadow drawn from a path, so it is not rendered offscreen each frame. The capsule grows in
+        // focus inside an animation, which does not carry a path along: the path then moves on the bounds' clock.
+        let path = UIBezierPath(roundedRect: bounds, cornerRadius: bounds.height / 2).cgPath
+        if let grow = layer.animation(forKey: "bounds.size")?.copy() as? CABasicAnimation {
+            grow.keyPath = "shadowPath"
+            grow.isAdditive = false
+            grow.fromValue = layer.presentation()?.shadowPath ?? layer.shadowPath
+            grow.toValue = path
+            grow.byValue = nil
+            layer.add(grow, forKey: "shadowPath")
+        }
+        layer.shadowPath = path
     }
 }
 

@@ -689,6 +689,12 @@ final class PosterWatchedBadge: UIView {
 
     required init?(coder: NSCoder) { fatalError() }
 
+    // Remedia: the pill's shadow drawn from a path, so it is not rendered offscreen each frame.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        pillBackground.layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: pillBackground.layer.cornerRadius).cgPath
+    }
+
     func setStyle(_ style: Style) {
         switch style {
         case .unwatchedCount(let count):

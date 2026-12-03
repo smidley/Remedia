@@ -1274,6 +1274,9 @@ final class GuideCategoryPillCell: UICollectionViewCell {
         // The cell's height, not the pill's: Auto Layout has not sized the
         // pill yet at this point, and it always fills the cell.
         pill.layer.cornerRadius = bounds.height / 2
+        // Remedia: the focused pill's shadow drawn from a path, so it is not rendered offscreen each frame.
+        pill.layer.shadowPath = UIBezierPath(roundedRect: CGRect(origin: .zero, size: bounds.size),
+                                             cornerRadius: bounds.height / 2).cgPath
     }
 
     override var isHighlighted: Bool {

@@ -160,6 +160,8 @@ final class LiveCardCell: UICollectionViewCell {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         gradient.frame = card.bounds
+        // Remedia: the lift's shadow drawn from the card's own shape, so it is not rendered offscreen each frame.
+        contentView.layer.shadowPath = UIBezierPath(roundedRect: contentView.bounds, cornerRadius: card.layer.cornerRadius).cgPath
         CATransaction.commit()
         let width = progressTrack.bounds.width * progressFraction
         if abs(progressWidth.constant - width) > 0.5 { progressWidth.constant = width }

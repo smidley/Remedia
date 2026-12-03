@@ -378,6 +378,10 @@ final class RemediaProfileFace: UIButton {
         ring.layer.shadowOpacity = 0.45
         ring.layer.shadowRadius = 18
         ring.layer.shadowOffset = .zero
+        // The glow in the ring's own shape, a band and not a disc, so it is not rendered offscreen each frame.
+        let band = UIBezierPath(ovalIn: ring.bounds)
+        band.append(UIBezierPath(ovalIn: ring.bounds.insetBy(dx: Layout.ring, dy: Layout.ring)).reversing())
+        ring.layer.shadowPath = band.cgPath
         ring.alpha = 0
         return ring
     }
