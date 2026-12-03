@@ -15,7 +15,7 @@ import ImageIO
 /// Decode size for a cached image; the disk keeps the bytes as downloaded. tvOS renders at 1080p
 /// and upscales to 4K, so 3840 px (2x the screen width) is the ceiling; `thumb` is 2x a ~444 pt poster.
 /// `thumb` also asks the server for a copy at that size (`ArtworkSizing`), so a tile never downloads
-/// the original file.
+/// the original file, and `full` for a copy fitted to the screen's width in pixels.
 nonisolated enum ImageQuality: CaseIterable, Sendable {  // Remedia: nonisolated and CaseIterable, for RemediaDecodedImages.
     /// Small UI: poster rows, continue-watching, cast, episode stills, logos, blurred backdrops.
     case thumb
@@ -32,10 +32,19 @@ nonisolated enum ImageQuality: CaseIterable, Sendable {  // Remedia: nonisolated
         }
     }
 
-    /// The URL this tier downloads: the server's sized copy for `thumb`, the file itself otherwise.
-    nonisolated fileprivate func requestURL(for url: URL) -> URL {
-        if case .thumb = self { return ArtworkSizing.fitted(url, maxPixel: Int(maxPixelSize)) }
-        return url
+    /// Remedia: the screen's width in pixels, at most 3840, which `full` asks the server for. Set once at
+    /// launch, on the main thread, before any picture is asked for (`RemediaApp.init`).
+    nonisolated(unsafe) static var screenPixels = 3840
+
+    /// The URL this tier downloads: the server's sized copy for `thumb` and `full`, the file itself for `logo`.
+    // Remedia: `full` asks for a copy fitted to the screen, where it downloaded the file itself (a stored
+    // backdrop can be 6000 px and a PNG of tens of megabytes). Not private, for the tests.
+    nonisolated func requestURL(for url: URL) -> URL {
+        switch self {
+        case .thumb: return ArtworkSizing.fitted(url, maxPixel: Int(maxPixelSize))
+        case .full:  return ArtworkSizing.fitted(url, maxPixel: Self.screenPixels)
+        case .logo:  return url
+        }
     }
 }
 
@@ -249,7 +258,7 @@ actor ImageCacheManager: NSObject {
     }
 
     /// Prefetch images (30 at most, 8 at a time), decoded at `quality`.
-    /// For a later `.full` read of the same artwork use `warmOriginal`: `.thumb` downloads a sized copy.
+    /// For a later `.full` read of the same artwork use `warmFullSize`: `.thumb` downloads a smaller copy.
     // Remedia: part of the caller's own task, where it was a detached task nobody could stop: cancel the task and
     // what is still downloading for it is let go (a download another caller waits on goes on). Give the task the
     // priority it should run at; a prefetch was `.utility`.
@@ -268,11 +277,20 @@ actor ImageCacheManager: NSObject {
         }
     }
 
-    /// Downloads the original bytes to disk without decoding, for a `.full` read that follows.
-    func warmOriginal(_ url: URL) async {
+    /// Downloads to disk, without decoding, the bytes a `.full` read of `url` will ask for.
+    // Remedia: the copy `.full` asks for, where it was the file itself, with the file itself when the server will
+    // not size it, as `image(for:quality:)` does.
+    func warmFullSize(_ url: URL) async {
+        let sized = ImageQuality.full.requestURL(for: url)
+        if await warm(sized) || sized == url || Task.isCancelled { return }
+        if await warm(url) { markMissing(sized) }
+    }
+
+    /// Whether `url`'s bytes are on disk, after downloading them if they were not.
+    private func warm(_ url: URL) async -> Bool {
         let key = cacheKey(for: url)
-        if let dir = cacheDirectory, FileManager.default.fileExists(atPath: dir.appendingPathComponent(key).path) { return }
-        _ = await fetchOriginalData(url: url, key: key)
+        if let dir = cacheDirectory, FileManager.default.fileExists(atPath: dir.appendingPathComponent(key).path) { return true }
+        return await fetchOriginalData(url: url, key: key) != nil
     }
 
     /// Clear all cached images

@@ -77,10 +77,45 @@ final class RemediaImagePrefetchTests: XCTestCase {
         hero.advance()   // to the third: the second page's is left, and the fourth page's is fetched ahead
         await eventually { pictures.asked >= 3 }
         pictures.release()
-        await eventually { cache.cachedImage(for: urls[3], quality: .full) != nil }
+        await eventually {
+            cache.cachedImage(for: urls[3], quality: .full) != nil && cache.cachedImage(for: urls[2], quality: .full) != nil
+        }
         XCTAssertNotNil(cache.cachedImage(for: urls[3], quality: .full), "premise: the next page's backdrop came")
         XCTAssertNotNil(cache.cachedImage(for: urls[2], quality: .full), "the page shown keeps its backdrop")
         XCTAssertNil(cache.cachedImage(for: urls[1], quality: .full),
                      "a page the top picture has left went on downloading its backdrop")
+    }
+
+    // MARK: - The full size
+
+    /// The screen's width in pixels, at most 3840.
+    private var screenPixels: Int {
+        let bounds = UIScreen.main.nativeBounds
+        return min(3840, Int(max(bounds.width, bounds.height)))
+    }
+
+    func test_aFullSizePicture_isAskedOfTheServer_fittedToTheScreen() async throws {
+        let pictures = try HeldPictures(picture: picture())
+        pictures.release()
+        let url = try backdrop(at: try await pictures.address())
+
+        let image = await cache.image(for: url, quality: .full)
+
+        XCTAssertNotNil(image, "premise: the picture came")
+        let asked = try XCTUnwrap(pictures.requested.first)
+        XCTAssertTrue(asked.contains("MaxWidth=\(screenPixels)") && asked.contains("MaxHeight=\(screenPixels)"),
+                      "a full-size picture downloaded the file itself, not a copy fitted to the screen: \(asked)")
+    }
+
+    func test_warmingAFullSizePicture_fetchesTheCopyAFullSizeReadAsksFor() async throws {
+        let pictures = try HeldPictures(picture: picture())
+        pictures.release()
+        let url = try backdrop(at: try await pictures.address())
+
+        await cache.warmFullSize(url)
+        let image = await cache.image(for: url, quality: .full)
+
+        XCTAssertNotNil(image, "premise: the picture came")
+        XCTAssertEqual(pictures.asked, 1, "the full-size read downloaded again what was warmed for it")
     }
 }

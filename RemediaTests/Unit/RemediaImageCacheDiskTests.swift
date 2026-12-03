@@ -92,7 +92,8 @@ final class RemediaImageCacheDiskTests: XCTestCase {
         pictures.release()
         let address = try await pictures.address()
         let url = try XCTUnwrap(URL(string: "\(address)/Items/\(UUID().uuidString)/Images/Backdrop"))
-        let file = try folder.appendingPathComponent(url.absoluteString.sha256Hash())
+        // Remedia: the copy a full-size read asks for is the one kept.
+        let file = try folder.appendingPathComponent(ImageQuality.full.requestURL(for: url).absoluteString.sha256Hash())
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         let hold = Hold("file") { $0.lastPathComponent == file.lastPathComponent }
 
@@ -168,7 +169,8 @@ final class RemediaImageCacheDiskTests: XCTestCase {
         pictures.release()
         let address = try await pictures.address()
         let url = try XCTUnwrap(URL(string: "\(address)/Items/\(UUID().uuidString)/Images/Backdrop"))
-        let file = try folder.appendingPathComponent(url.absoluteString.sha256Hash())
+        // Remedia: the copy a full-size read asks for is the one kept.
+        let file = try folder.appendingPathComponent(ImageQuality.full.requestURL(for: url).absoluteString.sha256Hash())
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         let hold = Hold("readIndex")
         try? FileManager.default.removeItem(at: try folder)   // as on a new install

@@ -1046,9 +1046,11 @@ updates as the user moves focus between rows.
 UIKit surfaces load remote images through `ImageCacheManager` (Music: `MusicChrome.loadArtwork`).
 `.thumb`, the default tier, asks the server for a copy fitted inside 900 px (`ArtworkSizing` in
 RemediaCore: `MaxWidth`/`MaxHeight` on Jellyfin)
-and falls back to the file itself when the server will not size it. `.full` and `.logo` download
-the file. So a `.thumb` load does not warm a later `.full` read of the same artwork: call
-`warmOriginal` for that.
+and falls back to the file itself when the server will not size it. `.full` does the same inside the
+screen's width in pixels (`ImageQuality.screenPixels`, set at launch), and `.logo` downloads the file:
+a logo keeps its transparency. So a `.thumb` load does not warm a later `.full` read of the same
+artwork: call `warmFullSize` for that. A list warms its tiles ahead through `prefetch`, which is part
+of its caller's task: cancel the task to let go of what it still downloads.
 The remaining SwiftUI views use `CachedAsyncImage`:
 ```swift
 CachedAsyncImage(url: imageURL) { phase in

@@ -1104,7 +1104,7 @@ final class PreviewCarouselViewController: UIViewController {
             let item = items[prefetchIndex]
             // The plane decodes the backdrop at full size itself: only the bytes are fetched here.
             if let backdrop = item.artwork.backdrop ?? item.artwork.poster {
-                Task { await ImageCacheManager.shared.warmOriginal(backdrop) }
+                Task { await ImageCacheManager.shared.warmFullSize(backdrop) }   // Remedia: the copy a full-size read asks for
             }
             if let logo = item.artwork.logo {
                 Task { _ = await ImageCacheManager.shared.image(for: logo) }

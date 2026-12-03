@@ -19,6 +19,7 @@ struct RemediaApp: App {
         HostPlatform.installUIKit()
         StartupTimer.arm()
         StartupTimer.mark("RemediaApp.init")
+        ImageQuality.screenPixels = min(3840, Int(max(UIScreen.main.nativeBounds.width, UIScreen.main.nativeBounds.height)))   // Remedia: the width a full-size picture is asked for
         RemediaLaunchClip.arm()   // Remedia: the brand clip plays over the app's first five seconds
         RemediaProfileGate.shared.arm()   // Remedia: with two Jellyfin users saved the app asks who is watching, or goes to its start user, before it shows anything
         // Other servers' library settings belong to their own users, so they load with the sign-in.
