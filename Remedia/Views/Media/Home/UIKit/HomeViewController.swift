@@ -2732,6 +2732,9 @@ final class HomeViewController: UIViewController {
             .debounce(for: .milliseconds(100), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self else { return }
+                // Remedia: Poster View is judged against what the rows show, not against the last pass: a switch
+                // turned on and off again inside the debounce reads as no change, after a row drew the first value.
+                self.remediaFollowPosterView()
                 // Remedia: a write of any other setting (a store's record, iCloud's books) does nothing here.
                 let read = self.remediaSettingsReadNow
                 guard read != self.remediaSettingsRead else { return }
@@ -2750,7 +2753,6 @@ final class HomeViewController: UIViewController {
                 // Rows gates at snapshot time, so flipping either only shows up
                 // on a re-apply. Cheap: the diffable snapshot is a no-op when
                 // the row set is unchanged.
-                self.remediaFollowPosterView()   // Remedia: Poster View switched (rows of shows on every page)
                 if case .library = self.mode {
                     let settings = self.librarySnapshotSettings
                     if settings != self.lastLibrarySnapshotSettings {
