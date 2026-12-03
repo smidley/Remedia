@@ -4,6 +4,29 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Build 46 (2026-12-03)
+
+Version
+- Settings, About should say 1.0.3 (46).
+- After the update, your sign-in, profiles, PINs, Live TV sources and settings should be as you left them.
+
+Setting up from a phone
+- Open the QR Code card on a new install: the number should be eight digits, and the phone page should show its last four.
+- Send a setup from a phone: it should arrive and sign in as before.
+
+Profiles
+- On a profile with a PIN, enter it: it should open as before.
+- Type a wrong PIN five times, quit the app and open it again: the wait should still be running.
+- Forgot PIN with an empty password should be refused.
+
+Live TV
+- Add a Dispatcharr or Tvheadend source with no http:// at an address away from home: it should connect over https.
+- Your existing Live TV sources should load their channels and guide as before.
+
+Browsing and playback
+- Scroll Home rows and libraries quickly: posters should come in ahead of you, with no jumps.
+- Play a film, scrub and leave it: it should behave as before.
+
 ## Build 45 (2026-12-02)
 
 Version

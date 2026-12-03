@@ -20,6 +20,18 @@ are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went 
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds from 43 on are numbered
 1.0.3.
 
+## Build 46 (2026-12-03)
+
+- Setting up from a phone: the number on the Apple TV is eight digits; its last four are the ones the phone page shows. A setup that names an address of the Apple TV itself is refused. The Apple TV now sends its key when it opens a code.
+- Profiles: a PIN is kept scrambled, and the wait after wrong tries lasts across restarts. Forgot PIN checks one password at a time and refuses an empty one.
+- Seerr: a profile is signed in by itself only over https or on the home network. A Seerr reached over plain http away from home shows a profile with limits no titles to request.
+- A play link opens the title's page for a profile with limits instead of playing it.
+- Live TV: a Dispatcharr or Tvheadend address typed with no scheme is https unless the server is at home. Logins and keys go only to the server they were saved for. Playlists, guides and pictures have smaller download limits.
+- The speech model's download starts when the servers are read, not when a title starts.
+- Lists fetch their posters ahead, and full-size pictures are asked for at the screen's size.
+- Smoother Home rows, player and Guide: less redrawing, fewer timers, more work off the main thread.
+- Crash reporting stays off unless a real project is set up.
+
 ## Build 45 (2026-12-02)
 
 - A new episode of any show you can watch now gets a card in the corner, not only shows you watch or asked for.
