@@ -83,7 +83,7 @@ nonisolated final class LibassRenderer: @unchecked Sendable {
         // Font lookup logs at info level for every face; keep the console quiet.
         ass_set_message_cb(library, { _, _, _, _ in }, nil)
         // Memory fonts must be in place before `ass_set_fonts` builds the font list.
-        for font in fonts {
+        for font in Self.capped(fonts) { // Remedia: no more fonts, and no larger, than libass can carry
             font.data.withUnsafeBytes { bytes in
                 ass_add_font(library, font.name,
                              bytes.bindMemory(to: CChar.self).baseAddress, Int32(bytes.count))

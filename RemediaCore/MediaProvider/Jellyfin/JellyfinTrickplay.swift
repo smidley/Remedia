@@ -24,13 +24,34 @@ nonisolated struct JFTrickplayInfo: Decodable, Sendable, Equatable {
     /// Milliseconds between thumbnails.
     let interval: Int
 
+    // Remedia: held to numbers a server cuts, so no product below overflows and no sheet decodes
+    // past `maxSheetPixels` (a sheet is decoded whole). Jellyfin's own are 10 x 10 tiles 320 px wide,
+    // every 10 s: 6 million pixels a sheet.
     var isUsable: Bool {
-        width > 0 && height > 0 && tileWidth > 0 && tileHeight > 0 && thumbnailCount > 0 && interval > 0
+        (1...Self.maxSide).contains(width) && (1...Self.maxSide).contains(height)
+            && (1...Self.maxTiles).contains(tileWidth) && (1...Self.maxTiles).contains(tileHeight)
+            && width * tileWidth <= Self.maxSheetSide && height * tileHeight <= Self.maxSheetSide
+            && width * tileWidth * height * tileHeight <= Self.maxSheetPixels
+            && (1...Self.maxThumbnails).contains(thumbnailCount) && (1...Self.maxInterval).contains(interval)
     }
+
+    // Remedia: the bounds `isUsable` holds a server's numbers to.
+    static let maxSide = 4096
+    static let maxTiles = 100
+    static let maxSheetSide = 16_384
+    /// 256 MB once decoded.
+    static let maxSheetPixels = 64_000_000
+    static let maxThumbnails = 1_000_000
+    /// An hour between thumbnails, in milliseconds.
+    static let maxInterval = 3_600_000
 
     /// The sheet holding the thumbnail for `seconds`, and its crop inside that sheet.
     func locate(_ seconds: Double) -> (sheet: Int, crop: CGRect) {
-        let n = min(max(0, Int(seconds * 1000) / interval), thumbnailCount - 1)
+        // Remedia: the time is held to the title's thumbnails before it becomes a count, so a time
+        // that is no number, or past any title, cannot trap the conversion.
+        let last = Double(thumbnailCount) * Double(interval) / 1000
+        let held = seconds.isNaN ? 0 : min(max(0, seconds), last)
+        let n = min(max(0, Int(held * 1000) / interval), thumbnailCount - 1)
         let perSheet = tileWidth * tileHeight
         let slot = n % perSheet
         return (n / perSheet, CGRect(x: (slot % tileWidth) * width, y: (slot / tileWidth) * height,
@@ -77,6 +98,8 @@ actor JellyfinTrickplayPreviews: ScrubPreviewSource {
         }
         guard let data = await fetchSheet(spot.sheet),
               let source = CGImageSourceCreateWithData(data as CFData, nil),
+              // Remedia: no larger than the server said a sheet is, read before it is decoded.
+              RemediaTrickplaySheets.fits(source, within: (info.width * info.tileWidth, info.height * info.tileHeight)),
               // Decoded once here, so each crop doesn't decode the whole sheet again.
               let sheet = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
         else { return nil }

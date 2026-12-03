@@ -293,11 +293,19 @@ nonisolated enum ContentFilterSources {
         case failed
     }
 
-    static func fetchText(_ url: URL) async -> FetchResult {
+    // Remedia: the most a filter list or a subtitle file is read to. A text subtitle file is well
+    // under a megabyte and a list smaller still; an ASS file that carries its fonts can be several.
+    static let downloadLimit = 16 << 20
+
+    // Remedia: read through `BoundedDownload`, which stops at `limit`: a body past it is not read,
+    // and counts as no answer (`.failed`), so a list kept from before is not thrown away.
+    static func fetchText(_ url: URL, limit: Int = downloadLimit,
+                          configuration: URLSessionConfiguration = .default) async -> FetchResult {
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         // The subtitle file is a server request, trusted by the system as the API's are.
-        guard let (data, response) = try? await URLSession.shared.data(for: request) else { return .failed }
+        guard let (data, response) = try? await BoundedDownload.data(for: request, limit: limit,
+                                                                    configuration: configuration) else { return .failed }
         if let http = response as? HTTPURLResponse {
             if [403, 404, 410].contains(http.statusCode) { return .missing }
             guard (200..<300).contains(http.statusCode) else { return .failed }

@@ -57,6 +57,15 @@ actor RemediaTrickplaySheets: ScrubPreviewSource {
         return await sheet(spot.sheet)?.cropping(to: spot.crop)
     }
 
+    /// Whether a sheet is no larger than the server said a sheet is, read from its header before it
+    /// is decoded: a sheet is decoded whole, and a larger one is not a sheet of this title.
+    nonisolated static func fits(_ source: CGImageSource, within largest: (width: Int, height: Int)) -> Bool {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int else { return false }
+        return width <= largest.width && height <= largest.height
+    }
+
     private func sheet(_ index: Int) async -> CGImage? {
         if let hit = sheets.firstIndex(where: { $0.index == index }) {
             let found = sheets.remove(at: hit)
@@ -67,10 +76,12 @@ actor RemediaTrickplaySheets: ScrubPreviewSource {
         // Whoever else wants this sheet waits for the one download.
         if let download = underway[index] { return await download.value }
         let fetchSheet = fetchSheet
+        let largest = (width: info.width * info.tileWidth, height: info.height * info.tileHeight)
         // Its own task, so a scrub that ends does not end the download: the sheet is kept for the next.
         let download = Task.detached(priority: .userInitiated) { () -> CGImage? in
             guard let data = await fetchSheet(index),
-                  let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+                  let source = CGImageSourceCreateWithData(data as CFData, nil),
+                  Self.fits(source, within: largest) else { return nil }
             // Decoded once here, so each crop doesn't decode the whole sheet again.
             return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
         }

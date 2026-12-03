@@ -3460,14 +3460,10 @@ final class UniversalPlayerViewModel: ObservableObject {
         if showControls { showControlsTemporarily() }
     }
 
-    /// tvOS Settings > Video and Audio > Automatic Subtitles > Show on Skip Back (default on).
-    /// No public API: AVKit reads it through this libAccessibility function. Off if absent.
-    private static let systemShowsSubtitlesOnSkipBack: () -> Bool = {
-        guard let lib = dlopen("/usr/lib/libAccessibility.dylib", RTLD_LAZY),
-              let sym = dlsym(lib, "_AXSAutomaticSubtitlesShowOnSkipBack") else { return { false } }
-        let read = unsafeBitCast(sym, to: (@convention(c) () -> Int32).self)
-        return { read() != 0 }
-    }()
+    /// tvOS Settings > Video and Audio > Automatic Subtitles > Show on Skip Back.
+    // Remedia: taken as on, the setting's default. No public API reads it, and the private function
+    // AVKit reads it through is not looked up at run time: it has no header and no promise.
+    private static let systemShowsSubtitlesOnSkipBack: () -> Bool = { true }
 
     /// Turns subtitles on until playback passes `point` (also opened by
     /// a skip back when the system's Show on Skip Back is on). Extends an open window.

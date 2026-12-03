@@ -76,3 +76,13 @@ custom_rules:
     regex: "(\\.(text|title|placeholder|accessibilityLabel) = |setTitle\\(|UIAlert(Controller|Action)\\(title: )\"[A-Z]"
     message: "UI text must be localizable: String(localized: \"...\") or a LocalizationValue funnel."
     severity: error
+
+  private_symbol_lookup:
+    name: "Private symbols looked up at run time"
+    # A symbol found with dlsym has no header and no promise: Apple can change or
+    # take it away in any release, and App Review reads such calls as private API.
+    # Read the public setting, or leave the behaviour to its default.
+    # Anchored to code, not comments, so a comment may name the calls.
+    regex: "^[^/\\n]*\\b(dlopen|dlsym)\\s*\\("
+    message: "No private symbols looked up at run time. Use a public API."
+    severity: error

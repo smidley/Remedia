@@ -28,4 +28,25 @@ extension LibassRenderer {
             }
         }
     }
+
+    /// The most fonts a track hands libass, and the most bytes in all and for one font. libass keeps
+    /// a copy of each, and takes its length as a 32-bit count. A file's fonts are a few, rarely past
+    /// fifty, and a large CJK face is about 20 MB.
+    nonisolated static let fontCount = 256
+    nonisolated static let fontBytes = 256 << 20
+    nonisolated static let oneFontBytes = 64 << 20
+
+    /// The fonts in the file's order, without a font past `oneFontBytes` and without whatever would
+    /// pass `fontCount` or `fontBytes`. A smaller font after one that did not fit still comes.
+    nonisolated static func capped(_ fonts: [Font]) -> [Font] {
+        var kept: [Font] = []
+        var bytes = 0
+        for font in fonts where kept.count < fontCount {
+            let size = font.data.count
+            guard size <= oneFontBytes, bytes + size <= fontBytes else { continue }
+            kept.append(font)
+            bytes += size
+        }
+        return kept
+    }
 }
