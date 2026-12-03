@@ -602,7 +602,8 @@ final class ExpandedDetailContainerView: UIView {
             start: scrollOffset, end: clampedTarget,
             startTime: CACurrentMediaTime(), duration: duration, completion: completion
         )
-        let link = CADisplayLink(target: self, selector: #selector(tickScroll))
+        // Remedia: the link holds its owner weakly (RemediaDisplayLink).
+        let link = RemediaDisplayLink.make(for: self) { $0.tickScroll($1) }
         link.add(to: .main, forMode: .common)
         scrollLink = link
     }

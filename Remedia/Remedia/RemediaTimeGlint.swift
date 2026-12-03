@@ -110,7 +110,7 @@ final class RemediaTimeRimLight: NSObject {
         lastWasDrawn = knob.presentation() != nil
         lastTime = CACurrentMediaTime()
         speed = 0
-        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        let link = RemediaDisplayLink.make(for: self) { $0.tick($1) }
         link.add(to: .main, forMode: .common)
         self.link = link
     }

@@ -183,7 +183,8 @@ final class CarouselMorphController {
         radiusFrom = from
         radiusTo = to
         displayLink?.invalidate()
-        let link = CADisplayLink(target: self, selector: #selector(tickRadius))
+        // Remedia: the link holds its owner weakly (RemediaDisplayLink).
+        let link = RemediaDisplayLink.make(for: self) { owner, _ in owner.tickRadius() }
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

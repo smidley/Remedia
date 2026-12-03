@@ -1198,7 +1198,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         offsetMotionScale = Double(heroTravel / railTravel)
         offsetMotion = DetailScrollMotion(position: Double(collectionView.contentOffset.y) * offsetMotionScale,
                                           target: Double(targetY) * offsetMotionScale, time: CACurrentMediaTime())
-        let link = CADisplayLink(target: self, selector: #selector(stepOffset))
+        // Remedia: the link holds its owner weakly (RemediaDisplayLink).
+        let link = RemediaDisplayLink.make(for: self) { $0.stepOffset($1) }
         link.add(to: .main, forMode: .common)
         offsetLink = link
     }

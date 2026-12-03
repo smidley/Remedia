@@ -1131,7 +1131,8 @@ final class PreviewCarouselViewController: UIViewController {
         pagingAnimation = next
 
         guard displayLink == nil else { return }
-        let link = CADisplayLink(target: self, selector: #selector(tickPagingAnimation))
+        // Remedia: the link holds its owner weakly (RemediaDisplayLink).
+        let link = RemediaDisplayLink.make(for: self) { $0.tickPagingAnimation($1) }
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

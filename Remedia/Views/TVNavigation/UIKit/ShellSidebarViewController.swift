@@ -351,7 +351,8 @@ private final class SidebarMarqueeLabel: UIView {
     private func updateLink(running: Bool) {
         if running, link == nil {
             scrollStart = CACurrentMediaTime()
-            let link = CADisplayLink(target: self, selector: #selector(step))
+            // Remedia: the link holds its owner weakly (RemediaDisplayLink).
+            let link = RemediaDisplayLink.make(for: self) { owner, _ in owner.step() }
             link.add(to: .main, forMode: .common)
             self.link = link
         } else if !running {

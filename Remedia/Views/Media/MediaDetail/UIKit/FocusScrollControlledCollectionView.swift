@@ -102,7 +102,8 @@ final class FocusScrollControlledCollectionView: UICollectionView {
         scrollStartY = contentOffset.y          // continue from the current position
         scrollTargetY = targetY
         scrollStartTime = CACurrentMediaTime()
-        let link = CADisplayLink(target: self, selector: #selector(stepScroll))
+        // Remedia: the link holds its owner weakly (RemediaDisplayLink).
+        let link = RemediaDisplayLink.make(for: self) { $0.stepScroll($1) }
         link.add(to: .main, forMode: .common)
         scrollLink = link
     }

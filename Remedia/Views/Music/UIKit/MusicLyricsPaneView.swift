@@ -138,7 +138,8 @@ final class MusicLyricsPaneView: UIView {
             endBrowsing(animated: false)
             return
         }
-        let link = CADisplayLink(target: self, selector: #selector(tick))
+        // Remedia: the link holds its owner weakly (RemediaDisplayLink).
+        let link = RemediaDisplayLink.make(for: self) { owner, _ in owner.tick() }
         link.isPaused = isHidden
         link.add(to: .main, forMode: .common)
         self.link = link

@@ -160,7 +160,7 @@ final class RemediaTimeDial: UIControl {
         place(at: from)
         travelBegan = CACurrentMediaTime()
         // The link keeps the dial only until the scale is at rest, which is at most a run's length away.
-        let link = CADisplayLink(target: self, selector: #selector(travelOn))
+        let link = RemediaDisplayLink.make(for: self) { $0.travelOn($1) }
         link.add(to: .main, forMode: .common)
         self.link = link
     }
