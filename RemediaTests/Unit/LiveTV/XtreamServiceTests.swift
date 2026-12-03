@@ -148,6 +148,22 @@ final class XtreamServiceTests: XCTestCase {
         XCTAssertTrue(XtreamService.channels(from: false, categories: nil, service: service, format: "ts").isEmpty)
     }
 
+    // Remedia: a panel's number for a channel is anything it says; only a whole number in range is one.
+    func test_channels_aNumberOutOfRange_fractionalOrNegative_isNoNumber() {
+        let service = XtreamService(account: account)
+        let streams: [[String: Any]] = [
+            ["num": 1e300, "name": "Huge", "stream_id": 1],
+            ["num": "9223372036854775808", "name": "Past Int", "stream_id": 2],
+            ["num": 7.5, "name": "Half", "stream_id": 3],
+            ["num": -4, "name": "Negative", "stream_id": 4],
+            ["num": 1_000_000, "name": "Too high", "stream_id": 5],
+            ["num": "999999", "name": "Highest", "stream_id": 6],
+            ["num": 0, "name": "Zero", "stream_id": 7],
+        ]
+        let channels = XtreamService.channels(from: streams, categories: nil, service: service, format: "ts")
+        XCTAssertEqual(channels.map(\.channelNumber), [nil, nil, nil, nil, nil, 999_999, 0])
+    }
+
     func test_channels_groupRankFollowsCategoryOrder() {
         let service = XtreamService(account: account)
         let streams: [[String: Any]] = [["stream_id": 1, "name": "A", "category_id": "2"],

@@ -125,8 +125,7 @@ extension TvheadendService {
     nonisolated static func recordings(from grid: Any) -> [TvheadendRecording] {
         ((grid as? [String: Any])?["entries"] as? [[String: Any]] ?? []).compactMap { entry in
             guard let uuid = string(entry["uuid"]),
-                  let start = (entry["start"] as? NSNumber)?.doubleValue,
-                  let stop = (entry["stop"] as? NSNumber)?.doubleValue else { return nil }
+                  let start = clock(entry["start"]), let stop = clock(entry["stop"]) else { return nil } // Remedia: in a clock's range
             return TvheadendRecording(uuid: uuid, title: string(entry["disp_title"]) ?? "Recording",
                                       subtitle: string(entry["disp_subtitle"]),
                                       start: Date(timeIntervalSince1970: start), stop: Date(timeIntervalSince1970: stop),

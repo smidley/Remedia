@@ -244,12 +244,19 @@ actor TvheadendService {
         return server.appending(path: cached)
     }
 
+    // Remedia: a guide's id is made of an event's start as an Int, and Int() past its range stops the app:
+    // a time no clock reaches (past the year 5000, either way) is no time.
+    nonisolated static func clock(_ value: Any?) -> Double? {
+        guard let time = (value as? NSNumber)?.doubleValue, abs(time) < 1e11 else { return nil }
+        return time
+    }
+
     nonisolated static func events(from grid: Any) -> [TvheadendEvent] {
         ((grid as? [String: Any])?["entries"] as? [[String: Any]] ?? []).compactMap { entry in
             guard let eventId = (entry["eventId"] as? NSNumber)?.intValue,
                   let channel = string(entry["channelUuid"]),
-                  let start = (entry["start"] as? NSNumber)?.doubleValue,
-                  let stop = (entry["stop"] as? NSNumber)?.doubleValue, stop > start,
+                  let start = clock(entry["start"]),
+                  let stop = clock(entry["stop"]), stop > start,
                   let title = string(entry["title"]) else { return nil }
             var year: Int?
             if string(entry["episodeOnscreen"]) == nil, let value = (entry["copyright_year"] as? NSNumber)?.intValue, value > 0 {

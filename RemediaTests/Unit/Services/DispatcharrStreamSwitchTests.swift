@@ -66,6 +66,17 @@ final class DispatcharrStreamSwitchTests: XCTestCase {
         XCTAssertEqual(lookup?.value(forHTTPHeaderField: "X-API-Key"), "key")
     }
 
+    // Remedia: a measured frame rate past Int's range is shown as no rate.
+    func test_detail_aFrameRateOutOfRange_showsNoRate() {
+        let streams = [DispatcharrStream(id: 1, name: "A", m3uAccount: nil,
+                                         streamStats: .init(height: 1080, sourceFps: 1e300)),
+                       DispatcharrStream(id: 2, name: "B", m3uAccount: nil,
+                                         streamStats: .init(height: 720, sourceFps: -1e300))]
+        let result = DispatcharrChannelStreams(streams: streams, accountNames: [:], currentStreamID: nil)
+        XCTAssertEqual(result.detail(for: streams[0]), "1080p")
+        XCTAssertEqual(result.detail(for: streams[1]), "720p")
+    }
+
     func test_channelStreams_nonAdminKeyFails() async {
         mock("/api/channels/channels/by-uuids/", #"{"detail":"You do not have permission"}"#, status: 403)
         do {

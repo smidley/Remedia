@@ -177,6 +177,18 @@ final class TvheadendServiceTests: XCTestCase {
         XCTAssertNil(TvheadendService.events(from: grid).first?.imageURL)
     }
 
+    // Remedia: a time no clock reaches is no event: a guide id is made of the start as an Int.
+    func test_events_dropTimesNoClockReaches() {
+        let entry: [String: Any] = ["eventId": 1, "channelUuid": "c", "start": 100, "stop": 200, "title": "T"]
+        var huge = entry; huge["eventId"] = 2; huge["start"] = 1e300; huge["stop"] = 2e300
+        var hugeStop = entry; hugeStop["eventId"] = 3; hugeStop["stop"] = 1e300
+        let grid: [String: Any] = ["entries": [entry, huge, hugeStop]]
+        XCTAssertEqual(TvheadendService.events(from: grid).map(\.eventId), [1])
+        let recordings: [String: Any] = ["entries": [["uuid": "a", "start": 100, "stop": 200],
+                                                     ["uuid": "b", "start": 1e300, "stop": 200]]]
+        XCTAssertEqual(TvheadendService.recordings(from: recordings).map(\.uuid), ["a"])
+    }
+
     func test_eventsURL_asksOnlyTheWindow() throws {
         let url = service().eventsURL(from: window.from, to: window.to)
         let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)

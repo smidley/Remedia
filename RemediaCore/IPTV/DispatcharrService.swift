@@ -355,7 +355,8 @@ struct DispatcharrChannelStreams: Sendable {
     func detail(for stream: DispatcharrStream) -> String? {
         var picture: String?
         if let height = stream.streamStats?.height {
-            let fps = stream.streamStats?.sourceFps.map { Int($0.rounded()) }
+            // Remedia: Int() on a rate past Int's range stops the app; a rate that is no whole number of frames is none.
+            let fps = stream.streamStats?.sourceFps.flatMap { Int(exactly: $0.rounded()) }.flatMap { (1...1_000).contains($0) ? $0 : nil }
             picture = "\(height)p" + (fps.map(String.init) ?? "")
         }
         let parts = [stream.m3uAccount.flatMap { accountNames[$0] }, picture].compactMap { $0 }

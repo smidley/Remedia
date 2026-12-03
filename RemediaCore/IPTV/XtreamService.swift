@@ -216,7 +216,8 @@ actor XtreamService {
                   let id = string(stream["stream_id"]),
                   let name = string(stream["name"])?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !name.isEmpty, !isSectionHeader(name) else { return nil }
-            let number = double(stream["num"]).flatMap { $0 >= 0 && $0 == $0.rounded() ? ChannelNumber(major: Int($0)) : nil }
+            // Remedia: Int() on a number past Int's range stops the app; a channel's number is a whole number in 0...999,999.
+            let number = double(stream["num"]).flatMap { Int(exactly: $0) }.flatMap { (0...999_999).contains($0) ? ChannelNumber(major: $0) : nil }
             return M3UParser.ParsedChannel(
                 tvgId: string(stream["epg_channel_id"]),
                 tvgName: nil,
