@@ -1400,8 +1400,18 @@ final class UniversalPlayerViewModel: ObservableObject {
 
         // Time updates (every 0.5s)
         let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
-        let observer = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
-            Task { @MainActor [weak self] in
+        // Remedia: the tick's work runs in the tick, not a Task a turn later.
+        let observer = player.addPeriodicTimeObserver(forInterval: interval, queue: .main, using: timeTick())
+        timeObserver = observer
+        _timeObserverForCleanup = observer
+    }
+
+    /// Remedia: the `hls` route's periodic time observer. Its queue is `.main`, so the work runs
+    /// synchronously on the tick (`MainActor.assumeIsolated` stops the app if it is ever handed
+    /// another queue). Not private, so a test can call the very closure AVPlayer is given.
+    func timeTick() -> @Sendable (CMTime) -> Void {
+        { [weak self] time in
+            MainActor.assumeIsolated {
                 guard let self else { return }
                 self.currentTime = time.seconds
                 self.checkMarkers(at: time.seconds)
@@ -1409,8 +1419,6 @@ final class UniversalPlayerViewModel: ObservableObject {
                 self.applyContentFilter(at: time.seconds)
             }
         }
-        timeObserver = observer
-        _timeObserverForCleanup = observer
     }
 
     /// Tear down AVPlayer observers.
