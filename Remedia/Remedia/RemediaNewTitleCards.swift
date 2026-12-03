@@ -324,16 +324,9 @@ final class RemediaNewTitleCards {
                 unsaid = Set(due.map(\.id))
             }
         }
-        // Seerr is asked only when its answer could change a card: a film's says so, and a show
-        // he is not watching has one when he asked for it.
+        // Seerr is asked only when its answer could change a card: a film's says so.
         let films = added.filter { $0.kind == .movie }
-        let watching = RemediaNewTitleCard.earning(due, asked: nil)
-        let open = due.filter { show in show.itself != nil && !watching.contains { $0.id == show.id } }
-        var asked: RemediaNewTitleCard.Asked?
-        if !films.isEmpty || !open.isEmpty {
-            asked = await self.asked()
-            if asked == nil { unsaid.formUnion(open.map(\.id)) }
-        }
+        let asked = films.isEmpty ? nil : await self.asked()
         // A film that started meanwhile has the screen: nothing is settled, so these are found when it is over.
         guard isStill(visit, of: server), mayShow() else { return }
         // The episodes of a show nobody would say of wait, as a title does whose details are not
@@ -349,7 +342,7 @@ final class RemediaNewTitleCards {
             }
         }
         added.removeAll { held.contains($0.ref.itemID) }
-        let earning = RemediaNewTitleCard.earning(due, asked: asked)
+        let earning = RemediaNewTitleCard.earning(due)
         let cards = RemediaNewTitleCard.cards(for: added, earning: earning, asked: asked, full: full)
 
         // A title can land between the look's answer and the lists': it is in a list, so it is

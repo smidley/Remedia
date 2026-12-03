@@ -445,12 +445,12 @@ final class RemediaNewTitleCardsTests: XCTestCase {
         for number in 1...22 { watch.server.episode(of: "Outpost Nine", 1, number, in: "shows") }
         try await watch.hear()
 
-        XCTAssertEqual(watch.shown.map(\.name), ["Low Tide"])
+        XCTAssertEqual(watch.shown.map(\.name), ["Outpost Nine", "Low Tide"])
     }
 
     /// When a library's twenty newest are all new, there may be more below them: its list is
     /// read on, twenty at a time, until one holds a title that was there. So a new episode of a
-    /// show he is watching has its card though a season of another show landed after it.
+    /// show has its card though a season of another show landed after it.
     func test_whenALibrarysTwentyNewestAreAllNew_itsListIsReadOn_untilATitleThatWasThere() async throws {
         let watch = try await Watch.started { server in
             server.show("Pine Hollow", played: 3)
@@ -461,12 +461,12 @@ final class RemediaNewTitleCardsTests: XCTestCase {
 
         try await watch.hear()
 
-        XCTAssertEqual(watch.shown.map(\.name), ["Pine Hollow"])
-        XCTAssertEqual(watch.shown.first?.line, "New episode · S1, E8")
+        XCTAssertEqual(watch.shown.map(\.name), ["Outpost Nine", "Pine Hollow"])
+        XCTAssertEqual(watch.shown.last?.line, "New episode · S1, E8")
         XCTAssertEqual(watch.server.requests(.list).suffix(2).map { TitleServer.query(of: $0)["startIndex"] }, ["0", "20"],
                        "the twenty newest, and the twenty below them, which held a title that was there")
-        XCTAssertEqual(watch.lines.last, "New title cards: added 23 (movies 0, episodes 23 of shows 2); shows that earn a card 1, "
-            + "shows that had one lately 0; cards 1")
+        XCTAssertEqual(watch.lines.last, "New title cards: added 23 (movies 0, episodes 23 of shows 2); shows that earn a card 2, "
+            + "shows that had one lately 0; cards 2")
     }
 
     /// A list is read on only while every title read is new. A library of many titles is read
@@ -639,10 +639,10 @@ final class RemediaNewTitleCardsTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(watch.shown.first?.picture).absoluteString.contains("Images/Primary"))
     }
 
-    /// Episodes have a card only where the show is the viewer's own: a card for a new episode of
-    /// a show he is watching, and none for an episode of a show he is not. The server is asked
-    /// about the shows in one request: he is watching a show once he has played an episode of it.
-    func test_aNewEpisode_ofAShowHeIsWatching_getsACard_andOneOfAShowHeIsNot_getsNone() async throws {
+    /// Every show's new episodes have a card, whether or not the viewer has played an episode of
+    /// it. The server is asked about the shows in one request, as the user: a show it says
+    /// nothing of has none.
+    func test_aNewEpisode_ofAnyShow_getsACard_whetherOrNotHeIsWatchingIt() async throws {
         let watch = try await Watch.started { server in
             server.show("Pine Hollow", played: 3)
             server.show("Outpost Nine", played: 0)
@@ -652,7 +652,7 @@ final class RemediaNewTitleCardsTests: XCTestCase {
 
         try await watch.hear()
 
-        XCTAssertEqual(watch.shown.count, 1, "\(watch.shown)")
+        XCTAssertEqual(watch.shown.map(\.name), ["Pine Hollow", "Outpost Nine"], "newest first, watched or not")
         let card = try XCTUnwrap(watch.shown.first)
         XCTAssertEqual(card.kind, .show("show-Pine Hollow"))
         XCTAssertEqual(card.name, "Pine Hollow", "the card is the show's")
@@ -668,7 +668,7 @@ final class RemediaNewTitleCardsTests: XCTestCase {
         XCTAssertEqual(Set((query["fields"] ?? "").split(separator: ",").map(String.init)), ["ProviderIds", "RecursiveItemCount"])
 
         try await watch.hear()
-        XCTAssertEqual(watch.finds, 1, "with no Seerr the show he is not watching is settled: nothing waits for an answer")
+        XCTAssertEqual(watch.finds, 1, "nothing waits for an answer")
     }
 
     /// A show the server says nothing of is not one he is watching.
@@ -751,9 +751,11 @@ final class RemediaNewTitleCardsTests: XCTestCase {
         XCTAssertEqual(watch.shown.map(\.line), ["Movie · 2026", "You asked for it"])
     }
 
-    /// A show he asked for has a card when its episodes arrive, though he has watched none of it.
-    /// Seerr and the Jellyfin server know a show by its TMDB id, and by its TVDB id.
-    func test_aShowHeAskedSeerrFor_getsACard_thoughHeHasWatchedNoneOfIt() async throws {
+    /// What Seerr says of shows decides no card: a show the viewer asked for has its card as any
+    /// show has, and one Seerr names that the Jellyfin server does not list for the user has none.
+    /// Everything a card can be of is the server's own answer for whoever is signed in, so a
+    /// profile with limits has a card only for a show within them.
+    func test_aShowsCard_comesFromTheServersListForTheUser_andNeverFromSeerr() async throws {
         let watch = try await Watch.started { server in
             server.show("Outpost Nine", played: 0, tmdb: "1399")
             server.show("Tiny Giants", played: 0, tvdb: "81189")
@@ -763,21 +765,24 @@ final class RemediaNewTitleCardsTests: XCTestCase {
         watch.server.episode(of: "Harbor Lights", 1, 1)
         watch.server.episode(of: "Tiny Giants", 1, 1)
         watch.server.episode(of: "Outpost Nine", 1, 1)
+        // Listed to the user, of a show the server does not say of to that user (outside its limits).
+        watch.server.episode(of: "Night Shift", 1, 1)
 
         try await watch.hear()
 
-        XCTAssertEqual(watch.shown.map(\.name), ["Outpost Nine", "Tiny Giants"],
-                       "by TMDB id and by TVDB id; a film's id is no show's")
+        XCTAssertEqual(watch.shown.map(\.name), ["Outpost Nine", "Tiny Giants", "Harbor Lights"],
+                       "every show the server says of, asked for or not, and none it does not")
+        XCTAssertEqual(watch.seerrAsks, 0, "Seerr is never asked about a show")
     }
 
-    /// Seerr is asked only when its answer could change a card: for a film, whose card says so,
-    /// and for a show he is not watching. With no Seerr, or one that does not say, a film still
+    /// Seerr is asked only when its answer could change a card: for a film, whose card says so.
+    /// With no Seerr, or one that does not say, a film still
     /// has its card.
     func test_seerrIsAsked_onlyWhenItsAnswerCouldChangeACard() async throws {
         let watch = try await Watch.started { $0.show("Pine Hollow", played: 3) }
         watch.server.episode(of: "Pine Hollow", 1, 8)
         try await watch.hear()
-        XCTAssertEqual(watch.seerrAsks, 0, "he is watching the show: Seerr has nothing to add")
+        XCTAssertEqual(watch.seerrAsks, 0, "a show's card is the same either way: Seerr has nothing to add")
 
         watch.server.film("Low Tide", tmdb: "603")
         try await watch.hear()
@@ -1493,23 +1498,16 @@ final class RemediaNewTitleCardsTests: XCTestCase {
         XCTAssertEqual(watch.server.requests(.shows).count, 2)
     }
 
-    /// A show he is not watching has a card when he asked Seerr for it. When Seerr does not say
-    /// in time, the show's episodes wait as they do for the server, and Seerr is asked again at
-    /// the next hearing.
-    func test_aShowHeMayHaveAskedFor_waitsWhenSeerrDoesNotSay_andHasItsCardWhenItDoes() async throws {
+    /// A show he has not watched waits for nobody: Seerr not answering holds back no show's card.
+    func test_aShowHeHasNotWatched_hasItsCard_thoughSeerrDoesNotSay() async throws {
         let watch = try await Watch.started { $0.show("Outpost Nine", played: 0, tmdb: "1399") }
         watch.asked = nil
         watch.server.episode(of: "Outpost Nine", 1, 1)
 
         try await watch.hear()
-        XCTAssertEqual(watch.shown, [])
-        XCTAssertEqual(watch.seerrAsks, 1)
-        XCTAssertTrue(try XCTUnwrap(watch.lines.last).hasSuffix("; waiting to hear of their show 1"), "\(watch.lines)")
-
-        watch.asked = RemediaNewTitleCard.Asked(films: [], shows: ["1399"], showsByTVDB: [])
-        try await watch.hear()
-        XCTAssertEqual(watch.seerrAsks, 2)
         XCTAssertEqual(watch.shown.map(\.name), ["Outpost Nine"])
+        XCTAssertEqual(watch.seerrAsks, 0)
+        XCTAssertFalse(try XCTUnwrap(watch.lines.last).contains("waiting"), "\(watch.lines)")
     }
 
     /// The log says what a find came to, in counts: no title, no show's name, no id.
@@ -1525,7 +1523,7 @@ final class RemediaNewTitleCardsTests: XCTestCase {
 
         try await watch.hear()
 
-        XCTAssertEqual(watch.lines, ["New title cards: added 4 (movies 1, episodes 3 of shows 2); shows that earn a card 1, shows that had one lately 0; cards 2"])
+        XCTAssertEqual(watch.lines, ["New title cards: added 4 (movies 1, episodes 3 of shows 2); shows that earn a card 2, shows that had one lately 0; cards 3"])
         watch.server.refuse(.list)
         watch.server.film("High Water")
         try await watch.hear()

@@ -8,13 +8,8 @@
 //  says. The card is a notice of new content, like the one the Apple TV app puts in a corner of
 //  the screen when a sports event is starting.
 //
-//  Not every new title gets one, only the viewer's own: a new episode of a show the viewer is
-//  watching, or of one the viewer asked for in Seerr. Films are watched differently, so every
-//  new film gets one. So a card is for
-//    - every new film,
-//    - new episodes of a show he has played an episode of, and
-//    - new episodes of a show he asked Seerr for,
-//  and an episode of any other show has none: it is in Recently Added, as before.
+//  A card is for every new film and for new episodes of every show the server says of to the
+//  user. Seerr decides no show's card: it only lets a film's card say "You asked for it".
 //
 //  A whole season of a show that is added does not flash the card over and over: episodes of
 //  one show that land together are one card, and the show has no other until `quiet` has
@@ -33,8 +28,8 @@
 //  does not grow at a replacement.
 //
 //  Everything here is the Jellyfin server's own list for whoever is signed in, so a user with
-//  limits has a card only for what the server lists for that user. What Seerr says only decides
-//  whether one of those titles has a card: nothing of Seerr's is shown.
+//  limits has a card only for what the server lists for that user. What Seerr says only changes
+//  a film's line: no card is made of anything of Seerr's.
 //
 
 import Foundation
@@ -142,19 +137,10 @@ nonisolated struct RemediaNewTitleCard: Equatable, Sendable {
         return ids.map { Show(id: $0, episodes: episodes[$0] ?? []) }
     }
 
-    /// The shows whose new episodes get a card: he has played an episode of the show, or he
-    /// asked Seerr for it.
-    // ponytail: a show whose only watched episode is still in progress is not one he is watching
-    // yet, since the server counts an episode played from its end. Ask for the show's episodes
-    // in progress too (`Items?ancestorIds=`, `filters=IsResumable`) if a card is ever missed for it.
-    static func earning(_ shows: [Show], asked: Asked?) -> [Show] {
-        shows.filter { show in
-            guard let itself = show.itself else { return false }
-            if (itself.childProgress?.played ?? 0) > 0 { return true }
-            guard let asked else { return false }
-            let ids = itself.externalIDs ?? [:]
-            return ids["tmdb"].map(asked.shows.contains) == true || ids["tvdb"].map(asked.showsByTVDB.contains) == true
-        }
+    /// The shows whose new episodes get a card: every show the server said of, asked as the
+    /// user. A show it does not list for that user (outside a profile's limits) has none.
+    static func earning(_ shows: [Show]) -> [Show] {
+        shows.filter { $0.itself != nil }
     }
 
     /// The cards for what was added, the newest first: one for each film, one for each of the
