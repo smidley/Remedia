@@ -226,6 +226,7 @@ private nonisolated final class XMLTVInternalParser: NSObject, XMLParserDelegate
     private var skippingProgramme = false
 
     func parse(data: Data) throws -> XMLTVParser.ParseResult {
+        guard RemediaGuideGate.passes(data) else { throw XMLTVParseError.parseFailed }  // Remedia: a guide's prolog is read before XMLParser is.
         let parser = XMLParser(data: data)
         parser.delegate = self
 
