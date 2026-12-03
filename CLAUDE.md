@@ -1049,8 +1049,9 @@ RemediaCore: `MaxWidth`/`MaxHeight` on Jellyfin)
 and falls back to the file itself when the server will not size it. `.full` does the same inside the
 screen's width in pixels (`ImageQuality.screenPixels`, set at launch), and `.logo` downloads the file:
 a logo keeps its transparency. So a `.thumb` load does not warm a later `.full` read of the same
-artwork: call `warmFullSize` for that. A list warms its tiles ahead through `prefetch`, which is part
-of its caller's task: cancel the task to let go of what it still downloads.
+artwork: call `warmFullSize` for that. `prefetch` is part of its caller's task: cancel the task to let
+go of what it still downloads. A shelf row and a library's list fetch their posters' covers ahead through
+`RemediaTilePrefetch`, their `prefetchDataSource`, which lets a cover go when its place stops coming.
 The remaining SwiftUI views use `CachedAsyncImage`:
 ```swift
 CachedAsyncImage(url: imageURL) { phase in

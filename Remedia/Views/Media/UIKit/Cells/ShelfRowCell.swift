@@ -87,6 +87,8 @@ final class ShelfRowCell: UICollectionViewCell {
     // MARK: State
 
     private(set) var rowCollectionView: UICollectionView!
+    /// Remedia: fetches the covers of the tiles coming on screen (RemediaTilePrefetch); the page says which.
+    let remediaPrefetch = RemediaTilePrefetch()
     private let flow = UICollectionViewFlowLayout()
     private var tileKind: TileKind = .poster
     private var remediaCaptionHeight: CGFloat = 0   // Remedia: space below Related posters, without changing their art size
@@ -200,6 +202,7 @@ final class ShelfRowCell: UICollectionViewCell {
         rowCollectionView.backgroundColor = .clear
         rowCollectionView.dataSource = self
         rowCollectionView.delegate = self
+        rowCollectionView.prefetchDataSource = remediaPrefetch   // Remedia: the covers of the tiles coming on screen are fetched ahead
         // We own the scroll: the engine's focus-scroll is disabled so it can't
         // land at arbitrary offsets, and didUpdateFocus drives pitch-aligned
         // offsets instead. Programmatic offsets still work when disabled.

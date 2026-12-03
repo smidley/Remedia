@@ -2012,6 +2012,19 @@ final class HomeViewController: UIViewController {
 
     // MARK: - Layout
 
+    // Remedia: fetches the covers of the list's posters coming on screen (RemediaTilePrefetch).
+    private let remediaGridPrefetch = RemediaTilePrefetch()
+
+    /// Remedia: the cover the list's tile at `place` asks for, where the tile is a poster: not a playlist's
+    /// card, a show card or a place still waiting for its title.
+    private func remediaGridCover(at place: IndexPath) -> URL? {
+        if case .playlists = mode { return nil }
+        guard place.section < sectionsSnapshot.count, case .grid = sectionsSnapshot[place.section].kind,
+              !RemediaShowCard.lists(providerLibrary, collections: gridShowsCollections, posters: remediaShowsAsPosters),
+              let item = sectionsSnapshot[place.section].items[safe: place.item], !item.isGridPlaceholder else { return nil }
+        return PosterCell.cover(of: item)
+    }
+
     private func configureCollectionView() {
         let layout = UICollectionViewCompositionalLayout { [weak self] sectionIndex, environment in
             guard let self else { return nil }
@@ -2023,6 +2036,8 @@ final class HomeViewController: UIViewController {
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         collectionView.delegate = self
         collectionView.contentInsetAdjustmentBehavior = .never
+        collectionView.prefetchDataSource = remediaGridPrefetch   // Remedia: the list's covers coming on screen are fetched ahead
+        remediaGridPrefetch.cover = { [weak self] in self?.remediaGridCover(at: $0) }
         // Search: name the scroll view that drives the search chrome. With none set UIKit guesses, and the
         // guess collapsed the field on the way down and never restored it.
         if case .search = mode {
@@ -2929,6 +2944,7 @@ final class HomeViewController: UIViewController {
             self?.shelfItemCell(in: innerCV, at: indexPath, section: section)
                 ?? innerCV.dequeueReusableCell(withReuseIdentifier: PosterCell.reuseID, for: indexPath)
         }
+        cell.remediaPrefetch.cover = { RemediaTilePrefetch.cover(in: section, at: $0.item) }   // Remedia: from the same snapshot as the tiles
     }
 
     /// Push fresh counts / content into already-visible shelf rows after a

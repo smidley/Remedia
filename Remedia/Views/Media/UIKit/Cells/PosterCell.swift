@@ -312,6 +312,11 @@ final class PosterCell: UICollectionViewCell {
     // MARK: - Configure
 
     /// MediaItem path. All artwork URLs are already resolved — no serverURL/token needed.
+    /// The cover a tile of `item` shows. Episodes prefer the grandparent (show) poster so hub rows render
+    /// show art instead of letterboxed episode stills.
+    // Remedia: shared with the lists that fetch a tile's cover ahead (RemediaTilePrefetch).
+    static func cover(of item: MediaItem) -> URL? { item.grandparentArtwork?.poster ?? item.artwork.poster }
+
     func configure(item: MediaItem, relatedReason: RemediaRelatedReason? = nil, relatedCaptionHeight: CGFloat = 0) {
         // Remedia: the shelf reserves one caption band for every tile, including ones without a reason.
         // VoiceOver says the title, and the reason after it.
@@ -320,9 +325,7 @@ final class PosterCell: UICollectionViewCell {
         sourceBadge.text = nil
         RemediaHoldArc.offer(item, on: self)   // Remedia: a held Select traces a corner of the cover, where a hold opens this title's menu
         setSquare(item.isMusic == true)
-        // Episodes prefer the grandparent (show) poster so hub rows render
-        // show art instead of letterboxed episode stills.
-        let url = item.grandparentArtwork?.poster ?? item.artwork.poster
+        let url = Self.cover(of: item)   // Remedia: one place says which cover, which a list fetches ahead too (RemediaTilePrefetch)
         failureTitleText = item.title
         remediaCover.words = RemediaTypeCover.words(for: item)   // Remedia: what its cover says, should it have no poster
         setEdition(item.editionTitle)
