@@ -1185,6 +1185,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         timelineTicker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in self?.updateRailContent() }
         }
+        timelineTicker?.tolerance = 0.1   // Remedia: the rail's seconds may land a tenth late
     }
 
     private func stopTimelineTicker() {

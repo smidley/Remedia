@@ -683,7 +683,7 @@ final class EPGContainerView: UIView {
         formatter.dateStyle = .none
         return formatter
     }()
-    private var clockTimer: Timer?
+    private(set) var clockTimer: Timer?   // Remedia: readable, for a test
     private weak var pendingGridFocusTarget: UIView?
     private weak var pendingCategoryFocusTarget: UIView?
     private var pendingMiniPlayerFocus = false
@@ -716,12 +716,9 @@ final class EPGContainerView: UIView {
         clockLabel.textAlignment = .right
         clockLabel.isUserInteractionEnabled = false
         addSubview(clockLabel)
-        setClock(Date())
         // The guide's own tick is every 30s; the clock wants the minute to turn
         // on time, so it keeps its own.
-        clockTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.setClock(Date()) }
-        }
+        remediaStartClock()   // Remedia: one tick a minute, where it polled every 5 s
         categoryBar.onMoveDown = { [weak self] in self?.moveFocusIntoGrid() }
         gridUpSwipeBinding = DirectionalInputBinding(
             gatedSwipesOn: cv,
@@ -773,6 +770,29 @@ final class EPGContainerView: UIView {
                               actionTitle: actionTitle, onAction: onAction)
     }
 
+    /// Remedia: the clock is set now and again just after each minute turns. One timer at a time,
+    /// made anew each minute from the wall clock, so a clock changed under it is right by the next minute.
+    private func remediaStartClock() {
+        clockTimer?.invalidate()
+        let now = Date()
+        setClock(now)
+        let timer = Timer(fire: Self.remediaNextTick(after: now), interval: 0, repeats: false) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.clockTimer != nil else { return }
+                self.remediaStartClock()
+            }
+        }
+        timer.tolerance = 0.5
+        RunLoop.main.add(timer, forMode: .common)
+        clockTimer = timer
+    }
+
+    /// Remedia: a twentieth of a second after the next whole minute.
+    nonisolated static func remediaNextTick(after date: Date) -> Date {
+        let minute = (date.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60
+        return Date(timeIntervalSinceReferenceDate: minute + 60.05)
+    }
+
     func setClock(_ date: Date) {
         let text = Self.clockFormatter.string(from: date)
         if clockLabel.text != text { clockLabel.text = text }
@@ -817,10 +837,7 @@ final class EPGContainerView: UIView {
             clockTimer?.invalidate()
             clockTimer = nil
         } else if clockTimer == nil {
-            setClock(Date())
-            clockTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
-                Task { @MainActor [weak self] in self?.setClock(Date()) }
-            }
+            remediaStartClock()   // Remedia
         }
     }
 

@@ -127,7 +127,8 @@ final class ThemeBackdrop {
         layer.opacity = 0
         session.onChange = { [weak self] in self?.play($0) }
         let center = NotificationCenter.default
-        notifications = HostPlatform.appearanceChangeNotifications.map { name in
+        // Remedia: a settings switch (Settings, Appearance, Teasers) is heard at once, not at the next poll.
+        notifications = (HostPlatform.appearanceChangeNotifications + [UserDefaults.didChangeNotification]).map { name in
             center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.refresh() }
             }
@@ -155,7 +156,8 @@ final class ThemeBackdrop {
         guard isActive else { return }
         poll = Task { [weak self] in
             while !Task.isCancelled {
-                do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+                // Remedia: the poll is for `isCovered` alone, which nothing announces; it may run a little late.
+                do { try await Task.sleep(for: .milliseconds(300), tolerance: .milliseconds(30)) } catch { return }
                 self?.refresh()
             }
         }

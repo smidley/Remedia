@@ -706,7 +706,7 @@ final class MultiStreamViewModel: ObservableObject {
 
         healthMonitorTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                try? await Task.sleep(for: .seconds(5), tolerance: .seconds(1))   // Remedia: a stall check, not a clock
                 self?.checkForStalledStreams()
             }
         }
