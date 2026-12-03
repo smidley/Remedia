@@ -42,6 +42,9 @@ enum RemediaLinks {
         RemediaSeerr.jellyfinChanged()
         // The rows are being read: the look for a title added while the app is open follows them.
         (look ?? .shared).follow(signedIn: signedIn)
+        // With Content Filtering or Generated Subtitles on, the speech model is fetched now if it is
+        // not on the device, and not first when a title that needs it starts.
+        if signedIn { SpeechModelStore.shared.prepareIfWanted() }
         guard signedIn else { return }
         // While the app asks who is watching a link waits for a user: the gate says when.
         guard !(gate ?? .shared).isUp else { return }

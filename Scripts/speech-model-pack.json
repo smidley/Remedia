@@ -1,5 +1,5 @@
 // The speech model as an Apple-hosted asset pack (SpeechModelStore.assetPackID).
-// Run from a folder holding the Hugging Face download (Caches/SpeechModels):
+// Run from the folder holding a checked copy (Caches/SpeechModels/checked-<revision>):
 //   xcrun ba-package package <this file> -o SpeechModel.aar
 // then upload SpeechModel.aar to App Store Connect.
 {

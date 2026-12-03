@@ -117,6 +117,22 @@ final class SpeechModelStore: ObservableObject {
         }
     }
 
+    // Remedia: the fetch starts as the app reads its servers, before anything plays (`RemediaLinks.serversChanged`).
+    /// Starts the model's fetch when Content Filtering or Generated Subtitles is on and the model
+    /// is not on the device, so its 227 MB are on their way before the first title that needs them.
+    func prepareIfWanted() {
+        if Self.startsEarly(wanted: Self.isWanted, state: state, inTestRun: RemediaProfiles.isTestRun) { prepare() }
+    }
+
+    /// Whether `prepareIfWanted` starts a fetch. Never in a test run, where nothing is to ask the host.
+    nonisolated static func startsEarly(wanted: Bool, state: State, inTestRun: Bool) -> Bool {
+        guard wanted, !inTestRun else { return false }
+        switch state {
+        case .absent, .failed: return true
+        case .downloading, .ready: return false
+        }
+    }
+
     nonisolated private static func downloadPack(progress: @escaping @Sendable (Double) -> Void) async throws {
         let manager = AssetPackManager.shared
         let pack = try await manager.assetPack(withID: assetPackID)
@@ -129,7 +145,8 @@ final class SpeechModelStore: ObservableObject {
         try await manager.ensureLocalAvailability(of: pack)
     }
 
-    private static var isWanted: Bool {
+    // Remedia: not private, so `startsEarly` and its test read it.
+    static var isWanted: Bool {
         SettingsStore.bool(ContentFilterManager.Keys.enabled, default: false)
             || SettingsStore.bool(UniversalPlayerViewModel.generatedSubtitlesFallbackKey, default: false)
     }

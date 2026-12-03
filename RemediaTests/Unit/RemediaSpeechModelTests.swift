@@ -608,6 +608,35 @@ final class RemediaSpeechModelTests: XCTestCase {
         XCTAssertEqual(host.paths, asked, "the host is not asked again")
     }
 
+    // MARK: - When it is fetched
+
+    /// With Content Filtering or Generated Subtitles on and no model on the device, the fetch
+    /// starts as the app reads its servers (launch, and a return after a while), not first at a
+    /// title's start: the 227 MB are on their way before anything plays. Nothing starts with
+    /// neither on, with the model there, or in a test run, where nothing is to ask the host.
+    func test_theFetchStartsBeforeAnythingPlays_onlyWhileTheModelIsWantedAndNotThere() {
+        XCTAssertTrue(SpeechModelStore.startsEarly(wanted: true, state: .absent, inTestRun: false))
+        XCTAssertTrue(SpeechModelStore.startsEarly(wanted: true, state: .failed, inTestRun: false), "a fetch given up on in an earlier run")
+        XCTAssertFalse(SpeechModelStore.startsEarly(wanted: false, state: .absent, inTestRun: false), "neither is on")
+        XCTAssertFalse(SpeechModelStore.startsEarly(wanted: true, state: .ready, inTestRun: false), "the model is there")
+        XCTAssertFalse(SpeechModelStore.startsEarly(wanted: true, state: .downloading(0.4), inTestRun: false), "it is on its way")
+        XCTAssertFalse(SpeechModelStore.startsEarly(wanted: true, state: .absent, inTestRun: true), "a test run asks no host")
+    }
+
+    /// Whether either is on is read from the two settings themselves.
+    func test_theModelIsWanted_whenContentFilteringOrGeneratedSubtitlesIsOn() {
+        let keys = [ContentFilterManager.Keys.enabled, UniversalPlayerViewModel.generatedSubtitlesFallbackKey]
+        let was = keys.map { UserDefaults.standard.object(forKey: $0) }
+        addTeardownBlock { for (key, value) in zip(keys, was) { UserDefaults.standard.set(value, forKey: key) } }
+        for key in keys { UserDefaults.standard.set(false, forKey: key) }
+        XCTAssertFalse(SpeechModelStore.isWanted)
+        for key in keys {
+            UserDefaults.standard.set(true, forKey: key)
+            XCTAssertTrue(SpeechModelStore.isWanted, key)
+            UserDefaults.standard.set(false, forKey: key)
+        }
+    }
+
     /// The real thing, once, by hand: the fixed revision fetched from Hugging Face (227 MB),
     /// checked against the table, and loaded. It is what says the table is right, so run it when
     /// the revision, the table or FluidAudio changes:
