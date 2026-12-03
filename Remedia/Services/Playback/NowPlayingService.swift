@@ -217,7 +217,8 @@ final class NowPlayingService: ObservableObject {
             .store(in: &cancellables)
 
         // Subscribe to time updates
-        viewModel.$currentTime
+        // Remedia: the playhead's own publisher (it is no @Published).
+        viewModel.currentTimePublisher
             .receive(on: RunLoop.main)
             .throttle(for: .seconds(1), scheduler: RunLoop.main, latest: true)
             .sink { [weak self, weak viewModel] time in

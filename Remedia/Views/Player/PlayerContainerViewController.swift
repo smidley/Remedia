@@ -1175,7 +1175,8 @@ class PlayerContainerViewController: UIViewController {
             }
             .store(in: &cancellables)
 
-        vm.$currentTime
+        // Remedia: the playhead has a publisher of its own (it is no @Published, so a tick redraws no SwiftUI).
+        vm.currentTimePublisher
             .combineLatest(vm.$duration, vm.$isScrubbing, vm.$scrubTime)
             .combineLatest(vm.$wheelScrubbing.removeDuplicates())
             .receive(on: DispatchQueue.main)
@@ -1821,7 +1822,8 @@ class PlayerContainerViewController: UIViewController {
             let row = PlayerCardRowView(cards: cards)
             // Remedia: the card of the chapter that plays wears a line of how far through it the title is. The line
             // follows the playhead for as long as the row is on screen, and no longer.
-            RemediaChapterLine.follow(vm.$currentTime.combineLatest(vm.$duration).eraseToAnyPublisher(), through: chapters, on: row)
+            // Remedia: the playhead's own publisher.
+            RemediaChapterLine.follow(vm.currentTimePublisher.combineLatest(vm.$duration).eraseToAnyPublisher(), through: chapters, on: row)
             return (row, nil)
 
         case .upNext:

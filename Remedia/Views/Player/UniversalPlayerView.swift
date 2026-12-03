@@ -751,8 +751,9 @@ struct UniversalPlayerView: View {
             inputCoordinator.invalidate()
             inputTarget = nil
         }
-        .onChange(of: viewModel.currentTime) { _, newTime in
-            // Report progress periodically
+        // Remedia: the playhead is no @Published, so a tick does not work this body out again; the
+        // progress report follows its own publisher (and keeps to its own ten seconds).
+        .onReceive(viewModel.currentTimePublisher) { newTime in
             viewModel.reportPlaybackProgress(time: newTime, force: false)
         }
         .onChange(of: viewModel.playbackState) { _, newState in

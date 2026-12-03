@@ -67,7 +67,15 @@ final class UniversalPlayerViewModel: ObservableObject {
             AppHangContext.setPlaybackState(playbackState.appHangLabel)
         }
     }
-    @Published private(set) var currentTime: TimeInterval = 0
+    // Remedia: the playhead ticks ten times a second, and as a published property each tick worked out the
+    // player's SwiftUI view again. It is a plain property with a publisher of its own, which the controls,
+    // Now Playing and the progress reports follow.
+    private let currentTimeSubject = CurrentValueSubject<TimeInterval, Never>(0)
+    private(set) lazy var currentTimePublisher = currentTimeSubject.eraseToAnyPublisher()
+    private(set) var currentTime: TimeInterval {
+        get { currentTimeSubject.value }
+        set { currentTimeSubject.send(newValue) }
+    }
     @Published private(set) var duration: TimeInterval = 0
     @Published private(set) var isBuffering = false
     @Published private(set) var errorMessage: String?
