@@ -30,7 +30,8 @@ struct RemediaMacApp: App {
         #if !DEBUG
         // Deferred and gated like tvOS and iOS: never in DEBUG, nothing to start without a DSN.
         Task.detached(priority: .utility) {
-            guard !Secrets.sentryDSN.isEmpty else { return }
+            // Remedia: the template's placeholder counts as no DSN.
+            guard SentryStartup.isConfigured(Secrets.sentryDSN) else { return }
             try? await Task.sleep(for: .seconds(3))
             await SentryStartup.start(platform: .macOS)
         }

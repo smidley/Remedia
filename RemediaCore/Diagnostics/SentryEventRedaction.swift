@@ -65,12 +65,8 @@ nonisolated enum SentryEventRedaction {
         }
 
         if let breadcrumbs = event.breadcrumbs {
-            for crumb in breadcrumbs {
-                crumb.message = SensitiveDataRedactor.redactOptional(crumb.message)
-                if let data = crumb.data {
-                    crumb.data = data.mapValues(redactAny)
-                }
-            }
+            // Remedia:
+            breadcrumbs.forEach { _ = redact($0) }
         }
 
         // `SentryMessage.formatted` is readonly and derived, so rebuild the
@@ -84,6 +80,14 @@ nonisolated enum SentryEventRedaction {
         }
 
         return event
+    }
+
+    // Remedia: one scrub for a crumb, used by beforeBreadcrumb and by redact(_ event:).
+    /// The same scrub for a breadcrumb as Sentry keeps it, before any event carries it.
+    static func redact(_ crumb: Breadcrumb) -> Breadcrumb {
+        crumb.message = SensitiveDataRedactor.redactOptional(crumb.message)
+        crumb.data = crumb.data?.mapValues(redactAny)
+        return crumb
     }
 
     /// Auto HTTP spans keep the raw query (`http.query`) and path; `beforeSend`

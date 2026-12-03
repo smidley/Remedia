@@ -6,12 +6,9 @@
 	<array>
 		<string>group.com.smidley.remedia</string>
 	</array>
-	<!-- App Attest. Proves to our Workers that a request comes from the genuine
-	     app on genuine Apple hardware. "development" talks to Apple's dev
-	     attestation service; TestFlight and App Store builds MUST use
-	     "production" or every attestation is rejected on-device. -->
-	<key>com.apple.developer.devicecheck.appattest-environment</key>
-	<string>$(APPATTEST_ENVIRONMENT)</string>
+	<!-- No App Attest while the backend is off (RemediaScope.backend): nothing asks Apple to attest.
+	     Turning the backend on brings back com.apple.developer.devicecheck.appattest-environment,
+	     set to $(APPATTEST_ENVIRONMENT) ("production" for TestFlight and the App Store). -->
 	<!-- iCloud sync of preferences (NSUbiquitousKeyValueStore). Same store as iOS: one bundle id. -->
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
 	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>

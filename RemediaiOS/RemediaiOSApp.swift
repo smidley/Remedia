@@ -48,7 +48,8 @@ struct RemediaiOSApp: App {
         // swizzling and session-tracking cost off the launch path. Trade-off is
         // the same too: a crash inside the first ~3s is not captured.
         Task.detached(priority: .utility) {
-            guard !Secrets.sentryDSN.isEmpty else { return }
+            // Remedia: the template's placeholder counts as no DSN.
+            guard SentryStartup.isConfigured(Secrets.sentryDSN) else { return }
             try? await Task.sleep(for: .seconds(3))
             await SentryStartup.start(platform: isMac ? .macOS : .iOS) { options in
                 // Partial stalls were a third of all hang events and never led to a fix.

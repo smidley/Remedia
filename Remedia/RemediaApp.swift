@@ -57,7 +57,8 @@ struct RemediaApp: App {
         // Sentry starts 3 s after launch: in init() its uploads beat the network
         // (`NECP [22]`, `-1000 bad URL`) and its swizzling cost the launch. A crash before then is lost.
         // Read here, on the main actor, where the local `Secrets` is isolated.
-        let hasDSN = !Secrets.sentryDSN.isEmpty
+        // Remedia: the template's placeholder counts as no DSN.
+        let hasDSN = SentryStartup.isConfigured(Secrets.sentryDSN)
         Task.detached(priority: .utility) {
             // No DSN (Secrets.swift is local): skip Sentry so SentryBridge calls no-op.
             guard hasDSN else { return }

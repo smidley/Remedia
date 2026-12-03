@@ -23,6 +23,19 @@ public enum SentryStartup {
         case macOS
     }
 
+    // Remedia: the gate every app asks before it starts Sentry.
+    /// Whether a DSN names a real project. Empty, the template's placeholder and
+    /// anything that is no https or http address with a key start nothing, so a
+    /// build made from the template sends no crash reports.
+    nonisolated static func isConfigured(_ dsn: String) -> Bool {
+        guard let url = URL(string: dsn.trimmingCharacters(in: .whitespaces)),
+              ["https", "http"].contains(url.scheme?.lowercased() ?? ""),
+              url.host?.isEmpty == false,
+              url.user?.isEmpty == false
+        else { return false }
+        return true
+    }
+
     /// MUST be main-actor isolated: `SentrySDK.start` builds the SDK's
     /// dependency container, which reads `UIApplication.applicationState` and
     /// installs swizzling plus session / app-hang tracking. Called off the main
@@ -63,9 +76,11 @@ public enum SentryStartup {
             options.enableLogs = true
             options.beforeSendLog = { SentryEventRedaction.redact($0) }
             // Every crumb, SDK-made ones (network, screens) included, also goes to the diagnostics log.
+            // Remedia:
+            // The crumb is scrubbed as an event is before Sentry keeps it.
             options.beforeBreadcrumb = { crumb in
                 DiagLog.mirror(crumb)
-                return crumb
+                return SentryEventRedaction.redact(crumb)
             }
             // App Hang tracking (ANR Tracker V2 on tvOS, no toggle in 9.x).
             // <unknown> in-app frames mean missing dSYMs for that build.
