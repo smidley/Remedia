@@ -260,6 +260,8 @@ final class RemediaSettingsSampleView: UIView {
     private let screen = UIView()
     private(set) var id: String?
     private(set) var shown: [RemediaSettingsSample.Shape] = []
+    /// Each shape's view, by the shape's place in its sketch, so a shape that stays keeps its view.
+    private(set) var drawn: [String: UIView] = [:]
     private var watch: NSObjectProtocol?
 
     override init(frame: CGRect) {
@@ -292,53 +294,100 @@ final class RemediaSettingsSampleView: UIView {
         screen.center = CGPoint(x: bounds.midX, y: bounds.midY)
     }
 
-    /// Draws the row's sketch; false when the row has none.
+    /// Draws the row's sketch; false when the row has none. A sketch already on screen moves to
+    /// the new one shape by shape.
     @discardableResult
     func show(id: String?) -> Bool {
         self.id = id
         guard let shapes = id.flatMap(RemediaSettingsSample.shapes(for:)) else { return false }
-        draw(shapes)
+        draw(shapes, moving: !isHidden && window != nil)
         return true
     }
 
     private func follow() {
         guard !isHidden, let shapes = id.flatMap(RemediaSettingsSample.shapes(for:)), shapes != shown else { return }
-        RemediaMotion.swap(in: self) { self.draw(shapes) }
+        draw(shapes, moving: window != nil)
     }
 
-    private func draw(_ shapes: [RemediaSettingsSample.Shape]) {
+    /// A shape's name in its sketch: what it looks like, what it stands for, and which of those it is.
+    static func keys(_ shapes: [RemediaSettingsSample.Shape]) -> [String] {
+        var seen: [String: Int] = [:]
+        return shapes.map { shape in
+            let base = "\(shape.look)|\(shape.part ?? "")"
+            let n = seen[base, default: 0]
+            seen[base] = n + 1
+            return "\(base)|\(n)"
+        }
+    }
+
+    /// A shape that stays glides to its new place; one that comes fades and grows in, and one
+    /// that goes fades and shrinks away.
+    private func draw(_ shapes: [RemediaSettingsSample.Shape], moving: Bool) {
         guard shapes != shown else { return }
         shown = shapes
-        screen.subviews.forEach { $0.removeFromSuperview() }
-        for shape in shapes { screen.addSubview(view(for: shape)) }
+        var next: [String: UIView] = [:], staying: [(UIView, RemediaSettingsSample.Shape)] = [], coming: [UIView] = []
+        for (key, shape) in zip(Self.keys(shapes), shapes) {
+            if let view = drawn.removeValue(forKey: key) {
+                screen.bringSubviewToFront(view)
+                staying.append((view, shape))
+                next[key] = view
+            } else {
+                let view = make(shape.look)
+                place(view, shape)
+                screen.addSubview(view)
+                if moving {
+                    view.alpha = 0
+                    view.transform = CGAffineTransform(scaleX: 0.9, y: 0.9)
+                }
+                coming.append(view)
+                next[key] = view
+            }
+        }
+        let going = Array(drawn.values)
+        drawn = next
+        guard moving else {
+            staying.forEach { place($0.0, $0.1) }
+            going.forEach { $0.removeFromSuperview() }
+            return
+        }
+        RemediaMotion.animate(RemediaMotion.settle, {
+            staying.forEach { self.place($0.0, $0.1) }
+            coming.forEach { $0.alpha = 1; $0.transform = .identity }
+            going.forEach { $0.alpha = 0; $0.transform = CGAffineTransform(scaleX: 0.9, y: 0.9) }
+        }, done: { going.forEach { $0.removeFromSuperview() } })
     }
 
-    private func view(for shape: RemediaSettingsSample.Shape) -> UIView {
+    private func make(_ look: RemediaSettingsSample.Shape.Look) -> UIView {
         let view: UIView
-        switch shape.look {
+        switch look {
         case .symbol(let name):
             let image = UIImageView(image: UIImage(systemName: name))
             image.contentMode = .scaleAspectFit
-            image.tintColor = UIColor(white: 1, alpha: shape.lit ? 1 : 0.7)
-            image.frame = shape.frame
             return image
-        case .picture:
-            let picture = Gradient()
-            view = picture
+        case .picture: view = Gradient()
         case .screen: view = UIView(); view.backgroundColor = UIColor(white: 0.06, alpha: 0.92)
         case .tile: view = UIView(); view.backgroundColor = UIColor(white: 1, alpha: 0.14)
-        case .line: view = UIView(); view.backgroundColor = UIColor(white: 1, alpha: shape.lit ? 0.9 : 0.32)
+        case .line: view = UIView()
         case .accent: view = UIView(); view.backgroundColor = UIColor(white: 1, alpha: 0.85)
         }
-        view.frame = shape.frame
-        view.layer.cornerRadius = shape.look == .line || shape.look == .accent ? min(shape.frame.height / 2, 12) : min(12, shape.frame.height / 6)
         view.layer.cornerCurve = .continuous
         view.clipsToBounds = true
-        if shape.lit, shape.look != .line {
-            view.layer.borderWidth = 3
-            view.layer.borderColor = UIColor.white.cgColor
-        }
         return view
+    }
+
+    /// Puts a shape's view where the shape is and dresses it as the shape is lit.
+    private func place(_ view: UIView, _ shape: RemediaSettingsSample.Shape) {
+        view.bounds = CGRect(origin: .zero, size: shape.frame.size)
+        view.center = CGPoint(x: shape.frame.midX, y: shape.frame.midY)
+        switch shape.look {
+        case .symbol: view.tintColor = UIColor(white: 1, alpha: shape.lit ? 1 : 0.7); return
+        case .line: view.backgroundColor = UIColor(white: 1, alpha: shape.lit ? 0.9 : 0.32)
+        default: break
+        }
+        view.layer.cornerRadius = shape.look == .line || shape.look == .accent ? min(shape.frame.height / 2, 12) : min(12, shape.frame.height / 6)
+        let rim = shape.lit && shape.look != .line
+        view.layer.borderWidth = rim ? 3 : 0
+        view.layer.borderColor = UIColor.white.cgColor
     }
 
     /// A stand-in picture: a muted wash, darker at its foot, like artwork under a scrim.

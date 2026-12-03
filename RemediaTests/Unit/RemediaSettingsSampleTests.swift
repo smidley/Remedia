@@ -152,4 +152,39 @@ final class RemediaSettingsSampleTests: XCTestCase {
                                 evaluatedWith: nil)
         wait(for: [drawn], timeout: 2)
     }
+
+    func test_aChangedValue_movesTheShapesThatStay_andFadesOnlyTheOnesThatComeOrGo() {
+        RemediaMotion.isReduced = { false }
+        RemediaSidebarSwitch.collections.isOn = true
+        RemediaJourneyPlace.shared.inSidebar = true
+        let panel = panel()
+        panel.show(id: "journeysInSidebar")
+        panel.remediaSample.isHidden = false
+        let sample = panel.remediaSample
+        let gear = sample.drawn.first { $0.key.contains("gearshape") }?.value
+        let journeys = sample.drawn.filter { $0.key.contains("journeysInSidebar") }.map(\.value)
+        XCTAssertNotNil(gear)
+        XCTAssertFalse(journeys.isEmpty)
+
+        RemediaJourneyPlace.shared.inSidebar = false
+        let deadline = Date().addingTimeInterval(2)
+        while sample.drawn.keys.contains(where: { $0.contains("journeysInSidebar") }), Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+        XCTAssertTrue(sample.drawn.first { $0.key.contains("gearshape") }?.value === gear, "a shape that stays is the same view, moved")
+        XCTAssertNotNil(gear?.layer.animation(forKey: "position"), "and it glides to its new place")
+        for view in journeys {
+            XCTAssertNotNil(view.superview, "a shape that leaves stays on screen while it fades")
+            XCTAssertNotNil(view.layer.animation(forKey: "opacity"))
+        }
+    }
+
+    func test_focusBetweenTwoSketchedRows_doesNotDissolveThePanel() {
+        RemediaMotion.isReduced = { false }
+        let panel = panel()
+        panel.show(id: "moviesContinueWatching")
+        panel.layer.removeAllAnimations()
+        panel.show(id: "recentRows")
+        XCTAssertNil(panel.layer.animation(forKey: kCATransition), "the sketch moves its own shapes")
+    }
 }

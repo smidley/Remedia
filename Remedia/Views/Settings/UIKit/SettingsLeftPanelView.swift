@@ -206,8 +206,9 @@ final class SettingsLeftPanelView: UIView {
         let artwork = id.flatMap(Self.appIconArtwork)
         let sample = id == RemediaPosterViewPreview.rowID // Remedia: the Poster View row's sample shelf
         if sample { remediaPosterPreview.show() }
+        let keeps = !remediaSample.isHidden // Remedia: a sketch on screen moves its own shapes, so only
         let sketch = remediaSample.show(id: id) // Remedia: a sketch of what the row in focus sets
-        UIView.transition(with: self, duration: 0.25, options: .transitionCrossDissolve) {
+        UIView.transition(with: keeps && sketch ? descriptionLabel : self, duration: 0.25, options: .transitionCrossDissolve) { // Remedia: the words dissolve
             self.artworkView.image = artwork
             self.artworkView.isHidden = artwork == nil
             self.remediaPosterPreview.isHidden = !sample // Remedia:
