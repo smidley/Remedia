@@ -341,6 +341,10 @@ extension SettingsDescriptorStore {
             icon: "person.crop.circle",
             description: "A user of your Jellyfin server on this Apple TV. Select to set a PIN, or to remove the user from this Apple TV."
         ),
+        "profileAlone": SettingDescriptor(
+            icon: "person.crop.circle",
+            description: "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens."
+        ),
         "profileAdd": SettingDescriptor(
             icon: "person.crop.circle.badge.plus",
             description: "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin."
@@ -382,7 +386,7 @@ extension SettingsDescriptorStore {
     /// `SettingsPageModels.swift`): a kind of source added there has a row with no text until it is
     /// listed here too.
     static func remediaDescriptor(for id: String) -> SettingDescriptor? {
-        if let ours = remedia[id] ?? (id.hasPrefix("profile_") ? remedia["profile"] : nil) { return ours }
+        if let ours = remedia[id] ?? (id.hasPrefix("profile_") ? remedia[RemediaProfiles.all.count == 1 ? "profileAlone" : "profile"] : nil) { return ours }
         guard id.hasPrefix("src_") else { return nil }
         let store = LiveTVDataStore.shared
         let listed = store.sources + [JellyfinLiveTVProvider.hiddenSource].compactMap { $0 }

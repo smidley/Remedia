@@ -5079,6 +5079,10 @@
   "en": "The name of a Dispatcharr channel profile, to show only its channels. Leave it empty for every channel.",
   "it": "Il nome di un profilo canali di Dispatcharr, per mostrare solo i suoi canali. Lascia vuoto per tutti i canali."
  },
+ "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.": {
+  "en": "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.",
+  "it": "L’unico utente del tuo server Jellyfin su questa Apple TV. Selezionalo per scegliere un’immagine, che viene impostata anche sul tuo server Jellyfin, o per impostare un PIN che «Chi sta guardando?» chiede all’apertura dell’app."
+ },
  "The password your provider gave you. Remedia keeps it in the Keychain.": {
   "en": "The password your provider gave you. Remedia keeps it in the Keychain.",
   "it": "La password che ti ha dato il tuo fornitore. Remedia la conserva nel portachiavi."

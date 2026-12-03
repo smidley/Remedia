@@ -196,6 +196,30 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertNil(keptToken("u4"))
     }
 
+    /// With one user saved, the user's row in Settings is the way to its picture and its PIN.
+    /// Whoever holds the remote is that user, so a picture chosen there is also set on the
+    /// Jellyfin server. With two or more, the picture is changed on Who's Watching.
+    func test_aLoneUsersRow_offersChangePicture_whichSendsToJellyfin_andItsPIN() async throws {
+        try signedIn("u1")
+        let page = UIViewController()
+        try await window(showing: page)
+        let offered = RemediaProfileSettings.actions(for: "u1", on: page)
+        XCTAssertEqual(offered.map(\.title), ["Change Picture", "Set PIN"])
+        offered.first?.handler()
+        await eventually("the selector opens", within: 15) { page.presentedViewController is RemediaProfilePictureViewController }
+        let selector = try XCTUnwrap(page.presentedViewController as? RemediaProfilePictureViewController)
+        XCTAssertEqual(selector.userID, "u1")
+        XCTAssertTrue(selector.sends, "the lone user's own choice is set on Jellyfin too")
+        selector.dismiss(animated: false)
+        RemediaProfilePIN.set("2468", for: "u1")
+        XCTAssertEqual(RemediaProfileSettings.actions(for: "u1", on: page).map(\.title), ["Change Picture", "Change PIN", "Remove PIN"],
+                       "a lone user with a PIN changes it or takes it off there")
+
+        try await twoUsers()
+        XCTAssertFalse(RemediaProfileSettings.actions(for: "u1", on: page).map(\.title).contains("Change Picture"),
+                       "with two users the picture is changed on Who's Watching, behind its PIN")
+    }
+
     /// The server's users are not shown in a list of users to add: each additional user
     /// signs in. A user is added by a code that user enters in Jellyfin, signed
     /// in there as itself: whoever is watching approves nothing, an administrator neither.
@@ -1293,8 +1317,16 @@ final class RemediaProfilesTests: XCTestCase {
         try signedIn("u1")
         let alone = aGate()
         alone.arm(testRun: false)
-        XCTAssertEqual(alone.screen, .none, "one user: there is nobody to ask about")
-        XCTAssertFalse(alone.open(), "and the sidebar's top row opens nothing")
+        XCTAssertEqual(alone.screen, .none, "one user with no PIN: the app opens straight in")
+        XCTAssertTrue(alone.open(), "and the sidebar's top row opens Who's Watching")
+        XCTAssertEqual(alone.screen, .asking(canClose: true))
+        alone.close()
+
+        RemediaProfilePIN.set("2468", for: "u1")
+        let locked = aGate()
+        locked.arm(testRun: false)
+        XCTAssertEqual(locked.screen, .asking(canClose: false), "one user with a PIN: Who's Watching asks for it at a start")
+        RemediaProfilePIN.set(nil, for: "u1")
 
         try await twoUsers()
         RemediaProfiles.startUserID = "u1"
@@ -2039,7 +2071,7 @@ final class RemediaProfilesTests: XCTestCase {
 
         try signedIn("u1")
         XCTAssertEqual(tabs(), [.account, .home, .settings])
-        XCTAssertEqual(topRow()?.canSwitchProfile, false, "one user: the top row opens nothing")
+        XCTAssertEqual(topRow()?.canSwitchProfile, true, "one user: the top row opens Who's Watching too")
 
         try await twoUsers(policy: Self.kidPolicy)
         XCTAssertEqual(tabs(), [.account, .home, .settings], "a user without limits has Settings")
@@ -2296,7 +2328,7 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertEqual(first.screen, .none, "and not the gate before it")
     }
 
-    func test_aPlayPausePress_isListenedTo_onAPage_withTwoUsers_andNotWithOne() async throws {
+    func test_aPlayPausePress_isListenedTo_onAPage_withOneUserOrMore() async throws {
         try signedIn("u1")
         let gate = aGate()
         let page = UIViewController()
@@ -2307,7 +2339,7 @@ final class RemediaProfilesTests: XCTestCase {
         let tile = UIView()
         page.view.addSubview(tile)
 
-        XCTAssertFalse(hold.gestureRecognizer(hold, shouldReceive: PlayPausePress(to: tile)), "with one user nothing is listened for: every press is as it was")
+        XCTAssertTrue(hold.gestureRecognizer(hold, shouldReceive: PlayPausePress(to: tile)), "with one user a hold opens Who's Watching too")
 
         server.answers { asked in asked.path.hasSuffix("Users/AuthenticateByName") ? Self.signedInAnswer("u2") : nil }
         try await RemediaProfiles.add(named: "name-u2", password: "pw")
@@ -3083,13 +3115,13 @@ final class RemediaProfilesTests: XCTestCase {
 
     /// The face is for whoever is signed in, so one saved user has it too: its row switches
     /// nothing, and still says who is watching. That is a new install: one user, no picture chosen.
-    func test_withOneSavedUser_theSidebarsTopRowStillHasItsPicture_andSwitchesNothing() async throws {
+    func test_withOneSavedUser_theSidebarsTopRowStillHasItsPicture_andOpensWhosWatching() async throws {
         try signedIn("u1")
         XCTAssertEqual(RemediaProfiles.all.count, 1, "premise: one saved user")
         let top = try XCTUnwrap(sidebarRows(named: "name-u1").first?.items.first)
         let drawing = try XCTUnwrap(top.avatarURL, "one user with no picture: the initial's drawing")
         XCTAssertNotNil(UIImage(contentsOfFile: drawing.path), "a picture the sidebar can draw")
-        XCTAssertFalse(top.canSwitchProfile, "with nobody to switch to")
+        XCTAssertTrue(top.canSwitchProfile, "a lone user enters through Who's Watching too")
     }
 
     // MARK: - A picture on the server
@@ -3958,7 +3990,7 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertFalse(ids.contains("profileStart"), "with one user there is nobody to ask about")
         XCTAssertFalse(ids.contains("jellyfinUserInfo"), "the user is named once, in the list")
         XCTAssertEqual(value(of: row("profile_u1")), "Watching Now")
-        XCTAssertEqual(row("profile_u1")?.isFocusable, false, "with one user its row has nothing to offer")
+        XCTAssertEqual(row("profile_u1")?.isFocusable, true, "with one user its row opens Change Picture")
 
         try await twoUsers()
         ids = serverPage().map(\.id)

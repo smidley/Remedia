@@ -53887,6 +53887,52 @@
         }
       }
     },
+    "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der einzige Benutzer deines Jellyfin-Servers auf diesem Apple TV. Wähle ihn, um ein Bild auszusuchen, das auch auf deinem Jellyfin-Server gesetzt wird, oder um eine PIN festzulegen, nach der „Wer schaut zu?“ beim Öffnen der App fragt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο μοναδικός χρήστης του διακομιστή Jellyfin σας σε αυτό το Apple TV. Επιλέξτε τον για να διαλέξετε εικόνα, η οποία ορίζεται και στον διακομιστή Jellyfin σας, ή για να ορίσετε PIN που ζητά το «Ποιος παρακολουθεί;» όταν ανοίγει η εφαρμογή."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El único usuario de tu servidor Jellyfin en este Apple TV. Selecciónalo para elegir una imagen, que también se establece en tu servidor Jellyfin, o para poner un PIN que «¿Quién está viendo?» pide al abrir la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’unique utilisateur de votre serveur Jellyfin sur cette Apple TV. Sélectionnez-le pour choisir une image, qui est aussi définie sur votre serveur Jellyfin, ou pour définir un code que « Qui regarde ? » demande à l’ouverture de l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’unico utente del tuo server Jellyfin su questa Apple TV. Selezionalo per scegliere un’immagine, che viene impostata anche sul tuo server Jellyfin, o per impostare un PIN che «Chi sta guardando?» chiede all’apertura dell’app."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De enige gebruiker van je Jellyfin-server op deze Apple TV. Kies deze om een afbeelding te kiezen, die ook op je Jellyfin-server wordt ingesteld, of om een pincode in te stellen waar ‘Wie kijkt er?’ om vraagt als de app opent."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O único usuário do seu servidor Jellyfin nesta Apple TV. Selecione para escolher uma imagem, que também é definida no seu servidor Jellyfin, ou para definir um PIN que “Quem está assistindo?” pede ao abrir o app."
+          }
+        }
+      }
+    },
     "The password your provider gave you. Remedia keeps it in the Keychain." : {
       "localizations" : {
         "de" : {

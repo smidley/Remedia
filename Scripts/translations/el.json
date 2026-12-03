@@ -1757,6 +1757,10 @@
   "en": "The address has changed. Enter the password again.",
   "el": "Η διεύθυνση άλλαξε. Πληκτρολόγησε ξανά τον κωδικό πρόσβασης."
  },
+ "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.": {
+  "en": "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.",
+  "el": "Ο μοναδικός χρήστης του διακομιστή Jellyfin σας σε αυτό το Apple TV. Επιλέξτε τον για να διαλέξετε εικόνα, η οποία ορίζεται και στον διακομιστή Jellyfin σας, ή για να ορίσετε PIN που ζητά το «Ποιος παρακολουθεί;» όταν ανοίγει η εφαρμογή."
+ },
  "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.": {
   "en": "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.",
   "el": "Ο σύνδεσμος λίστας που σου έδωσε ο πάροχος IPTV, π.χ. http://provider.example/playlist.m3u."

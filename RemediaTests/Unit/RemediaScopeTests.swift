@@ -15532,16 +15532,19 @@ extension RemediaScopeTests {
         XCTAssertFalse(home.server.playbackCalls.isEmpty, "a short press plays the title in focus, as the button is let go")
     }
 
-    /// With one user there is nobody to switch to and no hold: Play/Pause plays as the button
-    /// goes down.
-    func test_withOneUser_playPauseOnATile_playsAsTheButtonGoesDown() async throws {
+    /// With one user a held Play/Pause opens Who's Watching too, where its PIN can be asked: the
+    /// press may yet be a hold, and a tile plays as the button is let go.
+    func test_withOneUser_playPauseOnATile_playsAsTheButtonIsLetGo() async throws {
         let home = try await homeWithFocusOnACard()
         XCTAssertEqual(RemediaProfiles.all.count, 1, "premise: one saved user")
 
         let press = RemotePress(.playPause)
         home.page.pressesBegan([press], with: nil)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(home.server.playbackCalls, [], "the button is down, and may yet be a hold: nothing plays")
+        home.page.pressesEnded([press], with: nil)
         await eventually { !home.server.playbackCalls.isEmpty }
-        XCTAssertFalse(home.server.playbackCalls.isEmpty, "the title in focus plays as the button goes down")
+        XCTAssertFalse(home.server.playbackCalls.isEmpty, "the title in focus plays as the button is let go")
     }
 
     /// tvOS has one keyboard. Who's Watching, in a window of its own, takes it for a PIN or a
@@ -30230,8 +30233,8 @@ extension RemediaScopeTests {
             XCTAssertEqual(focusedView(in: home.page)?.isDescendant(of: cards), true, "premise: focus is on \(which)")
 
             let press = RemotePress(.playPause)
-            home.page.pressesBegan([press], with: nil)   // with one saved user a tile plays as the button goes down,
-            home.page.pressesEnded([press], with: nil)   // and with two as it is let go
+            home.page.pressesBegan([press], with: nil)   // a tile plays as the button is let go
+            home.page.pressesEnded([press], with: nil)
             await eventually(in: home.window, within: 0.5) { home.page.presentedViewController != nil }
             XCTAssertNil(home.page.presentedViewController, "\(which) is no title: nothing plays, and nothing is said")
         }

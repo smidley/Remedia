@@ -1271,6 +1271,10 @@
   "en": "The address has changed. Enter the password again.",
   "fr": "L’adresse a changé. Saisissez de nouveau le mot de passe."
  },
+ "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.": {
+  "en": "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.",
+  "fr": "L’unique utilisateur de votre serveur Jellyfin sur cette Apple TV. Sélectionnez-le pour choisir une image, qui est aussi définie sur votre serveur Jellyfin, ou pour définir un code que « Qui regarde ? » demande à l’ouverture de l’app."
+ },
  "The request did not go through": {
   "en": "The request did not go through",
   "fr": "La demande n’a pas abouti"

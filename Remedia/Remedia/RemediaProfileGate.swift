@@ -91,7 +91,7 @@ final class RemediaProfileGate {
 
     // MARK: - When the app asks
 
-    /// Called once, as the app starts. With two users or more the app asks who is watching, or
+    /// Called once, as the app starts. With two users or more, or one with a PIN, the app asks who is watching, or
     /// goes to its start user, before anything is shown. Not in a test run: a run that left two
     /// users saved would cover every later test's pages.
     func arm(testRun: Bool = RemediaProfiles.isTestRun) {
@@ -100,11 +100,11 @@ final class RemediaProfileGate {
         if self === Self.shared { follow() }
     }
 
-    /// The sidebar's top row, and a held Play/Pause (`RemediaProfileHold`). false with one user:
-    /// there is nobody to switch to.
+    /// The sidebar's top row, and a held Play/Pause (`RemediaProfileHold`), with one user saved or
+    /// more: a lone user enters through it too.
     @discardableResult
     func open() -> Bool {
-        guard screen == .none, RemediaProfiles.all.count > 1 else { return false }
+        guard screen == .none, !RemediaProfiles.all.isEmpty else { return false }
         show(.asking(canClose: true))
         return true
     }
@@ -148,8 +148,14 @@ final class RemediaProfileGate {
         return await go(to: userID, orAsk: canClose, carries: true)
     }
 
+    /// With two users or more, or one with a PIN: a lone user with no PIN opens straight in.
+    static var asksAtAStart: Bool {
+        let users = RemediaProfiles.all
+        return users.count > 1 || users.first.map { RemediaProfilePIN.has($0.id) } == true
+    }
+
     private func comeUp(closing: Bool) {
-        guard RemediaProfiles.all.count > 1 else { return }
+        guard Self.asksAtAStart else { return }
         if let start = RemediaProfiles.startUserID {
             // The app opens as its start user, with no question. Also over the sidebar's own
             // screen, left open when the app was left: Menu would close that one onto whoever
@@ -201,7 +207,7 @@ final class RemediaProfileGate {
     /// Settings row (`RemediaProfiles.hidesSettings`).
     static func sidebar(_ sections: [ShellSidebarSection]) -> [ShellSidebarSection] {
         _ = shared.roster   // drawn again when the saved users change
-        let canSwitch = RemediaProfiles.all.count > 1, noSettings = RemediaProfiles.hidesSettings
+        let canSwitch = !RemediaProfiles.all.isEmpty, noSettings = RemediaProfiles.hidesSettings
         let picture = RemediaProfilePictures.watching
         guard canSwitch || noSettings || picture != nil else { return sections }
         return sections.compactMap { section in
@@ -333,7 +339,7 @@ final class RemediaProfileGate {
     private func rosterChanged() {
         roster += 1
         // Nobody is left to ask about: a sign-out, or a sign-in from elsewhere that started the list again.
-        if isUp, RemediaProfiles.all.count < 2 { show(.none) }
+        if isUp, RemediaProfiles.all.isEmpty { show(.none) }
     }
 
     /// `app` is the window the screen goes up over: the app's first, or a test's. It is also the

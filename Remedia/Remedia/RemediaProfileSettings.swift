@@ -19,10 +19,6 @@ extension SettingsContent {
         var rows = [SettingsRowItem.header("Users")]
         rows += users.map { user in
             let said = user.id == watching ? String(localized: "Watching Now") : RemediaProfilePIN.has(user.id) ? String(localized: "PIN") : nil
-            // With one user saved its row has nothing to offer: it only names the user.
-            guard users.count > 1 else {
-                return SettingsRowItem(id: "profile_\(user.id)", verbatim: user.account.userName, kind: .info(value: { said ?? "" }))
-            }
             return SettingsRowItem(id: "profile_\(user.id)", verbatim: user.account.userName, kind: .selectable(
                 isSelected: { false }, value: { said },
                 handler: { page in RemediaProfileSettings.offer(user.id, named: user.account.userName, on: page) }))
@@ -72,11 +68,20 @@ enum RemediaProfileSettings {
         page.present(TileMenuPopupViewController(sections: [rows], header: TileMenuHeader(title: name)), animated: false)
     }
 
-    /// What a saved user's row offers: its PIN, with two users or more, and its removal. The
-    /// first user goes only with Sign Out, and whoever is watching is not removed from under itself.
+    /// What a saved user's row offers: its picture, with one user saved; its PIN; and its removal. The first user goes only with Sign Out, and whoever is watching is
+    /// not removed from under itself.
     static func actions(for userID: String, on page: UIViewController) -> [TileMenuAction] {
         let users = RemediaProfiles.all
         guard let user = users.first(where: { $0.id == userID }) else { return [] }
+        // With one user saved, whoever holds the remote is that user: a picture chosen here is the
+        // user's own, and is set on the Jellyfin server too, behind the selector's own card for a
+        // picture there that was not chosen here.
+        var rows: [TileMenuAction] = []
+        if users.count == 1, !RemediaProfilePictures.all.isEmpty {
+            rows.append(TileMenuAction(title: "Change Picture", systemImage: "person.crop.circle") {
+                page.present(RemediaProfilePictureViewController(userID: userID, sends: true) { reload(page) }, animated: true)
+            })
+        }
         let name = user.account.userName
         func pad(_ purpose: RemediaPINPadViewController.Purpose, then: @escaping () -> Void = {}) {
             page.present(RemediaPINPadViewController(userID: userID, purpose: purpose) { entered in
@@ -84,17 +89,14 @@ enum RemediaProfileSettings {
                 reload(page)
             }, animated: true)
         }
-        var rows: [TileMenuAction] = []
-        if users.count > 1 {
-            if RemediaProfilePIN.has(userID) {
-                rows.append(TileMenuAction(title: "Change PIN", systemImage: "lock.rotation") { pad(.change) })
-                // The PIN itself takes it off, or with Forgot PIN the user's Jellyfin password.
-                rows.append(TileMenuAction(title: "Remove PIN", systemImage: "lock.open") {
-                    pad(.enter) { RemediaProfilePIN.set(nil, for: userID) }
-                })
-            } else {
-                rows.append(TileMenuAction(title: "Set PIN", systemImage: "lock") { pad(.set) })
-            }
+        if RemediaProfilePIN.has(userID) {
+            rows.append(TileMenuAction(title: "Change PIN", systemImage: "lock.rotation") { pad(.change) })
+            // The PIN itself takes it off, or with Forgot PIN the user's Jellyfin password.
+            rows.append(TileMenuAction(title: "Remove PIN", systemImage: "lock.open") {
+                pad(.enter) { RemediaProfilePIN.set(nil, for: userID) }
+            })
+        } else {
+            rows.append(TileMenuAction(title: "Set PIN", systemImage: "lock") { pad(.set) })
         }
         if users.first?.id != userID, userID != JellyfinSession.account?.userID {
             rows.append(TileMenuAction(title: "Remove from This Apple TV", systemImage: "person.crop.circle.badge.minus", destructive: true) {

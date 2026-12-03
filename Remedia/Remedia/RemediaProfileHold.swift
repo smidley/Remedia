@@ -4,7 +4,7 @@
 //  RemediaProfileHold.swift
 //  Remedia
 //
-//  Fast user switching. With two or more users saved, Play/Pause held as long as a tile's menu
+//  Fast user switching. With a user saved, Play/Pause held as long as a tile's menu
 //  takes opens Who's Watching, as the sidebar's top row does. Play/Pause and not Back: a held
 //  Back is tvOS's own, the Apple TV's Home Screen.
 //
@@ -70,7 +70,7 @@ final class RemediaProfileHold: UILongPressGestureRecognizer, UIGestureRecognize
     /// switch to, and with no player and no keyboard's screen on the press's way. Asked for each
     /// press, so a second user saved later needs nothing more.
     static func listens(to responder: UIResponder?) -> Bool {
-        guard RemediaProfiles.all.count > 1 else { return false }
+        guard !RemediaProfiles.all.isEmpty else { return false }
         var reached = responder
         while let here = reached {
             if (players + keyboards).contains(where: { here.isKind(of: $0) }) { return false }

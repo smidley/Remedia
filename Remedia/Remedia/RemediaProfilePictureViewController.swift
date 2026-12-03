@@ -35,7 +35,7 @@ final class RemediaProfilePictureViewController: UIViewController, UIScrollViewD
     let grid = UIScrollView()
     /// The row at the top of the screen's rows, where the grid rests.
     private var topRow = 0
-    private let userID: String
+    let userID: String
     /// A picture chosen here is also set as the user's picture on the Jellyfin server. Whoever
     /// opens the selector says so, and only where the person choosing gave the profile's PIN or
     /// has just signed in as the user. Without it a picture stays on
