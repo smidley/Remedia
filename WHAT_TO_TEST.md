@@ -6,6 +6,11 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
+Profiles (one user)
+- Settings, Jellyfin Server, your user's row: choose a picture. It should show in the side menu and on your Jellyfin account.
+- Set a PIN there, then reopen the app: Who's Watching should ask for it. Without a PIN the app opens straight in.
+- A held Play/Pause on a Home tile opens Who's Watching; a short press plays when you let go.
+
 Settings
 - Move along the rows of Settings: the left panel should show a sketch of what each row sets.
 - Change a setting: the sketch's parts should move, appear or fade, not swap all at once.
