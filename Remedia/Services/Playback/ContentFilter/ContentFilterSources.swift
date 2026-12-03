@@ -144,19 +144,25 @@ nonisolated enum ContentFilterSources {
         candidates.map(\.absoluteString).joined(separator: "\n").sha256Hash()
     }
 
-    static func loadCachedList(key: String) -> ContentFilterList? {
+    /// Tests: told on the thread that reads a cached list.
+    nonisolated(unsafe) static var remediaReadsCache: (@Sendable () -> Void)?
+
+    // Remedia: the cache is read and written off the caller's thread: the manager that asks runs
+    // on the main thread.
+    @concurrent static func loadCachedList(key: String) async -> ContentFilterList? {
+        remediaReadsCache?()
         guard let url = cacheURL(key: key),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(ContentFilterList.self, from: data)
     }
 
-    static func cacheList(_ list: ContentFilterList, key: String) {
+    @concurrent static func cacheList(_ list: ContentFilterList, key: String) async {
         guard let url = cacheURL(key: key),
               let data = try? JSONEncoder().encode(list) else { return }
         try? data.write(to: url, options: .atomic)
     }
 
-    static func removeCachedList(key: String) {
+    @concurrent static func removeCachedList(key: String) async {
         guard let url = cacheURL(key: key) else { return }
         try? FileManager.default.removeItem(at: url)
     }

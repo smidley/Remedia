@@ -417,21 +417,22 @@ final class ContentFilterManager: ObservableObject {
         let candidates = ContentFilterSources.listURLs(template: listSourceURL, item: item)
         guard !candidates.isEmpty else { return }
         let cacheKey = ContentFilterSources.cacheKey(for: candidates)
-        if let cached = ContentFilterSources.loadCachedList(key: cacheKey) {
-            applyList(cached)
-        }
 
         listTask = Task { [weak self] in
+            // Remedia: the cached list is read off the main thread, in the task that refreshes it.
+            if let cached = await ContentFilterSources.loadCachedList(key: cacheKey), !Task.isCancelled {
+                self?.applyList(cached)
+            }
             let outcome = await ContentFilterSources.fetchList(from: candidates, mediaDuration: item.duration)
             guard !Task.isCancelled else { return }
             switch outcome {
             case .found(let list):
-                ContentFilterSources.cacheList(list, key: cacheKey)
+                await ContentFilterSources.cacheList(list, key: cacheKey)
                 self?.applyList(list)
             case .absent:
                 // The source no longer has a list for this title: drop the
                 // cached copy rather than keep acting on a deleted file.
-                ContentFilterSources.removeCachedList(key: cacheKey)
+                await ContentFilterSources.removeCachedList(key: cacheKey)
                 self?.applyList(.empty)
             case .unreachable:
                 break  // offline: the cached list stands

@@ -40,7 +40,7 @@ nonisolated enum HeroTextlessBackdrop {
             return (still, image)
         }
         // A failed image load is not an answer; the next display tries again.
-        guard ArtworkTitleCheck.known(key) != nil else { return nil }
+        guard await ArtworkTitleCheck.lookUp(key) != nil else { return nil }  // Remedia: off the caller's thread
         guard shows else {
             decided.setObject(NSNull(), forKey: backdrop as NSURL)
             return nil

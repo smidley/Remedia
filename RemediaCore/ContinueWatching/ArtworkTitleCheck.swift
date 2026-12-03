@@ -67,11 +67,21 @@ nonisolated enum ArtworkTitleCheck {
         return byte == 1
     }
 
+    /// Tests: told on the thread that reads an answer from disk.
+    nonisolated(unsafe) static var remediaReads: (@Sendable () -> Void)?
+
+    // Remedia: `known`, with its disk read off the caller's thread, for callers on the main thread.
+    @concurrent static func lookUp(_ key: String) async -> Bool? {
+        if let known = answers.object(forKey: key as NSString) { return known.boolValue }
+        remediaReads?()
+        return known(key)
+    }
+
     /// Runs `stillShowsTitle` once per key and keeps the answer. `load` returns nil
     /// when an image failed to load; that is not kept, so the next display tries again.
     static func answer(_ key: String, title: String,
                        load: () async -> (still: CGImage, logo: CGImage?)?) async -> Bool {
-        if let known = known(key) { return known }
+        if let known = await lookUp(key) { return known }  // Remedia: off the caller's thread
         guard let images = await load() else { return false }
         let shows = await withCheckedContinuation { continuation in
             queue.async { continuation.resume(returning: stillShowsTitle(images.still, logo: images.logo, title: title)) }

@@ -54,14 +54,22 @@ nonisolated final class PlaybackHistory: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.smidley.remedia.playback-history", qos: .utility)
     private let file: URL
     private let cap: Int
-    private var records: [PlaybackSessionRecord]
+    private var records: [PlaybackSessionRecord] = []
+
+    /// Tests: told on the thread that reads the file.
+    nonisolated(unsafe) static var remediaReads: (@Sendable () -> Void)?
 
     init(file: URL, cap: Int = 10) {
         self.file = file
         self.cap = cap
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        records = (try? decoder.decode([PlaybackSessionRecord].self, from: Data(contentsOf: file))) ?? []
+        // Remedia: the file is read on the history's own queue, ahead of every other use of it, and
+        // not on the thread that first touches `shared` (the main thread, as a title starts).
+        queue.async { [self] in
+            Self.remediaReads?()
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            records = (try? decoder.decode([PlaybackSessionRecord].self, from: Data(contentsOf: file))) ?? []
+        }
     }
 
     /// Adds a session, dropping the oldest past the cap.

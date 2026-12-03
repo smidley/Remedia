@@ -128,8 +128,9 @@ nonisolated extension ContinueWatchingCardCompositor {
     // MARK: - Title check
 
     /// A finished `ArtworkTitleCheck`, from memory or disk; nil when it has not run.
-    static func knownTitleCheck(still: URL, title: String) -> Bool? {
-        ArtworkTitleCheck.known(ArtworkTitleCheck.key(still: still, title: title))
+    // Remedia: async, so its disk read is off the cell's main thread.
+    static func knownTitleCheck(still: URL, title: String) async -> Bool? {
+        await ArtworkTitleCheck.lookUp(ArtworkTitleCheck.key(still: still, title: title))
     }
 
     static func titleCheck(still: URL, logo: URL?, title: String) async -> Bool {
