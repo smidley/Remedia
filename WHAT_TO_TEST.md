@@ -4,6 +4,12 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+New title cards
+- With the app on Home, add a new episode of a show you have never watched: a card should come up in the corner within about a minute.
+- On a profile with limits, add an episode of a show that profile cannot see: no card should come up.
+
 ## Build 44 (2026-12-02)
 
 Version
