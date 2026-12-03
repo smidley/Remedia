@@ -22,7 +22,7 @@ test('English is the table above', () => {
   assert.equal(words.en.heading, 'Set up Apple TV {number}');
   assert.equal(words.en.until, 'This code is good until {time}.');
   assert.equal(words.en.send, 'Send to the Apple TV');
-  assert.equal(words.en.pickedUp, 'The Apple TV has it. If the sign-in fails there, correct it here and send again.');
+  assert.equal(words.en.pickedUp, 'The Apple TV has it. If the sign-in fails there, show a new code on the Apple TV and send again.');
   assert.equal(words.en.unavailable, "Setting up with a phone isn't available right now. Try again later, or set up on the Apple TV itself.");
 });
 

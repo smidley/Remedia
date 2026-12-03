@@ -17,15 +17,17 @@ const only = ({ status, answer }) => {
 test('a code from open to close, over HTTP', async () => {
   const tv = await code(), sent = somePackage();
   used.push(tv.id, tv.proof, tv.secret, sent);
-  const made = await post(url, 'open', { id: tv.id, proof: tv.proof });
+  assert.equal((await post(url, 'open', { id: tv.id, proof: tv.proof })).status, 400);   // no key
+  const made = await post(url, 'open', { id: tv.id, proof: tv.proof, key: tv.key });
   assert.equal(made.status, 201);
   assert.equal(made.answer.expires - made.answer.now, 86400);
-  assert.deepEqual(only(await post(url, 'look', { id: tv.id })), { status: 200, state: 'open', count: 0, taken: 0 });
-  assert.deepEqual(only(await post(url, 'put', { id: tv.id, package: sent })), { status: 201, count: 1 });
+  assert.deepEqual(only(await post(url, 'look', { id: tv.id })), { status: 200, state: 'open', taken: 0 });
+  assert.deepEqual(only(await post(url, 'put', { id: tv.id, package: sent })), { status: 201 });
   const taken = await post(url, 'take', { id: tv.id, secret: tv.secret, have: 0 });
   assert.equal(taken.answer.package, sent);
+  assert.deepEqual(only(await post(url, 'put', { id: tv.id, package: somePackage() })), { status: 409, error: 'sent' });   // the first is kept
   assert.equal(taken.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(only(await post(url, 'look', { id: tv.id })), { status: 200, state: 'sent', count: 1, taken: 1 });
+  assert.deepEqual(only(await post(url, 'look', { id: tv.id })), { status: 200, state: 'sent', taken: 1 });
   assert.equal((await post(url, 'take', { id: tv.id, secret: 'f'.repeat(64), have: 0 })).status, 404);   // a wrong secret
   assert.equal((await post(url, 'close', { id: tv.id, secret: tv.secret })).status, 200);
   assert.equal((await post(url, 'look', { id: tv.id })).answer.state, 'closed');

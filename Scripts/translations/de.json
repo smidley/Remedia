@@ -1451,9 +1451,9 @@
   "de": "Worauf hast du Lust?",
   "en": "What are you in the mood for?"
  },
- "What was sent couldn't be read. Send it again from the page.": {
-  "en": "What was sent couldn't be read. Send it again from the page.",
-  "de": "Das Gesendete konnte nicht gelesen werden. Sende es erneut von der Seite."
+ "What was sent couldn't be used. Show a new code and send it again.": {
+  "en": "What was sent couldn't be used. Show a new code and send it again.",
+  "de": "Das Gesendete konnte nicht verwendet werden. Zeige einen neuen Code und sende es erneut."
  },
  "What would you like to watch?": {
   "de": "Was möchtest du anschauen?",

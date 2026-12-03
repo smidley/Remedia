@@ -2013,9 +2013,9 @@
   "en": "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button.",
   "el": "Τι συμβαίνει στην αρχή ανακεφαλαίωσης. «Χειροκίνητο» εμφανίζει «Παράλειψη ανακεφαλαίωσης», «Αυτόματο» την παραλείπει και «Ανενεργό» δεν εμφανίζει ποτέ το πλήκτρο."
  },
- "What was sent couldn't be read. Send it again from the page.": {
-  "en": "What was sent couldn't be read. Send it again from the page.",
-  "el": "Αυτό που στάλθηκε δεν ήταν δυνατό να διαβαστεί. Στείλτε το ξανά από τη σελίδα."
+ "What was sent couldn't be used. Show a new code and send it again.": {
+  "en": "What was sent couldn't be used. Show a new code and send it again.",
+  "el": "Αυτό που στάλθηκε δεν μπόρεσε να χρησιμοποιηθεί. Εμφανίστε νέο κωδικό και στείλτε το ξανά."
  },
  "What would you like to watch?": {
   "el": "Τι θα θέλατε να δείτε;",

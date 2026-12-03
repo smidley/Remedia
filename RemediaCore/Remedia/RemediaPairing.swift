@@ -70,6 +70,8 @@ nonisolated enum RemediaPairing {
 
         /// The first 16 bytes of the hash of the request label and the public key, as hex.
         var id: String { hex(idBytes) }
+        /// The public key as the service is shown it, so it can see that `id` is its hash.
+        var publicKeyHex: String { hex(publicKey) }
 
         var idBytes: Data { Data(SHA256.hash(data: requestLabel + publicKey).prefix(16)) }
 

@@ -53,7 +53,7 @@ nonisolated struct RemediaPairingService: Sendable {
     }
 
     func open(_ code: RemediaPairing.Code) async throws -> Times {
-        let (times, _) = try await send("open", ["id": code.id, "proof": code.proof], expecting: 201)
+        let (times, _) = try await send("open", ["id": code.id, "proof": code.proof, "key": code.publicKeyHex], expecting: 201)
         return times
     }
 

@@ -61221,48 +61221,48 @@
         }
       }
     },
-    "What was sent couldn't be read. Send it again from the page." : {
+    "What was sent couldn't be used. Show a new code and send it again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Gesendete konnte nicht gelesen werden. Sende es erneut von der Seite."
+            "value" : "Das Gesendete konnte nicht verwendet werden. Zeige einen neuen Code und sende es erneut."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτό που στάλθηκε δεν ήταν δυνατό να διαβαστεί. Στείλτε το ξανά από τη σελίδα."
+            "value" : "Αυτό που στάλθηκε δεν μπόρεσε να χρησιμοποιηθεί. Εμφανίστε νέο κωδικό και στείλτε το ξανά."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo leer lo enviado. Vuelve a enviarlo desde la página."
+            "value" : "Lo que se envió no se pudo usar. Muestra un código nuevo y vuelve a enviarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de lire ce qui a été envoyé. Renvoyez-le depuis la page."
+            "value" : "Ce qui a été envoyé n’a pas pu être utilisé. Affichez un nouveau code et renvoyez-le."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato possibile leggere quanto inviato. Invialo di nuovo dalla pagina."
+            "value" : "Ciò che è stato inviato non si è potuto usare. Mostra un nuovo codice e invialo di nuovo."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat is verstuurd, kon niet worden gelezen. Verstuur het opnieuw vanaf de pagina."
+            "value" : "Wat is verzonden, kon niet worden gebruikt. Toon een nieuwe code en verzend het opnieuw."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível ler o que foi enviado. Envie de novo pela página."
+            "value" : "O que foi enviado não pôde ser usado. Mostre um novo código e envie de novo."
           }
         }
       }

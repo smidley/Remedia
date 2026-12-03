@@ -5739,9 +5739,9 @@
   "en": "What this source is called in Live TV. Optional.",
   "pt-BR": "Como esta fonte se chama na TV ao vivo. Opcional."
  },
- "What was sent couldn't be read. Send it again from the page.": {
-  "en": "What was sent couldn't be read. Send it again from the page.",
-  "pt-BR": "Não foi possível ler o que foi enviado. Envie de novo pela página."
+ "What was sent couldn't be used. Show a new code and send it again.": {
+  "en": "What was sent couldn't be used. Show a new code and send it again.",
+  "pt-BR": "O que foi enviado não pôde ser usado. Mostre um novo código e envie de novo."
  },
  "What would you like to play?": {
   "en": "What would you like to play?",

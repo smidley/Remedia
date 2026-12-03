@@ -28,7 +28,7 @@ async function opened() {
   const pair = await freshPair();
   const id = await codeId(pair.publicKey);
   const secret = randomBytes(32);
-  assert.equal((await post(url, 'open', { id, proof: await sha256hex(secret) })).status, 201);
+  assert.equal((await post(url, 'open', { id, proof: await sha256hex(secret), key: hex(pair.publicKey) })).status, 201);
   return { pair, id, secret: hex(secret), link: `${url}/#1.${base64url(pair.publicKey)}` };
 }
 
@@ -80,20 +80,28 @@ test('the page names the Apple TV, and what it sends only that Apple TV opens', 
   await shoot(firstPage, '2-picked-up.png');
 });
 
-test('a correction goes to the same code', async () => {
+test('a second send to the same code is refused, and the first is kept', async () => {
   await type(firstPage, 'password', 'correct horse battery');
   await firstPage.evaluate(click('send'));
-  await firstPage.until(says('result', words.en.sent));
+  await firstPage.until(says('result', words.en.alreadySent));
   const taken = await post(url, 'take', { id: first.id, secret: first.secret, have: 1 });
-  assert.equal(taken.answer.count, 2);
-  assert.equal(JSON.parse(await unlock(unbase64(taken.answer.package), first.pair)).jellyfin.password, 'correct horse battery');
+  assert.equal(taken.answer.count, 1);
+  assert.equal(taken.answer.package, undefined);
 });
 
-test('something sent after it is said', async () => {
-  await firstPage.evaluate(click('send'));
-  await firstPage.until(says('result', words.en.sent));
-  assert.equal((await post(url, 'put', { id: first.id, package: somePackage() })).status, 201);
-  await firstPage.until(says('result', words.en.replaced), 8);
+test('the same fields sent again, as after an answer that was lost, are taken as the same send', async () => {
+  const code = await opened();
+  const page = await browser.page(code.link);
+  await page.until(shown('form'));
+  await fillIn(page);
+  await page.evaluate(click('send'));
+  await page.until(says('result', words.en.sent));
+  await page.evaluate(`document.getElementById('result').textContent = ''`);
+  await page.evaluate(click('send'));
+  await page.until(says('result', words.en.sent));
+  const taken = await post(url, 'take', { id: code.id, secret: code.secret, have: 0 });
+  assert.equal(taken.answer.count, 1);
+  await page.close();
 });
 
 test('a code that was used, or was never made, says so', async () => {
@@ -152,7 +160,7 @@ test('what cannot be sent is said, and nothing is sent', async () => {
   await later.until(says('problem', words.en.addressEmpty));
   await new Promise(done => setTimeout(done, 1000));
   assert.ok(!later.requests.some(address => address.includes('/api/put')));
-  assert.equal((await post(url, 'look', { id: laterCode.id })).answer.count, 0);
+  assert.equal((await post(url, 'look', { id: laterCode.id })).answer.state, 'open');
 });
 
 test('the page can be sent on', async () => {
@@ -201,16 +209,18 @@ test('it fits a phone', async () => {
   await later.close();
 });
 
-test('something sent after it, and picked up in its place, is said', async () => {
+test('a code somebody else sent to first refuses the page, and keeps what came first', async () => {
   const code = await opened();
   const page = await browser.page(code.link);
   await page.until(shown('form'));
+  const theirs = somePackage();
+  assert.equal((await post(url, 'put', { id: code.id, package: theirs })).status, 201);
   await fillIn(page);
   await page.evaluate(click('send'));
-  await page.until(says('result', words.en.sent));
-  assert.equal((await post(url, 'put', { id: code.id, package: somePackage() })).status, 201);
-  assert.equal((await post(url, 'take', { id: code.id, secret: code.secret, have: 0 })).answer.count, 2);   // the Apple TV takes the later one
-  await page.until(says('result', words.en.replaced), 8);
+  await page.until(says('result', words.en.alreadySent));
+  const taken = await post(url, 'take', { id: code.id, secret: code.secret, have: 0 });
+  assert.equal(taken.answer.count, 1);
+  assert.equal(taken.answer.package, theirs);
   await page.close();
 });
 
@@ -301,7 +311,7 @@ test('an address that does not read as a server\'s is said on the phone, and not
   assert.equal(await page.evaluate(`document.getElementById('address').getAttribute('aria-invalid')`), null);
   await new Promise(done => setTimeout(done, 500));
   assert.ok(!page.requests.some(address => address.includes('/api/put')));
-  assert.equal((await post(url, 'look', { id: code.id })).answer.count, 0);
+  assert.equal((await post(url, 'look', { id: code.id })).answer.state, 'open');
   await page.close();
 });
 
@@ -319,7 +329,7 @@ test('a problem in the optional part opens it and marks its field', async () => 
   assert.ok((await page.evaluate(`document.getElementById('tv-address').getAttribute('aria-describedby')`)).split(' ').includes('problem'));
   await new Promise(done => setTimeout(done, 500));
   assert.ok(!page.requests.some(address => address.includes('/api/put')));
-  assert.equal((await post(url, 'look', { id: code.id })).answer.count, 0);
+  assert.equal((await post(url, 'look', { id: code.id })).answer.state, 'open');
   // the second Show password shows the Live TV password, and that one alone
   await page.evaluate(click('tv-show'));
   assert.equal(await page.evaluate(`document.getElementById('tv-password').type`), 'text');

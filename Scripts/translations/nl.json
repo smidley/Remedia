@@ -5739,9 +5739,9 @@
   "en": "What this source is called in Live TV. Optional.",
   "nl": "Hoe deze bron heet in Live-tv. Optioneel."
  },
- "What was sent couldn't be read. Send it again from the page.": {
-  "en": "What was sent couldn't be read. Send it again from the page.",
-  "nl": "Wat is verstuurd, kon niet worden gelezen. Verstuur het opnieuw vanaf de pagina."
+ "What was sent couldn't be used. Show a new code and send it again.": {
+  "en": "What was sent couldn't be used. Show a new code and send it again.",
+  "nl": "Wat is verzonden, kon niet worden gebruikt. Toon een nieuwe code en verzend het opnieuw."
  },
  "What would you like to play?": {
   "en": "What would you like to play?",

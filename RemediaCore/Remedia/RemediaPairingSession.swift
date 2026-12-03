@@ -252,7 +252,11 @@ final class RemediaPairingSession {
             return
         }
         guard !inFront, !signingIn, var current = store.load(), current.code == code,
-              let package = taken.package, let setup = opened(package, with: code) else { return }
+              let package = taken.package else { return }
+        guard taken.count == 1, let setup = opened(package, with: code) else {
+            refuse(count: taken.count, in: &current)
+            return
+        }
         current.count = taken.count
         arrived(setup, in: &current)
     }
@@ -494,17 +498,28 @@ final class RemediaPairingSession {
             _ = store.save(current)
             return true
         }
-        current.count = taken.count
-        if let setup = opened(package, with: code) {
+        if taken.count == 1, let setup = opened(package, with: code) {
+            current.count = taken.count
             arrived(setup, in: &current)
             looker = nil
             state = .question(setup)
             return false
         }
-        _ = store.save(current)
-        note("Pairing: what arrived could not be read")
-        show(current, note: .unreadable)
-        return true
+        refuse(count: taken.count, in: &current)
+        looker = nil
+        state = .gone(retry: current.setup != nil, note: .unreadable)
+        return false
+    }
+
+    /// The service keeps the first package a code is sent, so one that cannot be read leaves the code no use,
+    /// and a code sent to more than once was sent to by somebody else with the link: nothing of it is used.
+    /// The code is closed and dropped, and a new code is the way on.
+    private func refuse(count: Int, in kept: inout Kept) {
+        guard let code = kept.code else { return }
+        note(count > 1 ? "Pairing: more than one setup was sent to the code, so none is used"
+                       : "Pairing: what arrived could not be read")
+        close(code)
+        drop(code: &kept)
     }
 
     // MARK: the sign-in

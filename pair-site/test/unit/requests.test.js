@@ -3,11 +3,16 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { hear, read } from '../../src/requests.js';
 
+import { createECDH } from 'node:crypto';
+
 const ID = '60167df90017dfaecaf3eb8318884b64', H = 'c'.repeat(64);
+// an Apple TV's key, and the id that is its hash
+const KEY = (() => { const e = createECDH('prime256v1'); e.generateKeys(); return e.getPublicKey('hex'); })();
+const KID = createHash('sha256').update('remedia-pairing/v1/request').update(Buffer.from(KEY, 'hex')).digest('hex').slice(0, 32);
 const PACKAGE = Buffer.alloc(8285, 7).toString('base64');     // 11,048 characters, ending 'Bwc='
 
 test('each request is read as its own fields, and nothing else', () => {
-  assert.deepEqual(read('open', { v: 1, id: ID, proof: H }), { id: ID, proof: H });
+  assert.deepEqual(read('open', { v: 1, id: ID, proof: H, key: KEY }), { id: ID, proof: H, key: KEY });
   assert.deepEqual(read('look', { v: 1, id: ID, extra: 1 }), { id: ID });                  // a field it does not name is ignored
   assert.deepEqual(read('put', { v: 1, id: ID, package: PACKAGE }), { id: ID, package: PACKAGE });
   assert.deepEqual(read('take', { v: 1, id: ID, secret: H, have: 0 }), { id: ID, secret: H, have: 0 });
@@ -31,7 +36,7 @@ test('an id that is not 32 small hex characters', () => {
 
 test('a proof or a secret that is not 64 small hex characters', () => {
   for (const bad of [H.slice(1), 'C'.repeat(64), undefined]) {
-    assert.equal(read('open', { v: 1, id: ID, proof: bad }), null);
+    assert.equal(read('open', { v: 1, id: ID, proof: bad, key: KEY }), null);
     assert.equal(read('take', { v: 1, id: ID, secret: bad, have: 0 }), null);
     assert.equal(read('close', { v: 1, id: ID, secret: bad }), null);
   }
@@ -78,9 +83,9 @@ test('a secret reaches the code only as its hash', async () => {
   const shown = createHash('sha256').update(Buffer.alloc(32)).digest('hex');     // of the 32 bytes and not of the text
   await hear(call('take', { v: 1, id: ID, secret: '00'.repeat(32), have: 3 }), object);
   await hear(call('close', { v: 1, id: ID, secret: '00'.repeat(32) }), object);
-  await hear(call('open', { v: 1, id: ID, proof: H }), object);
+  await hear(call('open', { v: 1, id: KID, proof: H, key: KEY }), object);
   await hear(call('put', { v: 1, id: ID, package: PACKAGE }), object);
-  assert.deepEqual(told, [[ID, 'take', { shown, have: 3 }], [ID, 'close', { shown }], [ID, 'open', { proof: H }], [ID, 'put', { package: PACKAGE }]]);
+  assert.deepEqual(told, [[ID, 'take', { shown, have: 3 }], [ID, 'close', { shown }], [KID, 'open', { proof: H }], [ID, 'put', { package: PACKAGE }]]);
 });
 
 test('what is not one of the five requests is refused before any code is asked', async () => {
@@ -118,4 +123,23 @@ test('a code that cannot be asked is busy', async () => {
   const answer = await hear(call('look', { v: 1, id: ID }), () => { throw new Error('limit'); });
   assert.equal(answer.status, 503);
   assert.deepEqual(await answer.json(), { error: 'busy' });
+});
+
+test('a code is opened only with the key its id is the hash of', async () => {
+  told = [];
+  assert.equal(read('open', { v: 1, id: KID, proof: H }), null);                          // no key
+  for (const key of [KEY.slice(2), '05' + KEY.slice(2), KEY.toUpperCase(), KEY + '00'])
+    assert.equal(read('open', { v: 1, id: KID, proof: H, key }), null);
+  const refused = async body => {
+    const answer = await hear(call('open', { v: 1, proof: H, ...body }), object);
+    assert.equal(answer.status, 400);
+    assert.deepEqual(await answer.json(), { error: 'bad' });
+  };
+  await refused({ id: ID, key: KEY });                                                    // another id
+  await refused({ id: KID.replace(/^./, KID[0] === '0' ? '1' : '0'), key: KEY });
+  const offCurve = '04' + '11'.repeat(64);                                                 // no point of the curve
+  await refused({ id: createHash('sha256').update('remedia-pairing/v1/request').update(Buffer.from(offCurve, 'hex')).digest('hex').slice(0, 32), key: offCurve });
+  assert.deepEqual(told, []);
+  assert.equal((await hear(call('open', { v: 1, id: KID, proof: H, key: KEY }), object)).status, 200);
+  assert.deepEqual(told, [[KID, 'open', { proof: H }]]);
 });

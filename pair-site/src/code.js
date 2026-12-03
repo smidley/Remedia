@@ -24,16 +24,21 @@ export function turn(kv, name, fields, now, same, life = DAY) {
   }
 
   if (!record) return gone;
-  if (name === 'look') return about({ state: record.state, count: record.count, taken: record.taken });
+  // how many were sent is the Apple TV's to know, not a stranger's
+  if (name === 'look') return about({ state: record.state, taken: record.taken });
 
+  // The first package a code holds is the one it keeps: anybody with the link could send another.
+  // The very bytes again are the same send, answered once more.
   if (name === 'put') {
     if (record.state === 'closed') return gone;
-    if (kv.get('package') !== fields.package) {
+    const held = kv.get('package');
+    if (held !== undefined && held !== fields.package) return { status: 409, answer: { error: 'sent' } };
+    if (held === undefined) {
       kv.put('package', fields.package);
       record = { ...record, state: 'sent', count: record.count + 1 };
       kv.put('record', record);
     }
-    return { status: 201, answer: about({ count: record.count }).answer };
+    return { status: 201, answer: about({}).answer };
   }
 
   // take and close are the Apple TV's: they need the secret, and a closed code is gone to it

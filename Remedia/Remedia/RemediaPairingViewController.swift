@@ -532,7 +532,7 @@ final class RemediaPairingViewController: UIViewController {
 
     private static func words(_ note: RemediaPairingSession.Note) -> String {
         switch note {
-        case .unreadable: String(localized: "What was sent couldn't be read. Send it again from the page.")
+        case .unreadable: String(localized: "What was sent couldn't be used. Show a new code and send it again.")
         case .failed(let words): words
         }
     }

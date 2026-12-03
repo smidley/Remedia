@@ -421,6 +421,11 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertEqual(open.body["v"] as? Int, 1)
         XCTAssertEqual(open.body["id"] as? String, code.id)
         XCTAssertEqual(open.body["proof"] as? String, code.proof)
+        // The service makes the code only for the key its id is the hash of.
+        let key = try XCTUnwrap(open.body["key"] as? String)
+        XCTAssertEqual(key, PairingLock.hex(code.publicKey))
+        XCTAssertEqual(PairingLock.hex(Data(SHA256.hash(data: Data("remedia-pairing/v1/request".utf8) + PairingLock.unhex(key)).prefix(16))),
+                       open.body["id"] as? String)
 
         var seen = try await service.take(code, have: 0)
         XCTAssertEqual(seen.count, 0)
@@ -834,28 +839,38 @@ final class RemediaPairingTests: XCTestCase {
         XCTAssertEqual(again.state, .question(vectorSetup))
     }
 
-    func test_whatCannotBeRead_changesNothing_andItGoesOnLooking() async throws {
+    func test_whatCannotBeRead_endsTheCode_andIsSaid() async throws {
         let (bench, session) = try await shownCode()
-        let unreadable: (Session.State) -> Bool = { state in
-            guard let shown = self.shown(state) else { return false }
-            return shown.note == .unreadable && shown.looking
-        }
         try send(#"{"v":1,"jellyfin":{"address":"pat:secret@jellyfin.example.com","username":"Pat","password":"x"}}"#, bench)
-        await eventually { unreadable(session.state) && bench.kept?.count == 1 }
-        XCTAssertTrue(unreadable(session.state))
-        XCTAssertNil(bench.kept?.setup)
-        XCTAssertEqual(bench.kept?.count, bench.desk.count)
+        // The service keeps the first package a code is sent: one that cannot be read leaves the code no use.
+        await eventually { session.state == .gone(retry: false, note: .unreadable) && bench.desk.isClosed }
+        XCTAssertEqual(session.state, .gone(retry: false, note: .unreadable))
+        XCTAssertTrue(bench.desk.isClosed)
+        XCTAssertNil(bench.kept)
+    }
 
-        bench.desk.put(Data((0..<8285).map { _ in UInt8.random(in: .min ... .max) }))
-        bench.step()
-        await eventually { bench.kept?.count == 2 }
-        XCTAssertTrue(unreadable(session.state))
-        XCTAssertNil(bench.kept?.setup)
-        XCTAssertEqual(bench.kept?.count, bench.desk.count)
-
+    func test_aCodeSentToTwice_usesNeither() async throws {
+        let (bench, session) = try await shownCode()
+        let code = try XCTUnwrap(bench.kept?.code)
+        // A service that took a second package for the code: anybody with the link could have sent one.
+        bench.desk.put(try PairingLock.seal(PairingVectors.a.package, to: code.publicKey))
         try send(PairingVectors.a.package, bench)
-        await eventually { session.state == .question(self.vectorSetup) }
-        XCTAssertEqual(session.state, .question(vectorSetup))
+        await eventually { session.state == .gone(retry: false, note: .unreadable) && bench.desk.isClosed }
+        XCTAssertEqual(session.state, .gone(retry: false, note: .unreadable))
+        XCTAssertTrue(bench.desk.isClosed)
+        XCTAssertNil(bench.kept)
+
+        let (held, front) = try await shownCode()
+        front.leave()
+        let other = try XCTUnwrap(held.kept?.code)
+        held.desk.put(try PairingLock.seal(PairingVectors.a.package, to: other.publicKey))
+        held.desk.put(try PairingLock.seal(PairingVectors.a.package, to: other.publicKey))
+        let first = held.session()
+        await first.peek()
+        XCTAssertNotEqual(first.standing, .ready)
+        await eventually { held.desk.isClosed }
+        XCTAssertTrue(held.desk.isClosed)
+        XCTAssertNil(held.kept?.setup)
     }
 
     func test_aSignInThatFails_keepsTheCodeAndTheSetup_andOffersItAgain() async throws {
@@ -882,19 +897,6 @@ final class RemediaPairingTests: XCTestCase {
         await eventually { session.state == .connected }
         XCTAssertEqual(session.state, .connected)
         XCTAssertEqual(bench.signIns.count, 2)
-
-        // A corrected package after a failure is asked about anew.
-        let (second, other) = try await asked()
-        second.signInFails = MediaProviderError.unauthorized
-        other.connect()
-        await eventually { self.shown(other.state)?.note == failed }
-        let corrected = #"{"v":1,"jellyfin":{"address":"jellyfin.example.com","username":"Pat","password":"right this time"}}"#
-        try send(corrected, second)
-        let fixed = try XCTUnwrap(RemediaPairing.setup(from: corrected))
-        await eventually { other.state == .question(fixed) }
-        XCTAssertEqual(other.state, .question(fixed))
-        XCTAssertEqual(second.kept?.setup, fixed)
-        XCTAssertEqual(second.kept?.tried, false)
     }
 
     func test_aSignInUnderWay_isNotStartedTwice() async throws {
@@ -1026,19 +1028,17 @@ final class RemediaPairingTests: XCTestCase {
 
     func test_aRestart_picksUpWhereItWas() async throws {
         let (bench, session) = try await shownCode()
-        let link = try XCTUnwrap(shown(session.state)?.link)
-        bench.desk.put(Data(count: 8285))
-        bench.step()
-        await eventually { bench.kept?.count == 1 }
+        try send(PairingVectors.a.package, bench)
+        await eventually { session.state == .question(self.vectorSetup) }
         session.leave()
         let looked = takes(bench.desk)
 
         let again = bench.session()
         again.appear()
-        XCTAssertEqual(shown(again.state)?.link, link)
-        bench.step()
-        await eventually { self.takes(bench.desk) > looked }
-        XCTAssertEqual(bench.desk.asked.last { $0.name == "take" }?.body["have"] as? Int, 1)
+        XCTAssertEqual(again.state, .question(vectorSetup))
+        XCTAssertEqual(bench.kept?.count, 1)
+        await aMoment()
+        XCTAssertEqual(takes(bench.desk), looked)
         XCTAssertEqual(opens(bench.desk).count, 1)
     }
 

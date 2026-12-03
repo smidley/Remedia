@@ -35,19 +35,26 @@ test('the same open again is the same code; another proof is refused', () => {
 
 test('look says what is there', () => {
   assert.deepEqual(go(store(), 'look', {}, 2000), gone);
-  assert.deepEqual(go(opened(), 'look', {}, 2000), { status: 200, answer: about({ state: 'open', count: 0, taken: 0 }) });
+  assert.deepEqual(go(opened(), 'look', {}, 2000), { status: 200, answer: about({ state: 'open', taken: 0 }) });
 });
 
-test('put stores, replaces and counts', () => {
+test('put keeps the first package, and refuses another', () => {
   const kv = opened();
   assert.deepEqual(go(store(), 'put', { package: X }, 2000), gone);
-  assert.deepEqual(go(kv, 'put', { package: X }, 2000), { status: 201, answer: about({ count: 1 }) });
+  assert.deepEqual(go(kv, 'put', { package: X }, 2000), { status: 201, answer: about({}) });
   assert.equal(go(kv, 'look', {}, 2000).answer.state, 'sent');
-  assert.deepEqual(go(kv, 'put', { package: Y }, 2000), { status: 201, answer: about({ count: 2 }) });
   const writes = kv.writes;
-  assert.deepEqual(go(kv, 'put', { package: Y }, 2000), { status: 201, answer: about({ count: 2 }) });   // the very bytes again
+  assert.deepEqual(go(kv, 'put', { package: X }, 2000), { status: 201, answer: about({}) });   // the very bytes again
+  assert.deepEqual(go(kv, 'put', { package: Y }, 2000), { status: 409, answer: { error: 'sent' } });
   assert.equal(kv.writes, writes);
-  assert.equal(kv.get('package'), Y);
+  assert.equal(kv.get('package'), X);
+  assert.equal(kv.get('record').count, 1);
+});
+
+test('look says nothing of how many were sent', () => {
+  const kv = opened();
+  go(kv, 'put', { package: X }, 2000);
+  assert.deepEqual(go(kv, 'look', {}, 2000), { status: 200, answer: about({ state: 'sent', taken: 0 }) });
 });
 
 test('take hands a package over when it is newer than what the Apple TV has', () => {
@@ -59,9 +66,8 @@ test('take hands a package over when it is newer than what the Apple TV has', ()
   assert.equal(go(kv, 'look', {}, 2000).answer.taken, 1);
   assert.deepEqual(take(1), { status: 200, answer: about({ state: 'sent', count: 1 }) });
   assert.deepEqual(take(9), { status: 200, answer: about({ state: 'sent', count: 1 }) });   // above the count: like equal
-  go(kv, 'put', { package: Y }, 2000);
-  assert.deepEqual(take(1), { status: 200, answer: about({ state: 'sent', count: 2, package: Y }) });
-  assert.equal(go(kv, 'look', {}, 2000).answer.taken, 2);
+  go(kv, 'put', { package: Y }, 2000);                                                      // refused: nothing new to take
+  assert.deepEqual(take(1), { status: 200, answer: about({ state: 'sent', count: 1 }) });
 });
 
 test('a wrong secret is no code, in every state', () => {
@@ -82,7 +88,7 @@ test('close deletes the package and leaves a marker until the code ends', () => 
   go(kv, 'put', { package: X }, 2000);
   assert.deepEqual(go(kv, 'close', { shown: P }, 2000), { status: 200, answer: about({}) });
   assert.equal(kv.get('package'), undefined);
-  assert.deepEqual(go(kv, 'look', {}, 2000), { status: 200, answer: about({ state: 'closed', count: 1, taken: 0 }) });
+  assert.deepEqual(go(kv, 'look', {}, 2000), { status: 200, answer: about({ state: 'closed', taken: 0 }) });
   assert.deepEqual(go(kv, 'open', { proof: P }, 2000), { status: 409, answer: { error: 'taken' } });   // its first requests again
   for (const [name, fields] of [['put', { package: Y }], ['take', { shown: P, have: 0 }], ['close', { shown: P }]])
     assert.deepEqual(go(kv, name, fields, 2000), gone);

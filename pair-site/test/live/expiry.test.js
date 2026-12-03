@@ -25,17 +25,17 @@ function rows() {
 
 test('a code is no code once its time is over', async () => {
   const tv = await code();
-  const made = await post(url, 'open', { id: tv.id, proof: tv.proof });
+  const made = await post(url, 'open', { id: tv.id, proof: tv.proof, key: tv.key });
   assert.equal(made.answer.expires - made.answer.now, 3);
   await wait(4000);
   assert.equal((await post(url, 'look', { id: tv.id })).status, 404);
   const again = await code();
-  assert.equal((await post(url, 'open', { id: tv.id, proof: again.proof })).status, 201);
+  assert.equal((await post(url, 'open', { id: tv.id, proof: again.proof, key: tv.key })).status, 201);
 });
 
 test('the alarm empties a code nobody asks about', async () => {
   const tv = await code();
-  await post(url, 'open', { id: tv.id, proof: tv.proof });
+  await post(url, 'open', { id: tv.id, proof: tv.proof, key: tv.key });
   await post(url, 'put', { id: tv.id, package: somePackage() });
   assert.ok(rows().some(n => n === 2), 'the code and its package are stored');
   await wait(6000);

@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes, createHash, createECDH } from 'node:crypto';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const wait = ms => new Promise(done => setTimeout(done, ms));
@@ -53,10 +53,15 @@ export async function post(url, name, body) {
   return { status: response.status, answer, headers: response.headers };
 }
 
+// A code as the Apple TV opens one: a P-256 key, the id that is its hash, a secret and its proof.
 export async function code() {
   const secret = randomBytes(32);
+  const ecdh = createECDH('prime256v1');
+  ecdh.generateKeys();
+  const key = ecdh.getPublicKey();
   return {
-    id: randomBytes(16).toString('hex'),
+    id: createHash('sha256').update('remedia-pairing/v1/request').update(key).digest().subarray(0, 16).toString('hex'),
+    key: key.toString('hex'),
     secret: secret.toString('hex'),
     proof: createHash('sha256').update(secret).digest('hex'),
   };

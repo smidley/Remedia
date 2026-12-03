@@ -64,7 +64,7 @@ function ready(id, key) {
   const send = $('send'), more = $('more');
   const fields = ['address', 'username', 'password', 'seerr', 'tv-address', 'tv-username', 'tv-password'].map($);
   const hints = { address: 'address-hint', seerr: 'seerr-hint', 'tv-address': 'tv-note tv-address-hint' };
-  let timers = [], round = 0;
+  let timers = [], round = 0, last = null;
 
   for (const [box, field] of [['show', 'password'], ['tv-show', 'tv-password']])
     $(box).addEventListener('change', () => { $(field).type = $(box).checked ? 'text' : 'password'; });
@@ -118,25 +118,29 @@ function ready(id, key) {
     timers = [];
     const mine = ++round;
     let put = null;
-    try { put = await ask('put', { id, package: base64(await lock(made.json, key)) }); } catch { /* it could not be locked: said as not available */ }
+    try {
+      // the same fields are sent as the same bytes, so a send whose answer was lost can be sent again
+      if (last?.json !== made.json) last = { json: made.json, package: base64(await lock(made.json, key)) };
+      put = await ask('put', { id, package: last.package });
+    } catch { /* it could not be locked: said as not available */ }
     send.disabled = false;
     if (mine !== round) return;
-    if (put?.status === 201 && Number.isSafeInteger(put.answer.count)) {
+    if (put?.status === 201) {
       say('result', 'sent');
-      follow(put.answer.count, mine);
-    } else say('result', put?.status === 404 ? 'refused' : 'unavailable');
+      follow(mine);
+    } else say('result', put?.status === 404 ? 'refused'
+      : put?.status === 409 && put.answer.error === 'sent' ? 'alreadySent' : 'unavailable');
   });
 
   // Look again after a send, and say the first of what it finds; stop at the first.
-  function follow(count, mine) {
+  function follow(mine) {
     LOOKS.forEach((seconds, at) => timers.push(setTimeout(async () => {
       const look = await ask('look', { id });
       if (mine !== round) return;
       const found = look?.status === 404 && look.answer.error === 'unavailable' ? 'refused'
         : look?.status !== 200 ? null
           : look.answer.state === 'closed' ? 'used'
-            : look.answer.taken === count ? 'pickedUp'
-              : look.answer.count > count ? 'replaced' : null;
+            : look.answer.taken > 0 ? 'pickedUp' : null;
       if (found) {
         round++;   // drops what is left of the looks
         for (const timer of timers) clearTimeout(timer);
