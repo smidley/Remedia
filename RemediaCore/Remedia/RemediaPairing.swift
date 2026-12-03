@@ -75,11 +75,15 @@ nonisolated enum RemediaPairing {
 
         var idBytes: Data { Data(SHA256.hash(data: requestLabel + publicKey).prefix(16)) }
 
-        /// Four digits both screens show, so the person can tell this Apple TV's code from another's.
+        /// Eight digits in two groups, made from the key, that both screens show, so the person can
+        /// tell this Apple TV's code from another's: a key made to show this number takes about 10^8
+        /// tries, where four digits took 10^4. The last group is the four digits builds before showed.
+        // ponytail: still a hash of the key alone; a slow hash would make each try cost more
         var number: String {
             let h = Array(SHA256.hash(data: numberLabel + publicKey))
             let n = h[0..<4].reduce(UInt32(0)) { $0 << 8 | UInt32($1) }
-            return String(format: "%04d", n % 10_000)
+            let digits = String(format: "%08d", n % 100_000_000)
+            return "\(digits.prefix(4))\u{a0}\(digits.suffix(4))"
         }
 
         /// The SHA-256 of the secret, which is what the service is told.
@@ -214,9 +218,32 @@ nonisolated enum RemediaPairing {
               !address.unicodeScalars.contains(" "), !address.unicodeScalars.contains("@"), isPlain(address),
               let typed = RemediaServerAddress.url(typed: address),
               typed.user == nil, typed.password == nil,
-              let host = typed.host(percentEncoded: false), !host.isEmpty, host.allSatisfy(\.isASCII)
+              let host = typed.host(percentEncoded: false), !host.isEmpty, host.allSatisfy(\.isASCII),
+              !isLocal(host)
         else { return nil }
         return typed
+    }
+
+    /// Whether a host is this machine or its local link, which a setup must not aim the Apple TV at:
+    /// localhost, 0/8, 127/8, 169.254/16, :: and ::1, fe80::/10, and IPv4 inside IPv6. An IPv4
+    /// address is read as the system's resolver reads one, short and hex forms included.
+    static func isLocal(_ host: String) -> Bool {
+        var name = host.lowercased()
+        while name.hasSuffix(".") { name.removeLast() }
+        if name.hasPrefix("["), name.hasSuffix("]") { name = String(name.dropFirst().dropLast()) }
+        if name == "localhost" || name.hasSuffix(".localhost") { return true }
+        func local(_ a: UInt32) -> Bool { a >> 24 == 0 || a >> 24 == 127 || a >> 16 == 0xa9fe }
+        var v4 = in_addr()
+        if inet_aton(name, &v4) != 0 { return local(UInt32(bigEndian: v4.s_addr)) }
+        var v6 = in6_addr()
+        guard inet_pton(AF_INET6, name, &v6) == 1 else { return false }
+        let b = withUnsafeBytes(of: v6) { Array($0) }
+        if b[0..<15].allSatisfy({ $0 == 0 }), b[15] <= 1 { return true }
+        if b[0] == 0xfe, b[1] & 0xc0 == 0x80 { return true }
+        if b[0..<10].allSatisfy({ $0 == 0 }), b[10] == 0xff, b[11] == 0xff {
+            return local(b[12..<16].reduce(UInt32(0)) { $0 << 8 | UInt32($1) })
+        }
+        return false
     }
 
     /// Where a server is: what follows a ? or a # is no part of it.

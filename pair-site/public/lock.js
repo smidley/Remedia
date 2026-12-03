@@ -38,10 +38,14 @@ export async function codeId(key) {
   return hex((await sha256(enc.encode('remedia-pairing/v1/request'), key)).slice(0, 16));
 }
 
+// Eight digits in two groups, so a key made to show another Apple TV's number takes about 10^8
+// tries, where four took 10^4. The last group is the four digits builds before showed.
+// ponytail: still a hash of the key alone; a slow hash would make each try cost more
 export async function codeNumber(key) {
   const h = await sha256(enc.encode('remedia-pairing/v1/number'), key);
   const n = ((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) >>> 0;
-  return String(n % 10000).padStart(4, '0');
+  const digits = String(n % 100000000).padStart(8, '0');
+  return `${digits.slice(0, 4)}\u00a0${digits.slice(4)}`;
 }
 
 // Cc, Cf, Zl, Zp, and any space but the plain one
@@ -60,10 +64,55 @@ const reads = (address) => {
   return at !== null && Number(at[1] ?? 0) <= 65535;
 };
 
+// An IPv4 address, as a number, that is this machine (0/8, 127/8) or its local link (169.254/16).
+const localV4 = (a) => a < 0x01000000 || (a >>> 24) === 127 || (a >>> 16) === 0xa9fe;
+
+// An IPv4 address as a resolver reads one: one to four parts, each decimal, octal (a leading 0)
+// or hex (0x), the last filling what the others leave. Null for anything else.
+const v4 = (host) => {
+  const parts = host.split('.');
+  if (parts.length > 4) return null;
+  const n = parts.map((p) => /^0x[0-9a-f]*$/.test(p) ? parseInt(p.slice(2) || '0', 16)
+    : /^0[0-7]*$/.test(p) ? parseInt(p, 8) : /^[1-9][0-9]*$/.test(p) ? Number(p) : NaN);
+  const last = n.pop();
+  if (n.some((x) => !(x <= 255)) || !(last < 256 ** (4 - n.length))) return null;
+  return n.reduce((a, x, i) => a + x * 256 ** (3 - i), 0) + last;
+};
+
+// The eight 16-bit words of an IPv6 address, a dotted IPv4 tail included, or null.
+const v6 = (host) => {
+  const [head, tail, more] = host.split('::');
+  if (more !== undefined) return null;
+  const words = (part) => (part ? part.split(':') : []).flatMap((w) => {
+    if (w.includes('.')) { const a = v4(w); return a === null ? [NaN] : [a >>> 16, a & 0xffff]; }
+    return /^[0-9a-f]{1,4}$/.test(w) ? [parseInt(w, 16)] : [NaN];
+  });
+  const left = words(head);
+  const right = tail === undefined ? [] : words(tail);
+  const gap = 8 - left.length - right.length;
+  if ((tail === undefined ? gap !== 0 : gap < 1) || [...left, ...right].some(Number.isNaN)) return null;
+  return [...left, ...Array(gap).fill(0), ...right];
+};
+
+// Whether an address that reads names this machine or its local link, which the Apple TV must not
+// be aimed at: localhost, 0/8, 127/8, 169.254/16, :: and ::1, fe80::/10, and IPv4 inside IPv6.
+const isLocal = (address) => {
+  const [, server] = /^(?:https?[:;/\\|]+)?([^/?#]*)/i.exec(address);
+  const host = /^(\[[^\]]*\]|[^:]*)/.exec(server)[1].toLowerCase().replace(/\.+$/, '');
+  if (host === 'localhost' || host.endsWith('.localhost')) return true;
+  const a = v4(host);
+  if (a !== null) return localV4(a);
+  const w = host.startsWith('[') ? v6(host.slice(1, -1)) : null;
+  if (w === null) return false;
+  if (w.slice(0, 7).every((x) => x === 0) && w[7] <= 1) return true;
+  if ((w[0] & 0xffc0) === 0xfe80) return true;
+  return w.slice(0, 5).every((x) => x === 0) && w[5] === 0xffff && localV4(w[6] * 65536 + w[7]);
+};
+
 // What is wrong with an address, the Jellyfin server's, Seerr's or a Live TV source's alike.
 const addressProblem = (address) => address.length > 300 ? 'addressLong'
   : UNUSABLE.test(address) || /[ @]/.test(address) ? 'addressCharacter'
-    : reads(address) ? null : 'addressShape';
+    : !reads(address) ? 'addressShape' : isLocal(address) ? 'addressLocal' : null;
 
 // The package's text, or the first problem with the id of the field it is about. Seerr and Live TV
 // are in the package only when they are typed.

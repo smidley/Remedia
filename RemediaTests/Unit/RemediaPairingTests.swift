@@ -67,8 +67,8 @@ final class RemediaPairingTests: XCTestCase {
         for code in [a, b] {
             XCTAssertEqual(code.publicKey.count, 65)
             XCTAssertEqual(code.publicKey.first, 0x04)
-            XCTAssertEqual(code.number.count, 4)
-            XCTAssertTrue(code.number.allSatisfy(\.isNumber))
+            XCTAssertEqual(code.number.count, 9)
+            XCTAssertTrue(code.number.filter { $0 != "\u{a0}" }.allSatisfy(\.isNumber))
             XCTAssertEqual(code.id.count, 32)
             XCTAssertEqual(code.link().count, 117)
             XCTAssertTrue(code.link().last!.isLetter || code.link().last!.isNumber)
@@ -233,7 +233,7 @@ final class RemediaPairingTests: XCTestCase {
             XCTAssertNotNil(setup.liveTV, address)
             XCTAssertFalse(setup.serverLine.isEmpty, address)
         }
-        for address in PairingVectors.refusedAddresses {
+        for address in PairingVectors.refusedAddresses + PairingVectors.localAddresses {
             XCTAssertNil(setup(address: address), "the Jellyfin address \(address)")
             assertUnread([.seerr, .liveTV], packageWith(seerr: ["address": address],
                                                         liveTV: ["address": address, "username": "", "password": ""]), address)
@@ -622,8 +622,8 @@ final class RemediaPairingTests: XCTestCase {
         let shown = try XCTUnwrap(self.shown(session.state))
         XCTAssertEqual(shown.link.count, 117)
         XCTAssertTrue(shown.link.hasPrefix("https://pair.remediatv.com/#1."))
-        XCTAssertEqual(shown.number.count, 4)
-        XCTAssertTrue(shown.number.allSatisfy(\.isNumber))
+        XCTAssertEqual(shown.number.count, 9)
+        XCTAssertTrue(shown.number.filter { $0 != "\u{a0}" }.allSatisfy(\.isNumber))
         XCTAssertEqual(shown.deadline, start + 86_400)
         XCTAssertTrue(shown.looking)
         let kept = try XCTUnwrap(bench.kept)
@@ -805,12 +805,12 @@ final class RemediaPairingTests: XCTestCase {
         })
         session.appear()
         await eventually { self.shown(session.state) != nil }
-        try send(#"{"v":1,"jellyfin":{"address":"127.0.0.1:9","username":"Pat","password":"pw"}}"#, bench)
+        try send(#"{"v":1,"jellyfin":{"address":"192.168.1.100:9","username":"Pat","password":"pw"}}"#, bench)
         await eventually { if case .question = session.state { return true }; return false }
         session.connect()
         await eventually { session.state == .connected }
         XCTAssertEqual(session.state, .connected)
-        XCTAssertEqual(JellyfinSession.account?.serverURL.absoluteString, "http://127.0.0.1:9")
+        XCTAssertEqual(JellyfinSession.account?.serverURL.absoluteString, "http://192.168.1.100:9")
         XCTAssertTrue(server.requests.contains { $0.url!.path.hasSuffix("/Users/AuthenticateByName") })
     }
 
@@ -1443,8 +1443,8 @@ final class RemediaPairingTests: XCTestCase {
         // The app's own way to Seerr: no stand-in is handed to the session for it.
         let bench = PairingBench()
         let password = "pw-" + UUID().uuidString
-        let json = #"{"v":1,"jellyfin":{"address":"127.0.0.1:9","username":"Pat","password":"\#(password)"},"#
-            + #""seerr":{"address":"http://127.0.0.1:5055"}}"#
+        let json = #"{"v":1,"jellyfin":{"address":"192.168.1.100:9","username":"Pat","password":"\#(password)"},"#
+            + #""seerr":{"address":"http://192.168.1.100:5055"}}"#
         let setup = try XCTUnwrap(RemediaPairing.setup(from: json))
         bench.kept = Session.Kept(code: nil, count: 1, setup: setup, opened: bench.clock, deadline: bench.clock + 86_400)
         let store = Session.Store(load: { bench.kept }, save: { bench.kept = $0; return true })
@@ -1458,7 +1458,7 @@ final class RemediaPairingTests: XCTestCase {
         await eventually { session.state == .connected }
         XCTAssertEqual(session.state, .connected)
         XCTAssertEqual(session.takeMissed(), [])
-        XCTAssertEqual(RemediaSeerr.account?.serverURL.absoluteString, "http://127.0.0.1:5055")
+        XCTAssertEqual(RemediaSeerr.account?.serverURL.absoluteString, "http://192.168.1.100:5055")
 
         let asked = seerr.asked
         XCTAssertTrue(asked.contains { $0.url?.path == "/api/v1/auth/jellyfin/quickconnect/authenticate" }, "\(asked.map { $0.url?.path ?? "" })")

@@ -38,7 +38,7 @@ HEADERS = ("/*\n"
            f"  Content-Security-Policy: {POLICY}\n"
            "  X-Content-Type-Options: nosniff\n"
            "  Referrer-Policy: no-referrer\n"
-           "  Strict-Transport-Security: max-age=31536000\n"
+           "  Strict-Transport-Security: max-age=31536000; includeSubDomains\n"
            "  Cache-Control: public, max-age=0, must-revalidate, no-transform\n")
 SCRATCH = {".wrangler", "node_modules"}   # wrangler's own, which git ignores
 NOBODY = "0" * 32

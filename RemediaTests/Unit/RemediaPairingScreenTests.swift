@@ -38,7 +38,7 @@ final class RemediaPairingScreenTests: XCTestCase {
         let words = words(in: screen.view)
         XCTAssertTrue(words.contains("Set Up with Your Phone"), "\(words)")
         for step in steps { XCTAssertTrue(words.contains(step), "no step \(step): \(words)") }
-        XCTAssertEqual(code.number.count, 4)
+        XCTAssertEqual(code.number.count, 9)
         XCTAssertTrue(words.contains(code.number), "\(words)")
         XCTAssertTrue(words.contains { $0.hasPrefix("Good until") }, "\(words)")
 

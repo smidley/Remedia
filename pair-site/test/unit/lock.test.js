@@ -119,6 +119,12 @@ test('an address the Apple TV could not read is said on the phone, in each of th
     const parts = JSON.parse(made.json);
     assert.deepEqual([parts.jellyfin.address, parts.seerr.address, parts.liveTV.address], [address, address, address]);
   }
+  // this machine or its local link, in each field, said as such
+  for (const address of ADDRESSES.local) {
+    assert.deepEqual(said({ address }), ['addressLocal', 'address'], address);
+    assert.deepEqual(said({ seerr: address }), ['addressLocal', 'seerr'], address);
+    assert.deepEqual(said({ tvAddress: address }), ['addressLocal', 'tv-address'], address);
+  }
   // a space and an @ are said as before, and first
   assert.deepEqual(said({ seerr: 'requests example.com:5O55' }), ['addressCharacter', 'seerr']);
 });
