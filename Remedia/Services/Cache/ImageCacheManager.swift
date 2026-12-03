@@ -57,6 +57,10 @@ actor ImageCacheManager: NSObject {
     /// The folder in Caches. Builds before the rename used the first of `OldNames.cacheFolders`,
     /// which are removed at launch: the artwork is fetched again.
     static let directoryName = "ImageCache"
+    /// Remedia: a picture's download stops here. A channel logo's address is the provider's own, so its body is not
+    /// trusted to end; the largest real artwork (a 4K PNG backdrop downloaded as it is for `.full`) is well under.
+    /// ponytail: one limit for every tier; an 8K PNG original could pass it and is then not tried again this run.
+    static let downloadLimit = 32 << 20
     private let metadataFileName = "image_cache_metadata.json"
     private let maxKeyCacheCount = 2048
     private let maxDiskCacheSize: Int64 = 5 * 1024 * 1024 * 1024  // 5GB
@@ -371,6 +375,7 @@ actor ImageCacheManager: NSObject {
     /// Coalesced per-URL so concurrent requests share a single network fetch.
     private func fetchOriginalData(url: URL, key: String) async -> Data? {
         guard !missingURLs.contains(url) else { return nil }
+        guard ["http", "https"].contains(url.scheme?.lowercased()) else { return nil }  // Remedia: web addresses only.
         if var existing = activeDownloads[url] {
             existing.waiters += 1
             activeDownloads[url] = existing
@@ -395,7 +400,9 @@ actor ImageCacheManager: NSObject {
             for attempt in 0..<maxAttempts {
                 let isLastAttempt = attempt == maxAttempts - 1
                 do {
-                    let (data, response) = try await self.session.data(from: url)
+                    // Remedia: the body stops at `downloadLimit`; past it, it is no picture and is not tried again.
+                    let (data, response) = try await BoundedDownload.data(
+                        for: URLRequest(url: url), limit: Self.downloadLimit, session: self.session)
 
                     guard let httpResponse = response as? HTTPURLResponse else {
                         return nil
@@ -427,6 +434,7 @@ actor ImageCacheManager: NSObject {
                     return nil
                 } catch {
                     if Task.isCancelled { return nil }
+                    if error is BoundedDownload.TooLarge { await self.markMissing(url); return nil }  // Remedia
                     // Network error / timeout — retryable.
                     print("💾 ImageCacheManager: Download failed for \(url.lastPathComponent) (attempt \(attempt + 1)/\(maxAttempts)): \(error.localizedDescription)")
                     if isLastAttempt { return nil }

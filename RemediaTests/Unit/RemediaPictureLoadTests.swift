@@ -15,10 +15,10 @@ final class RemediaPictureLoadTests: XCTestCase {
 
     // MARK: - What the tests load
 
-    /// An address no loader can load. Asking for it touches no network: each try fails at once,
+    /// An address no server answers (`.invalid` is never resolved): each try fails at once,
     /// and the image cache gives up after its three tries, about two seconds on.
     private func address(_ name: String) throws -> URL {
-        try XCTUnwrap(URL(string: "remedia-test://pictures/\(name)-\(UUID().uuidString).png"))
+        try XCTUnwrap(URL(string: "https://remedia-test.invalid/pictures/\(name)-\(UUID().uuidString).png"))
     }
 
     /// Where the image cache keeps what it has downloaded for `url`.

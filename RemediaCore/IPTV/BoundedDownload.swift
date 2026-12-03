@@ -18,11 +18,15 @@ nonisolated enum BoundedDownload {
     /// comes back as its status rather than a thrown error.
     static func data(for request: URLRequest, limit: Int,
                      configuration: URLSessionConfiguration = .default,
-                     credential: URLCredential? = nil) async throws -> (Data, URLResponse) {
+                     credential: URLCredential? = nil,
+                     session shared: URLSession? = nil) async throws -> (Data, URLResponse) {  // Remedia: `session`
         let loader = Loader(limit: limit, credential: credential)
-        let session = URLSession(configuration: configuration, delegate: loader, delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
+        // Remedia: a caller's own session (with no delegate of its own) keeps its connections from one download to
+        // the next: the loader is then the task's delegate, and the session is the caller's to keep.
+        let session = shared ?? URLSession(configuration: configuration, delegate: loader, delegateQueue: nil)
+        defer { if shared == nil { session.finishTasksAndInvalidate() } }  // Remedia
         let task = session.dataTask(with: request)
+        if shared != nil { task.delegate = loader }  // Remedia
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 loader.start(task, continuation: continuation)
