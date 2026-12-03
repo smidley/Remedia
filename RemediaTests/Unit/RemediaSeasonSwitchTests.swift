@@ -447,6 +447,165 @@ final class RemediaSeasonSwitchTests: XCTestCase {
     }
 }
 
+// MARK: - Find something to watch
+
+/// Settings, Appearance, Rows, Find Something to Watch: whether Home has the bar that opens the
+/// three questions. On until it is switched off, and the Apple TV's own.
+@MainActor
+final class RemediaFunnelSwitchTests: XCTestCase {
+    override func setUp() async throws {
+        UserDefaults.standard.removeObject(forKey: RemediaFunnelEntry.switchKey)
+        addTeardownBlock { @MainActor in UserDefaults.standard.removeObject(forKey: RemediaFunnelEntry.switchKey) }
+    }
+
+    private func views<Kind: UIView>(_ kind: Kind.Type, in view: UIView) -> [Kind] {
+        ((view as? Kind).map { [$0] } ?? []) + view.subviews.flatMap { views(kind, in: $0) }
+    }
+
+    private let server = FakeJellyfinServer()
+
+    /// Signed in to a fake server, as far as Settings and the servers' store can tell: Home Rows lists
+    /// its rows only then.
+    private func signIn() async throws {
+        let jellyfin = JellyfinProvider(serverID: "funnel-switch-test", displayName: "NAS", userID: "user-1",
+                                        client: JellyfinClient(baseURL: JellyfinFixtures.baseURL, token: "tok", transport: server.transport))
+        let account = JellyfinSession.Account(serverURL: URL(string: "http://127.0.0.1:9")!, serverID: "funnel-switch-test",
+                                              serverName: "Den", userID: "user-1", userName: "viewer")
+        let was = UserDefaults.standard.data(forKey: JellyfinSession.accountKey)
+        let links = DeepLinkHandler.shared, wasReady = links.isShellReady
+        let servers = ServerDataStore.shared
+        server.respond("/UserViews", body: #"{"Items":[{"Id":"films","Name":"Films","CollectionType":"movies"}],"TotalRecordCount":1}"#)
+        server.respond("/Items/Latest", body: "[]")
+        server.respond("", body: #"{"Items":[],"TotalRecordCount":0}"#)
+        MediaProviderRegistry.shared.register(jellyfin)
+        UserDefaults.standard.set(try JSONEncoder().encode(account), forKey: JellyfinSession.accountKey)
+        addTeardownBlock { @MainActor in
+            MediaProviderRegistry.shared.unregister(providerID: jellyfin.id)
+            if let was { UserDefaults.standard.set(was, forKey: JellyfinSession.accountKey) }
+            else { UserDefaults.standard.removeObject(forKey: JellyfinSession.accountKey) }
+            servers.reload()
+            await RemediaNetworkStore.shared.refresh(force: true)
+            links.isShellReady = wasReady
+        }
+        servers.reload()
+        for _ in 0..<150 where servers.isLoading || !servers.libraries.contains(where: { $0.providerID == jellyfin.id }) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(servers.isSignedIn, "premise: the servers' store has the server")
+    }
+
+    func test_theSwitch_isOnAsTheAppComes_isKeptUnderItsKey_staysOnThisAppleTV_andTellsHome() {
+        XCTAssertEqual(RemediaFunnelEntry.switchKey, "remediaFunnelOnHome")
+        XCTAssertTrue(RemediaFunnelEntry.isOn, "on unless switched off")
+        XCTAssertFalse(SyncCatalog.isSynced(RemediaFunnelEntry.switchKey), "iCloud does not carry it")
+        let told = expectation(forNotification: HomeRowSettings.changedNotification, object: nil)
+
+        RemediaFunnelEntry.isOn = false
+
+        wait(for: [told], timeout: 1)
+        XCTAssertEqual(UserDefaults.standard.object(forKey: RemediaFunnelEntry.switchKey) as? Bool, false, "kept")
+    }
+
+    func test_switchedOff_homeHasNoBar_andOnBringsItBack() {
+        let ids = { RemediaFunnelEntry.inserted(into: [], available: true).map(\.id) }
+        XCTAssertEqual(ids(), [RemediaFunnelEntry.sectionID], "premise: on, Home has the bar")
+
+        RemediaFunnelEntry.isOn = false
+        XCTAssertEqual(ids(), [], "off, Home has no bar")
+
+        RemediaFunnelEntry.isOn = true
+        XCTAssertEqual(ids(), [RemediaFunnelEntry.sectionID])
+    }
+
+    func test_homeRows_listTheSwitch_withAJellyfinSignIn_whichSetsIt_andChangesSides() async throws {
+        let ids = { SettingsContent.remediaRows(for: .homeRows).map(\.id) }
+        XCTAssertFalse(ids().contains("funnelOnHome"), "no server, no row to switch")
+        try await signIn()
+
+        let rows = SettingsContent.remediaRows(for: .homeRows)
+        let at = try XCTUnwrap(rows.firstIndex { $0.id == "funnelOnHome" }, "Home Rows lists the row: \(rows.map(\.id))")
+        XCTAssertEqual(rows[at].title, "Find Something to Watch")
+        XCTAssertFalse(rows[..<at].contains { $0.id == "hdr_Hidden from Home" }, "among the rows that are on")
+        XCTAssertNotNil(SettingsDescriptorStore.remediaDescriptor(for: rows[at].id), "the left panel says what it does")
+        guard case .toggle(let isOn, let set, _) = rows[at].kind else { return XCTFail("a switch") }
+        XCTAssertTrue(isOn())
+
+        set(false)
+
+        XCTAssertFalse(RemediaFunnelEntry.isOn, "the row sets the switch")
+        let hidden = ids()
+        let caption = try XCTUnwrap(hidden.firstIndex(of: "hdr_Hidden from Home"), "listed as hidden: \(hidden)")
+        XCTAssertGreaterThan(try XCTUnwrap(hidden.firstIndex(of: "funnelOnHome")), caption, "under Hidden from Home")
+    }
+
+    /// Pins the line marked "Remedia:" in Reset's handler.
+    func test_homeRows_reset_switchesTheBarBackOn() async throws {
+        try await signIn()
+        RemediaFunnelEntry.isOn = false
+        let page = UIViewController()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let appWindow = scene.keyWindow, window = UIWindow(windowScene: scene)
+        window.rootViewController = page
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in
+            page.dismiss(animated: false)
+            window.isHidden = true
+            appWindow?.makeKey()
+        }
+        let reset = try XCTUnwrap(SettingsContent.remediaRows(for: .homeRows).first { $0.id == "resetHomeRows" })
+        guard case .action(_, let ask) = reset.kind else { return XCTFail("Reset asks first") }
+
+        ask(page)
+        for _ in 0..<150 where !(page.presentedViewController is ConfirmationPopupViewController) { try await Task.sleep(for: .milliseconds(20)) }
+        let card = try XCTUnwrap(page.presentedViewController as? ConfirmationPopupViewController, "Reset asks first")
+        card.loadViewIfNeeded()
+        let confirm = try XCTUnwrap(views(PopupPillButton.self, in: card.view).first { pill in
+            views(UILabel.self, in: pill).contains { $0.text == "Reset" }
+        })
+        confirm.perform(NSSelectorFromString("pressed"))
+        for _ in 0..<150 where !RemediaFunnelEntry.isOn { try await Task.sleep(for: .milliseconds(20)) }
+
+        XCTAssertTrue(RemediaFunnelEntry.isOn, "Reset brings the bar back too")
+    }
+
+    func test_theSwitchsName_fitsItsRow_inEveryLanguage() async throws {
+        try await signIn()
+        let settings = SettingsContainerViewController(rootPage: .homeRows)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = settings
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        let name = "Find Something to Watch"
+        func row() -> SettingsCell? {
+            settings.view.layoutIfNeeded()
+            return views(SettingsCell.self, in: settings.view).first { row in views(UILabel.self, in: row).contains { $0.text == name } }
+        }
+        for _ in 0..<250 where row() == nil { try await Task.sleep(for: .milliseconds(20)) }
+        let cell = try XCTUnwrap(row(), "Home Rows shows the row")
+        func fits(_ title: String, beside value: String) -> Bool {
+            cell.configure(title: title, value: value, showsChevron: false, destructive: false)
+            cell.layoutIfNeeded()
+            guard let label = views(UILabel.self, in: cell).first(where: { $0.text == title }) else { return false }
+            return label.bounds.width >= label.intrinsicContentSize.width
+        }
+        XCTAssertFalse(fits(String(repeating: "\(name) ", count: 4), beside: "Off"), "premise: a name the row has no room for is found cut")
+        let languages = Bundle.main.localizations.filter { $0 != "Base" }
+        XCTAssertGreaterThanOrEqual(languages.count, 8)
+        for language in languages {
+            let bundle = language == "en" ? nil : try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)), language)
+            func shown(_ english: String) -> String { bundle?.localizedString(forKey: english, value: english, table: nil) ?? english }
+            XCTAssertTrue(language == "en" || shown(name) != name, "\(language) shows the English name")
+            for value in ["On", "Off"] {
+                XCTAssertTrue(fits(shown(name), beside: shown(value)), "\(language): \"\(shown(name))\" is cut beside \"\(shown(value))\"")
+            }
+        }
+    }
+}
+
 /// How often a closure was called.
 private final class Counted: @unchecked Sendable {
     private let lock = NSLock()

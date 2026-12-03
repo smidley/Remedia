@@ -515,6 +515,10 @@
   "en": "Fill in your server, or send the page to whoever runs it.",
   "fr": "Renseignez votre serveur ou envoyez la page à la personne qui l’administre."
  },
+ "Find Something to Watch": {
+  "en": "Find Something to Watch",
+  "fr": "Trouvez quoi regarder"
+ },
  "Find something to watch": {
   "en": "Find something to watch",
   "fr": "Trouvez quoi regarder"
@@ -1074,6 +1078,10 @@
  "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.": {
   "en": "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.",
   "fr": "Sélectionnez pour afficher ou masquer la section de l’accueil pour une fête proche et celle de votre année au changement d’année. Rechercher affiche les deux dans tous les cas."
+ },
+ "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play.": {
+  "en": "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play.",
+  "fr": "Sélectionnez pour afficher ou masquer la barre « Trouvez quoi regarder » de l’accueil, qui pose trois questions et propose quelques titres à lire."
  },
  "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
   "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",

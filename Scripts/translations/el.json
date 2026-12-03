@@ -693,6 +693,10 @@
   "en": "Fill in your server, or send the page to whoever runs it.",
   "el": "Συμπληρώστε τον διακομιστή σας ή στείλτε τη σελίδα σε όποιον τον διαχειρίζεται."
  },
+ "Find Something to Watch": {
+  "en": "Find Something to Watch",
+  "el": "Βρείτε κάτι να δείτε"
+ },
  "Find something to watch": {
   "el": "Βρείτε κάτι να δείτε",
   "en": "Find something to watch"
@@ -1456,6 +1460,10 @@
  "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.": {
   "en": "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.",
   "el": "Επίλεξε για εμφάνιση ή απόκρυψη της ενότητας της Αρχικής για μια γιορτή που πλησιάζει και για τη χρονιά σου στην αλλαγή του έτους. Η Αναζήτηση εμφανίζει και τις δύο σε κάθε περίπτωση."
+ },
+ "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play.": {
+  "en": "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play.",
+  "el": "Επίλεξε για εμφάνιση ή απόκρυψη της γραμμής «Βρείτε κάτι να δείτε» στην Αρχική, που κάνει τρεις ερωτήσεις και προτείνει μερικούς τίτλους για αναπαραγωγή."
  },
  "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
   "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",

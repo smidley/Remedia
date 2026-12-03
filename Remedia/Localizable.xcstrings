@@ -22049,6 +22049,52 @@
         }
       }
     },
+    "Find Something to Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde etwas zum Anschauen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βρείτε κάτι να δείτε"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra algo para ver"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvez quoi regarder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trova qualcosa da guardare"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vind iets om te kijken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre algo para assistir"
+          }
+        }
+      }
+    },
     "Find something to watch" : {
       "localizations" : {
         "de" : {
@@ -45641,6 +45687,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecione para mostrar ou ocultar a seção do Início de uma data festiva próxima e a do seu ano na virada do ano. Buscar mostra as duas de qualquer forma."
+          }
+        }
+      }
+    },
+    "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücke die Auswahltaste, um die Leiste „Finde etwas zum Anschauen“ auf der Startseite ein- oder auszublenden. Sie stellt drei Fragen und schlägt ein paar Titel zum Abspielen vor."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επίλεξε για εμφάνιση ή απόκρυψη της γραμμής «Βρείτε κάτι να δείτε» στην Αρχική, που κάνει τρεις ερωτήσεις και προτείνει μερικούς τίτλους για αναπαραγωγή."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona para mostrar u ocultar la barra «Encuentra algo para ver» en Inicio, que hace tres preguntas y ofrece algunos títulos para reproducir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez pour afficher ou masquer la barre « Trouvez quoi regarder » de l’accueil, qui pose trois questions et propose quelques titres à lire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona per mostrare o nascondere la barra «Trova qualcosa da guardare» nella Home, che pone tre domande e propone alcuni titoli da riprodurre."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecteer om de balk ‘Vind iets om te kijken’ op Home te tonen of te verbergen. Die stelt drie vragen en biedt een paar titels om af te spelen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecione para mostrar ou ocultar a barra “Encontre algo para assistir” no Início, que faz três perguntas e oferece alguns títulos para reproduzir."
           }
         }
       }

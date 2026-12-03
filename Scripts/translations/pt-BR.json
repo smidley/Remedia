@@ -2255,6 +2255,10 @@
   "en": "Filtering On",
   "pt-BR": "Filtragem ativada"
  },
+ "Find Something to Watch": {
+  "en": "Find Something to Watch",
+  "pt-BR": "Encontre algo para assistir"
+ },
  "Find something to watch": {
   "en": "Find something to watch",
   "pt-BR": "Encontre algo para assistir"
@@ -4350,6 +4354,10 @@
  "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.": {
   "en": "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way.",
   "pt-BR": "Selecione para mostrar ou ocultar a seção do Início de uma data festiva próxima e a do seu ano na virada do ano. Buscar mostra as duas de qualquer forma."
+ },
+ "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play.": {
+  "en": "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play.",
+  "pt-BR": "Selecione para mostrar ou ocultar a barra “Encontre algo para assistir” no Início, que faz três perguntas e oferece alguns títulos para reproduzir."
  },
  "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.": {
   "en": "Select to show or hide the Networks row on Home. Discover lists your networks and studios either way.",

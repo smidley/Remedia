@@ -13,8 +13,20 @@ enum RemediaFunnelEntry {
     /// bar. White, as the Guide's outline in focus is.
     static let focusLine: CGFloat = 4
 
+    /// Settings, Appearance, Rows, Find Something to Watch: whether Home has the bar. On until it is switched
+    /// off. The Apple TV's, not a user's, and iCloud does not carry it. Home is told at the press.
+    static let switchKey = "remediaFunnelOnHome"
+    static var isOn: Bool {
+        get { UserDefaults.standard.object(forKey: switchKey) as? Bool ?? true }
+        set {
+            guard newValue != isOn else { return }
+            UserDefaults.standard.set(newValue, forKey: switchKey)
+            NotificationCenter.default.post(name: HomeRowSettings.changedNotification, object: nil)
+        }
+    }
+
     static func inserted(into sections: [HomeSectionData], available: Bool) -> [HomeSectionData] {
-        guard available, !sections.contains(where: { $0.id == sectionID }) else { return sections }
+        guard available, isOn, !sections.contains(where: { $0.id == sectionID }) else { return sections }
         var sections = sections
         // Keep Continue Watching prominent and the holiday directly beneath it. The action
         // follows that block; without either it follows the hero, before the library rows.

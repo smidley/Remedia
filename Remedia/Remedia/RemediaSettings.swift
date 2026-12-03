@@ -84,7 +84,8 @@ extension SettingsContent {
     /// Home's rows does not hold. Seasonal shows or hides the holiday's section and the year's
     /// (`RemediaSeasonStore.isOn`): they are made of a Jellyfin server's titles, so it is listed with one
     /// signed in, in season and out. Networks shows or hides Home's Networks row, and is not listed while
-    /// Home has no such row to show. Each is last among the rows that are on, or under Hidden from Home.
+    /// Home has no such row to show. Find Something to Watch shows or hides Home's bar (`RemediaFunnelEntry.isOn`),
+    /// which is offered only with a Jellyfin sign-in. Each is last among the rows that are on, or under Hidden from Home.
     /// Neither moves: the sections follow Continue Watching, and the Networks row is Home's last.
     private static func withHomeSwitches(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
         guard rows.contains(where: { $0.id == "resetHomeRows" }) else { return rows }
@@ -94,6 +95,9 @@ extension SettingsContent {
             let season = RemediaSeasonStore.shared
             switches.append((SettingsRowItem(id: "seasonalOnHome", title: "Seasonal", kind: .toggle(
                 get: { season.isOn }, set: { season.isOn = $0 }, didChange: changesSides)), season.isOn))
+            switches.append((SettingsRowItem(id: "funnelOnHome", title: "Find Something to Watch", kind: .toggle(
+                get: { RemediaFunnelEntry.isOn }, set: { RemediaFunnelEntry.isOn = $0 }, didChange: changesSides)),
+                             RemediaFunnelEntry.isOn))
         }
         if RemediaNetworkRow.homeHasNetworks {
             let id = RemediaNetworkRow.hiddenID
@@ -272,6 +276,10 @@ extension SettingsDescriptorStore {
         "seasonalOnHome": SettingDescriptor(
             icon: "gift",
             description: "Select to show or hide Home's section for a holiday that is near, and for your year at its turn. Search shows both either way."
+        ),
+        "funnelOnHome": SettingDescriptor(
+            icon: "sparkles",
+            description: "Select to show or hide the Find Something to Watch bar on Home, which asks three questions and offers a few titles to play."
         ),
         "newTitleCards": SettingDescriptor(
             icon: "rectangle.badge.plus",
