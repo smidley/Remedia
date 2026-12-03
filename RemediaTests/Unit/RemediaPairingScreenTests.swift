@@ -1242,7 +1242,7 @@ final class RemediaPairingScreenTests: XCTestCase {
         "Waiting for your phone…",
         "Stopped looking. Choose Look Again once the page has been sent.",
         "Setting up with a phone isn't available right now.",
-        "What was sent couldn't be read. Send it again from the page.",
+        "What was sent couldn't be used. Show a new code and send it again.",
         "This code is no longer good.", "Connecting…",
         "Connect This Apple TV?", "Connect only if you were expecting this.",
         "Server", "User", "Connect", "Don't Connect",
