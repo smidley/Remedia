@@ -7,8 +7,51 @@ import Foundation
 /// Counted after URLSession's transparent decompression, so a gzip-encoded
 /// body that inflates to gigabytes stops at the cap instead of the app.
 nonisolated enum BoundedDownload {
-    static let playlistLimit = 256 << 20
-    static let guideLimit = 512 << 20
+    // Remedia: held to what an Apple TV can keep in memory beside the app. A playlist of 50,000 channels is
+    // about 15 MB and a week's guide for 3,000 channels about 60 MB, inflated. ponytail: a source past these
+    // is refused as too large; raise them if a real one is.
+    static let playlistLimit = 64 << 20
+    static let guideLimit = 128 << 20
+
+    // Remedia: a login answers its own server only: the host and port the request was made to, never a server
+    // a redirect led to. A plain login (Basic) goes over http only to a server at home, where it stays on the
+    // home network; away from home it waits for https. Digest sends no password.
+    static func answers(_ space: URLProtectionSpace, for url: URL) -> Bool {
+        let method = space.authenticationMethod
+        guard method == NSURLAuthenticationMethodHTTPBasic || method == NSURLAuthenticationMethodHTTPDigest,
+              let host = url.host()?.lowercased(), host == space.host.lowercased()
+                .trimmingCharacters(in: CharacterSet(charactersIn: "[]")),
+              space.port == (url.port ?? (url.scheme?.lowercased() == "https" ? 443 : 80))
+        else { return false }
+        return method == NSURLAuthenticationMethodHTTPDigest || space.receivesCredentialSecurely
+            || RemediaServerAddress.isAtHome(url)
+    }
+
+    // Remedia: a redirect to another scheme, host or port is handed no key or login of the source's.
+    static func keepingKeysAtHome(_ next: URLRequest, from original: URL?) -> URLRequest {
+        guard let original, let target = next.url, !sameServer(original, target) else { return next }
+        var stripped = next
+        for field in ["Authorization", "X-API-Key"] { stripped.setValue(nil, forHTTPHeaderField: field) }
+        return stripped
+    }
+
+    private static func sameServer(_ one: URL, _ other: URL) -> Bool {
+        func origin(_ url: URL) -> (String, String, Int) {
+            let scheme = url.scheme?.lowercased() ?? ""
+            return (scheme, url.host()?.lowercased() ?? "", url.port ?? (scheme == "https" ? 443 : 80))
+        }
+        return origin(one) == origin(other)
+    }
+
+    // Remedia: for a plain `session.data(for:delegate:)` that carries a key, the same rule as a bounded download.
+    static let redirectGuard = RedirectGuard()
+
+    final class RedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(BoundedDownload.keepingKeysAtHome(request, from: task.originalRequest?.url))
+        }
+    }
 
     struct TooLarge: LocalizedError {
         var errorDescription: String? { String(localized: "The download is too large.") }
@@ -66,13 +109,19 @@ nonisolated enum BoundedDownload {
 
         func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
                         completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-            let method = challenge.protectionSpace.authenticationMethod
-            if let credential, challenge.previousFailureCount == 0,
-               method == NSURLAuthenticationMethodHTTPBasic || method == NSURLAuthenticationMethodHTTPDigest {
+            // Remedia: answered only for the server the request was made to (`answers`).
+            if let credential, challenge.previousFailureCount == 0, let asked = task.originalRequest?.url,
+               BoundedDownload.answers(challenge.protectionSpace, for: asked) {
                 completionHandler(.useCredential, credential)
             } else {
                 completionHandler(.performDefaultHandling, nil)
             }
+        }
+
+        // Remedia: a redirect to another server is handed none of the source's keys.
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(BoundedDownload.keepingKeysAtHome(request, from: task.originalRequest?.url))
         }
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive chunk: Data) {

@@ -138,19 +138,22 @@ actor M3UParser {
 
     // Remedia: the old body of `parse(content:)`, static so that it runs on the queue.
     private nonisolated static func read(_ content: String) throws -> (channels: [ParsedChannel], guide: URL?) {
-        let lines = content.components(separatedBy: .newlines)
+        // Remedia: the lines are read one at a time, where every line was copied into one array first.
+        var lines = content.split(whereSeparator: \.isNewline).lazy
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
+            .makeIterator()
+        let header = lines.next()
 
-        guard lines.first?.uppercased().hasPrefix("#EXTM3U") == true else {
+        guard header?.uppercased().hasPrefix("#EXTM3U") == true else {
             throw M3UParseError.invalidFormat("Missing #EXTM3U header")
         }
-        let guide = lines.first.flatMap(Self.guideURL(inHeader:))  // Remedia: kept by `parse(content:)`.
+        let guide = header.flatMap(Self.guideURL(inHeader:))  // Remedia: kept by `parse(content:)`.
 
         var channels: [ParsedChannel] = []
         var currentExtInf: String?
 
-        for line in lines.dropFirst() {
+        while let line = lines.next() {  // Remedia: the header was read above.
             if line.uppercased().hasPrefix("#EXTINF:") {
                 currentExtInf = line
             } else if line.hasPrefix("#") {

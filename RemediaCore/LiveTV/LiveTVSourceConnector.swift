@@ -83,7 +83,8 @@ struct LiveTVSourceConnector {
         guard !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw LiveTVConnectError.source(String(localized: "Enter your server's address first."))
         }
-        let cleaned = sanitizeURL(address)
+        // Remedia: an address typed with no scheme is https away from home, as the Jellyfin form's is.
+        let cleaned = RemediaServerAddress.url(typed: address)?.absoluteString ?? sanitizeURL(address)
         let username = username.trimmingCharacters(in: .whitespacesAndNewlines)
         guard username.isEmpty == password.isEmpty else {
             throw LiveTVConnectError.source(String(localized: "Enter both your username and password, or neither."))
@@ -152,7 +153,8 @@ struct LiveTVSourceConnector {
         do {
             // The same parse the source itself uses, so a playlist that passes
             // here is one that will load.
-            let (data, response) = try await (session ?? .shared).data(from: request.m3uURL)
+            // Remedia: read with the same limit the source reads its playlist with.
+            let (data, response) = try await Self.boundedPlaylist(request.m3uURL, session: session ?? .shared)
             if let http = response as? HTTPURLResponse {
                 switch http.statusCode {
                 case 200...299: break
@@ -262,7 +264,9 @@ struct LiveTVSourceConnector {
         guard !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw LiveTVConnectError.source(String(localized: "Enter your server's address first."))
         }
-        guard var components = URLComponents(string: sanitizeURL(address)), components.host != nil else {
+        // Remedia: an address typed with no scheme is https away from home, as the Jellyfin form's is.
+        let typed = RemediaServerAddress.url(typed: address)?.absoluteString ?? sanitizeURL(address)
+        guard var components = URLComponents(string: typed), components.host != nil else {
             throw LiveTVConnectError.source(String(localized: "That address doesn't look right. Check it and try again."))
         }
         var username = username.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -319,8 +323,25 @@ struct LiveTVSourceConnector {
         await store.loadEPG(startDate: Date(), hours: 6)
     }
 
+    // Remedia: a playlist read on the connector's own session, no larger than a source may read one.
+    private static func boundedPlaylist(_ url: URL, session: URLSession) async throws -> (Data, URLResponse) {
+        var asked = URLRequest(url: url)
+        asked.setValue(LiveTVClientIdentity.userAgent, forHTTPHeaderField: "User-Agent")
+        let limit = BoundedDownload.playlistLimit
+        let (bytes, response) = try await session.bytes(for: asked, delegate: BoundedDownload.redirectGuard)
+        guard response.expectedContentLength <= limit else { throw BoundedDownload.TooLarge() }
+        var data = Data()
+        for try await byte in bytes {
+            data.append(byte)
+            if data.count > limit { throw BoundedDownload.TooLarge() }
+        }
+        return (data, response)
+    }
+
     /// The failure collapsed to one of three causes the user can act on.
     static func failureCopy(for error: Error) -> String {
+        // Remedia: a playlist past the limit says so, not that the server could not be reached.
+        if let tooLarge = error as? BoundedDownload.TooLarge, let words = tooLarge.errorDescription { return words }
         if let dispatcharr = error as? DispatcharrError {
             switch dispatcharr {
             case .unauthorized: return String(localized: "That server refused Remedia.")

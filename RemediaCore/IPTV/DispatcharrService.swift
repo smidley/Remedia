@@ -142,7 +142,7 @@ actor DispatcharrService {
         // Try to fetch a small portion of the M3U to verify connectivity
         let request = authenticatedRequest(for: m3uURL, method: "HEAD")
 
-        let (_, response) = try await session.data(for: request)
+        let (_, response) = try await session.data(for: request, delegate: BoundedDownload.redirectGuard)  // Remedia: no key to another server.
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw DispatcharrError.invalidResponse
@@ -189,7 +189,7 @@ actor DispatcharrService {
         login.httpMethod = "POST"
         login.setValue("application/json", forHTTPHeaderField: "Content-Type")
         login.httpBody = try JSONEncoder().encode(["username": username, "password": password])
-        let (tokenData, tokenResponse) = try await session.data(for: login)
+        let (tokenData, tokenResponse) = try await session.data(for: login, delegate: BoundedDownload.redirectGuard)  // Remedia: no key to another server.
         try validateResponse(tokenResponse)
         let access = try JSONDecoder().decode(Tokens.self, from: tokenData).access
 
@@ -199,13 +199,14 @@ actor DispatcharrService {
             request.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization")
             return request
         }
-        let (data, response) = try await session.data(for: keyRequest("api/accounts/api-keys", method: "GET"))
+        let (data, response) = try await session.data(for: keyRequest("api/accounts/api-keys", method: "GET"), delegate: BoundedDownload.redirectGuard)  // Remedia: no key to another server.
         try validateResponse(response)
         if let key = try JSONDecoder().decode(Key.self, from: data).key, !key.isEmpty {
             return key
         }
         let (newData, newResponse) = try await session.data(
-            for: keyRequest("api/accounts/api-keys/generate", method: "POST"))
+            for: keyRequest("api/accounts/api-keys/generate", method: "POST"),
+            delegate: BoundedDownload.redirectGuard)  // Remedia: no key to another server.
         try validateResponse(newResponse)
         guard let key = try JSONDecoder().decode(Key.self, from: newData).key, !key.isEmpty else {
             throw DispatcharrError.invalidResponse
@@ -251,7 +252,7 @@ actor DispatcharrService {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(["stream_id": streamID])
         // The reply echoes the provider URL, which carries credentials: never log it.
-        let (_, response) = try await session.data(for: request)
+        let (_, response) = try await session.data(for: request, delegate: BoundedDownload.redirectGuard)  // Remedia: no key to another server.
         try validateResponse(response)
     }
 
@@ -265,7 +266,7 @@ actor DispatcharrService {
     }
 
     private func decode<T: Decodable>(_ type: T.Type, _ request: URLRequest) async throws -> T {
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await session.data(for: request, delegate: BoundedDownload.redirectGuard)  // Remedia: no key to another server.
         try validateResponse(response)
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase

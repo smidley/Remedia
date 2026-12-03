@@ -179,8 +179,10 @@ final class TvheadendSourceTests: XCTestCase {
         XCTAssertThrowsError(try connector.tvheadendRequest(address: "tvh.test:9981", username: "user", password: "")) {
             XCTAssertEqual($0 as? LiveTVConnectError, .source("Enter both your username and password, or neither."))
         }
+        // An address typed with no scheme is https away from home.
         let anonymous = try connector.tvheadendRequest(address: "tvh.test:9981/", username: "", password: "")
-        XCTAssertEqual(anonymous.account, TvheadendAccount(server: server, username: nil, password: nil))
+        XCTAssertEqual(anonymous.account, TvheadendAccount(server: URL(string: "https://tvh.test:9981")!,
+                                                           username: nil, password: nil))
         let signedIn = try connector.tvheadendRequest(address: "http://tvh.test:9981", username: " user ", password: "pw")
         XCTAssertEqual(signedIn.account, account())
     }
@@ -195,7 +197,7 @@ final class TvheadendSourceTests: XCTestCase {
     func test_connect_emptyChannels() async throws {
         mock("api/serverinfo", try fixture("serverinfo"))
         mock("api/channel/grid?limit=10000", Data(#"{"entries":[],"total":0}"#.utf8))
-        let request = try connector.tvheadendRequest(address: "tvh.test:9981", username: "", password: "")
+        let request = try connector.tvheadendRequest(address: "http://tvh.test:9981", username: "", password: "")
         do {
             try await connector.connect(request, name: "")
             XCTFail("expected no channels")
@@ -207,7 +209,7 @@ final class TvheadendSourceTests: XCTestCase {
     func test_connect_ticketFailureBlocksAdd() async throws {
         try mockLineup()
         mock("playlist/ticket/channel/6425c886e330ed3d74bb8f031b88e478", Data(), status: 403)
-        let request = try connector.tvheadendRequest(address: "tvh.test:9981", username: "user", password: "pw")
+        let request = try connector.tvheadendRequest(address: "http://tvh.test:9981", username: "user", password: "pw")
         do {
             try await connector.connect(request, name: "")
             XCTFail("expected the ticket failure")

@@ -71,7 +71,8 @@ final class LiveTVSourceConnectorTests: XCTestCase {
     func test_server_pastedEndpointKeepsProfile_typedProfileWins() throws {
         let pasted = try connector.serverRequest(address: "htpp://server.test:9191/output/m3u/Kids/",
                                                  username: " ", password: "", channelProfile: "")
-        XCTAssertEqual(pasted.baseURL.absoluteString, "http://server.test:9191")
+        // A scheme the keyboard garbled is no choice of plain http: away from home it is https.
+        XCTAssertEqual(pasted.baseURL.absoluteString, "https://server.test:9191")
         XCTAssertEqual(pasted.channelProfile, "Kids")
         XCTAssertEqual(pasted.username, "")
 
@@ -82,7 +83,7 @@ final class LiveTVSourceConnectorTests: XCTestCase {
 
     func test_server_unreachable() async throws {
         MockURLProtocol.mockNetworkError(url: m3u, error: .cannotConnectToHost)
-        let request = try connector.serverRequest(address: "server.test:9191", username: "", password: "",
+        let request = try connector.serverRequest(address: "http://server.test:9191", username: "", password: "",
                                                   channelProfile: "")
         await assertThrows(source("Couldn't reach that server. Check the address and port.")) {
             try await connector.connect(request, name: "")
@@ -91,7 +92,7 @@ final class LiveTVSourceConnectorTests: XCTestCase {
 
     func test_server_refused() async throws {
         MockURLProtocol.mockHTTPError(url: m3u, statusCode: 401)
-        let request = try connector.serverRequest(address: "server.test:9191", username: "", password: "",
+        let request = try connector.serverRequest(address: "http://server.test:9191", username: "", password: "",
                                                   channelProfile: "")
         await assertThrows(source("That server refused Remedia.")) {
             try await connector.connect(request, name: "")
@@ -101,12 +102,12 @@ final class LiveTVSourceConnectorTests: XCTestCase {
     func test_server_emptyPlaylist_blamesProfileWhenOneIsSet() async throws {
         MockURLProtocol.mockString(url: m3u, content: "#EXTM3U\n")
         MockURLProtocol.mockString(url: kidsM3U, content: "#EXTM3U\n")
-        let plain = try connector.serverRequest(address: "server.test:9191", username: "", password: "",
+        let plain = try connector.serverRequest(address: "http://server.test:9191", username: "", password: "",
                                                 channelProfile: "")
         await assertThrows(source("Connected, but found no channels.")) {
             try await connector.connect(plain, name: "")
         }
-        let kids = try connector.serverRequest(address: "server.test:9191", username: "", password: "",
+        let kids = try connector.serverRequest(address: "http://server.test:9191", username: "", password: "",
                                                channelProfile: "Kids")
         await assertThrows(source("Connected, but that channel profile has no channels. Check the name.")) {
             try await connector.connect(kids, name: "")
@@ -116,7 +117,7 @@ final class LiveTVSourceConnectorTests: XCTestCase {
     func test_server_signInFailure_afterChannelsLoad() async throws {
         MockURLProtocol.mockString(url: m3u, content: oneChannel)
         MockURLProtocol.mockHTTPError(url: tokenURL, statusCode: 401)
-        let request = try connector.serverRequest(address: "server.test:9191", username: "u", password: "p",
+        let request = try connector.serverRequest(address: "http://server.test:9191", username: "u", password: "p",
                                                   channelProfile: "")
         await assertThrows(source("Dispatcharr didn't accept that username and password.")) {
             try await connector.connect(request, name: "")
