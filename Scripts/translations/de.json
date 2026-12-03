@@ -447,6 +447,10 @@
   "en": "Enter it again",
   "de": "Gib sie erneut ein"
  },
+ "Enter the Jellyfin password.": {
+  "en": "Enter the Jellyfin password.",
+  "de": "Gib das Jellyfin-Passwort ein."
+ },
  "Enter the current PIN": {
   "en": "Enter the current PIN",
   "de": "Gib die aktuelle PIN ein"

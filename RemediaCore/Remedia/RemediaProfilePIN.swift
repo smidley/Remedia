@@ -50,9 +50,15 @@ enum RemediaProfilePIN {
             waitsUntil[userID] = nil
             return true
         }
+        missed(for: userID, now: now)
+        return false
+    }
+
+    /// Counts a wrong try toward the wait: a wrong PIN, or a password Forgot PIN gave that the
+    /// server did not take.
+    static func missed(for userID: String, now: Date = Date()) {
         wrong[userID, default: 0] += 1
         if wrong[userID, default: 0] >= tries { waitsUntil[userID] = now.addingTimeInterval(pause) }
-        return false
     }
 
     /// How long that user's pad still waits. Nil: it takes a PIN.

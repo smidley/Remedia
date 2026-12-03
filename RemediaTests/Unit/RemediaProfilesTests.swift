@@ -1659,6 +1659,61 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertEqual(told, [false], "and the screen says it was left, once")
     }
 
+    /// Forgot PIN takes no empty password: a Jellyfin user with none would otherwise lose the
+    /// PIN's protection to anyone with the remote. And a password the server refuses counts as a
+    /// wrong PIN toward the wait, during which Forgot PIN asks nothing.
+    func test_forgotPIN_refusesAnEmptyPassword_andARefusedOneCountsTowardTheWait() async throws {
+        try await twoUsers()
+        RemediaProfilePIN.set("2468", for: "u2")
+        defer { RemediaProfilePIN.set(nil, for: "u2") }
+        server.answers { asked in asked.path.hasSuffix("Users/AuthenticateByName") ? Self.signedInAnswer("u2", token: "token-u2-new") : nil }
+        let under = UIViewController()
+        try await window(showing: under)
+        var told: [Bool] = []
+        let pad = RemediaPINPadViewController(userID: "u2", purpose: .enter) { told.append($0) }
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        pad.now = { now }
+        under.present(pad, animated: false)
+        await eventually("the PIN screen is up") { under.presentedViewController === pad && !pad.isBeingPresented }
+        func forgot(typing password: String) async throws {
+            try XCTUnwrap(buttons(in: pad.view).first { $0.configuration?.title == "Forgot PIN" }).sendActions(for: .primaryActionTriggered)
+            await eventually("tvOS's keyboard is up") { (pad.presentedViewController as? TextEntryViewController)?.presentedViewController != nil }
+            let page = try XCTUnwrap(pad.presentedViewController as? TextEntryViewController)
+            let box = try XCTUnwrap(field(in: page.view))
+            box.text = password
+            await withCheckedContinuation { gone in page.dismiss(animated: false) { gone.resume() } }
+            box.sendActions(for: .editingDidEndOnExit)
+            box.resignFirstResponder()
+            await eventually("the keyboard's page is gone") { pad.presentedViewController == nil }
+        }
+
+        let before = server.asked("Users/AuthenticateByName").count   // the sign-ins that saved the two users
+        try await forgot(typing: "")
+        await eventually("an empty password is refused") { pad.message == "Enter the Jellyfin password." }
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(server.asked("Users/AuthenticateByName").count, before, "the server is not asked")
+        XCTAssertTrue(RemediaProfilePIN.has("u2"), "and the PIN stays")
+        XCTAssertEqual(told, [])
+
+        server.answers { asked in asked.path.hasSuffix("Users/AuthenticateByName") ? (401, "") : nil }
+        for _ in 1...RemediaProfilePIN.tries {
+            try await forgot(typing: "wrong")
+            await eventually("the password is refused") { pad.message != "Checking\u{2026}" }
+        }
+        XCTAssertEqual(server.asked("Users/AuthenticateByName").count, before + RemediaProfilePIN.tries)
+        XCTAssertNotNil(RemediaProfilePIN.wait(for: "u2", now: now), "refused passwords count toward the wait")
+        XCTAssertEqual(pad.message, "Try again in 30 seconds")
+
+        // While the screen waits, Forgot PIN asks the server nothing.
+        server.answers { asked in asked.path.hasSuffix("Users/AuthenticateByName") ? Self.signedInAnswer("u2", token: "token-u2-new") : nil }
+        try XCTUnwrap(buttons(in: pad.view).first { $0.configuration?.title == "Forgot PIN" }).sendActions(for: .primaryActionTriggered)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertNil(pad.presentedViewController, "no keyboard while it waits")
+        XCTAssertEqual(server.asked("Users/AuthenticateByName").count, before + RemediaProfilePIN.tries)
+        XCTAssertTrue(RemediaProfilePIN.has("u2"))
+        XCTAssertEqual(pad.message, "Try again in 30 seconds")
+    }
+
     /// A PIN can be typed from a user's phone. tvOS brings its
     /// keyboard up on an iPhone for a text field, and for its own digit entry, which keeps one. It
     /// has no way from a phone to a screen's own buttons, which is what the pad's keys were. So

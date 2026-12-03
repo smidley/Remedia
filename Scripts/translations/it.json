@@ -2011,6 +2011,10 @@
   "en": "Enter it again",
   "it": "Inseriscilo di nuovo"
  },
+ "Enter the Jellyfin password.": {
+  "en": "Enter the Jellyfin password.",
+  "it": "Inserisci la password di Jellyfin."
+ },
  "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.": {
   "en": "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.",
   "it": "Inserisci il link alla playlist M3U del tuo fornitore, ad esempio http://provider.example/playlist.m3u."

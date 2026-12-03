@@ -2011,6 +2011,10 @@
   "en": "Enter it again",
   "nl": "Voer opnieuw in"
  },
+ "Enter the Jellyfin password.": {
+  "en": "Enter the Jellyfin password.",
+  "nl": "Voer het Jellyfin-wachtwoord in."
+ },
  "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.": {
   "en": "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.",
   "nl": "Voer de M3U-afspeellijstlink van je provider in, bijvoorbeeld http://provider.example/playlist.m3u."

@@ -236,6 +236,8 @@ final class RemediaPINPadViewController: UIViewController {
     /// digit entry is on screen, so the entry leaves this screen until the keyboard has closed:
     /// the face and the backdrop stay, under the keyboard.
     private func askPassword() {
+        // Nothing is asked while the screen waits after wrong tries.
+        guard !waits() else { return }
         digits.clearEntry(animated: false)   // digits typed before this are not the start of a PIN
         hideDigits()
         present(Self.passwordEntry(for: profile?.account.userName ?? "", onCommit: { [weak self] password in
@@ -254,11 +256,19 @@ final class RemediaPINPadViewController: UIViewController {
 
     /// The user's Jellyfin password in place of a forgotten PIN. The server checks it and gives
     /// a new sign-in, which replaces the saved one. Then the PIN is taken off, and the screen is done.
+    /// An empty password is not sent: a user with none would make the PIN worth nothing. A password
+    /// the server does not take counts as a wrong PIN toward the wait.
     private func forgot(password: String) async {
+        guard !password.isEmpty else {
+            message = String(localized: "Enter the Jellyfin password.")
+            return
+        }
+        guard !waits() else { return }
         do {
             try await RemediaProfiles.signInAgain(userID, password: password)
         } catch {
-            message = String(localized: "That password was not accepted.")
+            RemediaProfilePIN.missed(for: userID, now: now())
+            if !waits() { message = String(localized: "That password was not accepted.") }
             return
         }
         RemediaProfilePIN.set(nil, for: userID)

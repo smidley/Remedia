@@ -613,6 +613,10 @@
   "en": "Enter it again",
   "el": "Πληκτρολόγησέ το ξανά"
  },
+ "Enter the Jellyfin password.": {
+  "en": "Enter the Jellyfin password.",
+  "el": "Εισαγάγετε τον κωδικό πρόσβασης του Jellyfin."
+ },
  "Enter the current PIN": {
   "en": "Enter the current PIN",
   "el": "Πληκτρολόγησε το τρέχον PIN"
