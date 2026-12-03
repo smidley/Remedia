@@ -16354,6 +16354,34 @@ extension RemediaScopeTests {
         XCTAssertEqual(RemediaSeerr.lastAddress, "http://seerr.local:5055")
     }
 
+    /// A quiet sign-in sends a Quick Connect code and its secret with nothing pressed. Over plain http away from home
+    /// those cross networks nobody controls, so there only a press of Connect approves a code. https, and an address
+    /// on the home network, still sign a profile in by itself.
+    func test_aPlainHttpSeerrAddressAwayFromHome_signsNobodyInByItself_butHttpsDoes() async throws {
+        let servers = seerrAndJellyfin()
+        RemediaSeerr.transport = servers.transport
+        let notes = Recorded<String>()
+        let logged = RemediaSeerr.note
+        RemediaSeerr.note = { notes.add($0) }
+        addTeardownBlock { @MainActor in RemediaSeerr.note = logged }
+        try savedUsers([("u1", .none)], watching: "u1")
+        UserDefaults.standard.set("http://seerr.example.com:5055", forKey: RemediaSeerr.addressKey)
+
+        RemediaLinks.serversChanged(signedIn: true, links: DeepLinkHandler())
+        RemediaLinks.serversChanged(signedIn: true, links: DeepLinkHandler())
+        try await Task.sleep(for: .milliseconds(500))   // nothing is to happen, and the wait is what would let it
+        XCTAssertNil(RemediaSeerr.account, "a profile was signed in by itself over plain http away from home")
+        XCTAssertTrue(servers.asked("quickconnect/initiate").isEmpty, "the address was asked for a code")
+        XCTAssertTrue(servers.asked("QuickConnect/Authorize").isEmpty, "a code was approved with nothing pressed")
+        XCTAssertEqual(notes.all.filter { $0.contains("plain http") }.count, 1, "the log says why, once: \(notes.all)")
+        XCTAssertFalse(notes.all.joined().contains("example.com"), "and holds no address: \(notes.all)")
+
+        UserDefaults.standard.set("https://seerr.example.com", forKey: RemediaSeerr.addressKey)
+        RemediaLinks.serversChanged(signedIn: true, links: DeepLinkHandler())
+        await eventually { RemediaSeerr.account != nil }
+        XCTAssertEqual(RemediaSeerr.account?.host, "seerr.example.com", "https signs the profile in by itself")
+    }
+
     /// A user the server has said nothing of may be an administrator, and is held as one: it is not signed in by
     /// itself at an address whoever set the app up chose until the server has said what it is, and then at once.
     func test_aUserNothingIsKnownOf_isSignedInAtTheFirstUsersSeerrAddress_onceTheServerHasSaidItIsNoAdministrator() async throws {

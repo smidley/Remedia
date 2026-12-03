@@ -194,6 +194,7 @@ enum RemediaSeerr {
         permissionsRead = []
         refused = []
         heldBack = []
+        saidInTheClear = false
         RemediaSeerrLimits.shared.set(rule())
         NotificationCenter.default.post(name: changedNotification, object: nil)
     }
@@ -261,6 +262,7 @@ enum RemediaSeerr {
             UserDefaults.standard.set(say, forKey: addressSayKey)
         }
         heldBack = []
+        saidInTheClear = false
     }
 
     /// The users not signed in by themselves at the address as it stands, since the app started.
@@ -306,6 +308,8 @@ enum RemediaSeerr {
     /// The users Seerr would not sign in quietly, since the app started. They are not asked for again.
     private static var refused: Set<String> = []
     private static var connecting: Set<String> = []
+    /// Whether the log was told, for the address as it stands, that it is too open for a quiet sign-in.
+    private static var saidInTheClear = false
 
     private static func who(_ account: JellyfinSession.Account) -> String { "\(account.providerID)|\(account.userID)" }
 
@@ -324,6 +328,15 @@ enum RemediaSeerr {
     /// the app starts again or somebody connects on Settings' Seerr page.
     private static func connectQuietly() {
         guard asksSeerr, let address, let signedIn = JellyfinSession.account, let jellyfin = jellyfinSide() else { return }
+        // With nothing pressed, a Quick Connect code and its secret cross the network: over plain
+        // http only on the home network, as the sign-in form reads it. Elsewhere a press of Connect does it.
+        guard address.scheme?.lowercased() == "https" || RemediaServerAddress.isAtHome(address) else {
+            if !saidInTheClear {
+                saidInTheClear = true
+                note("Seerr: a profile is not signed in by itself: the address is plain http away from home.")
+            }
+            return
+        }
         let who = who(signedIn)
         guard signsInByItself else {
             if heldBack.insert(who).inserted {
