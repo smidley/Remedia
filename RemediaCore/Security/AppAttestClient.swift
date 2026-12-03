@@ -310,7 +310,7 @@ nonisolated private enum Keychain {
         SecItemDelete(q as CFDictionary)
         var add = q
         add[kSecValueData as String] = Data(value.utf8)
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly   // Remedia: the key's id stays on this device
         SecItemAdd(add as CFDictionary, nil)
     }
 

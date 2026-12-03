@@ -28,6 +28,10 @@ nonisolated final class RemediaSeerrLimits: @unchecked Sendable {
         /// Whether Seerr lets the user ask for films, and for series.
         let films: Bool
         let series: Bool
+        /// Whether Seerr's answers reach the app as Seerr sent them: over https, or from a
+        /// server at home. Over plain http away from home they could be changed on the way, so
+        /// no title Seerr describes passes.
+        var trusted = true
     }
 
     private let lock = NSLock()
@@ -152,6 +156,7 @@ nonisolated final class RemediaSeerrLimits: @unchecked Sendable {
 
     /// A title whose keywords Seerr did not send cannot be held to a tag rule, so it is left out.
     private static func allows(_ details: RemediaSeerrDetails, isSeries: Bool, under rule: Rule) -> Bool {
+        guard rule.trusted else { return false }
         let limits = rule.limits
         if details.keywords == nil, !limits.blockedTags.isEmpty || !limits.allowedTags.isEmpty { return false }
         return limits.allows(certifications: details.certifications, keywords: details.keywords ?? [], isSeries: isSeries, table: rule.table)

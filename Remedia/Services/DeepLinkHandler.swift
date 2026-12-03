@@ -89,7 +89,9 @@ final class DeepLinkHandler: ObservableObject {
             deliverHeldLink()
             return
         }
-        pendingProviderLink = ProviderLink(action: link.action, item: item, startOffset: link.startOffset)
+        // Remedia: a profile with limits is shown the title's page, never started on it: somebody presses Play there
+        let action = link.action == .play && RemediaProfiles.activeHasLimits ? RemediaLink.Action.detail : link.action
+        pendingProviderLink = ProviderLink(action: action, item: item, startOffset: action == .play ? link.startOffset : nil)
     }
 
     /// The server a link names, when the app knows its kind.

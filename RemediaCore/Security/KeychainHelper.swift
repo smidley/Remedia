@@ -20,6 +20,9 @@ nonisolated enum KeychainHelper {
     /// The move, once each launch, at the helper's first use and before any read. It says in the
     /// log how many items it moved, in counts only, and nothing when there was none to move.
     private static let moved: Void = {
+        // Remedia: items earlier builds kept so a backup could carry them stay on this device from now on
+        keepOnThisDevice(in: OldNames.keychainService)
+        keepOnThisDevice(in: service)
         let result = move(from: OldNames.keychainService, to: service)
         guard result.moved + result.failed > 0 else { return }
         DiagLog.notice(.auth, "Keychain: \(result.moved) items moved to the new name, \(result.failed) left under the old one")
@@ -101,6 +104,17 @@ nonisolated enum KeychainHelper {
         return (moved, failed)
     }
 
+    /// Rewrites every item `service` holds that a backup or a transfer could carry to another
+    /// device, so it stays on this one. Where it already is, nothing changes.
+    static func keepOnThisDevice(in service: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
+        ]
+        SecItemUpdate(query as CFDictionary, [kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly] as CFDictionary)
+    }
+
     // MARK: - One service
 
     static func read(_ account: String, in service: String) -> String? {
@@ -122,8 +136,8 @@ nonisolated enum KeychainHelper {
 
     @discardableResult
     static func add(_ data: Data, account: String, in service: String,
-                    // Remedia: an item that leaves this device in no backup and no transfer (pairing's code and setup)
-                    thisDeviceOnly: Bool = false) -> Bool {
+                    // Remedia: an item leaves this device in no backup and no transfer unless asked
+                    thisDeviceOnly: Bool = true) -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

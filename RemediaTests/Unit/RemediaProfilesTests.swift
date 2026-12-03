@@ -1141,6 +1141,53 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertFalse(check("2468", after: 100))
     }
 
+    /// The wait outlives the app: the count and the wait's end are kept in the Keychain, so a
+    /// start of the app gives no new tries. And the PIN is kept as a salted hash, never as typed.
+    func test_thePINsWait_outlivesTheApp_andThePINIsKeptHashed() {
+        let start = Date(timeIntervalSince1970: 2_000_000)
+        defer { RemediaProfilePIN.set(nil, for: "u2") }
+        RemediaProfilePIN.set("2468", for: "u2")
+        let kept = KeychainHelper.get("remedia.profile.pin.u2")
+        XCTAssertNotNil(kept)
+        XCTAssertFalse(kept?.contains("2468") ?? true, "the PIN is not kept as typed")
+
+        for _ in 1...5 { XCTAssertFalse(RemediaProfilePIN.check("0000", for: "u2", now: start)) }
+        XCTAssertEqual(RemediaProfilePIN.wait(for: "u2", now: start), 30)
+        XCTAssertNotNil(KeychainHelper.get("remedia.profile.pin.u2.tries"), "the count is kept where a new start of the app reads it")
+        XCTAssertEqual(RemediaProfilePIN.wait(for: "u2", now: start.addingTimeInterval(10)), 20, "a new start of the app still waits")
+        XCTAssertFalse(RemediaProfilePIN.check("2468", for: "u2", now: start.addingTimeInterval(10)))
+        XCTAssertTrue(RemediaProfilePIN.check("2468", for: "u2", now: start.addingTimeInterval(31)))
+
+        // A PIN an earlier build kept as typed is still taken, once, and kept hashed from then on.
+        KeychainHelper.set("1357", forKey: "remedia.profile.pin.u2")
+        XCTAssertFalse(RemediaProfilePIN.check("0000", for: "u2", now: start.addingTimeInterval(40)))
+        XCTAssertNotEqual(KeychainHelper.get("remedia.profile.pin.u2"), "1357", "read once, and written again hashed")
+        XCTAssertTrue(RemediaProfilePIN.check("1357", for: "u2", now: start.addingTimeInterval(41)))
+        XCTAssertFalse(RemediaProfilePIN.check("2468", for: "u2", now: start.addingTimeInterval(42)))
+    }
+
+    /// Every item the app keeps stays on this Apple TV: no backup or transfer carries it, and an
+    /// item an earlier build kept is rewritten so.
+    func test_keychainItems_areKeptOnThisDeviceOnly_andOlderOnesAreRewritten() {
+        func accessible(_ account: String) -> String? {
+            let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: KeychainHelper.service,
+                                        kSecAttrAccount as String: account, kSecReturnAttributes as String: true]
+            var found: AnyObject?
+            guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess else { return nil }
+            return (found as? [String: Any])?[kSecAttrAccessible as String] as? String
+        }
+        let thisDevice = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String
+        defer { KeychainHelper.delete("remedia.test.device"); KeychainHelper.delete("remedia.test.older") }
+        KeychainHelper.set("a", forKey: "remedia.test.device")
+        XCTAssertEqual(accessible("remedia.test.device"), thisDevice)
+
+        KeychainHelper.add(Data("b".utf8), account: "remedia.test.older", in: KeychainHelper.service, thisDeviceOnly: false)
+        XCTAssertEqual(accessible("remedia.test.older"), kSecAttrAccessibleAfterFirstUnlock as String, "premise: as an earlier build kept it")
+        KeychainHelper.keepOnThisDevice(in: KeychainHelper.service)
+        XCTAssertEqual(accessible("remedia.test.older"), thisDevice)
+        XCTAssertEqual(KeychainHelper.get("remedia.test.older"), "b", "the rewrite keeps the item")
+    }
+
     // MARK: - Who's Watching
     //
     // A Who's Watching screen comes up after the app is opened. It is optional: a default user
@@ -4483,6 +4530,30 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertEqual(held.shown(titles), titles)
     }
 
+    /// Over plain http away from home, Seerr's answers could be changed on the way: a user whose
+    /// titles are judged is then shown none of Seerr's, and asks for none.
+    func test_aSeerrOverPlainHttpAwayFromHome_showsAUserWithLimitsNothingItJudged() async throws {
+        let held = RemediaSeerrLimits()
+        var untrusted = try rule(#""MaxParentalRating":10"#)
+        untrusted.trusted = false
+        held.set(untrusted)
+        let titles = [seerrTitle(1), seerrTitle(4, status: 5)]
+        await held.judge(titles) { _ in Self.described(rated: ["PG"]) }
+        XCTAssertEqual(held.shown(titles).map(\.tmdb), [4], "only the server's own")
+        XCTAssertFalse(held.mayRequest("1", isFilm: true))
+        XCTAssertFalse(held.judged(try XCTUnwrap(Self.described(rated: ["PG"])), of: "1", isSeries: false))
+
+        // Which addresses are trusted: https, or a server at home.
+        try signedIn("u1", limits: try limits(#""MaxParentalRating":10"#))
+        defer { UserDefaults.standard.removeObject(forKey: RemediaSeerr.addressKey); RemediaSeerrLimits.shared.set(nil) }
+        for (address, trusted) in [("http://seerr.example.com:5055", false), ("https://seerr.example.com", true),
+                                   ("http://192.168.1.100:5055", true)] {
+            UserDefaults.standard.set(address, forKey: RemediaSeerr.addressKey)
+            RemediaSeerr.holdToLimits()
+            XCTAssertEqual(RemediaSeerrLimits.shared.rule?.trusted, trusted, address)
+        }
+    }
+
     func test_whatSeerrDoesNotLetAUserAskFor_isNotShown_andARequestNeedsATitleJudgedAllowed() throws {
         let held = RemediaSeerrLimits()
         let titles = [seerrTitle(1), seerrTitle(2, film: false), seerrTitle(3, film: false, status: 4)]
@@ -4784,5 +4855,31 @@ extension RemediaProfilesTests {
         XCTAssertGreaterThan(picture.layer.borderWidth, 0, "the picture is lit")
         await eventually("and put out again", within: 3) { picture.layer.borderWidth == 0 }
         XCTAssertEqual(picture.alpha, 1)
+    }
+}
+
+// MARK: - Links
+
+extension RemediaProfilesTests {
+    /// A play link from any app opens the title's page, not the player, while a profile with
+    /// limits is watching: somebody has to press Play there, where the page is the profile's own.
+    func test_aPlayLink_opensTheTitlesPage_forAProfileWithLimits() async throws {
+        let server = "jellyfin:links-test"
+        let stub = StubMediaProvider(id: server, kind: .jellyfin)
+        stub.detailResultFor = { ref in
+            MediaItemDetail(item: JellyfinFixtures.mediaItem(ref.itemID, providerID: server), tagline: nil, genres: [], studios: [],
+                            cast: [], directors: [], writers: [], chapters: [], mediaSources: [], trailerURL: nil,
+                            contentRating: nil, nextEpisode: nil, collections: [])
+        }
+        for (limits, action) in [(RemediaProfileLimits.none, RemediaLink.Action.play),
+                                 (try limits(#""MaxParentalRating":10"#), .detail)] {
+            try signedIn("u1", limits: limits)
+            let handler = DeepLinkHandler()
+            handler.provider = { id in id == server ? stub : nil }
+            handler.isShellReady = true
+            await handler.handle(RemediaLink(.play, ratingKey: "9", server: server, startOffset: 12))?.value
+            XCTAssertEqual(handler.pendingProviderLink?.action, action)
+            XCTAssertEqual(handler.pendingProviderLink?.startOffset, action == .play ? 12 : nil)
+        }
     }
 }

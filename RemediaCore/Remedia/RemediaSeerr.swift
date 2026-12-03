@@ -300,7 +300,9 @@ enum RemediaSeerr {
         let limits = RemediaProfiles.active?.limits ?? .none
         let films = mayRequest(films: true), series = mayRequest(films: false)
         guard limits.judgesTitles || !films || !series else { return nil }
-        return .init(user: signedIn.userID, limits: limits, table: RemediaProfiles.ratingTable, films: films, series: series)
+        let trusted = address.map { $0.scheme?.lowercased() == "https" || RemediaServerAddress.isAtHome($0) } ?? true
+        return .init(user: signedIn.userID, limits: limits, table: RemediaProfiles.ratingTable, films: films, series: series,
+                     trusted: trusted)
     }
 
     /// The users whose permissions were read from Seerr since the app started, or since they were entered.
