@@ -4,6 +4,12 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+Settings
+- Move along the rows of Settings: the left panel should show a sketch of what each row sets.
+- Change a setting: the sketch's parts should move, appear or fade, not swap all at once.
+
 ## Build 46 (2026-12-03)
 
 Version

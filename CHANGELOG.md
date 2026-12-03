@@ -20,6 +20,10 @@ are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went 
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds from 43 on are numbered
 1.0.3.
 
+## Next build
+
+- Settings: the left panel shows a small sketch of what each row sets, and the sketch changes with the setting.
+
 ## Build 46 (2026-12-03)
 
 - Setting up from a phone: the number on the Apple TV is eight digits; its last four are the ones the phone page shows. A setup that names an address of the Apple TV itself is refused. The Apple TV now sends its key when it opens a code.
