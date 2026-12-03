@@ -103,7 +103,7 @@ final class RemediaSeasonSwitchTests: XCTestCase {
             store.watching = was
             store.forget()
             UserDefaults.standard.removeObject(forKey: RemediaSeasonStore.switchKey)
-            UserDefaults.standard.removeObject(forKey: RemediaSeasonStore.keptKey)
+            RemediaKeptFiles.shared.removeObject(forKey: RemediaSeasonStore.keptKey)
         }
         return store
     }
@@ -148,14 +148,14 @@ final class RemediaSeasonSwitchTests: XCTestCase {
             "summary": try JSONSerialization.jsonObject(with: JSONEncoder().encode(summary)),
         ]
         let year = RemediaYearStore.shared, was = year.watching
-        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: record), forKey: RemediaYearStore.keptKey)
+        RemediaKeptFiles.shared.set(try JSONSerialization.data(withJSONObject: record), forKey: RemediaYearStore.keptKey)
         year.watching = { jellyfin }
         RemediaYearRow.day = { day }
         RemediaSeasonRow.holiday = { nil }
         addTeardownBlock { @MainActor in
             year.watching = was
             year.forget()
-            UserDefaults.standard.removeObject(forKey: RemediaYearStore.keptKey)
+            RemediaKeptFiles.shared.removeObject(forKey: RemediaYearStore.keptKey)
             RemediaYearRow.day = RemediaYearRow.todays
             RemediaSeasonRow.holiday = RemediaSeasonRow.todays
         }

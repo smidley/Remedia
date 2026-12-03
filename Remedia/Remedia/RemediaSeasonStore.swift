@@ -54,7 +54,7 @@ final class RemediaSeasonStore {
                 asks += 1   // titles on their way are for a section Home no longer has
                 holiday = nil
                 titles = []
-                defaults.removeObject(forKey: Self.keptKey)
+                kept.removeObject(forKey: Self.keptKey)
             }
             // At the press, whatever was held: the year's section follows the switch with no titles of this store.
             changed()
@@ -75,6 +75,7 @@ final class RemediaSeasonStore {
     var note: (String) -> Void = { DiagLog.notice(.home, $0) }
 
     private let defaults: UserDefaults
+    private let kept: RemediaKeptRecords   // the titles: files under Caches for the app (RemediaKeptFiles), a test's suite for a test
     private let changed: () -> Void
     /// How many times the titles were asked for: an ask that a later one overtook sets nothing.
     private var asks = 0
@@ -82,10 +83,8 @@ final class RemediaSeasonStore {
     private var last: (server: JellyfinProvider, libraries: [MediaLibrary])?
     private var hearing: NSObjectProtocol?
 
-    // ponytail: the titles are kept whole in the app's settings, as the Networks row's tiles are.
-    // Measured: 30 kB for 18 titles, so about 35 kB for the 21 a holiday can feature (and its More card), for each
-    // saved user, in season only. tvOS warns at 512 kB of settings and ends the app at 1 MB: if
-    // the record grows (more titles, many saved users), keep it as a file in Caches instead.
+    // The titles are kept whole, as the Networks row's tiles are, in a file of their own under Caches
+    // (RemediaKeptFiles). Measured: 30 kB for 18 titles, so about 35 kB for the 21 a holiday can feature.
     private struct Kept: Codable {
         let server: String
         /// The holiday's name: a kept Thanksgiving is not drawn at Christmas.
@@ -98,10 +97,11 @@ final class RemediaSeasonStore {
     /// changed. The app's own unless a test passes others.
     init(defaults: UserDefaults = .standard, signedIn: (() -> String?)? = nil, changed: (() -> Void)? = nil) {
         self.defaults = defaults
+        self.kept = RemediaKeptFiles.records(for: defaults)
         // Home draws its rows again on this one, as it does for the Networks row.
         self.changed = changed ?? { NotificationCenter.default.post(name: HomeRowSettings.changedNotification, object: nil) }
         let signedIn = signedIn?() ?? RemediaNetworkStore.signedIn?.id ?? JellyfinSession.account?.providerID
-        if isOn, let data = defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
+        if isOn, let data = kept.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
            kept.server == signedIn, let today = RemediaSeasonRow.holiday(), today.name == kept.holiday {
             holiday = today
             titles = kept.titles
@@ -185,9 +185,9 @@ final class RemediaSeasonStore {
         titles = featured
         serverID = server
         if let server, let found, let data = try? JSONEncoder().encode(Kept(server: server, holiday: found.name, titles: featured)) {
-            defaults.set(data, forKey: Self.keptKey)
+            kept.set(data, forKey: Self.keptKey)
         } else {
-            defaults.removeObject(forKey: Self.keptKey)
+            kept.removeObject(forKey: Self.keptKey)
         }
         // Home is told only when what it draws changed.
         if !same { changed() }

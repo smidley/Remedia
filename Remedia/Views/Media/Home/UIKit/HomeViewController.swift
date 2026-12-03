@@ -2606,6 +2606,12 @@ final class HomeViewController: UIViewController {
                 providerLibrary.map { RemediaLibraryRows.listsCollectionsRow(in: $0) } ?? true]
     }
     private var lastLibrarySnapshotSettings: [Bool] = []
+    /// Remedia: every setting the page's settings observer reads, as it was when the observer last ran.
+    private var remediaSettingsRead: [String] = []
+    private var remediaSettingsReadNow: [String] {
+        Self.heroSourcesSignature + librarySnapshotSettings.map(String.init) + [String(RemediaLibrarySwitch.showsPosters.isOn())]
+    }
+    private(set) var remediaSettingsPasses = 0   // Remedia: how many times the observer acted, which a test counts
 
     /// Home's hero shows lists, trending mixed in or not; an empty list keeps trending.
     private var heroShowsList: Bool {
@@ -2706,10 +2712,16 @@ final class HomeViewController: UIViewController {
     /// We just re-evaluate the relevant subsystem; no need to filter by key.
     private func observeUserDefaults() {
         lastLibrarySnapshotSettings = librarySnapshotSettings
+        remediaSettingsRead = remediaSettingsReadNow   // Remedia: see remediaSettingsRead
         NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
             .debounce(for: .milliseconds(100), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self else { return }
+                // Remedia: a write of any other setting (a store's record, iCloud's books) does nothing here.
+                let read = self.remediaSettingsReadNow
+                guard read != self.remediaSettingsRead else { return }
+                self.remediaSettingsRead = read
+                self.remediaSettingsPasses += 1
                 self.backdropView.isHidden = !self.showHomeHero
                 if !self.showHomeHero {
                     self.setHeroBackdrop(url: nil)

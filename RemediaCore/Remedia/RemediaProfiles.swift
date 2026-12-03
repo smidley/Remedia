@@ -648,6 +648,7 @@ enum RemediaProfiles {
         for key in UserDefaults.standard.dictionaryRepresentation().keys where key.hasSuffix(suffix) && !SyncCatalog.isSynced(key) {
             UserDefaults.standard.removeObject(forKey: key)
         }
+        RemediaKeptFiles.shared.removeAll(endingIn: suffix)   // rows of cards kept in files, the user's own
     }
 
     /// Ends a sign-in on the server. Nobody waits for it but `remove`: a server that cannot be

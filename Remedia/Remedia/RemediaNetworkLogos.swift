@@ -44,7 +44,7 @@ final class RemediaNetworkLogos {
         var relays: Bool?
     }
 
-    private let defaults: UserDefaults
+    private let defaults: RemediaKeptRecords   // files under Caches for the app (RemediaKeptFiles), a test's suite for a test
     private let cached: (URL) -> UIImage?
     private let load: (URL) async -> UIImage?
     private let now: () -> Date
@@ -61,11 +61,11 @@ final class RemediaNetworkLogos {
          cached: ((URL) -> UIImage?)? = nil,
          picture: ((URL) async -> UIImage?)? = nil,
          now: @escaping () -> Date = Date.init) {
-        self.defaults = defaults
+        self.defaults = RemediaKeptFiles.records(for: defaults)
         self.cached = cached ?? { ImageCacheManager.shared.cachedImage(for: $0) }
         self.load = picture ?? { await ImageCacheManager.shared.image(for: $0) }
         self.now = now
-        kept = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Kept.self, from: $0) } ?? Kept()
+        kept = self.defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Kept.self, from: $0) } ?? Kept()
         seerr = RemediaSeerr.account?.serverURL
     }
 

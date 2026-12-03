@@ -7,13 +7,15 @@ import XCTest
 final class FakeKeyValueStore: KeyValueStore {
     var values: [String: Any] = [:]
     private(set) var writes = 0
+    /// How many times the store was read: a key, or the list of keys.
+    private(set) var reads = 0
 
-    func object(forKey key: String) -> Any? { values[key] }
+    func object(forKey key: String) -> Any? { reads += 1; return values[key] }
     func set(_ value: Any?, forKey key: String) {
         writes += 1
         values[key] = value
     }
-    func allKeys() -> [String] { Array(values.keys) }
+    func allKeys() -> [String] { reads += 1; return Array(values.keys) }
     func synchronize() {}
 }
 
@@ -306,5 +308,32 @@ final class PreferenceMirrorTests: XCTestCase {
         XCTAssertNotEqual(PreferenceMirror.fingerprint(true), PreferenceMirror.fingerprint(1))
         XCTAssertNotEqual(PreferenceMirror.fingerprint("1"), PreferenceMirror.fingerprint(1))
         XCTAssertNil(PreferenceMirror.fingerprint(nil))
+    }
+
+    func test_aLocalWriteOfAnUnlistedKey_doesNotReadTheCloud() {
+        defaults.set(true, forKey: "showHomeHero")
+        mirror.reconcile()
+        let reads = store.reads, writes = store.writes
+        defaults.set(Data(repeating: 1, count: 5000), forKey: "remediaGenreTiles")
+        XCTAssertEqual(mirror.reconcile(localChange: true), [])
+        XCTAssertEqual(store.reads, reads, "nothing iCloud carries changed, so the cloud is not read")
+        XCTAssertEqual(store.writes, writes)
+    }
+
+    func test_aLocalWriteOfAListedKey_stillGoesToTheCloud() {
+        defaults.set(true, forKey: "showHomeHero")
+        mirror.reconcile()
+        defaults.set(false, forKey: "showHomeHero")
+        mirror.reconcile(localChange: true)
+        XCTAssertEqual(store.values["showHomeHero"] as? Bool, false)
+    }
+
+    func test_aChangeFromTheCloud_isStillTaken_whateverTheLocalPassSkipped() {
+        defaults.set(2, forKey: "autoplayLimit")
+        mirror.reconcile()
+        mirror.reconcile(localChange: true)
+        store.values["autoplayLimit"] = 7
+        XCTAssertEqual(mirror.reconcile(), ["autoplayLimit"])
+        XCTAssertEqual(defaults.integer(forKey: "autoplayLimit"), 7)
     }
 }

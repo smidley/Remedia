@@ -109,7 +109,7 @@ final class RemediaGenreStore {
     /// itself says whose tiles these would be. The app's own unless a test sets another.
     var watching: () -> JellyfinProvider? = { RemediaNetworkStore.signedIn }
 
-    private let defaults: UserDefaults
+    private let defaults: RemediaKeptRecords   // files under Caches for the app (RemediaKeptFiles), a test's suite for a test
     private let listing: RemediaLibraryListing
     private let changed: () -> Void
     /// How many times the tiles were asked for: an ask that a later one overtook sets nothing.
@@ -129,11 +129,11 @@ final class RemediaGenreStore {
     /// that their cards changed. The app's own unless a test passes others.
     init(defaults: UserDefaults = .standard, listing: RemediaLibraryListing? = nil, signedIn: (() -> String?)? = nil,
          changed: (() -> Void)? = nil) {
-        self.defaults = defaults
+        self.defaults = RemediaKeptFiles.records(for: defaults)
         self.listing = listing ?? .shared
         self.changed = changed ?? { NotificationCenter.default.post(name: Self.changedNotification, object: nil) }
         let signedIn = signedIn.map { $0() } ?? RemediaNetworkStore.signedIn?.id ?? JellyfinSession.account?.providerID
-        if let data = defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
+        if let data = self.defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
            kept.server == signedIn {
             tiles = kept.tiles
             moods = kept.moods ?? []

@@ -38,6 +38,8 @@ final class PreferenceMirror {
     /// Largest value written. The store holds 1 MB in all, so one value gets a small share.
     private let maxValueBytes: Int
     static let defaultMaxValueBytes = 64_000
+    /// Remedia: the synced keys' values as the last pass left them.
+    private var lastSynced: NSDictionary?
 
     init(defaults: UserDefaults = .standard, domain: String = Bundle.main.bundleIdentifier ?? "",
          store: KeyValueStore, maxValueBytes: Int = PreferenceMirror.defaultMaxValueBytes) {
@@ -48,14 +50,18 @@ final class PreferenceMirror {
     }
 
     /// One pass over every synced key. Returns the keys the cloud changed here, for readers that cache.
+    /// `localChange`: called for a write on this device. Remedia: a pass is then made only when a synced
+    /// key's value differs from the last pass's, so a write of any other setting reads nothing of iCloud.
     @discardableResult
-    func reconcile() -> Set<String> {
+    func reconcile(localChange: Bool = false) -> Set<String> {
+        let persisted = defaults.persistentDomain(forName: domain) ?? [:]
+        let synced = persisted.filter { SyncCatalog.isSynced($0.key) }   // Remedia
+        if localChange, let lastSynced, lastSynced.isEqual(to: synced) { return [] }   // Remedia
         let saved = defaults.dictionary(forKey: SyncCatalog.stateKey) as? [String: String] ?? [:]
         let savedHeld = defaults.dictionary(forKey: SyncCatalog.heldKey) as? [String: String] ?? [:]
         var agreed = saved
         var held = savedHeld
         var applied: Set<String> = []
-        let persisted = defaults.persistentDomain(forName: domain) ?? [:]
         let keys = Set(persisted.keys).union(store.allKeys()).union(agreed.keys).union(held.keys).filter(SyncCatalog.isSynced)
 
         for key in keys {
@@ -106,6 +112,9 @@ final class PreferenceMirror {
         if held != savedHeld { defaults.set(held, forKey: SyncCatalog.heldKey) }
         store.synchronize()
         if !applied.isEmpty { DiagLog.notice(.sync, "Preferences from iCloud: \(applied.count) keys") }
+        // Remedia: what this pass left, which a pull changed.
+        lastSynced = NSDictionary(dictionary: applied.isEmpty ? synced
+            : (defaults.persistentDomain(forName: domain) ?? [:]).filter { SyncCatalog.isSynced($0.key) })
         return applied
     }
 
@@ -124,6 +133,7 @@ final class PreferenceMirror {
     /// Forget what was agreed, so the next pass adopts afresh.
     func resetState() {
         defaults.removeObject(forKey: SyncCatalog.stateKey)
+        lastSynced = nil   // Remedia: the next pass reads everything
     }
 
     private func push(_ value: Any, forKey key: String) -> Bool {

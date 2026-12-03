@@ -55,7 +55,7 @@ final class RemediaNetworkStore {
     /// no library where it goes because none with films or series is shown.
     var alongside: ((_ server: JellyfinProvider?, _ libraries: [MediaLibrary]) async -> Void)?
 
-    private let defaults: UserDefaults
+    private let defaults: RemediaKeptRecords   // files under Caches for the app (RemediaKeptFiles), a test's suite for a test
     private let server: () -> JellyfinProvider?
     private let libraries: () -> [MediaLibrary]
     private let everyLibrary: () -> [MediaLibrary]
@@ -84,7 +84,7 @@ final class RemediaNetworkStore {
         // The app's own are made here and not as default arguments: a closure written as a default
         // argument is not on the main actor, and these read stores that are.
         let server = server ?? { Self.signedIn }
-        self.defaults = defaults
+        self.defaults = RemediaKeptFiles.records(for: defaults)
         self.server = server
         self.libraries = libraries ?? { ServerDataStore.shared.visibleLibraries }
         self.everyLibrary = everyLibrary ?? { ServerDataStore.shared.libraries }
@@ -94,7 +94,7 @@ final class RemediaNetworkStore {
         self.logos = logos ?? .shared
         // At launch the row can be read before the server is registered: the stored sign-in names it.
         let signedIn = server()?.id ?? JellyfinSession.account?.providerID
-        if let data = defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
+        if let data = self.defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
            kept.server == signedIn {
             tiles = kept.tiles
             serverID = kept.server

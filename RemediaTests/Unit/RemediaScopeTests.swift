@@ -27857,19 +27857,20 @@ extension RemediaScopeTests {
         XCTAssertGreaterThanOrEqual(askedForTheSeason().count, asked + 4, "asked again, of the library it was last asked of")
     }
 
-    /// The titles are kept in the app's own settings, as recent searches are, and Send Log carries a snapshot of the
-    /// settings: every number and every short value. What is kept is neither, and no sent log holds a title.
+    /// The titles are kept in a file under Caches, and Send Log carries a snapshot of the settings: every number and
+    /// every short value. What is kept is in neither, and no sent log holds a title.
     func test_aSentLogsSettings_holdNothingOfHomesHoliday() async {
         inSeason(RemediaSeasons.thanksgiving)
         thanksgivingOnTheServer()
         let jellyfin = networkJellyfin()
         let key = RemediaSeasonStore.keptKey
-        addTeardownBlock { UserDefaults.standard.removeObject(forKey: key) }
+        addTeardownBlock { RemediaKeptFiles.shared.removeObject(forKey: key); RemediaKeptFiles.shared.settle() }
         let season = RemediaSeasonStore(defaults: .standard, signedIn: { jellyfin.id }, changed: {})
         season.watching = { jellyfin }
         season.note = { _ in }
         await season.bringUpToDate(of: jellyfin, in: Array(networkLibraries(on: jellyfin).prefix(2)))
-        XCTAssertNotNil(UserDefaults.standard.data(forKey: key), "premise: the titles are kept in the app's own settings")
+        XCTAssertNotNil(RemediaKeptFiles.shared.data(forKey: key), "premise: the titles are kept, in a file of their own")
+        XCTAssertNil(UserDefaults.standard.object(forKey: key), "and not in the app's own settings")
 
         let settings = DiagnosticsReport.settingsSnapshot()
 
@@ -29884,19 +29885,20 @@ extension RemediaScopeTests {
                        "no title and no kind: \(said.all)")
     }
 
-    /// The year is kept in the app's own settings, and Send Log carries a snapshot of the settings: every number and
-    /// every short value. What is kept is neither, and no sent log holds what he watched.
+    /// The year is kept in a file under Caches, and Send Log carries a snapshot of the settings: every number and
+    /// every short value. What is kept is in neither, and no sent log holds what was watched.
     func test_aSentLogsSettings_holdNothingOfTheYear() async {
         inTheYear("2026-12-28")
         yearOnTheServer()
         let jellyfin = networkJellyfin()
         let key = RemediaYearStore.keptKey
-        addTeardownBlock { UserDefaults.standard.removeObject(forKey: key) }
+        addTeardownBlock { RemediaKeptFiles.shared.removeObject(forKey: key); RemediaKeptFiles.shared.settle() }
         let year = RemediaYearStore(defaults: .standard, listing: RemediaLibraryListing(), signedIn: { (jellyfin.id, jellyfin.userID) }, changed: {})
         year.watching = { jellyfin }
         year.note = { _ in }
         await year.bringUpToDate(of: jellyfin, in: yearLibraries(on: jellyfin))
-        XCTAssertNotNil(UserDefaults.standard.data(forKey: key), "premise: the year is kept in the app's own settings")
+        XCTAssertNotNil(RemediaKeptFiles.shared.data(forKey: key), "premise: the year is kept, in a file of its own")
+        XCTAssertNil(UserDefaults.standard.object(forKey: key), "and not in the app's own settings")
 
         let settings = DiagnosticsReport.settingsSnapshot()
 

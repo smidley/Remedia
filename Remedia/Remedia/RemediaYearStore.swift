@@ -43,14 +43,14 @@ final class RemediaYearStore {
     /// Where the log's line of a reading goes. The app's log unless a test passes another.
     var note: (String) -> Void = { DiagLog.notice(.home, $0) }
 
-    private let defaults: UserDefaults
+    private let defaults: RemediaKeptRecords   // files under Caches for the app (RemediaKeptFiles), a test's suite for a test
     private let listing: RemediaLibraryListing
     private let changed: () -> Void
     /// How many times the year was asked for: an ask that a later one overtook sets nothing.
     private var asks = 0
 
     /// A few kilobytes: numbers, kinds' keys, pictures' addresses and the top show's item. Kept
-    /// as data, which a sent log's settings leave out.
+    /// in a file under Caches (RemediaKeptFiles), which no sent log reads.
     private struct Kept: Codable {
         let server: String
         /// The first user's key is the app's plain one, which whoever signs in after a sign-out
@@ -71,7 +71,7 @@ final class RemediaYearStore {
     /// changed. The app's own unless a test passes others.
     init(defaults: UserDefaults = .standard, listing: RemediaLibraryListing? = nil,
          signedIn: (() -> (server: String, user: String)?)? = nil, changed: (() -> Void)? = nil) {
-        self.defaults = defaults
+        self.defaults = RemediaKeptFiles.records(for: defaults)
         self.listing = listing ?? .shared
         // Home draws its rows again on this one, as it does for the Networks row.
         self.changed = changed ?? { NotificationCenter.default.post(name: HomeRowSettings.changedNotification, object: nil) }

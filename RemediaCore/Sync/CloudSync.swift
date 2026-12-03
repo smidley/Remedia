@@ -156,9 +156,9 @@ final class CloudSync: ObservableObject {
         reconcile()
     }
 
-    private func reconcile() {
+    private func reconcile(localChange: Bool = false) {
         guard isEnabled, let mirror else { return }
-        let applied = mirror.reconcile()
+        let applied = mirror.reconcile(localChange: localChange)   // Remedia: a write here passes only for a synced key
         guard !applied.isEmpty else { return }
         LiveTVDataStore.shared.syncedPreferencesChanged(applied)
         if applied.contains(JellyfinLiveTVProvider.hiddenKey) {
@@ -173,7 +173,7 @@ final class CloudSync: ObservableObject {
         debounce = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
-            self?.reconcile()
+            self?.reconcile(localChange: true)   // Remedia
         }
     }
 
