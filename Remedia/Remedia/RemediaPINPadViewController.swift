@@ -64,6 +64,7 @@ final class RemediaPINPadViewController: UIViewController {
     /// text field to read is how tvOS 27.2 builds it, and no promise of its interface: until it
     /// is seen to, every four digits handed over are judged.
     private var holds = false
+    private(set) var checking = false   // a Forgot PIN password is with the server: one at a time
 
     /// The clock the wait after wrong PINs goes by. A test's own.
     var now: () -> Date = Date.init
@@ -237,7 +238,7 @@ final class RemediaPINPadViewController: UIViewController {
     /// the face and the backdrop stay, under the keyboard.
     private func askPassword() {
         // Nothing is asked while the screen waits after wrong tries.
-        guard !waits() else { return }
+        guard !waits(), !checking else { return }
         digits.clearEntry(animated: false)   // digits typed before this are not the start of a PIN
         hideDigits()
         present(Self.passwordEntry(for: profile?.account.userName ?? "", onCommit: { [weak self] password in
@@ -259,11 +260,13 @@ final class RemediaPINPadViewController: UIViewController {
     /// An empty password is not sent: a user with none would make the PIN worth nothing. A password
     /// the server does not take counts as a wrong PIN toward the wait.
     private func forgot(password: String) async {
+        guard !waits(), !checking else { return }
         guard !password.isEmpty else {
             message = String(localized: "Enter the Jellyfin password.")
             return
         }
-        guard !waits() else { return }
+        checking = true
+        defer { checking = false }
         do {
             try await RemediaProfiles.signInAgain(userID, password: password)
         } catch {

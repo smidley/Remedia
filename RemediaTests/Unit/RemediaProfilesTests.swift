@@ -1696,9 +1696,11 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertEqual(told, [])
 
         server.answers { asked in asked.path.hasSuffix("Users/AuthenticateByName") ? (401, "") : nil }
-        for _ in 1...RemediaProfilePIN.tries {
+        for i in 1...RemediaProfilePIN.tries {
             try await forgot(typing: "wrong")
-            await eventually("the password is refused") { pad.message != "Checking\u{2026}" }
+            await eventually("password \(i) is asked about and refused") {
+                server.asked("Users/AuthenticateByName").count == before + i && !pad.checking
+            }
         }
         XCTAssertEqual(server.asked("Users/AuthenticateByName").count, before + RemediaProfilePIN.tries)
         XCTAssertNotNil(RemediaProfilePIN.wait(for: "u2", now: now), "refused passwords count toward the wait")
