@@ -20,7 +20,7 @@ are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went 
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds from 43 on are numbered
 1.0.3.
 
-## Next build
+## Build 45 (2026-12-02)
 
 - A new episode of any show you can watch now gets a card in the corner, not only shows you watch or asked for.
 
