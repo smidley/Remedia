@@ -26,6 +26,7 @@ final class SettingsLeftPanelView: UIView {
     private let artworkView = UIImageView()
     /// Remedia: the Poster View row's sample shelf, shown in place of the page tile.
     let remediaPosterPreview = RemediaPosterViewPreview()
+    let remediaSample = RemediaSettingsSampleView() // Remedia: a sketch of what the row in focus sets
     private let descriptionLabel = UILabel()
     private let subtextLabel = UILabel()
     /// Page-level instruction shown under the icon (e.g. the reorder hint on the
@@ -63,6 +64,9 @@ final class SettingsLeftPanelView: UIView {
         remediaPosterPreview.isHidden = true // Remedia: the Poster View row's sample shelf
         remediaPosterPreview.translatesAutoresizingMaskIntoConstraints = false
         addSubview(remediaPosterPreview)
+        remediaSample.isHidden = true // Remedia: a sketch of what the row in focus sets
+        remediaSample.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(remediaSample)
 
         descriptionLabel.font = Self.descriptionFont
         descriptionLabel.textColor = .secondaryLabel
@@ -104,6 +108,10 @@ final class SettingsLeftPanelView: UIView {
             remediaPosterPreview.trailingAnchor.constraint(equalTo: trailingAnchor),
             remediaPosterPreview.topAnchor.constraint(equalTo: topAnchor),
             remediaPosterPreview.bottomAnchor.constraint(equalTo: bottomAnchor),
+            remediaSample.leadingAnchor.constraint(equalTo: leadingAnchor), // Remedia: the sketch fills the panel
+            remediaSample.trailingAnchor.constraint(equalTo: trailingAnchor),
+            remediaSample.topAnchor.constraint(equalTo: topAnchor),
+            remediaSample.bottomAnchor.constraint(equalTo: bottomAnchor),
 
             iconView.centerXAnchor.constraint(equalTo: iconContainer.centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: iconContainer.centerYAnchor),
@@ -198,11 +206,13 @@ final class SettingsLeftPanelView: UIView {
         let artwork = id.flatMap(Self.appIconArtwork)
         let sample = id == RemediaPosterViewPreview.rowID // Remedia: the Poster View row's sample shelf
         if sample { remediaPosterPreview.show() }
+        let sketch = remediaSample.show(id: id) // Remedia: a sketch of what the row in focus sets
         UIView.transition(with: self, duration: 0.25, options: .transitionCrossDissolve) {
             self.artworkView.image = artwork
             self.artworkView.isHidden = artwork == nil
             self.remediaPosterPreview.isHidden = !sample // Remedia:
-            self.iconContainer.isHidden = artwork != nil || sample // Remedia: `|| sample`
+            self.remediaSample.isHidden = !sketch // Remedia:
+            self.iconContainer.isHidden = artwork != nil || sample || sketch // Remedia: `|| sample || sketch`
             self.descriptionLabel.text = descriptor?.description ?? " "
             self.descriptionLabel.alpha = descriptor != nil ? 1 : 0
             self.subtextLabel.text = subtext
