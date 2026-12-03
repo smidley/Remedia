@@ -355,12 +355,25 @@ final class MediaItemHeroOverlayView: UIView {
         setCurrentIndex((currentIndex + 1) % items.count)
     }
 
+    /// Remedia: the backdrops being fetched ahead, by address, each with the task that fetches it.
+    private(set) var remediaPrefetches: [URL: Task<Void, Never>] = [:]
+
     private func prefetchNextBackdrop() {
-        guard items.count > 1 else { return }
-        let next = items[(currentIndex + 1) % items.count].heroBackdropRequest()
-        if let url = next.backdropURL ?? next.thumbnailURL {
-            Task { await ImageCacheManager.shared.prefetch(urls: [url], quality: .full) }
+        // Remedia: a prefetch for a page the hero has left is let go; the page shown and the next one keep theirs.
+        let keep = [currentIndex, currentIndex + 1].compactMap(backdrop(at:))
+        for (url, task) in remediaPrefetches where !keep.contains(url) {
+            task.cancel()
+            remediaPrefetches[url] = nil
         }
+        guard items.count > 1, let url = backdrop(at: currentIndex + 1), remediaPrefetches[url] == nil else { return }
+        remediaPrefetches[url] = Task(priority: .utility) { await ImageCacheManager.shared.prefetch(urls: [url], quality: .full) }
+    }
+
+    /// The backdrop a page's top picture loads, for any index (wrapped).
+    private func backdrop(at index: Int) -> URL? {
+        guard !items.isEmpty else { return nil }
+        let request = items[index % items.count].heroBackdropRequest()
+        return request.backdropURL ?? request.thumbnailURL
     }
 
     // MARK: - Buttons

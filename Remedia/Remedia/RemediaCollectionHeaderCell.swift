@@ -307,7 +307,7 @@ final class RemediaCollectionHeaderCell: UICollectionViewCell {
         self.members = members
         // The titles' logos, fetched ahead: by the time focus is on a poster its logo is there.
         let logos = members.compactMap(Self.logo(of:))
-        Task { await ImageCacheManager.shared.prefetch(urls: logos) }
+        Task(priority: .utility) { await ImageCacheManager.shared.prefetch(urls: logos) }
         let focused = UIFocusSystem.focusSystem(for: self)?.focusedItem as? UIView
         if let title = focused.flatMap(titleInFocus) ?? RemediaCollectionPage.playTarget(members) { show(title) }
     }

@@ -447,6 +447,7 @@ nonisolated final class HeldPictures: @unchecked Sendable {
     private var isOpen = false
     private var askedCount = 0
     private var sentCount = 0
+    private var targets: [String] = []
     private let picture: Data
     private let path = UUID().uuidString
 
@@ -466,6 +467,8 @@ nonisolated final class HeldPictures: @unchecked Sendable {
 
     var asked: Int { lock.withLock { askedCount } }
     var sent: Int { lock.withLock { sentCount } }
+    /// What each request asked for, its path and query, in the order they came.
+    var requested: [String] { lock.withLock { targets } }
 
     /// Where it listens, once it does, under a path of its own. The system hands a port out again, and the image
     /// cache keeps a picture by its address, on disk too, from one run to the next: in one run a test's Home had
@@ -494,6 +497,9 @@ nonisolated final class HeldPictures: @unchecked Sendable {
             guard let self, request?.isEmpty == false else { return connection.cancel() }
             let goes = self.lock.withLock { () -> Bool in
                 self.askedCount += 1
+                if let line = String(decoding: request ?? Data(), as: UTF8.self).split(separator: "\r\n").first {
+                    self.targets.append(line.split(separator: " ").dropFirst().first.map(String.init) ?? "")
+                }
                 if !self.isOpen { self.waiting.append(connection) }
                 return self.isOpen
             }

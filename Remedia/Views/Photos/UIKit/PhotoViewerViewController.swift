@@ -211,7 +211,7 @@ final class PhotoViewerViewController: UIViewController {
         }
         let neighbours = [newIndex - 1, newIndex + 1].filter(listing.media.indices.contains)
         let ahead = neighbours.compactMap { listing.media[$0].full }
-        Task { await cache.prefetch(urls: ahead, quality: .full) }
+        Task(priority: .utility) { await cache.prefetch(urls: ahead, quality: .full) }  // Remedia: the prefetch's priority
         if newIndex >= listing.media.count - 5 { listing.loadMore() }
         updateCaption(item)
         if paneOpen { updatePane() }

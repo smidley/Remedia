@@ -248,24 +248,22 @@ actor ImageCacheManager: NSObject {
         await image(for: url, quality: .full, forceRefresh: forceRefresh)
     }
 
-    /// Prefetch images in background (limited concurrency), decoded at `quality`.
+    /// Prefetch images (30 at most, 8 at a time), decoded at `quality`.
     /// For a later `.full` read of the same artwork use `warmOriginal`: `.thumb` downloads a sized copy.
-    func prefetch(urls: [URL], quality: ImageQuality = .thumb) {
-        Task.detached(priority: .utility) { [weak self] in
-            // Limit to 30 URLs, 8 concurrent for faster prefetch
-            let urlsToFetch = Array(urls.prefix(30))
-            await withTaskGroup(of: Void.self) { group in
-                var count = 0
-                for url in urlsToFetch {
-                    if count >= 8 {
-                        await group.next()
-                        count -= 1
-                    }
-                    group.addTask {
-                        _ = await self?.image(for: url, quality: quality)
-                    }
-                    count += 1
+    // Remedia: part of the caller's own task, where it was a detached task nobody could stop: cancel the task and
+    // what is still downloading for it is let go (a download another caller waits on goes on). Give the task the
+    // priority it should run at; a prefetch was `.utility`.
+    func prefetch(urls: [URL], quality: ImageQuality = .thumb) async {
+        await withTaskGroup(of: Void.self) { group in
+            var count = 0
+            for url in urls.prefix(30) {
+                if Task.isCancelled { break }
+                if count >= 8 {
+                    await group.next()
+                    count -= 1
                 }
+                group.addTask { _ = await self.image(for: url, quality: quality) }
+                count += 1
             }
         }
     }
