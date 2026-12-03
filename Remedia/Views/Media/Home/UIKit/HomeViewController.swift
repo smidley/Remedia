@@ -2887,36 +2887,40 @@ final class HomeViewController: UIViewController {
 
     /// Content identity for a shelf row — reload only when this changes.
     private func shelfContentToken(_ section: HomeSectionData) -> Int {
-        var hasher = Hasher()
+        shelfTiles(section).hashValue   // Remedia: the row's tiles, which say what changed (`shelfTiles`)
+    }
+
+    /// Remedia: each tile of a shelf row, as its title (`id`) and what its cell draws of it (`look`), so a row whose
+    /// titles change gives only the changed tiles their titles again (`ShelfRowCell.remediaChangeInPlace`).
+    private func shelfTiles(_ section: HomeSectionData) -> [RemediaShelfTile] {
         if section.kind == .searchPeople {
-            for person in section.people { hasher.combine(person.providerID); hasher.combine(person.id) }
-        } else {
-            for item in section.items {
-                hasher.combine(item.ref.itemID)
-                // Include playback progress so the shelf row re-vends its tiles
-                // when a viewOffset changes (e.g. after watching something) even
-                // though the item set is identical. Without this the token is
-                // unchanged, ShelfRowCell skips reloadData, and Continue Watching
-                // never updates its progress bars.
-                hasher.combine(item.userState.viewOffset)
-                hasher.combine(item.userState.lastViewedAt)
-                // A show's unwatched count and watched glyph.
-                hasher.combine(item.childProgress)
-                hasher.combine(item.userState.isPlayed)
-                // A poster changed on the server keeps the same items.
-                hasher.combine(item.artwork)
-                hasher.combine(item.grandparentArtwork)
-                hasher.combine(item.isRequested)   // Remedia: a title asked for since the row was drawn turns its plus into the clock
-            }
-            if section.isEpisodeRow { hasher.combine(lastSubmittedQuery) }   // Remedia: a card's emphasized title follows the query
+            return section.people.map { RemediaShelfTile(id: [$0.providerID, $0.id], look: 0) }
         }
-        return hasher.finalize()
+        return section.items.map { item in
+            var hasher = Hasher()
+            // Include playback progress so the tile is drawn again when a viewOffset changes (e.g. after watching
+            // something) though the title is the same: Continue Watching's progress bars.
+            hasher.combine(item.userState.viewOffset)
+            hasher.combine(item.userState.lastViewedAt)
+            // A show's unwatched count and watched glyph.
+            hasher.combine(item.childProgress)
+            hasher.combine(item.userState.isPlayed)
+            // A poster changed on the server keeps the same items.
+            hasher.combine(item.artwork)
+            hasher.combine(item.grandparentArtwork)
+            hasher.combine(item.isRequested)   // a title asked for since the row was drawn turns its plus into the clock
+            if section.isEpisodeRow { hasher.combine(lastSubmittedQuery) }   // a card's emphasized title follows the query
+            return RemediaShelfTile(id: item.ref, look: hasher.finalize())
+        }
     }
 
     private func configureShelfRow(_ cell: ShelfRowCell, sectionID: HomeSectionID) {
         guard let section = shelfSection(id: sectionID) else { return }
         bindShelfCellProvider(cell, section: section)
         cell.remediaTitles = section.remediaTitles   // Remedia: a Continue Watching row is told its titles, so it keeps its place when they change under a card in focus
+        // Remedia: a row of titles is told its tiles, so it changes only those whose titles changed. A row of tiles drawn
+        // from more than its titles (networks, genres, moods, the holiday's and the year's, the funnel) is told none, and reloads.
+        cell.remediaTiles = RemediaNetworkRow.isRow(section) ? nil : shelfTiles(section)
         cell.onSelect = { [weak self] itemIndex in
             self?.handleShelfTap(sectionID: sectionID, itemIndex: itemIndex)
         }

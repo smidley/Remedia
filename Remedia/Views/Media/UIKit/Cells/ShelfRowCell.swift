@@ -96,6 +96,10 @@ final class ShelfRowCell: UICollectionViewCell {
     // showed until then. A row that is told them keeps its place when they change under a card in focus.
     var remediaTitles: [AnyHashable]? { didSet { remediaWere = oldValue } }
     private var remediaWere: [AnyHashable]?
+    // Remedia: the tiles the row is to show, which the page says before each `configure`, and those it showed until
+    // then. A row that is told them changes only the tiles whose titles changed (`remediaChangeInPlace`).
+    var remediaTiles: [RemediaShelfTile]? { didSet { remediaTilesWere = oldValue } }
+    private(set) var remediaTilesWere: [RemediaShelfTile]?
     /// Real item count (excludes the skeleton placeholder).
     private var realCount = 0
     private var hasSkeleton = false
@@ -177,7 +181,8 @@ final class ShelfRowCell: UICollectionViewCell {
     private var deferredApply: (() -> Void)?
 
     /// Every batch update goes through here, so a reload can tell one is live.
-    private func performRowBatch(_ updates: @escaping () -> Void,
+    func performRowBatch(   // Remedia: not private, so a row's in-place change (`remediaChangeInPlace`) goes through it too
+        _ updates: @escaping () -> Void,
                                  then finish: (() -> Void)? = nil) {
         batchUpdateInFlight = true
         rowCollectionView.performBatchUpdates(updates) { [weak self] _ in
@@ -327,6 +332,19 @@ final class ShelfRowCell: UICollectionViewCell {
                 // Remedia: under a card in focus the row keeps its cards, each given the title that now stands in its
                 // place, and focus goes with its title (`RemediaShelfPlace`). A reload took that card away.
                 // Not by `isVisibleRebind`: a cell handed out again for the titles it shows has no bound content by that flag.
+            } else if isVisibleRebind, remediaTiles != nil {
+                // Remedia: a row told its tiles changes only those whose titles changed (`RemediaShelfTiles`), under the
+                // same dissolve; the others keep their cells. A reload gave every tile its title again.
+                UIView.transition(with: rowCollectionView,
+                                  duration: 0.35,
+                                  options: [.transitionCrossDissolve, .allowUserInteraction],
+                                  animations: {
+                                      if self.remediaChangeInPlace(from: self.remediaTilesWere, to: self.remediaTiles) {
+                                          self.setOffset(clampedTo: initialOffset)
+                                      } else {
+                                          applyContent()
+                                      }
+                                  })
             } else if isVisibleRebind {
                 UIView.transition(with: rowCollectionView,
                                   duration: 0.35,
