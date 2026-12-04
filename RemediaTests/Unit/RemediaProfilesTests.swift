@@ -379,7 +379,7 @@ final class RemediaProfilesTests: XCTestCase {
         let saved = RemediaProfiles.all[1]
         XCTAssertEqual(saved.limits.maxScore, 10, "the limits as last read are kept with the user")
         XCTAssertEqual(saved.pictureTag, "tag-2")
-        XCTAssertEqual(saved.picture, "07-red-panda-pilot", "a chosen picture stays")
+        XCTAssertNil(saved.picture, "a picture the server got since last read, not from this Apple TV, replaces the one chosen here")
 
         answer = await RemediaProfiles.ask("nobody")
         XCTAssertEqual(answer, .unreachable)
@@ -2502,8 +2502,7 @@ final class RemediaProfilesTests: XCTestCase {
         let gate = aGate()
         gate.arm(testRun: false)
         let screen = try await whosWatching(gate)
-        screen.held(try XCTUnwrap(screen.faces.first))
-        XCTAssertNil(screen.presentedViewController, "and holding Select on a face offers nothing")
+        XCTAssertNil(screen.pencil(of: try XCTUnwrap(screen.faces.first)), "and no face has a pencil")
     }
 
     func test_theSelector_holdsThreeRowsOfPlaces_andScrollsToTheRest_underATitleThatStays() async throws {
@@ -2856,21 +2855,26 @@ final class RemediaProfilesTests: XCTestCase {
         await focused(try XCTUnwrap(selector.choices.first), in: selector, "focus is on the first place")
     }
 
-    func test_holdingSelectOnAFace_offersChangePicture_andAProfileWithAPINAsksItFirst() async throws {
+    func test_aPencilUnderEachFace_changesItsPicture_andAProfileWithAPINAsksItFirst() async throws {
         try await twoUsers()
         RemediaProfilePIN.set("2468", for: "u2")
         let gate = aGate()
         gate.arm(testRun: false)
         let screen = try await whosWatching(gate)
 
-        // Holding Select opens the app's long-press menu, with one row.
-        screen.held(try XCTUnwrap(screen.faces.first))
-        XCTAssertTrue(screen.presentedViewController is TileMenuPopupViewController)
-        screen.dismiss(animated: false)
-        await eventually("the menu has gone") { screen.presentedViewController == nil }
-        XCTAssertEqual(screen.menu(for: try XCTUnwrap(screen.faces.first)).map(\.title), ["Change Picture"])
+        // A pencil stands under each face, centred on it, and the face takes no hold.
+        for face in screen.faces {
+            let pencil = try XCTUnwrap(screen.pencil(of: face), "every face has a pencil")
+            let under = pencil.convert(pencil.bounds, to: screen.view), above = face.convert(face.bounds, to: screen.view)
+            XCTAssertGreaterThan(under.minY, above.maxY - 1, "under its face")
+            XCTAssertEqual(under.midX, above.midX, accuracy: 1, "centred on it")
+            XCTAssertGreaterThan(under.width, 0)
+            XCTAssertTrue(pencil.canBecomeFocused)
+            XCTAssertEqual(pencil.accessibilityLabel, String(localized: "Change Picture"))
+            XCTAssertFalse(face.gestureRecognizers?.contains { $0 is UILongPressGestureRecognizer } ?? false, "no hold on the face")
+        }
 
-        screen.menu(for: try XCTUnwrap(screen.faces.first)).first?.handler()
+        screen.pencil(of: try XCTUnwrap(screen.faces.first))?.sendActions(for: .primaryActionTriggered)
         await eventually("the selector opens") { screen.presentedViewController is RemediaProfilePictureViewController }
         var selector = try XCTUnwrap(screen.presentedViewController as? RemediaProfilePictureViewController)
         selector.choose(selector.choices[3])
@@ -2878,7 +2882,7 @@ final class RemediaProfilesTests: XCTestCase {
         await eventually("back on Who's Watching, with the new face") { screen.faces.first?.shown == .chosen(RemediaProfilePictures.all[2]) }
 
         // A profile with a PIN: its PIN first.
-        screen.menu(for: try XCTUnwrap(screen.faces.last)).first?.handler()
+        screen.pencil(of: try XCTUnwrap(screen.faces.last))?.sendActions(for: .primaryActionTriggered)
         await eventually("the pad first") { screen.presentedViewController is RemediaPINPadViewController }
         let pad = try XCTUnwrap(screen.presentedViewController as? RemediaPINPadViewController)
         try await type("2468", on: pad)
@@ -3823,6 +3827,47 @@ final class RemediaProfilesTests: XCTestCase {
         XCTAssertNil(RemediaProfiles.all.last?.unsentPicture)
     }
 
+    /// A picture changed on the Jellyfin server shows here: the choice made on this Apple TV gives
+    /// way once the server's picture is one this Apple TV did not put there. Re-reading the same
+    /// picture, or the one the app uploaded, keeps the choice.
+    func test_aPictureChangedOnTheServer_replacesTheOneChosenHere() async throws {
+        try await twoUsers()
+        let picture = try XCTUnwrap(RemediaProfilePictures.all.first)
+        server.answers { asked in asked.path.hasSuffix("Users/Me") ? (200, Self.userJSON("u2", picture: "tag-1")) : nil }
+        _ = await RemediaProfiles.ask("u2")
+        RemediaProfiles.setPicture(picture.name, for: "u2")
+        _ = await RemediaProfiles.ask("u2")
+        XCTAssertEqual(kept("u2")?.picture, picture.name, "the same picture on the server keeps the choice")
+
+        let sent = RemediaProfiles.all.map { var p = $0; if p.id == "u2" { p.sentPictureTag = "tag-sent" }; return p }
+        UserDefaults.standard.set(try JSONEncoder().encode(sent), forKey: RemediaProfiles.key)
+        server.answers { asked in asked.path.hasSuffix("Users/Me") ? (200, Self.userJSON("u2", picture: "tag-sent")) : nil }
+        _ = await RemediaProfiles.ask("u2")
+        XCTAssertEqual(kept("u2")?.picture, picture.name, "the picture this Apple TV uploaded keeps the choice")
+
+        server.answers { asked in asked.path.hasSuffix("Users/Me") ? (200, Self.userJSON("u2", picture: "tag-new")) : nil }
+        _ = await RemediaProfiles.ask("u2")
+        XCTAssertNil(kept("u2")?.picture, "a picture changed on the server replaces the one chosen here")
+        XCTAssertEqual(kept("u2")?.pictureTag, "tag-new")
+    }
+
+    /// With one user saved, whoever holds the remote is that user and can reach Settings, whose
+    /// Change Picture sends. So Who's Watching sends too for a lone user with no PIN.
+    func test_aLoneUsersPicture_chosenOnWhosWatching_withNoPIN_isSentToJellyfin() async throws {
+        try signedIn("u1")
+        let gate = aGate()
+        gate.arm(testRun: false)
+        let screen = try await whosWatching(gate)
+        await eventually("one face", within: 5) { screen.faces.count == 1 }
+        screen.pencil(of: try XCTUnwrap(screen.faces.first))?.sendActions(for: .primaryActionTriggered)
+        await eventually("the selector opens, with no PIN asked", within: 5) {
+            (screen.presentedViewController as? RemediaProfilePictureViewController)?.isBeingPresented == false
+        }
+        let selector = try XCTUnwrap(screen.presentedViewController as? RemediaProfilePictureViewController)
+        XCTAssertTrue(selector.sends, "a lone user's choice on Who's Watching is set on Jellyfin too")
+        selector.dismiss(animated: false)
+    }
+
     /// From Who's Watching, a profile's picture on Jellyfin is changed only with the profile's
     /// PIN typed. On Who's Watching anybody holding the remote can choose a
     /// picture for a profile that has no PIN. That picture stays on this Apple TV: nothing is
@@ -3837,7 +3882,7 @@ final class RemediaProfilesTests: XCTestCase {
         let screen = try await whosWatching(gate)
 
         let asked = server.asked.count
-        screen.menu(for: try XCTUnwrap(screen.faces.first { $0.userID == "u2" })).first?.handler()
+        screen.pencil(of: try XCTUnwrap(screen.faces.first { $0.userID == "u2" }))?.sendActions(for: .primaryActionTriggered)
         await eventually("the selector opens, with no PIN asked", within: 5) {
             (screen.presentedViewController as? RemediaProfilePictureViewController)?.isBeingPresented == false
         }
@@ -3875,7 +3920,7 @@ final class RemediaProfilesTests: XCTestCase {
         gate.arm(testRun: false)
         let screen = try await whosWatching(gate)
 
-        screen.menu(for: try XCTUnwrap(screen.faces.first { $0.userID == "u2" })).first?.handler()
+        screen.pencil(of: try XCTUnwrap(screen.faces.first { $0.userID == "u2" }))?.sendActions(for: .primaryActionTriggered)
         await eventually("the profile's PIN first", within: 5) { screen.presentedViewController is RemediaPINPadViewController }
         try await type("2468", on: try XCTUnwrap(screen.presentedViewController as? RemediaPINPadViewController))
         await eventually("then the selector", within: 5) { screen.presentedViewController is RemediaProfilePictureViewController }
@@ -3907,7 +3952,7 @@ final class RemediaProfilesTests: XCTestCase {
         let screen = try await whosWatching(gate)
         let before = kept("u2")?.picture
 
-        screen.menu(for: try XCTUnwrap(screen.faces.first { $0.userID == "u2" })).first?.handler()
+        screen.pencil(of: try XCTUnwrap(screen.faces.first { $0.userID == "u2" }))?.sendActions(for: .primaryActionTriggered)
         await eventually("the profile's PIN first", within: 5) {
             (screen.presentedViewController as? RemediaPINPadViewController)?.isBeingPresented == false
         }
@@ -3938,7 +3983,7 @@ final class RemediaProfilesTests: XCTestCase {
         let screen = try XCTUnwrap(gate.window?.rootViewController as? RemediaWhoIsWatchingViewController, "the gate's own screen")
         await eventually("Who's Watching is on screen", within: 5) { screen.viewIfLoaded?.window != nil && screen.faces.count == 2 }
 
-        screen.menu(for: try XCTUnwrap(screen.faces.first { $0.userID == "u2" })).first?.handler()
+        screen.pencil(of: try XCTUnwrap(screen.faces.first { $0.userID == "u2" }))?.sendActions(for: .primaryActionTriggered)
         await eventually("the profile's PIN first", within: 5) { screen.presentedViewController is RemediaPINPadViewController }
         try await type("2468", on: try XCTUnwrap(screen.presentedViewController as? RemediaPINPadViewController))
         await eventually("then the selector", within: 5) {

@@ -47,6 +47,14 @@ enum RemediaProfiles {
         var limits: RemediaProfileLimits
 
         var id: String { account.userID }
+
+        /// The server's picture tag, as just read. A picture there that changed since last read,
+        /// and is not the one this Apple TV put there, was changed on the server: it shows here,
+        /// in place of the one chosen on this Apple TV. One still on its way up keeps the choice.
+        mutating func heard(pictureTag tag: String?) {
+            if tag != pictureTag, tag != sentPictureTag, unsentPicture == nil { picture = nil }
+            pictureTag = tag
+        }
     }
 
     /// A chosen picture that is still to be set on the server: its name, and the tag of the
@@ -284,7 +292,7 @@ enum RemediaProfiles {
             update(userID) {
                 // An answer with no policy says nothing of the limits: the ones last read stand.
                 if !user.limits.isUnknown { $0.limits = user.limits }
-                $0.pictureTag = user.pictureTag
+                $0.heard(pictureTag: user.pictureTag)
             }
             return .fine(user)
         case 401: return .dead
@@ -536,7 +544,7 @@ enum RemediaProfiles {
             try await renew(token, for: known)
             update(user.id) {
                 if !user.limits.isUnknown { $0.limits = user.limits }
-                $0.pictureTag = user.pictureTag
+                $0.heard(pictureTag: user.pictureTag)
             }
             return all.first { $0.id == user.id } ?? known
         }

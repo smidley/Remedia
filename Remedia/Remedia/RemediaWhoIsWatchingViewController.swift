@@ -21,6 +21,9 @@ final class RemediaWhoIsWatchingViewController: UIViewController {
         static let pitch: CGFloat = 346
         /// Room at each end of a row that scrolls, so the face in focus is whole there.
         static let margin: CGFloat = 135
+        /// The pencil under a face's name, and the room between them.
+        static let pencil: CGFloat = 66
+        static let pencilGap: CGFloat = 16
     }
 
     private let gate: RemediaProfileGate
@@ -33,6 +36,8 @@ final class RemediaWhoIsWatchingViewController: UIViewController {
 
     /// One for each saved user, in the order they were added.
     private(set) var faces: [RemediaProfileFace] = []
+    /// Under each face while the app has pictures to choose from: Select changes its picture.
+    private var pencils: [String: UIButton] = [:]
 
     init(gate: RemediaProfileGate = .shared) {
         self.gate = gate
@@ -73,7 +78,7 @@ final class RemediaWhoIsWatchingViewController: UIViewController {
             scroller.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scroller.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scroller.topAnchor.constraint(equalTo: view.topAnchor, constant: Layout.faceCentreY - RemediaProfileFace.size / 2),
-            scroller.heightAnchor.constraint(equalToConstant: RemediaProfileFace.height),
+            scroller.heightAnchor.constraint(equalToConstant: RemediaProfileFace.height + Layout.pencilGap + Layout.pencil),
             row.leadingAnchor.constraint(equalTo: scroller.contentLayoutGuide.leadingAnchor),
             row.trailingAnchor.constraint(equalTo: scroller.contentLayoutGuide.trailingAnchor),
             row.topAnchor.constraint(equalTo: scroller.contentLayoutGuide.topAnchor),
@@ -99,7 +104,7 @@ final class RemediaWhoIsWatchingViewController: UIViewController {
         // insets, so a face it scrolls to stands that far from the screen's edge.
         if let start = startFace {
             scroller.layoutIfNeeded()
-            scroller.scrollRectToVisible(start.frame, animated: false)
+            scroller.scrollRectToVisible(start.convert(start.bounds, to: row), animated: false)
         }
     }
 
@@ -108,17 +113,26 @@ final class RemediaWhoIsWatchingViewController: UIViewController {
     @objc private func fill() {
         let profiles = RemediaProfiles.all
         guard profiles.map(\.id) != faces.map(\.userID) else { return zip(faces, profiles).forEach { $0.show($1) } }
-        faces.forEach { $0.removeFromSuperview() }
+        row.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        pencils = [:]
         faces = profiles.map { profile in
             let face = RemediaProfileFace(userID: profile.id)
             face.show(profile)
             face.addAction(UIAction { [weak self, weak face] _ in if let face { self?.select(face) } }, for: .primaryActionTriggered)
-            face.addGestureRecognizer(TileLongPress.makeRecognizer(target: self, action: #selector(heldSelect(_:))))
             // A picture from the server can land after focus has rested on its face.
             face.onDrawn = { [weak self, weak face] in
                 if let self, let face, face.isFocused { self.lightUp(face) }
             }
-            row.addArrangedSubview(face)
+            let column = UIStackView(arrangedSubviews: [face])
+            column.axis = .vertical
+            column.alignment = .center
+            column.spacing = Layout.pencilGap
+            if !RemediaProfilePictures.all.isEmpty {
+                let pencil = Self.pencil { [weak self] in self?.changePicture(of: profile.id) }
+                pencils[profile.id] = pencil
+                column.addArrangedSubview(pencil)
+            }
+            row.addArrangedSubview(column)
             return face
         }
         scroller.contentInset = .zero   // laid out again for this many faces
@@ -214,37 +228,32 @@ final class RemediaWhoIsWatchingViewController: UIViewController {
 
     // MARK: - Changing a picture
 
-    @objc private func heldSelect(_ hold: UILongPressGestureRecognizer) {
-        guard hold.state == .began, let face = hold.view as? RemediaProfileFace else { return }
-        held(face)
-    }
+    /// The pencil under a face, if it has one.
+    func pencil(of face: RemediaProfileFace) -> UIButton? { pencils[face.userID] }
 
-    /// Select held on a face: the app's long-press menu, with what can be done to that profile here.
-    func held(_ face: RemediaProfileFace) {
-        let rows = menu(for: face)
-        guard entering == nil, presentedViewController == nil, !rows.isEmpty else { return }
-        chosen = face.userID
-        present(TileMenuPopupViewController(sections: [rows], sourceFrame: face.convert(face.bounds, to: nil)), animated: false)
-    }
-
-    /// Change Picture, while the app has pictures to choose from.
-    func menu(for face: RemediaProfileFace) -> [TileMenuAction] {
-        guard !RemediaProfilePictures.all.isEmpty else { return [] }
-        let userID = face.userID
-        return [TileMenuAction(title: "Change Picture", systemImage: "person.crop.circle") { [weak self] in
-            self?.changePicture(of: userID)
-        }]
+    /// A small round button with a pencil, which takes focus and grows as tvOS's own buttons do.
+    private static func pencil(_ action: @escaping () -> Void) -> UIButton {
+        var look = UIButton.Configuration.bordered()
+        look.image = UIImage(systemName: "pencil")
+        look.cornerStyle = .capsule
+        let pencil = UIButton(configuration: look, primaryAction: UIAction { _ in action() })
+        pencil.accessibilityLabel = String(localized: "Change Picture")
+        NSLayoutConstraint.activate([pencil.widthAnchor.constraint(equalToConstant: Layout.pencil),
+                                     pencil.heightAnchor.constraint(equalToConstant: Layout.pencil)])
+        return pencil
     }
 
     /// The selector, behind the profile's PIN where it has one. Nobody is entered. A picture
     /// chosen after the PIN was typed is also set on the Jellyfin server; one chosen for a profile
-    /// with no PIN stays on this Apple TV, since anybody holding the remote can choose it.
+    /// with no PIN stays on this Apple TV, since anybody holding the remote can choose it, unless
+    /// it is the one saved user: whoever holds the remote can send it from Settings anyway.
     private func changePicture(of userID: String) {
-        guard presentedViewController == nil else { return }
+        guard entering == nil, presentedViewController == nil else { return }
         chosen = userID
         let choose = { [weak self] (typedPIN: Bool) in
             guard let self else { return }
-            self.present(RemediaProfilePictureViewController(userID: userID, sends: typedPIN) {}, animated: true)
+            let sends = typedPIN || RemediaProfiles.all.count == 1
+            self.present(RemediaProfilePictureViewController(userID: userID, sends: sends) {}, animated: true)
         }
         guard RemediaProfilePIN.has(userID) else { return choose(false) }
         present(RemediaPINPadViewController(userID: userID, purpose: .enter) { entered in

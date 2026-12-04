@@ -20,6 +20,13 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 47 are numbered 1.0.3, and version 1.0.3 is build 47.
 
+## Next build
+
+- Who's Watching has a pencil under each face to change its picture, in place of holding Select.
+- A picture changed on the Jellyfin server now replaces the one chosen on the Apple TV.
+- Fixed: with one user, a picture chosen on Who's Watching was not set on Jellyfin.
+
+
 ## Build 47 (2026-12-03)
 
 - Settings: the left panel shows a small sketch of what each row sets, and the sketch changes with the setting.
