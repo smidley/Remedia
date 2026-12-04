@@ -53892,7 +53892,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der einzige Benutzer deines Jellyfin-Servers auf diesem Apple TV. Wähle ihn, um ein Bild auszusuchen, das auch auf deinem Jellyfin-Server gesetzt wird, oder um eine PIN festzulegen, nach der „Wer schaut zu?“ beim Öffnen der App fragt."
+            "value" : "Der einzige Benutzer deines Jellyfin-Servers auf diesem Apple TV. Wähle ihn für ein Bild, das auch auf dem Jellyfin-Server gilt, oder für eine PIN, nach der „Wer schaut zu?“ beim Start fragt."
           }
         },
         "el" : {
