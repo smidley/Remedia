@@ -24,6 +24,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 - Settings: the left panel shows a small sketch of what each row sets, and the sketch changes with the setting.
 - Profiles: with one user, Settings lets you choose a picture (also set on Jellyfin) and set a PIN; with a PIN, Who's Watching asks it when the app opens.
+- Settings, Appearance, Rows: a switch hides Home's Find Something to Watch bar.
 
 ## Build 46 (2026-12-03)
 

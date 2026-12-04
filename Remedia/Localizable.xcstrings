@@ -53996,31 +53996,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El único usuario de tu servidor Jellyfin en este Apple TV. Selecciónalo para elegir una imagen, que también se establece en tu servidor Jellyfin, o para poner un PIN que «¿Quién está viendo?» pide al abrir la app."
+            "value" : "El único usuario de tu servidor Jellyfin en este Apple TV. Selecciónalo para una imagen, que también va a Jellyfin, o un PIN que «¿Quién está viendo?» pide al abrir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’unique utilisateur de votre serveur Jellyfin sur cette Apple TV. Sélectionnez-le pour choisir une image, qui est aussi définie sur votre serveur Jellyfin, ou pour définir un code que « Qui regarde ? » demande à l’ouverture de l’app."
+            "value" : "L’unique utilisateur de votre serveur Jellyfin sur cette Apple TV. Sélectionnez-le pour une image, aussi définie sur Jellyfin, ou un code que « Qui regarde ? » demande au lancement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’unico utente del tuo server Jellyfin su questa Apple TV. Selezionalo per scegliere un’immagine, che viene impostata anche sul tuo server Jellyfin, o per impostare un PIN che «Chi sta guardando?» chiede all’apertura dell’app."
+            "value" : "L’unico utente del tuo server Jellyfin su questa Apple TV. Selezionalo per un’immagine, impostata anche su Jellyfin, o un PIN che «Chi sta guardando?» chiede all’avvio."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De enige gebruiker van je Jellyfin-server op deze Apple TV. Kies deze om een afbeelding te kiezen, die ook op je Jellyfin-server wordt ingesteld, of om een pincode in te stellen waar ‘Wie kijkt er?’ om vraagt als de app opent."
+            "value" : "De enige gebruiker van je Jellyfin-server op deze Apple TV. Kies deze voor een afbeelding, ook op Jellyfin, of een pincode waar ‘Wie kijkt er?’ bij het openen om vraagt."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O único usuário do seu servidor Jellyfin nesta Apple TV. Selecione para escolher uma imagem, que também é definida no seu servidor Jellyfin, ou para definir um PIN que “Quem está assistindo?” pede ao abrir o app."
+            "value" : "O único usuário do seu servidor Jellyfin nesta Apple TV. Selecione para uma imagem, também definida no Jellyfin, ou um PIN que “Quem está assistindo?” pede ao abrir."
           }
         }
       }

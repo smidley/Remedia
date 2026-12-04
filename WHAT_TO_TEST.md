@@ -15,6 +15,9 @@ Settings
 - Move along the rows of Settings: the left panel should show a sketch of what each row sets.
 - Change a setting: the sketch's parts should move, appear or fade, not swap all at once.
 
+Home
+- Settings, Appearance, Rows: switch Find Something to Watch off; Home should lose its bar. On again, it comes back.
+
 ## Build 46 (2026-12-03)
 
 Version

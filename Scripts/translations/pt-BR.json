@@ -5089,7 +5089,7 @@
  },
  "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.": {
   "en": "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.",
-  "pt-BR": "O único usuário do seu servidor Jellyfin nesta Apple TV. Selecione para escolher uma imagem, que também é definida no seu servidor Jellyfin, ou para definir um PIN que “Quem está assistindo?” pede ao abrir o app."
+  "pt-BR": "O único usuário do seu servidor Jellyfin nesta Apple TV. Selecione para uma imagem, também definida no Jellyfin, ou um PIN que “Quem está assistindo?” pede ao abrir."
  },
  "The password your provider gave you. Remedia keeps it in the Keychain.": {
   "en": "The password your provider gave you. Remedia keeps it in the Keychain.",
