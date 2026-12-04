@@ -4,7 +4,7 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 47 (2026-12-03)
 
 Profiles (one user)
 - Settings, Jellyfin Server, your user's row: choose a picture. It should show in the side menu and on your Jellyfin account.

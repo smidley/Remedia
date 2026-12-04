@@ -20,7 +20,7 @@ are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went 
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds from 43 on are numbered
 1.0.3.
 
-## Next build
+## Build 47 (2026-12-03)
 
 - Settings: the left panel shows a small sketch of what each row sets, and the sketch changes with the setting.
 - Profiles: with one user, Settings lets you choose a picture (also set on Jellyfin) and set a PIN; with a PIN, Who's Watching asks it when the app opens.
