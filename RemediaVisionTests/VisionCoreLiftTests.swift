@@ -14,7 +14,13 @@ final class VisionCoreLiftTests: XCTestCase {
     }
 
     /// The genre, mood and Journeys store compiles into the visionOS app.
-    func test_theGenreStore_isInTheVisionApp() {
+    @MainActor func test_theGenreStore_isInTheVisionApp() {
         _ = RemediaGenreStore.shared
+    }
+
+    /// The profile switch's rules compile into the visionOS app.
+    @MainActor func test_theProfileRules_areInTheVisionApp() {
+        XCTAssertEqual(RemediaProfileRules.away, 30)
+        _ = RemediaProfileHooks(reload: {}, forget: { RemediaProfileRules.forgetShared() }, stopKeep: {})
     }
 }
