@@ -15651,8 +15651,9 @@ extension RemediaScopeTests {
         XCTAssertTrue(rows().contains("Settings"), "premise: \(rows())")
         // The shell tells SwiftUI of a row chosen a turn of the main queue later.
         shell.onTabChange?(.account)
-        try await Task.sleep(for: .milliseconds(100))
-        XCTAssertEqual(gate.screen, .none, "one user: the top row opens nothing")
+        await eventually { gate.screen == .asking(canClose: true) }
+        XCTAssertEqual(gate.screen, .asking(canClose: true), "one user: the top row opens Who's Watching too")
+        gate.close()
 
         let users: [(id: String, limits: RemediaProfileLimits)] = [("u1", .none), ("u2", aChildsLimits)]
         try savedUsers(users, watching: "u1")
