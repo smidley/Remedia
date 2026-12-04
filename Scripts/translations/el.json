@@ -1767,7 +1767,7 @@
  },
  "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.": {
   "en": "The one user of your Jellyfin server on this Apple TV. Select to choose a picture, which is set on your Jellyfin server too, or to set a PIN that Who's Watching asks for as the app opens.",
-  "el": "Ο μοναδικός χρήστης του διακομιστή Jellyfin σας σε αυτό το Apple TV. Επιλέξτε τον για να διαλέξετε εικόνα, η οποία ορίζεται και στον διακομιστή Jellyfin σας, ή για να ορίσετε PIN που ζητά το «Ποιος παρακολουθεί;» όταν ανοίγει η εφαρμογή."
+  "el": "Ο μοναδικός χρήστης του διακομιστή Jellyfin σας σε αυτό το Apple TV. Επιλέξτε τον για εικόνα, που ορίζεται και στο Jellyfin, ή για PIN που ζητά το «Ποιος παρακολουθεί;» στην έναρξη."
  },
  "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.": {
   "en": "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.",
