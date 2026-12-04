@@ -49,6 +49,13 @@
 			remoteGlobalIDString = C40000040000000000000004;
 			remoteInfo = AssetPackExtension;
 		};
+		E700000C000000000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A72E03D22EDA297D003A73DA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E60000040000000000000004;
+			remoteInfo = "Remedia Vision";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -82,6 +89,7 @@
 		C40000020000000000000002 /* AssetPackExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = AssetPackExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E60000010000000000000001 /* Remedia.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Remedia.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D50000010000000000000001 /* Remedia.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Remedia.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E70000010000000000000001 /* RemediaVisionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RemediaVisionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -198,6 +206,11 @@
 			path = RemediaVision;
 			sourceTree = "<group>";
 		};
+		E70000020000000000000002 /* RemediaVisionTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RemediaVisionTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -254,6 +267,11 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E70000030000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -268,6 +286,7 @@
 				A70B443C2F05AF3200DEF5ED /* TopShelfExtension */,
 				C40000070000000000000007 /* AssetPackExtension */,
 				A784830B2F062C2000F9E6D0 /* RemediaTests */,
+				E70000020000000000000002 /* RemediaVisionTests */,
 				A7F159532F04124A001B2177 /* Frameworks */,
 				A72E03DB2EDA297D003A73DA /* Products */,
 			);
@@ -283,6 +302,7 @@
 				A70B44392F05AF3200DEF5ED /* TopShelfExtension.appex */,
 				C40000020000000000000002 /* AssetPackExtension.appex */,
 				A784830A2F062C2000F9E6D0 /* RemediaTests.xctest */,
+				E70000010000000000000001 /* RemediaVisionTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -461,6 +481,27 @@
 			productReference = E60000010000000000000001 /* Remedia.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E70000040000000000000004 /* RemediaVisionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E70000080000000000000008 /* Build configuration list for PBXNativeTarget "RemediaVisionTests" */;
+			buildPhases = (
+				E70000050000000000000005 /* Sources */,
+				E70000030000000000000003 /* Frameworks */,
+				E70000060000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E700000B000000000000000B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E70000020000000000000002 /* RemediaVisionTests */,
+			);
+			name = RemediaVisionTests;
+			productName = RemediaVisionTests;
+			productReference = E70000010000000000000001 /* RemediaVisionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -526,6 +567,7 @@
 				A70B44382F05AF3200DEF5ED /* TopShelfExtension */,
 				C40000040000000000000004 /* AssetPackExtension */,
 				A78483092F062C2000F9E6D0 /* RemediaTests */,
+				E70000040000000000000004 /* RemediaVisionTests */,
 			);
 		};
 /* End PBXProject section */
@@ -567,6 +609,11 @@
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E70000060000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
 		};
 /* End PBXResourcesBuildPhase section */
 
@@ -618,6 +665,11 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E70000050000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -635,6 +687,11 @@
 			isa = PBXTargetDependency;
 			target = C40000040000000000000004 /* AssetPackExtension */;
 			targetProxy = C40000030000000000000003 /* PBXContainerItemProxy */;
+		};
+		E700000B000000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E60000040000000000000004 /* Remedia Vision */;
+			targetProxy = E700000C000000000000000C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1265,6 +1322,55 @@
 			};
 			name = Release;
 		};
+		E70000090000000000000009 /* Debug configuration for PBXNativeTarget "RemediaVisionTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5CNQA36678;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.smidley.remedia.visiontests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Remedia.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Remedia";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		E700000A000000000000000A /* Release configuration for PBXNativeTarget "RemediaVisionTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5CNQA36678;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.smidley.remedia.visiontests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Remedia.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Remedia";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1329,6 +1435,14 @@
 			buildConfigurations = (
 				E60000090000000000000009 /* Debug configuration for PBXNativeTarget "Remedia Vision" */,
 				E600000A000000000000000A /* Release configuration for PBXNativeTarget "Remedia Vision" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		E70000080000000000000008 /* Build configuration list for PBXNativeTarget "RemediaVisionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E70000090000000000000009 /* Debug configuration for PBXNativeTarget "RemediaVisionTests" */,
+				E700000A000000000000000A /* Release configuration for PBXNativeTarget "RemediaVisionTests" */,
 			);
 			defaultConfigurationName = Release;
 		};
