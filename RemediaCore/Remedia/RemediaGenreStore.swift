@@ -48,9 +48,14 @@ final class RemediaGenreStore {
     /// The provider id of the server the tiles are of.
     private(set) var serverID: String?
 
+    /// The Jellyfin server that is signed in.
+    static var signedIn: JellyfinProvider? {
+        MediaProviderRegistry.shared.secondaryProviders.lazy.compactMap { $0 as? JellyfinProvider }.first
+    }
+
     /// The sign-in of whoever is watching. Two users of one server have one id, so the sign-in
     /// itself says whose tiles these would be. The app's own unless a test sets another.
-    var watching: () -> JellyfinProvider? = { RemediaNetworkStore.signedIn }
+    var watching: () -> JellyfinProvider? = { RemediaGenreStore.signedIn }
 
     private let defaults: RemediaKeptRecords   // files under Caches for the app (RemediaKeptFiles), a test's suite for a test
     private let listing: RemediaLibraryListing
@@ -75,7 +80,7 @@ final class RemediaGenreStore {
         self.defaults = RemediaKeptFiles.records(for: defaults)
         self.listing = listing ?? .shared
         self.changed = changed ?? { NotificationCenter.default.post(name: Self.changedNotification, object: nil) }
-        let signedIn = signedIn.map { $0() } ?? RemediaNetworkStore.signedIn?.id ?? JellyfinSession.account?.providerID
+        let signedIn = signedIn.map { $0() } ?? Self.signedIn?.id ?? JellyfinSession.account?.providerID
         if let data = self.defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
            kept.server == signedIn {
             tiles = kept.tiles

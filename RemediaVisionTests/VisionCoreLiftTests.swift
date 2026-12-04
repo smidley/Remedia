@@ -12,4 +12,9 @@ final class VisionCoreLiftTests: XCTestCase {
         XCTAssertEqual(RemediaLibraryListing.lifetime, 600)
         XCTAssertNotNil(RemediaNetworkTitles.shared)
     }
+
+    /// The genre, mood and Journeys store compiles into the visionOS app.
+    func test_theGenreStore_isInTheVisionApp() {
+        _ = RemediaGenreStore.shared
+    }
 }
