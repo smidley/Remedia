@@ -4,7 +4,7 @@ What to try in each TestFlight build of the Apple TV app, and what should happen
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 48 (2026-12-03)
 
 Profile pictures
 - On Who's Watching, press Down from a face to its pencil and press Select: the picture selector opens (after the PIN, where there is one).
