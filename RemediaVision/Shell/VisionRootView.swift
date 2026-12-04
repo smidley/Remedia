@@ -35,6 +35,24 @@ struct VisionRootView: View {
             paths.generationChanged(to: generation)
             if selection != .home { selection = .home }
         }
+        // Sign-out does not bump the generation: it clears the content, so every page goes with it.
+        .onChange(of: browse.hasServers) { old, new in
+            if old, !new {
+                paths.reset()
+                selection = .home
+            }
+        }
+        // Signing out of one server drops its pages and rows.
+        .onChange(of: browse.providerOrder) { old, new in
+            let removed = Set(old).subtracting(new)
+            guard !removed.isEmpty else { return }
+            paths.prune(removing: removed)
+            if let id = selection?.providerID, removed.contains(id) { selection = .home }
+        }
+        // The Collections row needs the servers asked which libraries have one.
+        .onChange(of: browse.sidebarLibraries, initial: true) { _, libraries in
+            RemediaCollectionsStore.shared.ask(libraries)
+        }
         // A library that leaves the sidebar leaves its row selected with nothing to show.
         .onChange(of: rows) { _, rows in
             if let selection, !rows.contains(selection) { self.selection = .home }

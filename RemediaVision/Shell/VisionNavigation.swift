@@ -22,6 +22,20 @@ enum VisionRoute: Hashable {
     case liveRecordings
 }
 
+extension VisionRoute {
+    /// The server this page's content comes from; empty for pages that span them.
+    var providerID: String {
+        switch self {
+        case .detail(let item), .relatedMap(let item): item.ref.providerID
+        case .hub(let hub): hub.providerID
+        case .playlist(let playlist): playlist.item.ref.providerID
+        case .library(let library), .timeMachine(let library): library.providerID
+        case .person(_, let providerID): providerID
+        case .journeys, .journey, .liveRecordings: ""
+        }
+    }
+}
+
 /// A row of the window's sidebar. Selecting one swaps the detail column's stack.
 enum VisionSidebarItem: Hashable {
     case search
@@ -54,6 +68,14 @@ enum VisionSidebarItem: Hashable {
         if liveTV { rows.append(.liveTV) }
         rows.append(.settings)
         return rows
+    }
+
+    /// The server this row lists, nil for the rows that span them.
+    var providerID: String? {
+        switch self {
+        case .library(let library), .libraryCollections(let library), .timeMachine(let library): library.providerID
+        default: nil
+        }
     }
 
     var title: String {
@@ -101,7 +123,17 @@ final class VisionPaths: ObservableObject {
     func generationChanged(to new: Int) {
         defer { generation = new }
         guard let generation, generation != new else { return }
+        reset()
+    }
+
+    /// Drops every open page, as a sign-out of the last server must.
+    func reset() {
         paths = paths.mapValues { _ in [] }
+    }
+
+    /// Drops the pages that show a removed server's content.
+    func prune(removing providers: Set<String>) {
+        for key in Array(paths.keys) { paths[key] = paths[key]?.filter { !providers.contains($0.providerID) } }
     }
 }
 

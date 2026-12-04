@@ -38,4 +38,15 @@ final class VisionNavigationTests: XCTestCase {
         XCTAssertFalse(rows([movies, shows], timeMachine: false).contains(.timeMachine(movies)))
         XCTAssertFalse(rows([shows]).contains { if case .timeMachine = $0 { true } else { false } }, "only a movie library has one")
     }
+
+    func test_signingOut_resetsEveryStack_andARemovedServerLosesOnlyItsPages() {
+        let paths = VisionPaths()
+        let mine = library("films", .movies)
+        let other = MediaLibrary(id: "x", providerID: "gone", title: "x", kind: .movies)
+        paths.paths[.home] = [.library(mine), .library(other), .journeys]
+        paths.prune(removing: ["gone"])
+        XCTAssertEqual(paths.paths[.home], [.library(mine), .journeys])
+        paths.reset()
+        XCTAssertTrue(paths.paths.values.allSatisfy(\.isEmpty))
+    }
 }
