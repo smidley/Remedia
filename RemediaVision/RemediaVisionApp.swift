@@ -34,7 +34,7 @@ struct RemediaVisionApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Text("Remedia")
+            VisionRootView()
                 .environmentObject(app)
                 .environmentObject(app.browse)
         }

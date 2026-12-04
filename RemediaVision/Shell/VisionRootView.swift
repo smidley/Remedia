@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+import SwiftUI
+
+/// What stands in for a screen until it is built.
+struct VisionPlaceholder: View {
+    let title: String
+
+    var body: some View {
+        ContentUnavailableView(title, systemImage: "hammer")
+    }
+}
+
+/// The window: a sidebar of Search, Home, each library and Live TV over a detail column with one
+/// NavigationStack per sidebar row.
+struct VisionRootView: View {
+    @EnvironmentObject private var browse: BrowseStore
+    @StateObject private var paths = VisionPaths()
+    @StateObject private var shellBox = VisionShellBox()
+    @State private var selection: VisionSidebarItem? = .home
+    @State private var showingWhoIsWatching = false
+
+    var body: some View {
+        NavigationSplitView {
+            sidebar
+        } detail: {
+            detailStack
+        }
+        .environment(\.visionOpen) { push($0) }
+        .environment(\.visionSelect) { selection = $0 }
+        .environment(\.visionOpenWhoIsWatching) { showingWhoIsWatching = true }
+        .sheet(isPresented: $showingWhoIsWatching) { VisionPlaceholder(title: String(localized: "Who's Watching")) }
+        .task { shellBox.openWhoIsWatching = { showingWhoIsWatching = true } }
+        .onChange(of: browse.sessionGeneration, initial: true) { _, generation in
+            paths.generationChanged(to: generation)
+            if selection != .home { selection = .home }
+        }
+        // A library that leaves the sidebar leaves its row selected with nothing to show.
+        .onChange(of: rows) { _, rows in
+            if let selection, !rows.contains(selection) { self.selection = .home }
+        }
+    }
+
+    private var rows: [VisionSidebarItem] {
+        VisionSidebarItem.rows(
+            libraries: browse.sidebarLibraries.sidebarOrder(servers: browse.providerOrder),
+            hasCollections: RemediaCollectionsStore.shared.having, liveTV: true,
+            collectionsOn: RemediaSidebarSwitch.collections.isOn, timeMachineOn: RemediaSidebarSwitch.timeMachine.isOn,
+            journeysInSidebar: RemediaJourneyPlace.shared.inSidebar)
+    }
+
+    private var sidebar: some View {
+        List(rows, id: \.self, selection: $selection) { row in
+            Label(row.title, systemImage: row.icon)
+                .padding(.leading, row.isSetIn ? 20 : 0)
+        }
+        .navigationTitle("Remedia")
+    }
+
+    private var current: VisionSidebarItem { selection ?? .home }
+
+    private var detailStack: some View {
+        NavigationStack(path: Binding(get: { paths.paths[current] ?? [] }, set: { paths.paths[current] = $0 })) {
+            root
+                .navigationDestination(for: VisionRoute.self) { destination(for: $0) }
+        }
+        .toolbar {
+            Button { showingWhoIsWatching = true } label: { Image(systemName: "person.crop.circle") }
+        }
+        // A new row is a new stack: pages keep their items in view state.
+        .id(current)
+    }
+
+    @ViewBuilder
+    private var root: some View {
+        if !browse.hasServers, current != .liveTV, current != .settings {
+            ContentUnavailableView {
+                Label("Sign In to Jellyfin", systemImage: "person.crop.circle")
+            } description: {
+                Text("Sign in to watch your Jellyfin libraries on Apple Vision Pro.")
+            }
+        } else {
+            VisionPlaceholder(title: current.title)
+        }
+    }
+
+    /// The one place a route becomes a view.
+    @ViewBuilder
+    private func destination(for route: VisionRoute) -> some View {
+        switch route {
+        case .detail(let item): VisionPlaceholder(title: item.title)
+        case .hub(let hub): VisionPlaceholder(title: hub.title)
+        case .playlist(let playlist): VisionPlaceholder(title: playlist.item.title)
+        case .library(let library): VisionPlaceholder(title: library.title)
+        case .person(let person, _): VisionPlaceholder(title: person.name)
+        case .timeMachine(let library): VisionPlaceholder(title: library.title)
+        case .journeys: VisionPlaceholder(title: String(localized: "Journeys"))
+        case .journey(let key): VisionPlaceholder(title: key)
+        case .relatedMap(let item): VisionPlaceholder(title: item.title)
+        case .liveRecordings: VisionPlaceholder(title: String(localized: "Recordings"))
+        }
+    }
+
+    private func push(_ route: VisionRoute) {
+        paths.paths[current, default: []].append(route)
+    }
+}
