@@ -10,7 +10,7 @@ the App Store is one of those builds, and holds that build's entry and every ent
 <!-- When a build is sent to the App Store, add its row here, newest first, and a GitHub release named for the version, tagged v<version> on the build's commit. -->
 | Version on the App Store | Is build | Sent to Apple | New since the version before |
 | --- | --- | --- | --- |
-| [1.0.3](https://github.com/smidley/Remedia/releases/tag/v1.0.3) | 47 | not yet | [Builds 43 to 47](#build-47-2026-12-03) |
+| [1.0.3](https://github.com/smidley/Remedia/releases/tag/v1.0.3) | 48 | not yet | [Builds 43 to 48](#build-48-2026-12-03) |
 | [1.0.2](https://github.com/smidley/Remedia/releases/tag/v1.0.2) | 42 | 2026-11-30 | [Build 42](#build-42-2026-11-30) |
 | [1.0.1](https://github.com/smidley/Remedia/releases/tag/v1.0.1) | 41 | 2026-11-29 | [Builds 40 and 41](#build-41-2026-11-29) |
 | [1.0.0](https://github.com/smidley/Remedia/releases/tag/v1.0.0) | 39 | 2026-11-28 | [Builds 36 to 39](#build-39-2026-11-28) |
@@ -18,7 +18,7 @@ the App Store is one of those builds, and holds that build's entry and every ent
 
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
-is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 47 are numbered 1.0.3, and version 1.0.3 is build 47.
+is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48.
 
 ## Build 48 (2026-12-03)
 
