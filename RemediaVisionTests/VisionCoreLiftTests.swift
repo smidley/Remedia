@@ -24,3 +24,33 @@ final class VisionCoreLiftTests: XCTestCase {
         _ = RemediaProfileHooks(reload: {}, forget: { RemediaProfileRules.forgetShared() }, stopKeep: {})
     }
 }
+
+/// The content filter's language muting compiles into the visionOS app and needs no speech source.
+@MainActor
+final class VisionContentFilterTests: XCTestCase {
+    private var keys: [String] {
+        [ContentFilterManager.Keys.enabled, ContentFilterManager.Keys.profanityStrength,
+         ContentFilterManager.Keys.listSourceURL, ContentFilterManager.Keys.customWords]
+        + FilterCategory.allCases.map(\.enabledDefaultsKey)
+    }
+
+    override func setUp() {
+        super.setUp()
+        keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+    }
+
+    override func tearDown() {
+        keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        super.tearDown()
+    }
+
+    func test_withNoSpeechSource_aTextCueStillMutes() {
+        UserDefaults.standard.set(true, forKey: ContentFilterManager.Keys.enabled)
+        let manager = ContentFilterManager()
+        manager.subtitleLinesDidChange([SubtitleLine(id: 1, start: 0.5, end: 3, text: "What the fuck")])
+        _ = manager.timeDidUpdate(1)
+        XCTAssertTrue(manager.isFilterMuting)
+        _ = manager.timeDidUpdate(3.5)
+        XCTAssertFalse(manager.isFilterMuting)
+    }
+}
