@@ -432,9 +432,3 @@ class LibrarySettingsManager: ObservableObject {
     }
 }
 
-extension MediaLibrary {
-    /// Key in `LibrarySettingsManager`'s hidden and order lists and its
-    /// per-library sort. Carries the provider, so the same library id on two
-    /// servers gives two keys (`isProviderKey`).
-    var settingsKey: String { "\(providerID)/\(id)" }
-}

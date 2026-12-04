@@ -5681,10 +5681,6 @@ extension Notification.Name {
     /// userInfo contains: "ratingKey" (String), "type" (String: "show", "season", "movie")
     static let navigateToContent = Notification.Name("navigateToContent")
 
-    /// Posted when the server's data needs to be refreshed (e.g., after playback ends).
-    /// Views showing the server's content should refresh their data when receiving this.
-    static let watchStateChanged = Notification.Name("watchStateChanged")
-
     /// Posted when video playback starts (pauses hub polling)
     static let playbackStarted = Notification.Name("playbackStarted")
 
