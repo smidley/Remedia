@@ -40,7 +40,12 @@ struct RemediaVisionApp: App {
             VisionRootView()
                 .visionSceneDirector(.browse)
                 .visionPlaybackAlert(playback)
-                .onAppear { playback.app = app }
+                .onAppear {
+                    playback.app = app
+                    #if DEBUG
+                    playback.playForWalk()
+                    #endif
+                }
                 .environmentObject(app)
                 .environmentObject(app.browse)
                 .environmentObject(playback)

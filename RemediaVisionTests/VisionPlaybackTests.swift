@@ -252,6 +252,22 @@ final class VisionPlaybackTests: XCTestCase {
         again.end()
     }
 
+    func test_theContentFilter_mutesALineOnScreen_withNoSpeechSource() {
+        let keys = [ContentFilterManager.Keys.enabled, ContentFilterManager.Keys.profanityStrength]
+        keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        defer { keys.forEach { UserDefaults.standard.removeObject(forKey: $0) } }
+        UserDefaults.standard.set(true, forKey: ContentFilterManager.Keys.enabled)
+        let session = VisionPlayback(request: request("http://127.0.0.1:9/film.mkv"), backend: StandInBackend())
+        session.contentFilter.refreshSettings()
+        session.filterCuesChanged([AetherPlayer.SubtitleCue(id: 1, startTime: 0.5, endTime: 3, body: .text("What the fuck"),
+                                                            placement: nil)], at: 1)
+        XCTAssertTrue(session.contentFilter.isFilterMuting)
+        XCTAssertTrue(session.player.isMuted, "the filter silences the player")
+        session.filterCuesChanged([], at: 3.5)
+        XCTAssertFalse(session.player.isMuted)
+        session.end()
+    }
+
     func test_upNext_andYouMayAlsoLike_showInTheCinema() async {
         // The card's rule.
         let next = TitleMetadata(ratingKey: "e2", title: "Pilot")

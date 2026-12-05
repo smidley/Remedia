@@ -34,6 +34,7 @@ struct VisionCinema: View {
                             .padding(.vertical, 14)
                             .glassBackgroundEffect()
                             .opacity(chrome.visible ? 1 : 0)
+                            .allowsHitTesting(chrome.visible)
                     }
                 }
             }

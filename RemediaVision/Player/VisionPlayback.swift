@@ -23,6 +23,10 @@ final class VisionPlayback: ObservableObject {
     /// The server's reason when it ended this play session (dashboard Stop, paused too long).
     @Published private(set) var serverStopReason: String?
 
+    /// The content filter with no speech source: language muting from the subtitle lines the
+    /// engine hands over and from the title's own subtitle file, and an imported list's skips.
+    let contentFilter = ContentFilterManager()
+
     private let backend: any PlayerBackend
     private var skippedMarkerIDs: Set<String> = []
     private var lastReportBucket = -1
@@ -90,6 +94,7 @@ final class VisionPlayback: ObservableObject {
         longStallTask?.cancel()
         pausedTimelineTask?.cancel()
         alsoLikeTask?.cancel()
+        contentFilter.reset()
         let finish = finishItem(at: player.currentTime)
         let backend = backend
         let request = request
@@ -113,6 +118,7 @@ final class VisionPlayback: ObservableObject {
         hasPlayed = false
         stallTracker.noteSeekOrLoad(at: .now)
         if startsItem {
+            contentFilter.beginItem(contentFilterItem())
             subtitlesPickedOff = false
             needsStartingTracks = !isTranscoding
             if isTranscoding {
@@ -404,6 +410,14 @@ final class VisionPlayback: ObservableObject {
             .sink { [weak self] time in self?.tick(time) }
             .store(in: &cancellables)
 
+        player.$subtitleCues
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] cues in
+                guard let self else { return }
+                self.filterCuesChanged(cues, at: self.player.currentTime)
+            }
+            .store(in: &cancellables)
+
         player.$audioTracks
             .combineLatest(player.$subtitleTracks)
             .receive(on: DispatchQueue.main)
@@ -465,7 +479,10 @@ final class VisionPlayback: ObservableObject {
 
     private func tick(_ time: TimeInterval) {
         // A load's clock reads 0 until it starts; an intro at 0 must not fire mid-reload.
-        if !player.isStarting { evaluateAutoSkip(at: time) }
+        if !player.isStarting {
+            evaluateAutoSkip(at: time)
+            applyFilter(at: time)
+        }
         guard player.state == .playing else { return }
         let bucket = Int(time) / 10
         if bucket != lastReportBucket {
@@ -512,6 +529,42 @@ final class VisionPlayback: ObservableObject {
             await backend.reportProgress(for: request, time: time, state: "stopped")
             if watched { await backend.markWatched(request) }
         }
+    }
+
+    // MARK: - Content filter
+
+    /// The engine's cues as the filter's lines; a cue with no text is no line.
+    func filterCuesChanged(_ cues: [AetherPlayer.SubtitleCue], at time: TimeInterval) {
+        contentFilter.subtitleLinesDidChange(cues.compactMap { cue in
+            VisionCaptions.plainText(of: cue.body).map { SubtitleLine(id: cue.id, start: cue.startTime, end: cue.endTime, text: $0) }
+        })
+        applyFilter(at: time)
+    }
+
+    /// Skips a listed scene, and silences the player while the filter mutes.
+    private func applyFilter(at time: TimeInterval) {
+        if let target = contentFilter.timeDidUpdate(time) { Task { await player.seek(to: target, exact: true) } }
+        if player.isMuted != contentFilter.isFilterMuting { player.setMuted(contentFilter.isFilterMuting) }
+    }
+
+    /// What the filter looks a title's list up by, as on the Apple TV.
+    private func contentFilterItem() -> ContentFilterItem {
+        let item = request.item
+        let guids = item.Guid?.compactMap(\.id) ?? []
+        let streams = item.Media?.first?.Part?.first?.Stream ?? []
+        let transcript = ContentFilterSources.transcriptStream(in: streams).flatMap { stream in
+            stream.key.flatMap(URL.init(string:)).map {
+                ContentFilterItem.TranscriptSource(url: $0, format: stream.codec ?? "", streamKey: $0.absoluteString)
+            }
+        }
+        return ContentFilterItem(
+            ratingKey: item.ratingKey,
+            imdbID: guids.lazy.compactMap { TitleMetadata.extractImdbId(from: $0) }.first,
+            tmdbID: guids.lazy.compactMap { TitleMetadata.extractTmdbId(from: $0) }.first.map { String($0) },
+            tvdbID: guids.lazy.compactMap { TitleMetadata.extractTvdbId(from: $0) }.first.map { String($0) },
+            fileName: item.Media?.first?.Part?.first?.file.flatMap { ContentFilterItem.baseName(ofPath: $0) },
+            duration: item.duration.map { TimeInterval($0) / 1000 },
+            transcript: transcript)
     }
 
     // MARK: - Markers

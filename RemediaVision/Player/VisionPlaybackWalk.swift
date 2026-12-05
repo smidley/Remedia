@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+#if DEBUG
+import Foundation
+
+extension VisionPlaybackController {
+    private static var walkStarted = false
+
+    /// A walk in a simulator plays a file on disk with no server: `REMEDIA_VISION_PLAY=<path>` at
+    /// launch, `REMEDIA_VISION_SUBTITLES=1` to turn its first subtitle track on, `REMEDIA_VISION_CINEMA=1`
+    /// to go Away a few seconds later, and `REMEDIA_VISION_BACK=1` to come back to the room after that.
+    /// Debug builds only.
+    func playForWalk() {
+        let environment = ProcessInfo.processInfo.environment
+        // The browse window appears again on leaving the cinema; the walk starts once.
+        guard let path = environment["REMEDIA_VISION_PLAY"], !Self.walkStarted else { return }
+        Self.walkStarted = true
+        let request = PlaybackRequest(
+            item: TitleMetadata(ratingKey: "walk", title: "Walk"), url: URL(fileURLWithPath: path), headers: [:],
+            markers: [], serverURL: "", token: "", quality: .original, plan: .original, sourceKbps: nil,
+            mediaIndex: 0, transcodeSessionID: nil)
+        let title = VisionPlayback(request: request, backend: WalkBackend())
+        start(title)
+        if environment["REMEDIA_VISION_SUBTITLES"] == "1" {
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                title.selectSubtitle(title.subtitleTracks.first?.id)
+            }
+        }
+        guard environment["REMEDIA_VISION_CINEMA"] == "1" else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(4))
+            switchMode()
+            guard environment["REMEDIA_VISION_BACK"] == "1" else { return }
+            try? await Task.sleep(for: .seconds(8))
+            switchMode()
+        }
+    }
+}
+
+/// Answers nothing: a file on disk has no server behind it.
+private final class WalkBackend: PlayerBackend {
+    func upNextPlayback(for item: TitleMetadata, quality: StreamingQuality?,
+                        previous: PlaybackRequest?) async throws -> PlaybackRequest { throw MediaProviderError.notFound }
+    func reloadedPlayback(of request: PlaybackRequest, quality: StreamingQuality, plan: StreamPlan?,
+                          at time: TimeInterval, streams: TrackPicks?) async throws -> PlaybackRequest { request }
+    func requestWithNewSubtitle(_ request: PlaybackRequest, known: Set<Int>,
+                                at time: TimeInterval) async throws -> (request: PlaybackRequest, trackID: Int)? { nil }
+    func reportProgress(for request: PlaybackRequest, time: TimeInterval, state: String) async -> String? { nil }
+    func markWatched(_ request: PlaybackRequest) async {}
+    func nextEpisode(after episode: TitleMetadata, in request: PlaybackRequest) async -> TitleMetadata? { nil }
+    func stopTranscode(_ request: PlaybackRequest) async {}
+    func openPlaySession(_ request: PlaybackRequest) async {}
+    func selectStream(_ picks: TrackPicks, in request: PlaybackRequest) async {}
+    func artworkURL(for item: TitleMetadata, kind: AppSession.ArtworkKind, width: Int, height: Int) -> URL? { nil }
+    func imageURL(path: String?, width: Int, height: Int, serverID: String?) -> URL? { nil }
+    func watchStateDidChange() async {}
+}
+#endif

@@ -222,7 +222,7 @@ final class VisionPlaybackController: ObservableObject {
         return title
     }
 
-    private func start(_ newSession: any VisionPlaybackSession) {
+    func start(_ newSession: any VisionPlaybackSession) {
         end()
         session = newSession
         newSession.onFinished = { [weak self] in self?.close() }
