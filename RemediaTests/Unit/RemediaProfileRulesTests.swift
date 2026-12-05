@@ -17,7 +17,11 @@ final class RemediaProfileRulesTests: XCTestCase {
 
     override func tearDown() async throws {
         RemediaProfiles.forgetAll()
-        if let savedJellyfin { UserDefaults.standard.set(savedJellyfin, forKey: JellyfinSession.accountKey) }
+        if let savedJellyfin {
+            UserDefaults.standard.set(savedJellyfin, forKey: JellyfinSession.accountKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: JellyfinSession.accountKey)
+        }
         try await super.tearDown()
     }
 
