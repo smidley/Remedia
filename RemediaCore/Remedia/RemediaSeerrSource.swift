@@ -109,16 +109,6 @@ final class RemediaSeerrSource: MetadataSource {
         return told.details.detail(of: ref, isFilm: TMDBMediaMapper.decodeItemID(ref.itemID)?.type == .movie, picture: told.picture)
     }
 
-    /// The rows under such a title: its cast, and a film's directors. No detail goes with them,
-    /// so the page has no About row and no Information: both would say what is above them.
-    static func rows(under item: MediaItem) async -> BelowFoldContent {
-        var content = BelowFoldContent()
-        guard item.isMetadataOnly, let told = try? await shared.told(of: item.ref) else { return content }
-        content.cast = RemediaSeerrDetails.people(told.details.cast, picture: told.picture)
-        content.directors = RemediaSeerrDetails.people(told.details.directors, picture: told.picture)
-        return content
-    }
-
     // A Discover page and a search of TMDB ask these. Remedia shows neither.
     func curatedSection(_ section: CuratedSection) async throws -> [MediaItem] { [] }
     func search(_ query: String) async throws -> [MediaItem] { [] }
