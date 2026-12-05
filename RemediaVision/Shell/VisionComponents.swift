@@ -300,9 +300,18 @@ struct VisionRail<Tile: View>: View {
     var kind: Kind = .poster
     let items: [MediaItem]
     var badge: String?
+    /// Tiles per screen width: the tile is sized from the rail's own width, so the row shows this many.
+    var across: Int?
     @ViewBuilder let tile: (MediaItem, CGFloat) -> Tile
 
-    private var width: CGFloat { kind == .poster ? VisionMetrics.posterWidth : VisionMetrics.landscapeWidth }
+    @State private var railWidth: CGFloat = 0
+
+    private var width: CGFloat {
+        if let across, railWidth > 0 {
+            return max(120, (railWidth - 2 * VisionMetrics.pageMargin - VisionMetrics.tileGap * CGFloat(across - 1)) / CGFloat(across))
+        }
+        return kind == .poster ? VisionMetrics.posterWidth : VisionMetrics.landscapeWidth
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -317,6 +326,7 @@ struct VisionRail<Tile: View>: View {
             .contentMargins(.horizontal, VisionMetrics.pageMargin, for: .scrollContent)
             .scrollIndicators(.hidden)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { railWidth = $0 }
     }
 }
 
@@ -332,7 +342,8 @@ struct VisionShelfView: View {
         if isMergedContinueWatching || hub.isContinueWatchingFamily {
             VisionRail(title: hub.title, hub: hub.pagingKey != nil ? hub : nil, kind: .landscape,
                        items: VisionHomeModel.continueWatching(hub.items),
-                       badge: isMergedContinueWatching ? nil : browse.labels.badge(providerID: hub.providerID)) { item, width in
+                       badge: isMergedContinueWatching ? nil : browse.labels.badge(providerID: hub.providerID),
+                       across: VisionMetrics.continueAcross) { item, width in
                 VisionTileButton(item: item) { VisionContinueCard(item: item, width: width) }
             }
         } else {
