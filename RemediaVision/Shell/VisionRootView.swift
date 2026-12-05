@@ -85,6 +85,7 @@ struct VisionRootView: View {
         .toolbar {
             Button { showingWhoIsWatching = true } label: { Image(systemName: "person.crop.circle") }
         }
+        .visionActionHost()
         // A new row is a new stack: pages keep their items in view state.
         .id(current)
     }
@@ -98,7 +99,10 @@ struct VisionRootView: View {
                 Text("Sign in to watch your Jellyfin libraries on Apple Vision Pro.")
             }
         } else {
-            VisionPlaceholder(title: current.title)
+            switch current {
+            case .home: VisionHomeView()
+            default: VisionPlaceholder(title: current.title)
+            }
         }
     }
 
@@ -107,7 +111,7 @@ struct VisionRootView: View {
     private func destination(for route: VisionRoute) -> some View {
         switch route {
         case .detail(let item): VisionPlaceholder(title: item.title)
-        case .hub(let hub): VisionPlaceholder(title: hub.title)
+        case .hub(let hub): VisionHubGridView(hub: hub)
         case .playlist(let playlist): VisionPlaceholder(title: playlist.item.title)
         case .library(let library): VisionPlaceholder(title: library.title)
         case .person(let person, _): VisionPlaceholder(title: person.name)
@@ -116,6 +120,7 @@ struct VisionRootView: View {
         case .journey(let key): VisionPlaceholder(title: key)
         case .relatedMap(let item): VisionPlaceholder(title: item.title)
         case .liveRecordings: VisionPlaceholder(title: String(localized: "Recordings"))
+        case .findSomethingToWatch: VisionPlaceholder(title: String(localized: "Find Something to Watch"))
         }
     }
 

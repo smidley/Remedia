@@ -11,7 +11,7 @@ struct RemediaVisionApp: App {
 
     init() {
         HostPlatform.installVision()
-        // ClientHost.prefetchImage keeps its default: there is no artwork cache yet.
+        ClientHost.prefetchImage = { _ = await VisionArtworkCache.shared.image(for: $0) }
         // Identity lands before anything builds a request: ClientIdentity values are baked into every header.
         SkipLengthKeys.migrateLegacyKeys()
         ClientIdentity.platform = "visionOS"

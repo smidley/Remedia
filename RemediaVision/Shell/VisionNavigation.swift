@@ -20,6 +20,8 @@ enum VisionRoute: Hashable {
     case relatedMap(MediaItem)
     /// Live TV's scheduled and finished recordings.
     case liveRecordings
+    /// Find Something to Watch: three questions, then up to three titles.
+    case findSomethingToWatch
 }
 
 extension VisionRoute {
@@ -31,7 +33,7 @@ extension VisionRoute {
         case .playlist(let playlist): playlist.item.ref.providerID
         case .library(let library), .timeMachine(let library): library.providerID
         case .person(_, let providerID): providerID
-        case .journeys, .journey, .liveRecordings: ""
+        case .journeys, .journey, .liveRecordings, .findSomethingToWatch: ""
         }
     }
 }
