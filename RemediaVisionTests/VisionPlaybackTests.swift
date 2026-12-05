@@ -1,0 +1,284 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+import Combine
+import UIKit
+import XCTest
+@testable import Remedia_Vision
+
+/// A session the controller drives in place of a real title: it counts loads and keeps a clock.
+@MainActor
+private final class StandInSession: VisionPlaybackSession {
+    var route: VisionPlaybackRoute
+    var endCard: VisionEndCard?
+    var onFinished: (() -> Void)?
+    var changes: AnyPublisher<Void, Never> { Empty().eraseToAnyPublisher() }
+    private(set) var loads = 0
+    private(set) var bound: [UIView] = []
+    private(set) var ended = false
+    var time: TimeInterval = 0
+    var isPaused = false
+
+    init(route: VisionPlaybackRoute = .aether) { self.route = route }
+
+    func bind(surface: UIView) { bound.append(surface) }
+    func unbind(surface: UIView) { bound.removeAll { $0 === surface } }
+    func begin() async { loads += 1 }
+    func reloadAtCurrentPosition() { loads += 1 }
+    func end() { ended = true }
+}
+
+/// What the player asks of a server, answered by the test: a fallback's reload is counted.
+@MainActor
+private final class StandInBackend: PlayerBackend {
+    var reloaded: [StreamPlan?] = []
+    var reloadAnswer: (PlaybackRequest) -> PlaybackRequest = { $0 }
+
+    func upNextPlayback(for item: TitleMetadata, quality: StreamingQuality?,
+                        previous: PlaybackRequest?) async throws -> PlaybackRequest { throw MediaProviderError.notFound }
+    func reloadedPlayback(of request: PlaybackRequest, quality: StreamingQuality, plan: StreamPlan?,
+                          at time: TimeInterval, streams: TrackPicks?) async throws -> PlaybackRequest {
+        reloaded.append(plan)
+        return reloadAnswer(request)
+    }
+    func requestWithNewSubtitle(_ request: PlaybackRequest, known: Set<Int>,
+                                at time: TimeInterval) async throws -> (request: PlaybackRequest, trackID: Int)? { nil }
+    func reportProgress(for request: PlaybackRequest, time: TimeInterval, state: String) async -> String? { nil }
+    func markWatched(_ request: PlaybackRequest) async {}
+    func nextEpisode(after episode: TitleMetadata, in request: PlaybackRequest) async -> TitleMetadata? { nil }
+    func stopTranscode(_ request: PlaybackRequest) async {}
+    func openPlaySession(_ request: PlaybackRequest) async {}
+    func selectStream(_ picks: TrackPicks, in request: PlaybackRequest) async {}
+    func artworkURL(for item: TitleMetadata, kind: AppSession.ArtworkKind, width: Int, height: Int) -> URL? { nil }
+    func imageURL(path: String?, width: Int, height: Int, serverID: String?) -> URL? { nil }
+    func watchStateDidChange() async {}
+}
+
+@MainActor
+final class VisionPlaybackTests: XCTestCase {
+    private func item(_ id: String = "m1") -> MediaItem {
+        MediaItem(
+            ref: MediaItemRef(providerID: "jellyfin:srv", itemID: id),
+            kind: .movie, title: id, sortTitle: nil, overview: nil, year: nil, runtime: nil,
+            parentRef: nil, grandparentRef: nil, episodeNumber: nil, seasonNumber: nil, childProgress: nil,
+            userState: MediaUserState(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+            artwork: MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
+            parentArtwork: nil, grandparentArtwork: nil)
+    }
+
+    private func request(_ url: String, plan: StreamPlan = .original) -> PlaybackRequest {
+        PlaybackRequest(item: TitleMetadata(ratingKey: "m1", title: "Film"), url: URL(string: url)!, headers: [:],
+                        markers: [], serverURL: "", token: "", quality: .original, plan: plan, sourceKbps: nil,
+                        mediaIndex: 0, transcodeSessionID: nil)
+    }
+
+    /// A controller whose title is `session`, with plain views for surfaces: no engine, no server.
+    private func controller(_ session: StandInSession) -> VisionPlaybackController {
+        let backend = StandInBackend()
+        let request = request("http://127.0.0.1:9/film.mkv")
+        return VisionPlaybackController(
+            prepare: { _, _ in PreparedPlayback(request: request, backend: backend, queue: nil) },
+            makeSession: { _ in session },
+            makeSurface: { UIView() })
+    }
+
+    private func waitUntil(_ condition: () -> Bool, timeout: TimeInterval = 20,
+                           file: StaticString = #filePath, line: UInt = #line) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition(), Date() < deadline { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(condition(), "timed out", file: file, line: line)
+    }
+
+    private func playing(_ session: StandInSession) async -> VisionPlaybackController {
+        let controller = controller(session)
+        await controller.play(item(), fromBeginning: false)?.value
+        await waitUntil { session.loads == 1 }
+        return controller
+    }
+
+    func test_switchingMode_keepsTimeAndPausedState_withNoNewLoad() async {
+        let session = StandInSession()
+        let controller = await playing(session)
+        session.time = 42
+        session.isPaused = true
+        XCTAssertEqual(controller.mode, .window, "a title opens in the window")
+        let windowSurface = session.bound.last
+
+        controller.switchMode()
+        XCTAssertEqual(controller.mode, .cinema)
+        XCTAssertFalse(session.bound.last === windowSurface, "the cinema binds a surface of its own")
+        controller.switchMode()
+        XCTAssertEqual(controller.mode, .window)
+        XCTAssertTrue(session.bound.last === windowSurface, "back in the window, the window's surface again")
+        try? await Task.sleep(for: .milliseconds(200))
+
+        XCTAssertEqual(session.loads, 1, "a switch never loads the title again")
+        XCTAssertEqual(session.time, 42, accuracy: 0.5)
+        XCTAssertTrue(session.isPaused)
+        XCTAssertFalse(session.ended)
+
+        controller.cinemaFallback = .windowInDarkSpace
+        let boundBefore = session.bound.count
+        controller.switchMode()
+        XCTAssertEqual(session.bound.count, boundBefore, "a window kept in the dark space keeps its surface")
+        XCTAssertEqual(session.loads, 1)
+    }
+
+    func test_leavingTheCinema_bringsTheBrowseWindowBack() async {
+        // The close button.
+        let first = StandInSession()
+        let controller = await playing(first)
+        XCTAssertEqual(controller.claimSceneSteps().open, [.player])
+        controller.switchMode()
+        XCTAssertEqual(controller.wantedScenes, [.cinema], "Away: the browse and player windows go")
+        let away = controller.claimSceneSteps()
+        XCTAssertEqual(away.open, [.cinema])
+        XCTAssertEqual(Set(away.dismiss), [.player, .browse])
+        controller.close()
+        XCTAssertTrue(first.ended)
+        XCTAssertNil(controller.session)
+        XCTAssertEqual(controller.mode, .window, "the next title opens in the window")
+        let back = controller.claimSceneSteps()
+        XCTAssertEqual(back.open, [.browse])
+        XCTAssertEqual(back.dismiss, [.cinema])
+
+        // The system dismisses the space: playback carries on in the window.
+        let second = StandInSession()
+        let other = await playing(second)
+        _ = other.claimSceneSteps()
+        other.switchMode()
+        _ = other.claimSceneSteps()
+        other.sceneDisappeared(.cinema)
+        XCTAssertEqual(other.mode, .window)
+        XCTAssertFalse(second.ended)
+        XCTAssertEqual(other.wantedScenes, [.browse, .player])
+        XCTAssertEqual(Set(other.claimSceneSteps().open), [.browse, .player])
+        XCTAssertEqual(second.loads, 1)
+
+        // A cinema that could not open leaves the title in the window.
+        other.switchMode()
+        other.cinemaFailedToOpen()
+        XCTAssertEqual(other.mode, .window)
+        XCTAssertEqual(other.wantedScenes, [.browse, .player])
+    }
+
+    func test_anASSTrack_isShownAsPlainCaptions_keepingItsPosition() {
+        XCTAssertFalse(AetherPlayer.preservesASSMarkup, "no libass: the engine hands ASS over as plain text")
+        // `{\pos(100,100)}Hello` on a 1000x500 script, as the engine hands it over: text and a placement.
+        let cue = AetherPlayer.SubtitleCue(
+            id: 1, startTime: 0, endTime: 2,
+            body: .styledText([.init(text: "Hel", color: nil, isBold: false, isItalic: false, isUnderlined: false,
+                                     isStruckThrough: false, fontName: nil, fontSize: nil),
+                               .init(text: "lo", color: nil, isBold: true, isItalic: false, isUnderlined: false,
+                                     isStruckThrough: false, fontName: nil, fontSize: nil)]),
+            placement: .init(alignment: 7, position: CGPoint(x: 0.1, y: 0.2)))
+        XCTAssertEqual(VisionCaptions.plainText(of: cue.body), "Hello")
+        let picture = CGRect(x: 0, y: 0, width: 1000, height: 500)
+        let frame = VisionCaptions.frame(for: cue.placement!, fitted: CGSize(width: 200, height: 40), in: picture)
+        XCTAssertEqual(frame.minX, 100, accuracy: 0.5, "the cue's own x")
+        XCTAssertEqual(frame.minY, 100, accuracy: 0.5, "the cue's own y")
+        XCTAssertNil(VisionCaptions.plainText(of: .text("")))
+    }
+
+    func test_noDirectPlayURL_takesTheHLSRoute_inBothModes() async throws {
+        // The server offers only its conversion: the shared plan reads it as a transcode.
+        let stub = StubMediaProvider(id: "jellyfin:srv", kind: .jellyfin)
+        let conversion = MediaSource(
+            id: "src", container: "ts", duration: 100, bitrate: 8_000_000, fileSize: nil, fileName: nil,
+            videoResolution: "1080", videoTracks: [], audioTracks: [], subtitleTracks: [],
+            streamKind: .hlsTranscode, streamURL: URL(string: "http://127.0.0.1:9/master.m3u8"))
+        stub.detailResult = MediaItemDetail(
+            item: item(), tagline: nil, genres: [], studios: [], cast: [], directors: [], writers: [], chapters: [],
+            mediaSources: [conversion], trailerURL: nil, contentRating: nil, nextEpisode: nil, collections: [])
+        stub.streamResult = StreamInfo(source: conversion, playSessionID: "ps", trackInfoAvailable: true)
+        let backend = ProviderBackend(provider: stub)
+
+        var routes: [VisionPlaybackRoute] = []
+        let controller = VisionPlaybackController(
+            prepare: { item, _ in
+                let request = try await backend.firstPlayback(of: item, fromBeginning: false, quality: .original)
+                return PreparedPlayback(request: request, backend: backend, queue: nil)
+            },
+            makeSession: { prepared in
+                let route = VisionPlaybackRoute(plan: prepared.request.plan)
+                routes.append(route)
+                return StandInSession(route: route)
+            },
+            makeSurface: { UIView() })
+        await controller.play(item(), fromBeginning: false)?.value
+
+        XCTAssertNil(controller.playbackError)
+        XCTAssertEqual(routes, [.hls])
+        XCTAssertEqual(controller.route, .hls)
+        controller.switchMode()
+        XCTAssertEqual(controller.mode, .cinema)
+        XCTAssertEqual(controller.route, .hls, "the cinema plays the same conversion")
+        controller.cinemaFallback = .windowInDarkSpace
+        controller.switchMode()
+        controller.switchMode()
+        XCTAssertEqual(controller.route, .hls)
+        XCTAssertEqual(routes.count, 1, "no mode prepares the title again")
+        XCTAssertEqual(VisionPlaybackRoute(plan: .original), .aether)
+    }
+
+    func test_anAetherStartupFailure_fallsBackToHLSOnce() async {
+        // Nothing listens on port 9: the engine fails the file at once, and the conversion after it.
+        let backend = StandInBackend()
+        let conversion = request("http://127.0.0.1:9/conversion.ts",
+                                 plan: .transcode(QualityDecision.highestStep(atMost: 8000)))
+        backend.reloadAnswer = { _ in conversion }
+        let session = VisionPlayback(request: request("http://127.0.0.1:9/film.mkv"), backend: backend)
+        XCTAssertEqual(session.route, .aether)
+        let begin = Task { await session.begin() }
+
+        await waitUntil { session.route == .hls }
+        XCTAssertEqual(backend.reloaded.count, 1)
+        if case .transcode = backend.reloaded.first ?? nil {} else { XCTFail("the fallback asks for a conversion") }
+        // The conversion fails too, and nothing falls back a second time.
+        await waitUntil { if case .failed = session.player.state { true } else { false } }
+        try? await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(backend.reloaded.count, 1, "one fallback, never a second")
+        begin.cancel()
+        session.end()
+
+        // A server that will not convert answers with the file again: still one fallback, not a loop.
+        let refusing = StandInBackend()
+        refusing.reloadAnswer = { $0 }
+        let again = VisionPlayback(request: request("http://127.0.0.1:9/film.mkv"), backend: refusing)
+        let second = Task { await again.begin() }
+        await waitUntil { refusing.reloaded.count == 1 }
+        try? await Task.sleep(for: .seconds(2))
+        XCTAssertEqual(refusing.reloaded.count, 1)
+        second.cancel()
+        again.end()
+    }
+
+    func test_upNext_andYouMayAlsoLike_showInTheCinema() async {
+        // The card's rule.
+        let next = TitleMetadata(ratingKey: "e2", title: "Pilot")
+        XCTAssertEqual(VisionEndCard.card(next: next, countdown: 5, dismissed: false, nearEnd: true, alsoLike: nil),
+                       .upNext(title: "Pilot", countdown: 5))
+        XCTAssertNil(VisionEndCard.card(next: next, countdown: nil, dismissed: false, nearEnd: false, alsoLike: nil),
+                     "Up Next waits for the end")
+        XCTAssertNil(VisionEndCard.card(next: next, countdown: nil, dismissed: true, nearEnd: true, alsoLike: nil))
+        let pick = RemediaAlsoLike.Pick(title: item("other"), plays: item("other"), why: "Genre: Drama")
+        XCTAssertEqual(VisionEndCard.card(next: nil, countdown: nil, dismissed: false, nearEnd: true, alsoLike: pick),
+                       .alsoLike(title: "other", why: "Genre: Drama"))
+
+        // The cinema shows the session's card, whichever way the cinema holds the picture.
+        let session = StandInSession()
+        let controller = await playing(session)
+        for fallback in [VisionCinemaFallback.attachment, .windowInDarkSpace] {
+            controller.cinemaFallback = fallback
+            controller.switchMode()
+            XCTAssertEqual(controller.mode, .cinema)
+            session.endCard = .upNext(title: "Pilot", countdown: 5)
+            XCTAssertEqual(controller.endCard, .upNext(title: "Pilot", countdown: 5))
+            session.endCard = .alsoLike(title: "other", why: nil)
+            XCTAssertEqual(controller.endCard, .alsoLike(title: "other", why: nil))
+            XCTAssertTrue(controller.wantedScenes.contains(.cinema))
+            XCTAssertEqual(controller.wantedScenes.contains(.player), fallback == .windowInDarkSpace,
+                           "the card shows where the picture is: the attachment, or the window kept in the dark")
+            controller.switchMode()
+        }
+    }
+}

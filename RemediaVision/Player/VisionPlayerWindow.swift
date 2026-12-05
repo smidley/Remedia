@@ -1,0 +1,452 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+import Combine
+import SwiftUI
+import UIKit
+
+/// The player window's scene: the picture with its captions and end card, and the controls in an
+/// ornament below the window. "In your room", and Away when the cinema keeps the window
+/// (`VisionCinemaFallback.windowInDarkSpace`).
+struct VisionPlayerWindow: View {
+    @EnvironmentObject private var controller: VisionPlaybackController
+    @StateObject private var chrome = VisionChromeTimer()
+
+    var body: some View {
+        Group {
+            if controller.session != nil {
+                VisionPlayerContent(surfaceMode: .window, chrome: chrome)
+                    .ornament(visibility: chrome.visible ? .visible : .hidden, attachmentAnchor: .scene(.bottom),
+                              contentAlignment: .top) {
+                        VisionPlayerControls(chrome: chrome)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 14)
+                            .glassBackgroundEffect()
+                    }
+            } else {
+                Color.black
+            }
+        }
+        .background(.black)
+        .visionSceneDirector(.player)
+    }
+}
+
+// MARK: - Scenes
+
+extension View {
+    /// Opens and closes the browse window, the player window and the cinema as the controller asks,
+    /// and tells it when `scene` goes away. On every scene's root, so one is always there to act.
+    func visionSceneDirector(_ scene: VisionScene) -> some View {
+        modifier(VisionSceneDirector(scene: scene))
+    }
+}
+
+extension View {
+    /// The alert for a title that failed to start, on the browse window, where the play began.
+    func visionPlaybackAlert(_ controller: VisionPlaybackController) -> some View {
+        alert("Couldn't Play",
+              isPresented: Binding(get: { controller.playbackError != nil }, set: { if !$0 { controller.playbackError = nil } }),
+              actions: { Button("OK") {} },
+              message: { Text(controller.playbackError ?? "") })
+    }
+}
+
+private struct VisionSceneDirector: ViewModifier {
+    let scene: VisionScene
+    @EnvironmentObject private var controller: VisionPlaybackController
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: controller.wantedScenes) { apply() }
+            // A disappearing scene gets no onChange, and may be the last one up (the cinema the
+            // system dismissed), so it brings back what is wanted itself.
+            .onDisappear {
+                controller.sceneDisappeared(scene)
+                apply()
+            }
+    }
+
+    private func apply() {
+        let steps = controller.claimSceneSteps()
+        guard !steps.open.isEmpty || !steps.dismiss.isEmpty else { return }
+        let controller = controller
+        Task { @MainActor in
+            // The new scenes first, so the old ones never leave the app with none.
+            for scene in steps.open {
+                guard scene == .cinema else {
+                    openWindow(id: scene.id)
+                    continue
+                }
+                if case .opened = await openImmersiveSpace(id: scene.id) { continue }
+                controller.cinemaFailedToOpen(keeping: steps.dismiss)
+                return
+            }
+            for scene in steps.dismiss {
+                if scene == .cinema { await dismissImmersiveSpace() } else { dismissWindow(id: scene.id) }
+            }
+        }
+    }
+}
+
+// MARK: - Picture
+
+/// Hosts the controller's render surface for a mode; the engine draws into it.
+struct VisionPlayerSurface: UIViewRepresentable {
+    let surface: UIView
+
+    final class Container: UIView {
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            subviews.forEach { $0.frame = bounds }
+        }
+    }
+
+    func makeUIView(context: Context) -> Container {
+        let container = Container()
+        container.backgroundColor = .black
+        return container
+    }
+
+    func updateUIView(_ container: Container, context: Context) {
+        guard surface.superview !== container else { return }
+        container.subviews.forEach { $0.removeFromSuperview() }
+        container.addSubview(surface)
+        container.setNeedsLayout()
+    }
+}
+
+/// When the controls show: a tap brings them up, and they go after 3 s while a title plays.
+/// Paused or failed keeps them up. The Mac player's rule.
+@MainActor
+final class VisionChromeTimer: ObservableObject {
+    @Published var visible = true
+    private var hideTask: Task<Void, Never>?
+
+    func poke(playing: Bool) {
+        visible = true
+        hideTask?.cancel()
+        guard playing else { return }
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            self?.visible = false
+        }
+    }
+
+    func stop() { hideTask?.cancel() }
+}
+
+/// The picture, its captions and the end card: the same in the window and on the cinema's screen.
+struct VisionPlayerContent: View {
+    let surfaceMode: VisionWatchMode
+    @ObservedObject var chrome: VisionChromeTimer
+    @EnvironmentObject private var controller: VisionPlaybackController
+
+    var body: some View {
+        ZStack {
+            Color.black
+            VisionPlayerSurface(surface: controller.surface(for: surfaceMode))
+            if let title = controller.title {
+                VisionTitleOverlay(session: title, player: title.player, chrome: chrome)
+            } else if let live = controller.channel {
+                VisionLiveOverlay(session: live, player: live.player, chrome: chrome)
+            }
+        }
+        .aspectRatio(16 / 9, contentMode: .fit)
+        .contentShape(Rectangle())
+        .onTapGesture { chrome.poke(playing: controller.title?.player.state == .playing || controller.channel != nil) }
+        .onDisappear { chrome.stop() }
+    }
+}
+
+private struct VisionTitleOverlay: View {
+    @ObservedObject var session: VisionPlayback
+    @ObservedObject var player: AetherPlayer
+    @ObservedObject var chrome: VisionChromeTimer
+
+    var body: some View {
+        ZStack {
+            VisionCaptionView(player: player)
+            if let failure {
+                VisionFailureCard(message: failure, canRetry: session.serverStopReason == nil && player.canRetry,
+                                  retry: session.retry)
+            } else if player.state == .loading || player.isBuffering {
+                ProgressView().controlSize(.large)
+            }
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    if let card = session.endCard {
+                        VisionEndCardView(card: card, session: session)
+                    } else if let marker = session.activeMarker, MarkerSkipMode.current(for: marker.type ?? "") != .off {
+                        Button("Skip \(marker.displayName)") { session.skip(marker) }
+                    }
+                }
+            }
+            .padding(32)
+        }
+        .onChange(of: player.state == .playing, initial: true) { _, playing in chrome.poke(playing: playing) }
+    }
+
+    private var failure: String? {
+        if let reason = session.serverStopReason { return reason }
+        if case .failed(let message) = player.state { return message }
+        return nil
+    }
+}
+
+private struct VisionLiveOverlay: View {
+    @ObservedObject var session: VisionLivePlayback
+    @ObservedObject var player: AetherPlayer
+    @ObservedObject var chrome: VisionChromeTimer
+
+    var body: some View {
+        ZStack {
+            VisionCaptionView(player: player)
+            if let notice = session.notice {
+                VisionFailureCard(message: notice, canRetry: true, retry: session.retry)
+            } else if case .failed(let message) = player.state {
+                VisionFailureCard(message: message, canRetry: player.canRetry, retry: session.retry)
+            } else if player.state == .loading || player.isBuffering {
+                ProgressView().controlSize(.large)
+            }
+        }
+        .onChange(of: player.state == .playing, initial: true) { _, playing in chrome.poke(playing: playing) }
+    }
+}
+
+private struct VisionFailureCard: View {
+    let message: String
+    let canRetry: Bool
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "exclamationmark.triangle.fill").font(.largeTitle)
+            Text(message).multilineTextAlignment(.center)
+            if canRetry { Button("Try Again", action: retry) }
+        }
+        .padding(32)
+        .frame(maxWidth: 520)
+        .glassBackgroundEffect()
+    }
+}
+
+/// Up Next or You May Also Like, at the end of a title.
+private struct VisionEndCardView: View {
+    let card: VisionEndCard
+    let session: VisionPlayback
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            switch card {
+            case .upNext(let title, let countdown):
+                Text("Up Next").font(.headline).foregroundStyle(.secondary)
+                Text(title).font(.title3).lineLimit(2)
+                HStack {
+                    Button(countdown.map { String(localized: "Play Next in \($0)") } ?? String(localized: "Play Next"),
+                           action: session.playNext)
+                    Button("Dismiss", action: session.cancelUpNext)
+                }
+            case .alsoLike(let title, let why):
+                Text(RemediaAlsoLike.heading).font(.headline).foregroundStyle(.secondary)
+                Text(title).font(.title3).lineLimit(2)
+                if let why { Text(why).font(.callout).foregroundStyle(.secondary) }
+                HStack {
+                    Button(RemediaAlsoLike.play, action: session.playAlsoLike)
+                    Button("Dismiss", action: session.dismissAlsoLike)
+                }
+            }
+        }
+        .padding(24)
+        .frame(width: 420, alignment: .leading)
+        .glassBackgroundEffect()
+    }
+}
+
+// MARK: - Controls
+
+/// Play and pause, skips, the scrubber, tracks, the mode switch and Close: in the window's
+/// ornament, and under the cinema's screen.
+struct VisionPlayerControls: View {
+    @ObservedObject var chrome: VisionChromeTimer
+    @EnvironmentObject private var controller: VisionPlaybackController
+
+    var body: some View {
+        if let title = controller.title {
+            VisionTitleControls(session: title, player: title.player, chrome: chrome)
+        } else if let live = controller.channel {
+            VisionLiveControls(session: live, player: live.player, chrome: chrome)
+        }
+    }
+}
+
+private struct VisionTitleControls: View {
+    @ObservedObject var session: VisionPlayback
+    @ObservedObject var player: AetherPlayer
+    @ObservedObject var chrome: VisionChromeTimer
+    @State private var scrubValue: Double?
+    @AppStorage(SkipLengthKeys.back) private var skipBack = 10
+    @AppStorage(SkipLengthKeys.forward) private var skipForward = 30
+
+    private var duration: Double { player.duration > 0 ? player.duration : session.request.item.durationSeconds }
+    private var position: Double { scrubValue ?? player.pendingSeekTarget ?? player.currentTime }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text(session.request.item.displayTitle).font(.headline).lineLimit(1)
+            if duration > 0 {
+                Slider(value: Binding(get: { min(position, duration) }, set: { scrubValue = $0 }), in: 0...duration) { editing in
+                    chrome.poke(playing: player.state == .playing)
+                    guard !editing, let time = scrubValue else { return }
+                    Task {
+                        await player.seek(to: time)
+                        scrubValue = nil
+                    }
+                }
+                HStack {
+                    Text(VisionTime.format(position))
+                    Spacer()
+                    Text("-" + VisionTime.format(max(0, duration - position)))
+                }
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+            }
+            HStack(spacing: 20) {
+                VisionCloseButton()
+                Spacer(minLength: 0)
+                Button { skip(-Double(skipBack)) } label: { Image(systemName: VisionTime.skipSymbol("gobackward", skipBack)) }
+                    .accessibilityLabel("Back \(skipBack) seconds")
+                Button { tapped(player.togglePlayPause) } label: {
+                    Image(systemName: player.state == .playing ? "pause.fill" : "play.fill").font(.title2)
+                }
+                .accessibilityLabel(player.state == .playing ? "Pause" : "Play")
+                Button { skip(Double(skipForward)) } label: { Image(systemName: VisionTime.skipSymbol("goforward", skipForward)) }
+                    .accessibilityLabel("Forward \(skipForward) seconds")
+                Spacer(minLength: 0)
+                VisionTracksMenu(audio: session.audioTracks, subtitles: session.subtitleTracks,
+                                 audioID: session.selectedAudioID, subtitleID: session.selectedSubtitleID,
+                                 selectAudio: session.selectAudio, selectSubtitle: session.selectSubtitle)
+                VisionModeButton()
+            }
+        }
+        .frame(width: 720)
+        .buttonStyle(.borderless)
+    }
+
+    private func skip(_ seconds: Double) {
+        tapped { Task { await player.skip(by: seconds) } }
+    }
+
+    private func tapped(_ action: () -> Void) {
+        action()
+        chrome.poke(playing: player.state == .playing)
+    }
+}
+
+private struct VisionLiveControls: View {
+    @ObservedObject var session: VisionLivePlayback
+    @ObservedObject var player: AetherPlayer
+    @ObservedObject var chrome: VisionChromeTimer
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text(session.programme?.displayTitle ?? session.channel.name).font(.headline).lineLimit(1)
+            HStack(spacing: 20) {
+                VisionCloseButton()
+                Spacer(minLength: 0)
+                Button {
+                    player.togglePlayPause()
+                    chrome.poke(playing: player.state == .playing)
+                } label: {
+                    Image(systemName: player.state == .playing ? "pause.fill" : "play.fill").font(.title2)
+                }
+                .accessibilityLabel(player.state == .playing ? "Pause" : "Play")
+                if !player.liveWindow.isAtLiveEdge { Button("Live", action: session.goLive) }
+                Spacer(minLength: 0)
+                VisionTracksMenu(audio: session.audioTracks, subtitles: session.subtitleTracks,
+                                 audioID: session.selectedAudioID, subtitleID: session.selectedSubtitleID,
+                                 selectAudio: session.selectAudio, selectSubtitle: session.selectSubtitle)
+                VisionModeButton()
+            }
+        }
+        .frame(width: 720)
+        .buttonStyle(.borderless)
+    }
+}
+
+private struct VisionTracksMenu: View {
+    let audio: [AetherPlayer.Track]
+    let subtitles: [AetherPlayer.Track]
+    let audioID: Int?
+    let subtitleID: Int?
+    let selectAudio: (Int) -> Void
+    let selectSubtitle: (Int?) -> Void
+
+    var body: some View {
+        Menu {
+            if audio.count > 1 {
+                Section("Audio") {
+                    ForEach(audio) { track in
+                        Toggle(isOn: Binding(get: { track.id == audioID }, set: { if $0 { selectAudio(track.id) } })) {
+                            Text(track.name)
+                            Text(track.detail)
+                        }
+                    }
+                }
+            }
+            Section("Subtitles") {
+                Toggle("Off", isOn: Binding(get: { subtitleID == nil }, set: { if $0 { selectSubtitle(nil) } }))
+                ForEach(subtitles) { track in
+                    Toggle(isOn: Binding(get: { track.id == subtitleID }, set: { if $0 { selectSubtitle(track.id) } })) {
+                        Text(track.name)
+                        Text(track.detail)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "captions.bubble")
+        }
+        .accessibilityLabel("Audio and Subtitles")
+    }
+}
+
+/// In your room or Away.
+private struct VisionModeButton: View {
+    @EnvironmentObject private var controller: VisionPlaybackController
+
+    var body: some View {
+        Button(action: controller.switchMode) {
+            Image(systemName: controller.mode == .window ? "visionpro" : "rectangle.inset.filled")
+        }
+        .accessibilityLabel(controller.mode == .window ? "Away" : "In Your Room")
+    }
+}
+
+private struct VisionCloseButton: View {
+    @EnvironmentObject private var controller: VisionPlaybackController
+
+    var body: some View {
+        Button(action: controller.close) { Image(systemName: "xmark") }
+            .accessibilityLabel("Close")
+    }
+}
+
+enum VisionTime {
+    /// gobackward.N exists for these values; anything else gets the plain glyph.
+    static func skipSymbol(_ base: String, _ seconds: Int) -> String {
+        [5, 10, 15, 30, 45, 60, 75, 90].contains(seconds) ? "\(base).\(seconds)" : base
+    }
+
+    static func format(_ seconds: Double) -> String {
+        guard seconds.isFinite else { return "0:00" }
+        let total = Int(seconds.rounded(.down))
+        let hours = total / 3600, minutes = total / 60 % 60, secs = total % 60
+        return hours > 0 ? String(format: "%d:%02d:%02d", hours, minutes, secs) : String(format: "%d:%02d", minutes, secs)
+    }
+}

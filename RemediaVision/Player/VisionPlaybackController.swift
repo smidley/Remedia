@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+import Combine
+import UIKit
+
+/// Where a title plays: a window in the room, or the dark cinema around it.
+enum VisionWatchMode: Equatable {
+    case window
+    case cinema
+}
+
+/// How the cinema holds the picture. `attachment` puts the engine's own view on the cinema's
+/// screen. `windowInDarkSpace` keeps the player window and opens the dark space around it: windows
+/// stay visible in full immersion, and the engine stays bound to the same view.
+enum VisionCinemaFallback: Equatable {
+    case attachment
+    case windowInDarkSpace
+}
+
+/// A title's route: the file through the engine (`aether`), or the server's conversion (`hls`)
+/// when it offers no direct play or the file failed to start. Both play through the engine's view.
+enum VisionPlaybackRoute: Equatable {
+    case aether
+    case hls
+
+    init(plan: StreamPlan) { self = plan == .original ? .aether : .hls }
+}
+
+/// A scene the player opens or closes; `id` is the scene's id in `RemediaVisionApp`.
+enum VisionScene: String, Hashable, CaseIterable {
+    case browse = "main"
+    case player
+    case cinema
+
+    var id: String { rawValue }
+}
+
+/// The card at a title's end, the same in the window and the cinema.
+enum VisionEndCard: Equatable {
+    case upNext(title: String, countdown: Int?)
+    case alsoLike(title: String, why: String?)
+
+    /// Up Next near the end of a title with a next one (counting down, or waiting for a press),
+    /// unless it was dismissed; You May Also Like once a title with nothing next has a pick.
+    static func card(next: TitleMetadata?, countdown: Int?, dismissed: Bool, nearEnd: Bool,
+                     alsoLike: RemediaAlsoLike.Pick?) -> VisionEndCard? {
+        if let next {
+            guard !dismissed, countdown != nil || nearEnd else { return nil }
+            return .upNext(title: next.displayTitle, countdown: countdown)
+        }
+        return alsoLike.map { .alsoLike(title: $0.title.title, why: $0.why) }
+    }
+}
+
+/// What the controller needs of a session: a title (`VisionPlayback`) or a channel (`VisionLivePlayback`).
+@MainActor
+protocol VisionPlaybackSession: AnyObject {
+    var route: VisionPlaybackRoute { get }
+    var endCard: VisionEndCard? { get }
+    var changes: AnyPublisher<Void, Never> { get }
+    /// Called when the session has nothing left to show.
+    var onFinished: (() -> Void)? { get set }
+    func bind(surface: UIView)
+    func unbind(surface: UIView)
+    func begin() async
+    func end()
+}
+
+extension VisionPlayback: VisionPlaybackSession {
+    var changes: AnyPublisher<Void, Never> { objectWillChange.map { _ in () }.eraseToAnyPublisher() }
+}
+
+/// The one player: one session and one engine at a time, shown in the player window or the cinema.
+/// A mode switch binds the engine to the other mode's view and never loads the title again. The
+/// scenes follow `wantedScenes`, which views carry out (`VisionSceneDirector`), so this class has
+/// no scene code of its own.
+@MainActor
+final class VisionPlaybackController: ObservableObject {
+    @Published private(set) var mode: VisionWatchMode = .window
+    @Published private(set) var session: (any VisionPlaybackSession)?
+    /// True while a play is preparing; a second request in that window is ignored.
+    @Published private(set) var isPreparing = false
+    /// Shown in an alert when playback fails to start.
+    @Published var playbackError: String?
+    @Published var cinemaFallback: VisionCinemaFallback = .attachment {
+        didSet { rebind() }
+    }
+
+    /// Told when a watch state changes, so open pages repaint; the app sets it.
+    weak var app: AppSession?
+
+    typealias Prepare = @MainActor (MediaItem, Bool) async throws -> PreparedPlayback
+    private let prepareOverride: Prepare?
+    private let makeSessionOverride: ((PreparedPlayback) -> any VisionPlaybackSession)?
+    private let makeSurface: @MainActor () -> UIView
+    /// The window's and the cinema's render surfaces, kept for the app's life.
+    private var surfaces: [VisionWatchMode: UIView] = [:]
+    private var boundSurface: UIView?
+    private var beginTask: Task<Void, Never>?
+    private var cancellables = Set<AnyCancellable>()
+    /// The scenes the director has opened, so a change opens and dismisses only the difference.
+    private var shownScenes: Set<VisionScene> = [.browse]
+
+    init(prepare: Prepare? = nil, makeSession: ((PreparedPlayback) -> any VisionPlaybackSession)? = nil,
+         makeSurface: @escaping @MainActor () -> UIView = AetherPlayer.makeRenderSurface) {
+        prepareOverride = prepare
+        makeSessionOverride = makeSession
+        self.makeSurface = makeSurface
+    }
+
+    var route: VisionPlaybackRoute? { session?.route }
+    var endCard: VisionEndCard? { session?.endCard }
+    var title: VisionPlayback? { session as? VisionPlayback }
+    var channel: VisionLivePlayback? { session as? VisionLivePlayback }
+
+    /// The view the window, or the cinema's screen, hosts.
+    func surface(for mode: VisionWatchMode) -> UIView {
+        let key: VisionWatchMode = mode == .cinema && cinemaFallback == .attachment ? .cinema : .window
+        if let surface = surfaces[key] { return surface }
+        let surface = makeSurface()
+        surfaces[key] = surface
+        return surface
+    }
+
+    // MARK: - Caller API
+
+    /// Plays a title from any server: a show or season plays the episode Play means. It opens in
+    /// the window unless the cinema is up. A second call while one prepares is ignored.
+    @discardableResult
+    func play(_ item: MediaItem, fromBeginning: Bool = false) -> Task<Void, Never>? {
+        guard !isPreparing else { return nil }
+        isPreparing = true
+        return Task {
+            defer { isPreparing = false }
+            do {
+                let prepared = try await prepare(item, fromBeginning)
+                start(makeSession(prepared))
+            } catch is CancellationError {
+            } catch {
+                playbackError = PlaybackFailure.message(for: error)
+            }
+        }
+    }
+
+    func playLive(_ channel: UnifiedChannel) {
+        start(VisionLivePlayback(channel: channel))
+    }
+
+    /// In your room or Away, in one press, keeping the time and the paused state.
+    func switchMode() {
+        guard session != nil else { return }
+        mode = mode == .window ? .cinema : .window
+        rebind()
+    }
+
+    /// Ends playback and brings the browse window back.
+    func close() {
+        end()
+        mode = .window
+    }
+
+    // MARK: - Scenes
+
+    /// The scenes that should be open: the browse window alone with nothing playing; in your room,
+    /// the browse and player windows; Away, the cinema, with the player window too when it holds
+    /// the picture (`windowInDarkSpace`).
+    var wantedScenes: Set<VisionScene> {
+        guard session != nil else { return [.browse] }
+        switch (mode, cinemaFallback) {
+        case (.window, _): return [.browse, .player]
+        case (.cinema, .attachment): return [.cinema]
+        case (.cinema, .windowInDarkSpace): return [.player, .cinema]
+        }
+    }
+
+    /// What the director opens and dismisses to reach `wantedScenes`, marked as done.
+    func claimSceneSteps() -> (open: [VisionScene], dismiss: [VisionScene]) {
+        let wanted = wantedScenes
+        let open = VisionScene.allCases.filter { wanted.contains($0) && !shownScenes.contains($0) }
+        let dismiss = VisionScene.allCases.filter { !wanted.contains($0) && shownScenes.contains($0) }
+        shownScenes = wanted
+        return (open, dismiss)
+    }
+
+    /// A scene went away. Closing the player window ends playback; the system dismissing the
+    /// cinema (the Digital Crown) brings the title back to the window. A scene the director
+    /// dismissed itself changes nothing.
+    func sceneDisappeared(_ scene: VisionScene) {
+        shownScenes.remove(scene)
+        guard session != nil, wantedScenes.contains(scene) else { return }
+        switch scene {
+        case .player: close()
+        case .cinema: leaveCinema()
+        case .browse: break
+        }
+    }
+
+    /// The space could not open: the windows the director meant to dismiss are still up.
+    func cinemaFailedToOpen(keeping stillOpen: [VisionScene] = []) {
+        shownScenes.remove(.cinema)
+        shownScenes.formUnion(stillOpen)
+        leaveCinema()
+    }
+
+    private func leaveCinema() {
+        guard mode == .cinema else { return }
+        mode = .window
+        rebind()
+    }
+
+    // MARK: - Sessions
+
+    private func prepare(_ item: MediaItem, _ fromBeginning: Bool) async throws -> PreparedPlayback {
+        if let prepareOverride { return try await prepareOverride(item, fromBeginning) }
+        return try await PlaybackStart.prepare(item, fromBeginning: fromBeginning, sourceID: nil, queue: nil, app: app)
+    }
+
+    private func makeSession(_ prepared: PreparedPlayback) -> any VisionPlaybackSession {
+        if let makeSessionOverride { return makeSessionOverride(prepared) }
+        let title = VisionPlayback(request: prepared.request, backend: prepared.backend, queue: prepared.queue)
+        title.onPlayAlsoLike = { [weak self] in self?.play($0) }
+        return title
+    }
+
+    private func start(_ newSession: any VisionPlaybackSession) {
+        end()
+        session = newSession
+        newSession.onFinished = { [weak self] in self?.close() }
+        rebind()
+        newSession.changes
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        beginTask = Task { await newSession.begin() }
+    }
+
+    /// Final reports and the player stopped.
+    private func end() {
+        guard let session else { return }
+        beginTask?.cancel()
+        beginTask = nil
+        if let boundSurface { session.unbind(surface: boundSurface) }
+        boundSurface = nil
+        session.end()
+        cancellables.removeAll()
+        self.session = nil
+    }
+
+    /// Binds the engine to the current mode's view. The engine moves its layer to the new view and
+    /// detaches the old one, with no reload.
+    private func rebind() {
+        guard let session else { return }
+        let target = surface(for: mode)
+        guard target !== boundSurface else { return }
+        session.bind(surface: target)
+        boundSurface = target
+    }
+}

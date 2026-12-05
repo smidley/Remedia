@@ -1,0 +1,675 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (C) 2025-2026 Bain Gurley
+
+import Combine
+import UIKit
+
+/// A title on the visionOS player: timeline reports, skip markers, Up Next and You May Also Like.
+/// Owned by `VisionPlaybackController`, so it plays on as the title moves between the window and
+/// the cinema. Copied from the Mac session of the same job; the logic is the same line for line,
+/// with You May Also Like added at a title's end.
+@MainActor
+final class VisionPlayback: ObservableObject {
+    let player = AetherPlayer()
+    @Published private(set) var request: PlaybackRequest
+    @Published private(set) var nextEpisode: TitleMetadata?
+    @Published private(set) var upNextCountdown: Int?
+    @Published private(set) var upNextDismissed = false
+    /// Server stream ids picked on a transcode.
+    @Published private(set) var chosenAudioID: Int?
+    @Published private(set) var chosenSubtitle: SubtitlePick?
+    /// A playlist plays through this instead of the show's next episode.
+    @Published private(set) var queue: PlayQueue<TitleMetadata>?
+    /// The server's reason when it ended this play session (dashboard Stop, paused too long).
+    @Published private(set) var serverStopReason: String?
+
+    private let backend: any PlayerBackend
+    private var skippedMarkerIDs: Set<String> = []
+    private var lastReportBucket = -1
+    private var reportedStopped = false
+    /// Set by `end()`: a load or reload still in flight must not start playback afterwards.
+    private var ended = false
+    /// Titles played in a row by the countdown; the Autoplay Limit stops the chain.
+    private var episodesInARow = 1
+    private var countdownTask: Task<Void, Never>?
+    private var nextLookupTask: Task<Void, Never>?
+    private var nextTask: Task<Void, Never>?
+    private var reloadTask: Task<Void, Never>?
+    private var longStallTask: Task<Void, Never>?
+    /// Reports "paused" every 10 s while the player is paused.
+    private var pausedTimelineTask: Task<Void, Never>?
+    private var stallTracker = StallTracker()
+    /// Server stream ids a fresh load still has to select on the engine.
+    private var pendingEngineAudio: Int?
+    private var pendingEngineSubtitle: SubtitlePick?
+    private var hasPlayed = false
+    private var didFallBack = false
+    /// Subtitles turned off in the player hold for this title, whatever the saved mode.
+    private var subtitlesPickedOff = false
+    /// A direct-play title still to pick its starting tracks once the engine lists them.
+    private var needsStartingTracks = false
+    private var cancellables = Set<AnyCancellable>()
+
+    init(request: PlaybackRequest, backend: any PlayerBackend, queue: PlayQueue<TitleMetadata>? = nil) {
+        self.request = request
+        self.backend = backend
+        self.queue = queue
+        observePlayer()
+    }
+
+    func begin() async {
+        lookUpNextEpisode()
+        await load(startsItem: true)
+    }
+
+    /// Set by the controller: the title ended with nothing to play next.
+    var onFinished: (() -> Void)?
+    /// Set by the controller: plays You May Also Like's pick as a title of its own.
+    var onPlayAlsoLike: ((MediaItem) -> Void)?
+    /// One title to watch next, for a title that ended with nothing after it.
+    @Published private(set) var alsoLike: RemediaAlsoLike.Pick?
+    private var alsoLikeTask: Task<Void, Never>?
+
+    var route: VisionPlaybackRoute { VisionPlaybackRoute(plan: request.plan) }
+
+    var endCard: VisionEndCard? {
+        VisionEndCard.card(next: nextEpisode, countdown: upNextCountdown, dismissed: upNextDismissed,
+                           nearEnd: isNearEnd, alsoLike: alsoLike)
+    }
+
+    func bind(surface: UIView) { player.bind(surface: surface) }
+    func unbind(surface: UIView) { player.unbind(surface: surface) }
+
+    func end() {
+        ended = true
+        cancellables.removeAll()
+        countdownTask?.cancel()
+        nextLookupTask?.cancel()
+        nextTask?.cancel()
+        reloadTask?.cancel()
+        longStallTask?.cancel()
+        pausedTimelineTask?.cancel()
+        alsoLikeTask?.cancel()
+        let finish = finishItem(at: player.currentTime)
+        let backend = backend
+        let request = request
+        // Repaint only after the stopped report and scrobble land.
+        Task {
+            await finish?.value
+            await backend.watchStateDidChange()
+        }
+        // After the stopped report, so a provider's stop carries the real position.
+        Task {
+            await finish?.value
+            await backend.stopTranscode(request)
+        }
+        player.stop()
+    }
+
+    // MARK: - Loading
+
+    /// `startsItem` picks the title's starting tracks from the server's picks and the saved intents.
+    private func load(keepingTransport: Bool = false, startsItem: Bool = false) async {
+        hasPlayed = false
+        stallTracker.noteSeekOrLoad(at: .now)
+        if startsItem {
+            subtitlesPickedOff = false
+            needsStartingTracks = !isTranscoding
+            if isTranscoding {
+                let start = TrackIntentResolver.startingServerSelection(streams: serverStreams)
+                if start.audio != request.selectedServerStreamID(streamType: 2)
+                    || start.subtitle != SubtitlePick(request.selectedServerStreamID(streamType: 3)) {
+                    await backend.selectStream(start, in: request)
+                }
+                chosenAudioID = start.audio
+                chosenSubtitle = start.subtitle
+            }
+        }
+        // A transcode's text subtitle arrives as a WebVTT rendition nothing selects; the file
+        // opens on its default tracks, so picks made on a transcode carry back.
+        pendingEngineAudio = isTranscoding ? nil : chosenAudioID
+        pendingEngineSubtitle = isTranscoding ? selectedSubtitleID.map(SubtitlePick.track) : chosenSubtitle
+        await backend.openPlaySession(request)
+        guard !ended else { return }
+        try? await player.load(
+            url: request.url,
+            headers: request.headers,
+            startTime: request.startTime,
+            externalSubtitles: request.sidecarSubtitles,
+            keepingTransport: keepingTransport
+        )
+        if player.audioIsDropped { fallBackToTranscode() }
+    }
+
+    func retry() {
+        Task { await player.retry() }
+    }
+
+    /// Swaps the stream in place, keeping the title.
+    /// `plan` skips the decision. A transcode starts on `streams`, else on the file's playing tracks.
+    private func reload(
+        quality: StreamingQuality,
+        plan: StreamPlan? = nil,
+        at time: TimeInterval? = nil,
+        streams: TrackPicks? = nil
+    ) {
+        reloadTask?.cancel()
+        longStallTask?.cancel()
+        let previous = request
+        let time = time ?? player.pendingSeekTarget ?? player.currentTime
+        let backend = backend
+        // A file that never listed its tracks (a failed start) has no picks to carry.
+        let picks = streams ?? (previous.plan == .original && !player.audioTracks.isEmpty ? enginePicksAsServerIDs() : nil)
+        reloadTask = Task { [weak self] in
+            guard let next = try? await backend.reloadedPlayback(of: previous, quality: quality, plan: plan, at: time, streams: picks),
+                  let self, !Task.isCancelled else { return }
+            // Same plan from a menu change: only the choice moves.
+            if plan == nil, streams == nil, next.plan == previous.plan {
+                var kept = previous
+                kept.quality = next.quality
+                kept.measuredKbps = next.measuredKbps
+                kept.measuredAt = next.measuredAt
+                request = kept
+                return
+            }
+            if next.plan != .original, let picks {
+                await backend.selectStream(picks, in: previous)
+                guard !Task.isCancelled else { return }
+                if let audio = picks.audio { chosenAudioID = audio }
+                if let subtitle = picks.subtitle { chosenSubtitle = subtitle }
+            }
+            Task { await backend.stopTranscode(previous) }
+            guard !ended else { return }
+            request = next
+            await load(keepingTransport: true)
+        }
+    }
+
+    /// Auto only: two stalls in a minute, or one that lasts, drops a step.
+    private func stallChanged(_ stalled: Bool) {
+        longStallTask?.cancel()
+        guard stalled, request.quality == .auto else { return }
+        switch stallTracker.bufferingStarted(at: .now) {
+        case .ignored:
+            break
+        case .stepDown:
+            stepDown()
+        case .counted:
+            longStallTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(StallTracker.longStall))
+                guard !Task.isCancelled else { return }
+                self?.stepDown()
+            }
+        }
+    }
+
+    private func stepDown() {
+        guard let step = QualityDecision.stepDown(from: request.plan, sourceKbps: request.sourceKbps) else { return }
+        stallTracker.noteStepDown()
+        print("[Quality] Stalling, stepping down to \(step.label)")
+        reload(quality: .auto, plan: .transcode(step))
+    }
+
+    /// A direct-play file that never starts gets one retry as a transcode, as on tvOS.
+    private func fallBackToTranscode() {
+        guard !hasPlayed, !didFallBack, request.plan == .original, !request.isLocal else { return }
+        didFallBack = true
+        let kbps = request.quality == .auto
+            ? QualityDecision.capKbps(setting: .auto, measuredKbps: request.measuredKbps) ?? 8000
+            : 8000
+        reload(quality: request.quality, plan: .transcode(QualityDecision.highestStep(atMost: kbps)),
+               at: request.startTime ?? 0)
+    }
+
+    // MARK: - Tracks
+
+    private var isTranscoding: Bool { request.plan != .original }
+
+    /// By language over `MediaTrack.audioMenuSubtitle`.
+    var audioTracks: [AetherPlayer.Track] {
+        let tracks = mediaAudio
+        return tracks.map { track in
+            AetherPlayer.Track(id: track.id, name: track.audioMenuTitle, codec: "", language: nil, channels: 0,
+                               isDefault: track.isDefault, isForced: false, isHearingImpaired: false,
+                               menuDetail: track.audioMenuSubtitle(among: tracks))
+        }
+    }
+
+    /// The tracks the menu and the saved intents read: the server's streams on a transcode,
+    /// the engine's joined to them otherwise (ids are the engine's there).
+    private var mediaAudio: [MediaTrack] {
+        let serverAudio = serverStreams.filter(\.isAudio).map { MediaTrack(from: $0) }
+        return isTranscoding ? serverAudio : TrackMerge.mergeAudio(engine: player.audioTracks.map(Self.mediaTrack), server: serverAudio)
+    }
+
+    private var mediaSubtitles: [MediaTrack] {
+        let serverSubtitles = serverStreams.filter(\.isSubtitle).map { MediaTrack(from: $0) }
+        return isTranscoding
+            ? serverSubtitles
+            : TrackMerge.mergeSubtitles(engine: player.subtitleTracks.map(Self.mediaTrack), server: serverSubtitles)
+    }
+
+    private static func mediaTrack(_ track: AetherPlayer.Track) -> MediaTrack {
+        MediaTrack(id: track.id, name: track.name, language: track.language, languageCode: track.language,
+                   codec: track.codec, isDefault: track.isDefault, isForced: track.isForced,
+                   isHearingImpaired: track.isHearingImpaired, isCommentary: track.isCommentary,
+                   isAudioDescription: track.isAudioDescription, channels: track.channels > 0 ? track.channels : nil,
+                   streamIndex: track.isExternal ? nil : track.id, isExternal: track.isExternal)
+    }
+
+    var selectedAudioID: Int? {
+        isTranscoding ? chosenAudioID ?? request.selectedServerStreamID(streamType: 2) : player.currentAudioTrackId
+    }
+
+    var subtitleTracks: [AetherPlayer.Track] {
+        isTranscoding ? request.serverTracks(streamType: 3) : player.subtitleTracks
+    }
+
+    var selectedSubtitleID: Int? {
+        guard isTranscoding else { return player.currentSubtitleTrackId }
+        guard let chosenSubtitle else { return request.selectedServerStreamID(streamType: 3) }
+        return chosenSubtitle.trackID
+    }
+
+    /// On a transcode the server renders the tracks, so a change restarts it at the playhead.
+    /// A pick other than what the saved intent resolves to becomes the new intent.
+    func selectAudio(_ id: Int) {
+        let tracks = mediaAudio
+        if let track = tracks.first(where: { $0.id == id }),
+           TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent, in: tracks)?.id != id {
+            TrackIntentStore.audioIntent = AudioIntent(from: track)
+        }
+        let subtitle = foreignAudioSubtitle(forAudio: tracks.first { $0.id == id })
+        guard isTranscoding else {
+            player.selectAudioTrack(id: id)
+            if let subtitle { player.selectSubtitleTrack(id: subtitle.trackID) }
+            return
+        }
+        chosenAudioID = id
+        if let subtitle { chosenSubtitle = subtitle }
+        reload(quality: request.quality, plan: request.plan, streams: TrackPicks(audio: id, subtitle: subtitle))
+    }
+
+    /// Foreign Audio follows a new audio language unless subtitles were turned off for this
+    /// title: the subtitle to switch to, nil to leave them.
+    private func foreignAudioSubtitle(forAudio audio: MediaTrack?) -> SubtitlePick? {
+        let intent = TrackIntentStore.effectiveSubtitleIntent
+        guard case .foreignAudio = intent, !subtitlesPickedOff, let audio else { return nil }
+        return SubtitlePick(TrackIntentResolver.resolveSubtitle(intent: intent, in: mediaSubtitles,
+                                                                audioLanguage: audio.languageCode ?? audio.language)?.id)
+    }
+
+    func selectSubtitle(_ id: Int?) {
+        subtitlesPickedOff = id == nil
+        let audio = mediaAudio.first { $0.id == selectedAudioID }
+        TrackIntentStore.subtitleIntent = .afterPick(
+            id.flatMap { id in mediaSubtitles.first { $0.id == id } },
+            replacing: TrackIntentStore.effectiveSubtitleIntent,
+            audioLanguage: audio?.languageCode ?? audio?.language)
+        guard isTranscoding else { return player.selectSubtitleTrack(id: id) }
+        chosenSubtitle = SubtitlePick(id)
+        reload(quality: request.quality, plan: request.plan, streams: TrackPicks(audio: nil, subtitle: SubtitlePick(id)))
+    }
+
+    private var serverStreams: [TitleStream] { request.item.Media?.first?.Part?.first?.Stream ?? [] }
+
+    /// The engine's playing tracks as server stream ids, joined as `TrackMerge` joins them.
+    private func enginePicksAsServerIDs() -> TrackPicks {
+        let streams = serverStreams
+        let audio = player.currentAudioTrackId.flatMap {
+            TrackMerge.serverID(forEngine: $0, engine: player.audioTracks.map(Self.mediaTrack),
+                                server: streams.filter(\.isAudio).map { MediaTrack(from: $0) })
+        }
+        guard let subtitleID = player.currentSubtitleTrackId else { return TrackPicks(audio: audio, subtitle: .off) }
+        let subtitle = TrackMerge.serverID(forEngine: subtitleID, engine: player.subtitleTracks.map(Self.mediaTrack),
+                                           server: streams.filter(\.isSubtitle).map { MediaTrack(from: $0) })
+        return TrackPicks(audio: audio, subtitle: subtitle.map(SubtitlePick.track))
+    }
+
+    /// Selects the pending server picks once the engine lists tracks they can map to.
+    private func applyPendingEngineTracks() {
+        if needsStartingTracks, !player.audioTracks.isEmpty { pickStartingTracks() }
+        let streams = serverStreams
+        if let id = pendingEngineAudio, let index = streams.first(where: { $0.id == id })?.index,
+           player.audioTracks.contains(where: { $0.id == index }) {
+            pendingEngineAudio = nil
+            player.selectAudioTrack(id: index)
+        }
+        guard let pick = pendingEngineSubtitle, !player.subtitleTracks.isEmpty else { return }
+        guard let id = pick.trackID, let stream = streams.first(where: { $0.id == id }) else {
+            pendingEngineSubtitle = nil
+            if pick == .off { player.selectSubtitleTrack(id: nil) }
+            return
+        }
+        let tracks = player.subtitleTracks
+        // A transcode's renditions carry only a language; the file's tracks join as the merge does.
+        let match: Int? = if isTranscoding {
+            (tracks.first { Self.sameLanguage($0.language, stream.languageCode ?? stream.language) }
+                ?? (tracks.count == 1 ? tracks.first : nil))?.id
+        } else {
+            TrackMerge.engineTrack(forServer: id, engine: tracks.map(Self.mediaTrack),
+                                   server: streams.filter(\.isSubtitle).map { MediaTrack(from: $0) })?.id
+        }
+        guard let match else { return }
+        pendingEngineSubtitle = nil
+        player.selectSubtitleTrack(id: match)
+    }
+
+    /// Direct play: the server's picks, else the saved intents, resolved on the engine's
+    /// tracks so its audio-description and commentary flags count.
+    private func pickStartingTracks() {
+        needsStartingTracks = false
+        let streams = serverStreams
+        let audio = mediaAudio
+        let chosenIndex = TrackIntentResolver.serverChosenAudioStreamID(
+            in: streams, hasAudioIntent: TrackIntentStore.audioIntent != nil
+        ).flatMap { id in streams.first { $0.id == id }?.index }
+        let audioTrack = audio.first { chosenIndex != nil && $0.streamIndex == chosenIndex }
+            ?? TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent, in: audio)
+        if let audioTrack, audioTrack.id != player.currentAudioTrackId { player.selectAudioTrack(id: audioTrack.id) }
+
+        let intent = TrackIntentStore.effectiveSubtitleIntent
+        if let chosen = TrackIntentResolver.serverChosenSubtitleStreamID(in: streams, intent: intent) {
+            pendingEngineSubtitle = .track(chosen)
+            return
+        }
+        let subtitle = TrackIntentResolver.resolveSubtitle(
+            intent: intent, in: mediaSubtitles, audioLanguage: audioTrack?.languageCode ?? audioTrack?.language)
+        if subtitle?.id != player.currentSubtitleTrackId { player.selectSubtitleTrack(id: subtitle?.id) }
+    }
+
+    /// "eng" and "en" are the same language.
+    private static func sameLanguage(_ a: String?, _ b: String?) -> Bool {
+        func key(_ code: String?) -> String? {
+            guard let code, !code.isEmpty else { return nil }
+            return Locale.Language(identifier: code).languageCode?.identifier(.alpha2) ?? code.lowercased()
+        }
+        guard let a = key(a), let b = key(b) else { return false }
+        return a == b
+    }
+
+    // MARK: - Reporting
+
+    /// Reports on every transport change and after seeks land, plus every
+    /// 10 s of playback; `.ended` reports stopped and scrobbles.
+    private func observePlayer() {
+        player.$state
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in self?.stateChanged(state) }
+            .store(in: &cancellables)
+
+        player.$currentTime
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] time in self?.tick(time) }
+            .store(in: &cancellables)
+
+        player.$audioTracks
+            .combineLatest(player.$subtitleTracks)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.applyPendingEngineTracks() }
+            .store(in: &cancellables)
+
+        player.$isStalled
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.stallChanged($0) }
+            .store(in: &cancellables)
+
+        // A seek buffers by design; the grace runs from its start and from its landing.
+        player.$pendingSeekTarget
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.stallTracker.noteSeekOrLoad(at: .now) }
+            .store(in: &cancellables)
+
+        player.$pendingSeekTarget
+            .removeDuplicates()
+            .dropFirst()
+            .filter { $0 == nil }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.report(self.player.state == .playing ? "playing" : "paused")
+            }
+            .store(in: &cancellables)
+    }
+
+    private func stateChanged(_ state: AetherPlayer.State) {
+        pausedTimelineTask?.cancel()
+        switch state {
+        case .playing:
+            hasPlayed = true
+            reportedStopped = false
+            report("playing")
+        case .paused:
+            report("paused")
+            pausedTimelineTask = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(10))
+                    guard !Task.isCancelled else { return }
+                    self?.report("paused")
+                }
+            }
+        case .ended:
+            finishItem(at: max(player.duration, player.currentTime))
+            startUpNextCountdown()
+            // Nothing next: offer one title, else return to the page instead of the engine's cleared frame.
+            if nextEpisode == nil { offerAlsoLike() }
+        case .failed:
+            fallBackToTranscode()
+        default:
+            break
+        }
+    }
+
+    private func tick(_ time: TimeInterval) {
+        // A load's clock reads 0 until it starts; an intro at 0 must not fire mid-reload.
+        if !player.isStarting { evaluateAutoSkip(at: time) }
+        guard player.state == .playing else { return }
+        let bucket = Int(time) / 10
+        if bucket != lastReportBucket {
+            lastReportBucket = bucket
+            report("playing")
+        }
+    }
+
+    private func report(_ state: String) {
+        // A session must open with "playing": the engine holds paused while loading, and a
+        // "paused" first reports a pause before the play ever began.
+        guard !reportedStopped, state != "paused" || hasPlayed else { return }
+        let request = request
+        let time = player.currentTime
+        let backend = backend
+        Task { [weak self] in
+            guard let reason = await backend.reportProgress(for: request, time: time, state: state),
+                  let self, self.request.id == request.id, !self.reportedStopped else { return }
+            self.endForServerTermination(reason)
+        }
+    }
+
+    /// The server stopped this stream: stop and show its reason, with nothing to retry.
+    private func endForServerTermination(_ reason: String) {
+        reportedStopped = true
+        pausedTimelineTask?.cancel()
+        countdownTask?.cancel()
+        upNextCountdown = nil
+        player.stop()
+        serverStopReason = reason
+    }
+
+    /// Stopped, then a scrobble when the viewer got past the watched ceiling.
+    @discardableResult
+    private func finishItem(at time: TimeInterval) -> Task<Void, Never>? {
+        guard !reportedStopped else { return nil }
+        reportedStopped = true
+        let request = request
+        let backend = backend
+        let runtime = player.duration > 0 ? player.duration : request.item.durationSeconds
+        let watched = (WatchProgressPolicy.progress(offsetSeconds: time, runtimeSeconds: runtime) ?? 0)
+            >= WatchProgressPolicy.completionThreshold
+        return Task {
+            await backend.reportProgress(for: request, time: time, state: "stopped")
+            if watched { await backend.markWatched(request) }
+        }
+    }
+
+    // MARK: - Markers
+
+    var activeMarker: TitleMarker? {
+        let time = player.currentTime
+        return request.markers.first {
+            !skippedMarkerIDs.contains($0.stableID) && time >= $0.start && time < $0.end
+        }
+    }
+
+    private func evaluateAutoSkip(at time: TimeInterval) {
+        guard let marker = activeMarker,
+              MarkerSkipMode.current(for: marker.type ?? "") == .automatic else { return }
+        skip(marker)
+    }
+
+    func skip(_ marker: TitleMarker) {
+        skippedMarkerIDs.insert(marker.stableID)
+        objectWillChange.send()
+        Task { await player.seek(to: marker.end, exact: true) }
+    }
+
+    // MARK: - Up Next
+
+    /// Near the end: inside the credits marker, or the last 30 s. Only "Up Next" opens it early;
+    /// the other choices wait for the end of the file.
+    var isNearEnd: Bool {
+        if player.state == .ended { return true }
+        guard CreditsBehavior.current().showsUpNextAtCredits else { return false }
+        if activeMarker?.type == "credits" { return true }
+        let duration = player.duration
+        return duration > 60 && player.currentTime >= duration - 30
+    }
+
+    private func lookUpNextEpisode() {
+        nextLookupTask?.cancel()
+        if let queue {
+            nextEpisode = queue.next
+            return
+        }
+        let episode = request.item
+        let request = request
+        let backend = backend
+        nextLookupTask = Task { [weak self] in
+            let next = await backend.nextEpisode(after: episode, in: request)
+            guard !Task.isCancelled else { return }
+            self?.nextEpisode = next
+        }
+    }
+
+    private func startUpNextCountdown() {
+        let seconds = AutoplayCountdown.current.rawValue
+        guard nextEpisode != nil, !upNextDismissed, seconds > 0,
+              AutoplayLimit.current.allowsAutoplay(afterEpisodesInARow: episodesInARow) else { return }
+        countdownTask?.cancel()
+        upNextCountdown = seconds
+        countdownTask = Task { [weak self] in
+            while let remaining = self?.upNextCountdown, remaining > 0 {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                self?.upNextCountdown = remaining - 1
+            }
+            guard !Task.isCancelled, let self, let next = self.nextEpisode else { return }
+            self.switchItem(to: next, queueIndex: self.queue.map { $0.index + 1 }, autoplayed: true)
+        }
+    }
+
+    /// The pick after a title with nothing next, asked as whoever is watching. A pick that is late,
+    /// or none, returns to the page: a title that is over would stand on its last frame.
+    private func offerAlsoLike() {
+        guard alsoLike == nil, let playback = request.providerPlayback else {
+            onFinished?()
+            return
+        }
+        let detail = playback.detail
+        let provider = playback.provider
+        let ref = playback.item.ref
+        alsoLikeTask?.cancel()
+        alsoLikeTask = Task { [weak self] in
+            let pick = await withTaskGroup(of: RemediaAlsoLike.Pick?.self) { group in
+                group.addTask { await RemediaAlsoLike.load(after: detail, besides: [ref], from: provider) }
+                group.addTask {
+                    try? await Task.sleep(for: RemediaAlsoLike.patience)
+                    return nil
+                }
+                let first = await group.next() ?? nil
+                group.cancelAll()
+                return first
+            }
+            guard let self, !Task.isCancelled, !self.ended else { return }
+            if let pick { self.alsoLike = pick } else { self.onFinished?() }
+        }
+    }
+
+    func playAlsoLike() {
+        guard let pick = alsoLike else { return }
+        onPlayAlsoLike?(pick.plays)
+    }
+
+    /// The card's Dismiss: the title is over, so the player closes.
+    func dismissAlsoLike() { onFinished?() }
+
+    func cancelUpNext() {
+        countdownTask?.cancel()
+        upNextCountdown = nil
+        upNextDismissed = true
+    }
+
+    func playNext() {
+        guard let next = nextEpisode else { return }
+        switchItem(to: next, queueIndex: queue.map { $0.index + 1 })
+    }
+
+    /// The Playlist pane's pick, by position: a title can be in the list twice.
+    func playEntry(at index: Int) {
+        guard let queue, queue.entries.indices.contains(index), index != queue.index else { return }
+        switchItem(to: queue.entries[index], queueIndex: index)
+    }
+
+    private func switchItem(to next: TitleMetadata, queueIndex: Int?, autoplayed: Bool = false) {
+        episodesInARow = autoplayed ? episodesInARow + 1 : 1
+        countdownTask?.cancel()
+        upNextCountdown = nil
+        pausedTimelineTask?.cancel()
+        finishItem(at: player.currentTime)
+        nextTask?.cancel()
+        reloadTask?.cancel()
+        longStallTask?.cancel()
+        let previous = request
+        nextTask = Task { [weak self] in
+            // Up Next decides Home or Away again; a fresh reading is reused.
+            guard let self else { return }
+            let nextRequest: PlaybackRequest
+            do {
+                nextRequest = try await backend.upNextPlayback(for: next, quality: nil, previous: previous)
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
+            let backend = backend
+            Task { await backend.stopTranscode(previous) }
+            guard !ended else { return }
+            request = nextRequest
+            if let queueIndex { queue?.jump(to: queueIndex) }
+            chosenAudioID = nil
+            chosenSubtitle = nil
+            didFallBack = false
+            stallTracker = StallTracker()
+            nextEpisode = nil
+            alsoLike = nil
+            upNextDismissed = false
+            skippedMarkerIDs = []
+            lastReportBucket = -1
+            reportedStopped = false
+            serverStopReason = nil
+            lookUpNextEpisode()
+            await load(startsItem: true)
+        }
+    }
+}

@@ -5,6 +5,9 @@ import SwiftUI
 @main
 struct RemediaVisionApp: App {
     @StateObject private var app: AppSession
+    /// The one player, shared by the browse window, the player window and the cinema.
+    @StateObject private var playback = VisionPlaybackController()
+    @State private var cinemaStyle: any ImmersionStyle = .full
 
     init() {
         HostPlatform.installVision()
@@ -33,10 +36,29 @@ struct RemediaVisionApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: VisionScene.browse.id) {
             VisionRootView()
+                .visionSceneDirector(.browse)
+                .visionPlaybackAlert(playback)
+                .onAppear { playback.app = app }
                 .environmentObject(app)
                 .environmentObject(app.browse)
+                .environmentObject(playback)
         }
+
+        WindowGroup(id: VisionScene.player.id) {
+            VisionPlayerWindow()
+                .environmentObject(playback)
+        }
+        .defaultSize(width: 1280, height: 720)
+        .windowResizability(.contentSize)
+        // A player window from a session before has no title to show.
+        .restorationBehavior(.disabled)
+
+        ImmersiveSpace(id: VisionScene.cinema.id) {
+            VisionCinema()
+                .environmentObject(playback)
+        }
+        .immersionStyle(selection: $cinemaStyle, in: .full)
     }
 }
