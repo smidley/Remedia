@@ -9,6 +9,9 @@ struct RemediaVisionApp: App {
     @StateObject private var playback = VisionPlaybackController()
     /// Up to four channels at once, in a window of their own.
     @StateObject private var multiview = VisionMultiview()
+    /// Who is watching: when the window asks, and entering the profile picked.
+    @StateObject private var profiles = VisionProfileGate()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var cinemaStyle: any ImmersionStyle = .full
 
     init() {
@@ -37,6 +40,32 @@ struct RemediaVisionApp: App {
         #endif
     }
 
+    /// Gives a profile switch the window's hooks, follows each read of the servers, and asks who
+    /// is watching at a start.
+    private func followProfiles() {
+        guard !profiles.isFollowed else { return }
+        profiles.isFollowed = true
+        let app = app, playback = playback, multiview = multiview
+        profiles.forgetBrowse = { app.clearContent() }
+        profiles.reloadBrowse = { Task { await app.refresh() } }
+        profiles.sessionChanged = {
+            app.contentSessionChanged()
+            Task { await app.refresh() }
+        }
+        profiles.closesWhatIsOpen = {
+            playback.close()
+            multiview.closeAll()
+        }
+        let before = app.browse.afterRefresh
+        app.browse.afterRefresh = {
+            await before?()
+            VisionProfileGate.serversChanged(signedIn: true)
+        }
+        // The first read of the servers may have ended before this ran.
+        VisionProfileGate.serversChanged(signedIn: JellyfinSession.account != nil)
+        profiles.arm()
+    }
+
     var body: some Scene {
         WindowGroup(id: VisionScene.browse.id) {
             VisionRootView()
@@ -45,10 +74,21 @@ struct RemediaVisionApp: App {
                 .onAppear {
                     playback.app = app
                     playback.multiview = multiview
+                    followProfiles()
                     #if DEBUG
                     playback.playForWalk()
                     #endif
                 }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .background { profiles.left() }
+                    if phase == .active { profiles.returned() }
+                }
+                // A sign-out of the last server: the saved users go with it. A profile switch empties
+                // the rows too, with the sign-in still there.
+                .onChange(of: app.browse.hasServers) { old, new in
+                    if old, !new { VisionProfileGate.serversChanged(signedIn: JellyfinSession.account != nil) }
+                }
+                .environmentObject(profiles)
                 .environmentObject(app)
                 .environmentObject(app.browse)
                 .environmentObject(playback)

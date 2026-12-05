@@ -15,10 +15,10 @@ struct VisionPlaceholder: View {
 /// NavigationStack per sidebar row.
 struct VisionRootView: View {
     @EnvironmentObject private var browse: BrowseStore
+    @EnvironmentObject private var profiles: VisionProfileGate
     @StateObject private var paths = VisionPaths()
     @StateObject private var shellBox = VisionShellBox()
     @State private var selection: VisionSidebarItem? = .home
-    @State private var showingWhoIsWatching = false
     /// Whether a Live TV source is in use. Read from the sources alone, so a guide update does not
     /// draw the window again.
     @State private var hasLiveTV = VisionSidebarItem.showsLiveTV(sources: LiveTVDataStore.shared.sources)
@@ -31,9 +31,16 @@ struct VisionRootView: View {
         }
         .environment(\.visionOpen) { push($0) }
         .environment(\.visionSelect) { selection = $0 }
-        .environment(\.visionOpenWhoIsWatching) { showingWhoIsWatching = true }
-        .sheet(isPresented: $showingWhoIsWatching) { VisionPlaceholder(title: String(localized: "Who's Watching")) }
-        .task { shellBox.openWhoIsWatching = { showingWhoIsWatching = true } }
+        .environment(\.visionOpenWhoIsWatching) { profiles.open() }
+        // Who's Watching covers the window from its first frame: nothing of the user before is seen.
+        .overlay {
+            if profiles.isUp {
+                VisionWhoIsWatchingView(gate: profiles)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.regularMaterial)
+            }
+        }
+        .task { shellBox.openWhoIsWatching = { profiles.open() } }
         .onChange(of: browse.sessionGeneration, initial: true) { _, generation in
             paths.generationChanged(to: generation)
             if selection != .home { selection = .home }
@@ -68,7 +75,14 @@ struct VisionRootView: View {
             libraries: browse.sidebarLibraries.sidebarOrder(servers: browse.providerOrder),
             hasCollections: RemediaCollectionsStore.shared.having, liveTV: hasLiveTV,
             collectionsOn: RemediaSidebarSwitch.collections.isOn, timeMachineOn: RemediaSidebarSwitch.timeMachine.isOn,
-            journeysInSidebar: RemediaJourneyPlace.shared.inSidebar)
+            journeysInSidebar: RemediaJourneyPlace.shared.inSidebar,
+            settings: settingsShown)
+    }
+
+    /// Settings is left out for a profile with limits while a saved user is freer.
+    private var settingsShown: Bool {
+        _ = profiles.roster
+        return !RemediaProfiles.hidesSettings
     }
 
     private var sidebar: some View {
@@ -87,21 +101,30 @@ struct VisionRootView: View {
                 .navigationDestination(for: VisionRoute.self) { destination(for: $0) }
         }
         .toolbar {
-            Button { showingWhoIsWatching = true } label: { Image(systemName: "person.crop.circle") }
+            Button { profiles.open() } label: {
+                if let watching = watching {
+                    VisionProfileFace(profile: watching, size: 32)
+                } else {
+                    Image(systemName: "person.crop.circle")
+                }
+            }
+            .accessibilityLabel("Who's Watching")
         }
         .visionActionHost()
         // A new row is a new stack: pages keep their items in view state.
         .id(current)
     }
 
+    /// Whoever is watching, for the toolbar's picture.
+    private var watching: RemediaProfiles.Profile? {
+        _ = profiles.roster
+        return RemediaProfiles.active
+    }
+
     @ViewBuilder
     private var root: some View {
         if !browse.hasServers, current != .liveTV, current != .settings {
-            ContentUnavailableView {
-                Label("Sign In to Jellyfin", systemImage: "person.crop.circle")
-            } description: {
-                Text("Sign in to watch your Jellyfin libraries on Apple Vision Pro.")
-            }
+            VisionSetupView()
         } else {
             switch current {
             case .home: VisionHomeView()
@@ -110,6 +133,7 @@ struct VisionRootView: View {
             case .library(let library): VisionLibraryView(library: library)
             case .libraryCollections(let library): VisionCollectionsView(library: library)
             case .liveTV: VisionLiveTVView()
+            case .settings: VisionSettingsView(gate: profiles)
             default: VisionPlaceholder(title: current.title)
             }
         }

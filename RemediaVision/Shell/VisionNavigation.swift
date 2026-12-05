@@ -63,7 +63,8 @@ enum VisionSidebarItem: Hashable {
     /// (Collections, Time Machine, and the Journeys under the first), then Live TV and Settings.
     /// Music and photo libraries are left out by the same switches the Apple TV uses.
     static func rows(libraries: [MediaLibrary], hasCollections: Set<String>, liveTV: Bool,
-                     collectionsOn: Bool, timeMachineOn: Bool, journeysInSidebar: Bool) -> [VisionSidebarItem] {
+                     collectionsOn: Bool, timeMachineOn: Bool, journeysInSidebar: Bool,
+                     settings: Bool = true) -> [VisionSidebarItem] {
         var rows: [VisionSidebarItem] = [.search, .home]
         var journeysPlaced = !journeysInSidebar
         for library in RemediaScope.listed(libraries) {
@@ -77,7 +78,8 @@ enum VisionSidebarItem: Hashable {
             }
         }
         if liveTV { rows.append(.liveTV) }
-        rows.append(.settings)
+        // A profile with limits has no Settings while a saved user is freer (`RemediaProfiles.hidesSettings`).
+        if settings { rows.append(.settings) }
         return rows
     }
 

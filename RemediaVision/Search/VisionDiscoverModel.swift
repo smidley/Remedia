@@ -6,7 +6,8 @@ import SwiftUI
 /// What the Search page shows and in which order, and what it keeps, decided without a view.
 @MainActor
 enum VisionSearchModel {
-    static let recentsKey = "visionRecentSearchItems"
+    /// Each saved user's own, as the Apple TV keeps its recent searches (`RemediaProfiles.scoped`).
+    static var recentsKey: String { RemediaProfiles.scoped("visionRecentSearchItems") }
     static let recentsLimit = 10
 
     /// The Search page is Discover until two letters are typed, spaces not counted.

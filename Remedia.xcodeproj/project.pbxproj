@@ -211,6 +211,12 @@
 			path = RemediaVisionTests;
 			sourceTree = "<group>";
 		};
+		E60000300000000000000030 /* ProfilePictures */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = ProfilePictures;
+			path = Remedia/Remedia/ProfilePictures;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -287,6 +293,7 @@
 				C40000070000000000000007 /* AssetPackExtension */,
 				A784830B2F062C2000F9E6D0 /* RemediaTests */,
 				E70000020000000000000002 /* RemediaVisionTests */,
+				E60000300000000000000030 /* ProfilePictures */,
 				A7F159532F04124A001B2177 /* Frameworks */,
 				A72E03DB2EDA297D003A73DA /* Products */,
 			);
@@ -470,6 +477,7 @@
 			fileSystemSynchronizedGroups = (
 				E60000020000000000000002 /* RemediaVision */,
 				B30000200000000000000020 /* RemediaCore */,
+				E60000300000000000000030 /* ProfilePictures */,
 			);
 			name = "Remedia Vision";
 			packageProductDependencies = (
