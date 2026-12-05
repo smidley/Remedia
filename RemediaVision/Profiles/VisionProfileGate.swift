@@ -23,6 +23,33 @@ final class VisionProfileGate: ObservableObject {
     @Published private(set) var screen: Screen = .none
     /// Counts the changes to the saved users, so faces and the sidebar are drawn again.
     @Published private(set) var roster = 0
+    /// Counts the times the window came back after `RemediaProfileRules.away`. Whatever was open
+    /// (a page, a sheet, a PIN or picture selector on Who's Watching) is torn down on each, so a
+    /// sheet opened behind a typed PIN is not left for whoever comes back.
+    @Published private(set) var resets = 0
+
+    /// What is open over Who's Watching's faces: one at a time. Emptied when the window comes back
+    /// after the time away.
+    enum Over: Identifiable {
+        /// A PIN, then the profile is entered.
+        case pin(String)
+        /// A PIN, then its picture can be changed and sent to the server.
+        case pencilPIN(String)
+        case picture(String, sends: Bool)
+        /// A dead sign-in: the user's Jellyfin password makes a new one.
+        case password(String)
+
+        var id: String {
+            switch self {
+            case .pin(let user): "pin " + user
+            case .pencilPIN(let user): "pencil " + user
+            case .picture(let user, _): "picture " + user
+            case .password(let user): "password " + user
+            }
+        }
+    }
+
+    @Published var over: Over?
 
     var isUp: Bool { screen != .none }
 
@@ -100,7 +127,12 @@ final class VisionProfileGate: ObservableObject {
 
     private func comeUp(closing: Bool) {
         guard asksAtAStart() else { return }
-        guard screen == .none || screen == .asking(canClose: true) else { return }
+        // Also when the screen is already asking: what it had open over it goes.
+        if closing {
+            resets += 1
+            over = nil
+        }
+        if case .entering = screen { return }
         if let start = startUserID() {
             guard start != JellyfinSession.account?.userID else { return }
             if closing { closesWhatIsOpen() }

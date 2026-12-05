@@ -34,28 +34,7 @@ struct VisionProfileFace: View {
 /// that changes its picture.
 struct VisionWhoIsWatchingView: View {
     @ObservedObject var gate: VisionProfileGate
-    @State private var shown: Shown?
     @State private var telling: (title: String, message: String)?
-
-    /// What is open over the faces: one at a time.
-    private enum Shown: Identifiable {
-        /// A PIN, then the profile is entered.
-        case pin(String)
-        /// A PIN, then its picture can be changed and sent to the server.
-        case pencilPIN(String)
-        case picture(String, sends: Bool)
-        /// A dead sign-in: the user's Jellyfin password makes a new one.
-        case password(String)
-
-        var id: String {
-            switch self {
-            case .pin(let user): "pin " + user
-            case .pencilPIN(let user): "pencil " + user
-            case .picture(let user, _): "picture " + user
-            case .password(let user): "password " + user
-            }
-        }
-    }
 
     private var profiles: [RemediaProfiles.Profile] {
         _ = gate.roster
@@ -73,7 +52,9 @@ struct VisionWhoIsWatchingView: View {
             }
         }
         .padding(60)
-        .sheet(item: $shown) { sheet($0) }
+        .sheet(item: $gate.over) { sheet($0) }
+        // Back after the time away: nothing opened over the faces stays open.
+        .onChange(of: gate.resets) { telling = nil }
         .alert(telling?.title ?? "", isPresented: Binding(get: { telling != nil }, set: { if !$0 { telling = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -82,23 +63,23 @@ struct VisionWhoIsWatchingView: View {
     }
 
     @ViewBuilder
-    private func sheet(_ open: Shown) -> some View {
+    private func sheet(_ open: VisionProfileGate.Over) -> some View {
         switch open {
         case .pin(let user):
             VisionPINSheet(userID: user, name: name(of: user)) { entered in
-                shown = nil
+                gate.over = nil
                 if entered { pick(user) }
             }
         case .pencilPIN(let user):
             VisionPINSheet(userID: user, name: name(of: user)) { entered in
-                shown = entered ? .picture(user, sends: true) : nil
+                gate.over = entered ? .picture(user, sends: true) : nil
             }
         case .picture(let user, let sends):
             VisionProfilePictureView(userID: user, sends: sends)
         case .password(let user):
             VisionPasswordSheet(title: String(localized: "Sign In as \(name(of: user))"),
                                 message: String(localized: "Enter the Jellyfin password of this user.")) { password in
-                shown = nil
+                gate.over = nil
                 guard let password else { return }
                 Task { await signInAgain(user, password: password) }
             }
@@ -137,14 +118,14 @@ struct VisionWhoIsWatchingView: View {
     }
 
     private func select(_ userID: String) {
-        if gate.needsPIN(userID) { shown = .pin(userID) } else { pick(userID) }
+        if gate.needsPIN(userID) { gate.over = .pin(userID) } else { pick(userID) }
     }
 
     private func pick(_ userID: String) {
         Task {
             switch await gate.picked(userID) {
             case .entered: break
-            case .dead: shown = .password(userID)
+            case .dead: gate.over = .password(userID)
             case .refused:
                 telling = (String(localized: "\(name(of: userID)) Can't Watch Right Now"),
                            String(localized: "The server is not letting this user in at the moment."))
@@ -155,7 +136,7 @@ struct VisionWhoIsWatchingView: View {
     /// The selector, behind the profile's PIN where it has one. A picture chosen after the PIN was
     /// typed is also set on the Jellyfin server, and so is the one saved user's.
     private func changePicture(of userID: String) {
-        shown = RemediaProfilePIN.has(userID) ? .pencilPIN(userID) : .picture(userID, sends: RemediaProfiles.all.count == 1)
+        gate.over = RemediaProfilePIN.has(userID) ? .pencilPIN(userID) : .picture(userID, sends: RemediaProfiles.all.count == 1)
     }
 
     private func signInAgain(_ userID: String, password: String) async {
@@ -183,7 +164,6 @@ struct VisionPINSheet: View {
             Text("Enter the PIN for \(name)").font(.title)
             SecureField("PIN", text: $pin)
                 .keyboardType(.numberPad)
-                .textContentType(.oneTimeCode)
                 .multilineTextAlignment(.center)
                 .font(.largeTitle)
                 .frame(width: 280)

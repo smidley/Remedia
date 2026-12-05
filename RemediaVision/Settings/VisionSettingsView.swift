@@ -142,7 +142,8 @@ private extension HeroSources.Source {
 
     var title: LocalizedStringKey {
         switch self {
-        case .trending: "Trending"
+        // The Apple TV calls it Automatic: with no backend it shows titles from Home's rows.
+        case .trending: "Automatic"
         case .continueWatching: "Continue Watching"
         case .recentlyAdded: "Recently Added"
         case .favoriteMovies: "Favorite Movies"
@@ -161,6 +162,7 @@ struct VisionAboutSettings: View {
     var body: some View {
         List {
             LabeledContent("Version", value: Self.version)
+            if JellyfinSession.account != nil { VisionSendLogRow() }
             Section("Remedia") {
                 Text(OpenSourceLicenses.appLicense).font(.footnote).foregroundStyle(.secondary)
             }

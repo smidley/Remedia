@@ -29,6 +29,9 @@ struct VisionRootView: View {
         } detail: {
             detailStack
         }
+        // Nothing behind Who's Watching can be used: not a page, not its bar, not the sidebar.
+        .disabled(profiles.isUp)
+        .allowsHitTesting(!profiles.isUp)
         .environment(\.visionOpen) { push($0) }
         .environment(\.visionSelect) { selection = $0 }
         .environment(\.visionOpenWhoIsWatching) { profiles.open() }
@@ -100,6 +103,7 @@ struct VisionRootView: View {
             root
                 .navigationDestination(for: VisionRoute.self) { destination(for: $0) }
         }
+        .toolbar(profiles.isUp ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
             Button { profiles.open() } label: {
                 if let watching = watching {
@@ -111,8 +115,10 @@ struct VisionRootView: View {
             .accessibilityLabel("Who's Watching")
         }
         .visionActionHost()
-        // A new row is a new stack: pages keep their items in view state.
-        .id(current)
+        // A new row is a new stack: pages keep their items in view state. Coming back after the
+        // time away is a new stack too, so no sheet opened from a page (a new PIN, a picture
+        // selector, Add User) stays open behind Who's Watching.
+        .id(StackID(row: current, resets: profiles.resets))
     }
 
     /// Whoever is watching, for the toolbar's picture.
@@ -170,4 +176,10 @@ struct VisionRootView: View {
     private func push(_ route: VisionRoute) {
         paths.paths[current, default: []].append(route)
     }
+}
+
+/// The detail column's identity: its sidebar row, and how often the window came back after the time away.
+private struct StackID: Hashable {
+    let row: VisionSidebarItem
+    let resets: Int
 }

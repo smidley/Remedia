@@ -79,10 +79,6 @@ struct RemediaVisionApp: App {
                     playback.playForWalk()
                     #endif
                 }
-                .onChange(of: scenePhase) { _, phase in
-                    if phase == .background { profiles.left() }
-                    if phase == .active { profiles.returned() }
-                }
                 // A sign-out of the last server: the saved users go with it. A profile switch empties
                 // the rows too, with the sign-in still there.
                 .onChange(of: app.browse.hasServers) { old, new in
@@ -93,6 +89,13 @@ struct RemediaVisionApp: App {
                 .environmentObject(app.browse)
                 .environmentObject(playback)
                 .environmentObject(multiview)
+        }
+
+        // The app's phase, across every window: the browse window, the player and the cinema. Time
+        // away with only the player open asks who is watching too.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { profiles.left() }
+            if phase == .active { profiles.returned() }
         }
 
         WindowGroup(id: VisionMultiview.windowID) {

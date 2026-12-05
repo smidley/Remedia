@@ -160,4 +160,31 @@ final class VisionProfilesTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: RemediaProfiles.scopeKey)
         XCTAssertTrue(VisionSearchModel.recents().isEmpty, "the first user does not see the second's")
     }
+
+    func test_comingBackAfterAway_tearsDownWhatWasOpen() {
+        let back = gate(asks: true)
+        back.arm(testRun: false)
+        back.over = .picture("kid", sends: true)
+        let gone = Date()
+        back.left(now: gone)
+        back.returned(now: gone.addingTimeInterval(1))
+        XCTAssertEqual(back.resets, 0, "a moment away keeps what is open")
+        XCTAssertNotNil(back.over)
+
+        back.left(now: gone)
+        back.returned(now: gone.addingTimeInterval(RemediaProfileRules.away))
+        XCTAssertEqual(back.resets, 1, "the window's stacks and sheets are torn down")
+        XCTAssertNil(back.over, "a picture selector opened behind a typed PIN is not left open")
+        XCTAssertEqual(back.screen, .asking(canClose: false))
+    }
+
+    func test_sendLog_takesTheSettings_leavingOutAddresses() async {
+        keep("visionTestFlag", "visionTestServerAddress")
+        UserDefaults.standard.set(true, forKey: "visionTestFlag")
+        UserDefaults.standard.set("http://192.168.1.100:8096", forKey: "visionTestServerAddress")
+        let text = await VisionLogReport.text()
+        XCTAssertTrue(text.contains("visionTestFlag"))
+        XCTAssertTrue(text.contains("== setup =="))
+        XCTAssertFalse(text.contains("192.168.1.100"), "a setting that names a server is left out")
+    }
 }
