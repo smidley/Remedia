@@ -116,14 +116,6 @@ enum VisionSidebarItem: Hashable {
         case .settings: "gearshape"
         }
     }
-
-    /// Rows set in under a library are drawn indented.
-    var isSetIn: Bool {
-        switch self {
-        case .libraryCollections, .timeMachine, .journeys: true
-        default: false
-        }
-    }
 }
 
 /// The browse window's sidebar row and each row's pushed pages, so switching rows and back keeps

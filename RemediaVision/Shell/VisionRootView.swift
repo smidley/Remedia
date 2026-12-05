@@ -27,8 +27,9 @@ struct VisionSidebarPage: View {
     }
 }
 
-/// The window: a sidebar of Search, Home, each library and Live TV over a detail column with one
-/// NavigationStack per sidebar row.
+/// The window: a tab bar of Search, Home, each library and Live TV, drawn by visionOS as a strip of
+/// icons at the window's leading edge that opens out with the names when it is looked at, as the
+/// TV app's does. Each row has a NavigationStack of its own.
 struct VisionRootView: View {
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var profiles: VisionProfileGate
@@ -39,12 +40,14 @@ struct VisionRootView: View {
     @State private var hasLiveTV = VisionSidebarItem.showsLiveTV(sources: LiveTVDataStore.shared.sources)
 
     var body: some View {
-        NavigationSplitView {
-            sidebar
-        } detail: {
-            detailStack
+        TabView(selection: Binding(get: { paths.current }, set: { paths.selection = $0 })) {
+            ForEach(rows, id: \.self) { row in
+                Tab(row.title, systemImage: row.icon, value: row) {
+                    stack(for: row)
+                }
+            }
         }
-        // Nothing behind Who's Watching can be used: not a page, not its bar, not the sidebar.
+        // Nothing behind Who's Watching can be used: not a page, not its bar, not the tab bar.
         .disabled(profiles.isUp)
         .allowsHitTesting(!profiles.isUp)
         .environment(\.visionOpen, paths.open)
@@ -96,19 +99,9 @@ struct VisionRootView: View {
         return !RemediaProfiles.hidesSettings
     }
 
-    private var sidebar: some View {
-        List(rows, id: \.self, selection: $paths.selection) { row in
-            Label(row.title, systemImage: row.icon)
-                .padding(.leading, row.isSetIn ? 20 : 0)
-        }
-        .navigationTitle("Remedia")
-    }
-
-    private var current: VisionSidebarItem { paths.current }
-
-    private var detailStack: some View {
-        NavigationStack(path: Binding(get: { paths.paths[current] ?? [] }, set: { paths.paths[current] = $0 })) {
-            root
+    private func stack(for row: VisionSidebarItem) -> some View {
+        NavigationStack(path: Binding(get: { paths.paths[row] ?? [] }, set: { paths.paths[row] = $0 })) {
+            root(for: row)
                 .navigationDestination(for: VisionRoute.self) { VisionDestination(route: $0) }
         }
         .toolbar(profiles.isUp ? .hidden : .automatic, for: .navigationBar)
@@ -125,7 +118,7 @@ struct VisionRootView: View {
         // A new row is a new stack: pages keep their items in view state. Coming back after the
         // time away is a new stack too, so no sheet opened from a page (a new PIN, a picture
         // selector, Add User) stays open behind Who's Watching.
-        .id(StackID(row: current, resets: profiles.resets))
+        .id(StackID(row: row, resets: profiles.resets))
     }
 
     /// Whoever is watching, for the toolbar's picture.
@@ -135,11 +128,11 @@ struct VisionRootView: View {
     }
 
     @ViewBuilder
-    private var root: some View {
-        if !browse.hasServers, current != .liveTV, current != .settings {
+    private func root(for row: VisionSidebarItem) -> some View {
+        if !browse.hasServers, row != .liveTV, row != .settings {
             VisionSetupView()
         } else {
-            VisionSidebarPage(row: current, gate: profiles)
+            VisionSidebarPage(row: row, gate: profiles)
         }
     }
 }
