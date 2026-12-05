@@ -22,8 +22,12 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
     /// Stacked skips land as one seek once they settle; a seek per tap takes a live item down.
     private let windowSeeker = LiveWindowSeekController()
 
+    /// Counted as a Live TV screen while it lives, so the guide is kept fresh behind it.
+    private var counted = true
+
     init(channel: UnifiedChannel) {
         self.channel = channel
+        store.remediaLiveScreen(true)
         let player = player
         windowSeeker.attach(LiveWindowSeekController.Player(
             window: { [weak player] in
@@ -111,6 +115,10 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
     }
 
     func end() {
+        if counted {
+            counted = false
+            store.remediaLiveScreen(false)
+        }
         windowSeeker.reset()
         loadTask?.cancel()
         rolloverTask?.cancel()

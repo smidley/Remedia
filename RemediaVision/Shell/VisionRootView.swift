@@ -19,6 +19,9 @@ struct VisionRootView: View {
     @StateObject private var shellBox = VisionShellBox()
     @State private var selection: VisionSidebarItem? = .home
     @State private var showingWhoIsWatching = false
+    /// Whether a Live TV source is in use. Read from the sources alone, so a guide update does not
+    /// draw the window again.
+    @State private var hasLiveTV = VisionSidebarItem.showsLiveTV(sources: LiveTVDataStore.shared.sources)
 
     var body: some View {
         NavigationSplitView {
@@ -50,6 +53,7 @@ struct VisionRootView: View {
             if let id = selection?.providerID, removed.contains(id) { selection = .home }
         }
         // The Collections row needs the servers asked which libraries have one.
+        .onReceive(LiveTVDataStore.shared.$sources) { hasLiveTV = VisionSidebarItem.showsLiveTV(sources: $0) }
         .onChange(of: browse.sidebarLibraries, initial: true) { _, libraries in
             RemediaCollectionsStore.shared.ask(libraries)
         }
@@ -62,7 +66,7 @@ struct VisionRootView: View {
     private var rows: [VisionSidebarItem] {
         VisionSidebarItem.rows(
             libraries: browse.sidebarLibraries.sidebarOrder(servers: browse.providerOrder),
-            hasCollections: RemediaCollectionsStore.shared.having, liveTV: true,
+            hasCollections: RemediaCollectionsStore.shared.having, liveTV: hasLiveTV,
             collectionsOn: RemediaSidebarSwitch.collections.isOn, timeMachineOn: RemediaSidebarSwitch.timeMachine.isOn,
             journeysInSidebar: RemediaJourneyPlace.shared.inSidebar)
     }
@@ -105,6 +109,7 @@ struct VisionRootView: View {
             case .journeys: VisionJourneysView()
             case .library(let library): VisionLibraryView(library: library)
             case .libraryCollections(let library): VisionCollectionsView(library: library)
+            case .liveTV: VisionLiveTVView()
             default: VisionPlaceholder(title: current.title)
             }
         }
@@ -133,7 +138,7 @@ struct VisionRootView: View {
         case .journey(let key): VisionJourneyView(key: key)
         case .wayIn(let way, let providerID): VisionWayInPage(way: way, providerID: providerID)
         case .relatedMap(let item): VisionRelatedMapView(item: item)
-        case .liveRecordings: VisionPlaceholder(title: String(localized: "Recordings"))
+        case .liveRecordings: VisionLiveRecordingsView()
         case .findSomethingToWatch: VisionFunnelView()
         }
     }

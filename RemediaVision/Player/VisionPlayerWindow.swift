@@ -367,9 +367,15 @@ private struct VisionLiveControls: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(session.programme?.displayTitle ?? session.channel.name).font(.headline).lineLimit(1)
+            // The channel, and when the programme on it runs.
+            Text([session.channel.numberAndName, session.programme?.timeRange].compactMap { $0 }.joined(separator: " · "))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
             HStack(spacing: 20) {
                 VisionCloseButton()
                 Spacer(minLength: 0)
+                channelButton(-1, symbol: "chevron.down", label: "Previous Channel")
                 Button {
                     player.togglePlayPause()
                     chrome.poke(playing: player.state == .playing)
@@ -377,6 +383,7 @@ private struct VisionLiveControls: View {
                     Image(systemName: player.state == .playing ? "pause.fill" : "play.fill").font(.title2)
                 }
                 .accessibilityLabel(player.state == .playing ? "Pause" : "Play")
+                channelButton(1, symbol: "chevron.up", label: "Next Channel")
                 if !player.liveWindow.isAtLiveEdge { Button("Live", action: session.goLive) }
                 Spacer(minLength: 0)
                 VisionTracksMenu(audio: session.audioTracks, subtitles: session.subtitleTracks,
@@ -387,6 +394,21 @@ private struct VisionLiveControls: View {
         }
         .frame(width: 720)
         .buttonStyle(.borderless)
+    }
+
+    /// The channel `offset` places along the lineup, switched in place; none with a lineup of one.
+    @ViewBuilder
+    private func channelButton(_ offset: Int, symbol: String, label: LocalizedStringKey) -> some View {
+        if let neighbour = session.neighbour(offset) {
+            Button {
+                session.switchChannel(to: neighbour)
+                chrome.poke(playing: true)
+            } label: {
+                Image(systemName: symbol)
+            }
+            .accessibilityLabel(label)
+            .accessibilityValue(neighbour.numberAndName)
+        }
     }
 }
 

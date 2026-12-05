@@ -7,6 +7,8 @@ struct RemediaVisionApp: App {
     @StateObject private var app: AppSession
     /// The one player, shared by the browse window, the player window and the cinema.
     @StateObject private var playback = VisionPlaybackController()
+    /// Up to four channels at once, in a window of their own.
+    @StateObject private var multiview = VisionMultiview()
     @State private var cinemaStyle: any ImmersionStyle = .full
 
     init() {
@@ -49,7 +51,16 @@ struct RemediaVisionApp: App {
                 .environmentObject(app)
                 .environmentObject(app.browse)
                 .environmentObject(playback)
+                .environmentObject(multiview)
         }
+
+        WindowGroup(id: VisionMultiview.windowID) {
+            VisionMultiviewView()
+                .environmentObject(multiview)
+        }
+        .defaultSize(width: 1280, height: 760)
+        // A grid from a session before has no channels to show.
+        .restorationBehavior(.disabled)
 
         WindowGroup(id: VisionScene.player.id, for: String.self) { _ in
             VisionPlayerWindow()
