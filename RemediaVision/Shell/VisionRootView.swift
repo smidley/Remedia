@@ -113,19 +113,23 @@ struct VisionRootView: View {
     private func destination(for route: VisionRoute) -> some View {
         switch route {
         case .detail(let item):
-            // A collection's page is its own; every other title waits for the title pages.
-            if item.kind == .collection { VisionCollectionView(collection: item) } else { VisionPlaceholder(title: item.title) }
+            // A collection's page is its own; every other title has the title page.
+            if item.kind == .collection {
+                VisionCollectionView(collection: item)
+            } else {
+                VisionDetailView(item: item) { try browse.provider(for: $0) }
+            }
         case .hub(let hub): VisionHubGridView(hub: hub)
         case .playlist(let playlist): VisionPlaylistView(playlist: playlist)
         case .playlists(let providerID): VisionPlaylistsView(providerID: providerID)
         case .favorites: VisionFavoritesView()
         case .network(let network, let providerID): VisionNetworkPage(network: network, providerID: providerID)
         case .library(let library): VisionLibraryView(library: library)
-        case .person(let person, _): VisionPlaceholder(title: person.name)
+        case .person(let person, let providerID): VisionPersonView(person: person, providerID: providerID)
         case .timeMachine(let library): VisionPlaceholder(title: library.title)
         case .journeys: VisionPlaceholder(title: String(localized: "Journeys"))
         case .journey(let key): VisionPlaceholder(title: key)
-        case .relatedMap(let item): VisionPlaceholder(title: item.title)
+        case .relatedMap(let item): VisionRelatedMapView(item: item)
         case .liveRecordings: VisionPlaceholder(title: String(localized: "Recordings"))
         case .findSomethingToWatch: VisionPlaceholder(title: String(localized: "Find Something to Watch"))
         }
