@@ -341,4 +341,9 @@ final class VisionPlaybackTests: XCTestCase {
             controller.switchMode()
         }
     }
+
+    func test_nothingIsOffered_afterAChosenListsLastTitle_butAFilmAloneStillOffers() {
+        XCTAssertFalse(VisionPlayback.offersAlsoLike(hasQueue: true))
+        XCTAssertTrue(VisionPlayback.offersAlsoLike(hasQueue: false))
+    }
 }

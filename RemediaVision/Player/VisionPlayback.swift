@@ -470,7 +470,9 @@ final class VisionPlayback: ObservableObject {
             finishItem(at: max(player.duration, player.currentTime))
             startUpNextCountdown()
             // Nothing next: offer one title, else return to the page instead of the engine's cleared frame.
-            if nextEpisode == nil { offerAlsoLike() }
+            if nextEpisode == nil {
+                if Self.offersAlsoLike(hasQueue: queue != nil) { offerAlsoLike() } else { onFinished?() }
+            }
         case .failed:
             fallBackToTranscode()
         default:
@@ -636,6 +638,9 @@ final class VisionPlayback: ObservableObject {
 
     /// The pick after a title with nothing next, asked as whoever is watching. A pick that is late,
     /// or none, returns to the page: a title that is over would stand on its last frame.
+    /// Nothing is offered after the last title of a list the viewer chose (a playlist, a collection's films).
+    static func offersAlsoLike(hasQueue: Bool) -> Bool { !hasQueue }
+
     private func offerAlsoLike() {
         guard alsoLike == nil, let playback = request.providerPlayback else {
             onFinished?()
