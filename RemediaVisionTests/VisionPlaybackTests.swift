@@ -346,4 +346,84 @@ final class VisionPlaybackTests: XCTestCase {
         XCTAssertFalse(VisionPlayback.offersAlsoLike(hasQueue: true))
         XCTAssertTrue(VisionPlayback.offersAlsoLike(hasQueue: false))
     }
+
+    func test_aPlayStillPreparing_neverStarts_onceThePlayerIsClosed() async {
+        let session = StandInSession()
+        let backend = StandInBackend()
+        let request = request("http://127.0.0.1:9/film.mkv")
+        // A preparation that does not stop when it is cancelled.
+        let controller = VisionPlaybackController(
+            prepare: { _, _ in
+                try? await Task.sleep(for: .milliseconds(300))
+                return PreparedPlayback(request: request, backend: backend, queue: nil)
+            },
+            makeSession: { _ in session },
+            makeSurface: { UIView() })
+        let task = controller.play(item())
+        XCTAssertTrue(controller.isPreparing)
+        // A profile switch, the time away or a sign-out closes the player.
+        controller.close()
+        XCTAssertFalse(controller.isPreparing, "the next play is not held up by the one that was dropped")
+        await task?.value
+        XCTAssertNil(controller.session, "the dropped play never starts under whoever is watching now")
+        XCTAssertEqual(session.loads, 0)
+    }
+
+    /// A title with a next one in its list, and the Countdown setting off, so Up Next waits for a press.
+    private func titleWithANextOne() -> VisionPlayback {
+        let queue = PlayQueue(entries: [TitleMetadata(ratingKey: "e1", title: "One"), TitleMetadata(ratingKey: "e2", title: "Two")],
+                              startingAt: 0)
+        let session = VisionPlayback(request: request("http://127.0.0.1:9/film.mkv"), backend: StandInBackend(), queue: queue)
+        session.lookUpNextEpisode()
+        return session
+    }
+
+    /// The idle state a new player publishes reaches the title a turn of the main queue later.
+    private func playerStateHeard() async {
+        try? await Task.sleep(for: .milliseconds(100))
+    }
+
+    private func countdownOff() {
+        let key = AutoplayCountdown.storageKey
+        let before = UserDefaults.standard.object(forKey: key)
+        UserDefaults.standard.set(AutoplayCountdown.off.rawValue, forKey: key)
+        addTeardownBlock {
+            if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+    }
+
+    func test_dismissingUpNext_overATitleThatIsOver_closesThePlayer() async {
+        countdownOff()
+        let playing = titleWithANextOne()
+        var closed = 0
+        playing.onFinished = { closed += 1 }
+        playing.cancelUpNext()
+        XCTAssertEqual(closed, 0, "while the title plays, Dismiss only puts the card away")
+        playing.end()
+
+        let over = titleWithANextOne()
+        over.onFinished = { closed += 1 }
+        await playerStateHeard()
+        over.stateChanged(.ended)
+        XCTAssertEqual(over.endCard, .upNext(title: "Two", countdown: nil))
+        XCTAssertEqual(closed, 0)
+        over.cancelUpNext()
+        XCTAssertEqual(closed, 1, "Dismiss over the last frame closes the player")
+        over.end()
+    }
+
+    func test_aCardThatDoesNotCountDown_overATitleThatIsOver_closesAfterItsWait() async {
+        countdownOff()
+        let wait = VisionPlayback.endWait
+        VisionPlayback.endWait = .milliseconds(200)
+        defer { VisionPlayback.endWait = wait }
+        let over = titleWithANextOne()
+        var closed = 0
+        over.onFinished = { closed += 1 }
+        await playerStateHeard()
+        over.stateChanged(.ended)
+        XCTAssertEqual(closed, 0)
+        await waitUntil({ closed == 1 }, timeout: 5)
+        over.end()
+    }
 }

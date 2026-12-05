@@ -102,6 +102,10 @@ final class VisionPlaybackController: ObservableObject {
     private var surfaces: [VisionWatchMode: UIView] = [:]
     private var boundSurface: UIView?
     private var beginTask: Task<Void, Never>?
+    /// The play that is preparing, and which one it is: a close drops it, so a preparation that
+    /// ends later never starts under whoever is watching then.
+    private var playTask: Task<Void, Never>?
+    private var playCount = 0
     private var cancellables = Set<AnyCancellable>()
     /// The scenes the director has asked for, so a change opens and dismisses only the difference.
     private var requestedScenes: Set<VisionScene> = [.browse]
@@ -138,16 +142,27 @@ final class VisionPlaybackController: ObservableObject {
               queue: PlayQueue<PlaylistEntry>? = nil) -> Task<Void, Never>? {
         guard !isPreparing else { return nil }
         isPreparing = true
-        return Task {
-            defer { isPreparing = false }
+        playCount += 1
+        let count = playCount
+        let task = Task {
+            defer {
+                if count == playCount {
+                    isPreparing = false
+                    playTask = nil
+                }
+            }
             do {
                 let prepared = try await prepare(item, fromBeginning, sourceID, startOffset, queue)
+                guard count == playCount, !Task.isCancelled else { return }
                 start(makeSession(prepared))
             } catch is CancellationError {
             } catch {
+                guard count == playCount else { return }
                 playbackError = PlaybackFailure.message(for: error)
             }
         }
+        playTask = task
+        return task
     }
 
     func playLive(_ channel: UnifiedChannel) {
@@ -161,8 +176,12 @@ final class VisionPlaybackController: ObservableObject {
         rebind()
     }
 
-    /// Ends playback and brings the browse window back.
+    /// Ends playback, and a play still preparing, and brings the browse window back.
     func close() {
+        playCount += 1
+        playTask?.cancel()
+        playTask = nil
+        isPreparing = false
         end()
         mode = .window
     }

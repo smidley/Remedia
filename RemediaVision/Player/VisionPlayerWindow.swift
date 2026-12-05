@@ -28,6 +28,9 @@ struct VisionPlayerWindow: View {
         }
         .background(.black)
         .visionSceneDirector(.player)
+        // With the browse window away (the cinema keeping this window in the dark), a title that
+        // fails to start is said here.
+        .visionPlaybackAlert(controller, shown: !controller.wantedScenes.contains(.browse))
     }
 }
 
@@ -42,10 +45,12 @@ extension View {
 }
 
 extension View {
-    /// The alert for a title that failed to start, on the browse window, where the play began.
-    func visionPlaybackAlert(_ controller: VisionPlaybackController) -> some View {
+    /// The alert for a title that failed to start: on the browse window, where the play began, and
+    /// on the player window while the browse window is away.
+    func visionPlaybackAlert(_ controller: VisionPlaybackController, shown: Bool = true) -> some View {
         alert("Couldn't Play",
-              isPresented: Binding(get: { controller.playbackError != nil }, set: { if !$0 { controller.playbackError = nil } }),
+              isPresented: Binding(get: { shown && controller.playbackError != nil },
+                                   set: { if !$0 { controller.playbackError = nil } }),
               actions: { Button("OK") {} },
               message: { Text(controller.playbackError ?? "") })
     }
@@ -91,7 +96,9 @@ private struct VisionSceneDirector: ViewModifier {
                 controller.cinemaFailedToOpen(keeping: steps.dismiss)
                 return
             }
-            for scene in steps.dismiss {
+            // This scene last: once it goes, nothing is left here to carry on.
+            let own = scene
+            for scene in steps.dismiss.filter({ $0 != own }) + steps.dismiss.filter({ $0 == own }) {
                 switch scene {
                 case .browse: dismissWindow(id: scene.id)
                 case .player: dismissWindow(id: scene.id, value: VisionScene.playerWindowValue)

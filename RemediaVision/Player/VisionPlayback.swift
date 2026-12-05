@@ -36,6 +36,10 @@ final class VisionPlayback: ObservableObject {
     /// Titles played in a row by the countdown; the Autoplay Limit stops the chain.
     private var episodesInARow = 1
     private var countdownTask: Task<Void, Never>?
+    /// Set while the engine stands at the title's end. Published: the end card reads it.
+    @Published private(set) var isOver = false
+    /// Closes the player once a card that does not count down has waited `endWait` over the end.
+    private var endWaitTask: Task<Void, Never>?
     private var nextLookupTask: Task<Void, Never>?
     private var nextTask: Task<Void, Never>?
     private var reloadTask: Task<Void, Never>?
@@ -89,6 +93,7 @@ final class VisionPlayback: ObservableObject {
         ended = true
         cancellables.removeAll()
         countdownTask?.cancel()
+        endWaitTask?.cancel()
         nextLookupTask?.cancel()
         nextTask?.cancel()
         reloadTask?.cancel()
@@ -450,8 +455,10 @@ final class VisionPlayback: ObservableObject {
             .store(in: &cancellables)
     }
 
-    private func stateChanged(_ state: AetherPlayer.State) {
+    func stateChanged(_ state: AetherPlayer.State) {
         pausedTimelineTask?.cancel()
+        if isOver != (state == .ended) { isOver = state == .ended }
+        if !isOver { endWaitTask?.cancel() }
         switch state {
         case .playing:
             hasPlayed = true
@@ -473,6 +480,7 @@ final class VisionPlayback: ObservableObject {
             if nextEpisode == nil {
                 if Self.offersAlsoLike(hasQueue: queue != nil) { offerAlsoLike() } else { onFinished?() }
             }
+            waitOverTheEnd()
         case .failed:
             fallBackToTranscode()
         default:
@@ -596,14 +604,14 @@ final class VisionPlayback: ObservableObject {
     /// Near the end: inside the credits marker, or the last 30 s. Only "Up Next" opens it early;
     /// the other choices wait for the end of the file.
     var isNearEnd: Bool {
-        if player.state == .ended { return true }
+        if isOver { return true }
         guard CreditsBehavior.current().showsUpNextAtCredits else { return false }
         if activeMarker?.type == "credits" { return true }
         let duration = player.duration
         return duration > 60 && player.currentTime >= duration - 30
     }
 
-    private func lookUpNextEpisode() {
+    func lookUpNextEpisode() {
         nextLookupTask?.cancel()
         if let queue {
             nextEpisode = queue.next
@@ -674,10 +682,26 @@ final class VisionPlayback: ObservableObject {
     /// The card's Dismiss: the title is over, so the player closes.
     func dismissAlsoLike() { onFinished?() }
 
+    /// How long a card that does not count down waits over a title that is over.
+    static var endWait: Duration = .seconds(60)
+
     func cancelUpNext() {
         countdownTask?.cancel()
         upNextCountdown = nil
         upNextDismissed = true
+        // Over the last frame there is nothing left to show: the player closes.
+        if isOver { onFinished?() }
+    }
+
+    /// A card over a title that is over and counting nothing down closes the player after
+    /// `endWait` with nothing pressed, as the Apple TV's does; a countdown that runs is left alone.
+    private func waitOverTheEnd() {
+        endWaitTask?.cancel()
+        endWaitTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.endWait)
+            guard let self, !Task.isCancelled, !self.ended, self.isOver, self.upNextCountdown == nil else { return }
+            self.onFinished?()
+        }
     }
 
     func playNext() {
@@ -694,6 +718,7 @@ final class VisionPlayback: ObservableObject {
     private func switchItem(to next: TitleMetadata, queueIndex: Int?, autoplayed: Bool = false) {
         episodesInARow = autoplayed ? episodesInARow + 1 : 1
         countdownTask?.cancel()
+        endWaitTask?.cancel()
         upNextCountdown = nil
         pausedTimelineTask?.cancel()
         finishItem(at: player.currentTime)
