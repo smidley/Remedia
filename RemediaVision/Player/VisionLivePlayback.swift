@@ -49,6 +49,7 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
 
     func bind(surface: UIView) { player.bind(surface: surface) }
     func unbind(surface: UIView) { player.unbind(surface: surface) }
+    func pause() { player.pause() }
 
     // MARK: - Transport
 

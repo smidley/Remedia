@@ -62,12 +62,11 @@ private struct VisionSceneDirector: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: controller.wantedScenes) { apply() }
-            // A disappearing scene gets no onChange, and may be the last one up (the cinema the
-            // system dismissed), so it brings back what is wanted itself.
-            .onDisappear {
-                controller.sceneDisappeared(scene)
-                apply()
-            }
+            // The browse window reconciles what is really shown when it comes up.
+            .onAppear { if controller.sceneAppeared(scene) { apply() } }
+            // A disappearing scene gets no onChange, and the cinema the system dismissed may be
+            // the last one up, so it brings back what is wanted itself.
+            .onDisappear { if controller.sceneDisappeared(scene) { apply() } }
     }
 
     private func apply() {
@@ -77,16 +76,27 @@ private struct VisionSceneDirector: ViewModifier {
         Task { @MainActor in
             // The new scenes first, so the old ones never leave the app with none.
             for scene in steps.open {
-                guard scene == .cinema else {
+                switch scene {
+                case .browse:
                     openWindow(id: scene.id)
                     continue
+                case .player:
+                    // One value, so asking again brings the same window forward.
+                    openWindow(id: scene.id, value: VisionScene.playerWindowValue)
+                    continue
+                case .cinema:
+                    break
                 }
                 if case .opened = await openImmersiveSpace(id: scene.id) { continue }
                 controller.cinemaFailedToOpen(keeping: steps.dismiss)
                 return
             }
             for scene in steps.dismiss {
-                if scene == .cinema { await dismissImmersiveSpace() } else { dismissWindow(id: scene.id) }
+                switch scene {
+                case .browse: dismissWindow(id: scene.id)
+                case .player: dismissWindow(id: scene.id, value: VisionScene.playerWindowValue)
+                case .cinema: await dismissImmersiveSpace()
+                }
             }
         }
     }

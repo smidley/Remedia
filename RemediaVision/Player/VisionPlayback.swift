@@ -83,6 +83,7 @@ final class VisionPlayback: ObservableObject {
 
     func bind(surface: UIView) { player.bind(surface: surface) }
     func unbind(surface: UIView) { player.unbind(surface: surface) }
+    func pause() { player.pause() }
 
     func end() {
         ended = true

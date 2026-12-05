@@ -23,6 +23,7 @@ private final class StandInSession: VisionPlaybackSession {
     func bind(surface: UIView) { bound.append(surface) }
     func unbind(surface: UIView) { bound.removeAll { $0 === surface } }
     func begin() async { loads += 1 }
+    func pause() { isPaused = true }
     func reloadAtCurrentPosition() { loads += 1 }
     func end() { ended = true }
 }
@@ -159,6 +160,49 @@ final class VisionPlaybackTests: XCTestCase {
         other.cinemaFailedToOpen()
         XCTAssertEqual(other.mode, .window)
         XCTAssertEqual(other.wantedScenes, [.browse, .player])
+    }
+
+    func test_aSystemDismissalOfTheCinema_pauses_andTheBrowseWindowReopensThePlayer() async {
+        let session = StandInSession()
+        let controller = await playing(session)
+        controller.sceneAppeared(.browse)
+        XCTAssertEqual(controller.claimSceneSteps().open, [.player])
+        controller.sceneAppeared(.player)
+        controller.switchMode()
+        XCTAssertEqual(controller.claimSceneSteps().open, [.cinema])
+        controller.sceneAppeared(.cinema)
+        XCTAssertFalse(controller.sceneDisappeared(.player), "the director dismissed it: nothing to do")
+        XCTAssertFalse(controller.sceneDisappeared(.browse))
+
+        // The system takes the space away: the title pauses, and the windows are asked for.
+        XCTAssertTrue(controller.sceneDisappeared(.cinema), "the last scene up brings back what is wanted")
+        XCTAssertTrue(session.isPaused, "nothing plays unseen")
+        XCTAssertFalse(session.ended)
+        XCTAssertEqual(controller.mode, .window)
+        XCTAssertEqual(Set(controller.claimSceneSteps().open), [.browse, .player])
+
+        // Those opens never happened (the app went to the background). The browse window comes
+        // back on a relaunch and reopens the player from what is really shown.
+        XCTAssertTrue(controller.sceneAppeared(.browse))
+        XCTAssertEqual(controller.claimSceneSteps().open, [.player])
+        controller.sceneAppeared(.player)
+        XCTAssertEqual(controller.claimSceneSteps().open, [], "nothing is opened twice")
+        XCTAssertEqual(session.loads, 1)
+    }
+
+    func test_closingTheBrowseWindow_doesNotReopenIt() async {
+        let session = StandInSession()
+        let controller = await playing(session)
+        controller.sceneAppeared(.browse)
+        _ = controller.claimSceneSteps()
+        controller.sceneAppeared(.player)
+        XCTAssertFalse(controller.sceneDisappeared(.browse), "the director does not act on a closed browse window")
+        XCTAssertFalse(session.ended, "the title plays on in its window")
+        XCTAssertEqual(controller.mode, .window)
+        // Closing the player window ends playback; what comes back is the browse window.
+        XCTAssertFalse(controller.sceneDisappeared(.player))
+        XCTAssertTrue(session.ended)
+        XCTAssertEqual(controller.claimSceneSteps().open, [.browse])
     }
 
     func test_anASSTrack_isShownAsPlainCaptions_keepingItsPosition() {

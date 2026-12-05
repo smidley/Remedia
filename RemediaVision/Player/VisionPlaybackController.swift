@@ -33,6 +33,8 @@ enum VisionScene: String, Hashable, CaseIterable {
     case cinema
 
     var id: String { rawValue }
+    /// The player window's one value: opening it again finds the window that is up.
+    static let playerWindowValue = "playing"
 }
 
 /// The card at a title's end, the same in the window and the cinema.
@@ -63,6 +65,7 @@ protocol VisionPlaybackSession: AnyObject {
     func bind(surface: UIView)
     func unbind(surface: UIView)
     func begin() async
+    func pause()
     func end()
 }
 
@@ -98,8 +101,10 @@ final class VisionPlaybackController: ObservableObject {
     private var boundSurface: UIView?
     private var beginTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
-    /// The scenes the director has opened, so a change opens and dismisses only the difference.
-    private var shownScenes: Set<VisionScene> = [.browse]
+    /// The scenes the director has asked for, so a change opens and dismisses only the difference.
+    private var requestedScenes: Set<VisionScene> = [.browse]
+    /// The scenes that are up, as their roots report them.
+    private var shownScenes: Set<VisionScene> = []
 
     init(prepare: Prepare? = nil, makeSession: ((PreparedPlayback) -> any VisionPlaybackSession)? = nil,
          makeSurface: @escaping @MainActor () -> UIView = AetherPlayer.makeRenderSurface) {
@@ -173,32 +178,54 @@ final class VisionPlaybackController: ObservableObject {
         }
     }
 
-    /// What the director opens and dismisses to reach `wantedScenes`, marked as done.
+    /// What the director opens and dismisses to reach `wantedScenes`, marked as asked for.
     func claimSceneSteps() -> (open: [VisionScene], dismiss: [VisionScene]) {
         let wanted = wantedScenes
-        let open = VisionScene.allCases.filter { wanted.contains($0) && !shownScenes.contains($0) }
-        let dismiss = VisionScene.allCases.filter { !wanted.contains($0) && shownScenes.contains($0) }
-        shownScenes = wanted
+        let open = VisionScene.allCases.filter { wanted.contains($0) && !requestedScenes.contains($0) }
+        let dismiss = VisionScene.allCases.filter { !wanted.contains($0) && requestedScenes.contains($0) }
+        requestedScenes = wanted
         return (open, dismiss)
     }
 
-    /// A scene went away. Closing the player window ends playback; the system dismissing the
-    /// cinema (the Digital Crown) brings the title back to the window. A scene the director
-    /// dismissed itself changes nothing.
-    func sceneDisappeared(_ scene: VisionScene) {
+    /// A scene is up. The browse window starts again from what is really shown, so a player
+    /// window asked for while the app had no scene (and never opened) is asked for again.
+    /// Returns whether the director should apply the steps.
+    @discardableResult
+    func sceneAppeared(_ scene: VisionScene) -> Bool {
+        shownScenes.insert(scene)
+        requestedScenes.insert(scene)
+        guard scene == .browse else { return false }
+        requestedScenes = shownScenes
+        return true
+    }
+
+    /// A scene went away. Closing the player window ends playback, which `wantedScenes` carries
+    /// to the other scenes; closing the browse window changes nothing. The system dismissing the
+    /// cinema (the Digital Crown) pauses the title and brings it back to the window; the cinema
+    /// may be the last scene up, so only then does the disappearing scene apply the steps itself.
+    /// A scene the director dismissed changes nothing. Returns whether the director should apply.
+    @discardableResult
+    func sceneDisappeared(_ scene: VisionScene) -> Bool {
         shownScenes.remove(scene)
-        guard session != nil, wantedScenes.contains(scene) else { return }
+        requestedScenes.remove(scene)
+        guard let session, wantedScenes.contains(scene) else { return false }
         switch scene {
-        case .player: close()
-        case .cinema: leaveCinema()
-        case .browse: break
+        case .player:
+            close()
+            return false
+        case .cinema:
+            session.pause()
+            leaveCinema()
+            return true
+        case .browse:
+            return false
         }
     }
 
     /// The space could not open: the windows the director meant to dismiss are still up.
     func cinemaFailedToOpen(keeping stillOpen: [VisionScene] = []) {
-        shownScenes.remove(.cinema)
-        shownScenes.formUnion(stillOpen)
+        requestedScenes.remove(.cinema)
+        requestedScenes.formUnion(stillOpen)
         leaveCinema()
     }
 

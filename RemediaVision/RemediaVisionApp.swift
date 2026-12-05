@@ -51,7 +51,7 @@ struct RemediaVisionApp: App {
                 .environmentObject(playback)
         }
 
-        WindowGroup(id: VisionScene.player.id) {
+        WindowGroup(id: VisionScene.player.id, for: String.self) { _ in
             VisionPlayerWindow()
                 .environmentObject(playback)
         }
