@@ -22,7 +22,7 @@ struct VisionLiveTVSettingsView: View {
                 ForEach(VisionLiveSourceList.all(store)) { source in
                     LabeledContent {
                         HStack {
-                            Text(VisionLiveSourceList.isHidden(source, store) ? "Off"
+                            Text(VisionLiveSourceList.isHidden(source, store) ? String(localized: "Off")
                                  : source.isConnected ? String(localized: "\(source.channelCount) channels") : String(localized: "Offline"))
                                 .foregroundStyle(.secondary)
                             Button("Details…") { detailSourceID = source.id }
@@ -161,8 +161,8 @@ private struct VisionLiveSourceDetailSheet: View {
                                     }
                                 } message: {
                                     Text(synced
-                                         ? "\"\(source.displayName)\" is shared through iCloud. Remove it from this device only, or from every device?"
-                                         : "This will remove \"\(source.displayName)\" and all its channels from Live TV.")
+                                         ? String(localized: "\"\(source.displayName)\" is shared through iCloud. Remove it from this device only, or from every device?")
+                                         : String(localized: "This will remove \"\(source.displayName)\" and all its channels from Live TV."))
                                 }
                         }
                     }

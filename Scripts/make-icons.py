@@ -27,6 +27,7 @@ WORD = (0.128, 0.662, 0.872, 0.808)  # not drawn anywhere, but cut out so it is 
 TV = "Remedia/Assets.xcassets/"
 BRAND = TV + "App Icon & Top Shelf Image.brandassets/"
 IOS = "RemediaiOS/Assets.xcassets/"
+VISION = "RemediaVision/Assets.xcassets/AppIcon.solidimagestack/"
 MAPS = "Remedia/Views/Components/"  # the welcome backdrop's maps sit beside its shader
 
 BASE = (0.030, 0.025, 0.190)  # the field, measured from the logo
@@ -341,6 +342,9 @@ def main():
     save(IOS + "AppIconSimpleColor.appiconset/icon-1024.png", flatten(flat(s, s), layer(s, s, resized(mark, size))))
     save(IOS + "AppIconSimpleWhite.appiconset/icon-1024.png", flatten(flat(s, s), layer(s, s, white(resized(mark, size)))))
     save(IOS + "AppIconPixel.appiconset/icon-1024.png", flatten(field(s, s), layer(s, s, pixelated(mark, size))))
+    # Apple Vision Pro: a layered icon, the mark alone over the field.
+    save(VISION + "Back.solidimagestacklayer/Content.imageset/Back.png", field(s, s))
+    save(VISION + "Front.solidimagestacklayer/Content.imageset/Front.png", layer(s, s, resized(mark, size)))
     pictures()
     if STALE:
         sys.exit("not what Scripts/make-icons.py makes:\n  " + "\n  ".join(STALE))
