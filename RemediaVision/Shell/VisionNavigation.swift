@@ -24,6 +24,8 @@ enum VisionRoute: Hashable {
     /// One journey, by its key.
     case journey(String)
     case relatedMap(MediaItem)
+    /// A mood's or a genre's titles; `providerID` is the Jellyfin server they are of.
+    case wayIn(RemediaWayIn, providerID: String)
     /// Live TV's scheduled and finished recordings.
     case liveRecordings
     /// Find Something to Watch: three questions, then up to three titles.
@@ -37,7 +39,7 @@ extension VisionRoute {
         case .detail(let item), .relatedMap(let item): item.ref.providerID
         case .hub(let hub): hub.providerID
         case .playlist(let playlist): playlist.item.ref.providerID
-        case .playlists(let providerID), .network(_, let providerID): providerID
+        case .playlists(let providerID), .network(_, let providerID), .wayIn(_, let providerID): providerID
         case .library(let library), .timeMachine(let library): library.providerID
         case .person(_, let providerID): providerID
         case .favorites, .journeys, .journey, .liveRecordings, .findSomethingToWatch: ""

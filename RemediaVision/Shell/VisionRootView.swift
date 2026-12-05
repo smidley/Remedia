@@ -101,6 +101,8 @@ struct VisionRootView: View {
         } else {
             switch current {
             case .home: VisionHomeView()
+            case .search: VisionSearchView()
+            case .journeys: VisionJourneysView()
             case .library(let library): VisionLibraryView(library: library)
             case .libraryCollections(let library): VisionCollectionsView(library: library)
             default: VisionPlaceholder(title: current.title)
@@ -127,11 +129,12 @@ struct VisionRootView: View {
         case .library(let library): VisionLibraryView(library: library)
         case .person(let person, let providerID): VisionPersonView(person: person, providerID: providerID)
         case .timeMachine(let library): VisionPlaceholder(title: library.title)
-        case .journeys: VisionPlaceholder(title: String(localized: "Journeys"))
-        case .journey(let key): VisionPlaceholder(title: key)
+        case .journeys: VisionJourneysView()
+        case .journey(let key): VisionJourneyView(key: key)
+        case .wayIn(let way, let providerID): VisionWayInPage(way: way, providerID: providerID)
         case .relatedMap(let item): VisionRelatedMapView(item: item)
         case .liveRecordings: VisionPlaceholder(title: String(localized: "Recordings"))
-        case .findSomethingToWatch: VisionPlaceholder(title: String(localized: "Find Something to Watch"))
+        case .findSomethingToWatch: VisionFunnelView()
         }
     }
 

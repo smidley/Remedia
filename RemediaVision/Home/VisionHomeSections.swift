@@ -92,12 +92,13 @@ struct VisionFunnelBar: View {
 /// The Networks row: a card for each service the library has three titles of.
 /// A card opens the network's page.
 struct VisionNetworksRow: View {
+    var title = String(localized: "Networks")
     let tiles: [RemediaNetworks.Tile]
     @Environment(\.visionOpen) private var open
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Networks").font(.title2.bold()).padding(.horizontal, VisionMetrics.pageMargin)
+            Text(title).font(.title2.bold()).padding(.horizontal, VisionMetrics.pageMargin)
             ScrollView(.horizontal) {
                 LazyHStack(spacing: VisionMetrics.tileGap) {
                     ForEach(tiles, id: \.network.key) { tile in
