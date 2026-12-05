@@ -44,9 +44,55 @@ final class VisionNavigationTests: XCTestCase {
         let mine = library("films", .movies)
         let other = MediaLibrary(id: "x", providerID: "gone", title: "x", kind: .movies)
         paths.paths[.home] = [.library(mine), .library(other), .journeys]
+        paths.selection = .library(other)
         paths.prune(removing: ["gone"])
         XCTAssertEqual(paths.paths[.home], [.library(mine), .journeys])
+        XCTAssertEqual(paths.selection, .home, "a removed server's row is left for Home")
+        paths.selection = .library(mine)
         paths.reset()
         XCTAssertTrue(paths.paths.values.allSatisfy(\.isEmpty))
+        XCTAssertEqual(paths.selection, .home)
+    }
+
+    /// The view a sidebar row's page draws: the branch its switch took.
+    private func page(_ row: VisionSidebarItem, gate: VisionProfileGate) -> String {
+        var value: Any = VisionSidebarPage(row: row, gate: gate).body
+        while true {
+            let name = String(describing: type(of: value))
+            if name.hasPrefix("ModifiedContent"),
+               let content = Mirror(reflecting: value).children.first(where: { $0.label == "content" })?.value {
+                value = content
+            } else if name.hasPrefix("_ConditionalContent"),
+                      let storage = Mirror(reflecting: value).children.first?.value,
+                      let branch = Mirror(reflecting: storage).children.first?.value {
+                value = branch
+            } else {
+                break
+            }
+        }
+        return String(describing: type(of: value))
+    }
+
+    func test_everySidebarRow_opensItsOwnPage() {
+        let movies = library("films", .movies)
+        let gate = VisionProfileGate()
+        let pages: [(VisionSidebarItem, String)] = [
+            (.search, "VisionSearchView"), (.home, "VisionHomeView"), (.library(movies), "VisionLibraryView"),
+            (.libraryCollections(movies), "VisionCollectionsView"), (.timeMachine(movies), "VisionTimeMachineView"),
+            (.journeys, "VisionJourneysView"), (.liveTV, "VisionLiveTVView"), (.settings, "VisionSettingsView"),
+        ]
+        for (row, expected) in pages {
+            XCTAssertEqual(page(row, gate: gate), expected, "\(row) opens its own page, not a stand-in")
+        }
+    }
+
+    func test_aPushedPage_andARowsPage_haveTheRealActions() {
+        // The actions are set on the page itself: from outside the stack, a pushed page got the do-nothing default.
+        for route in [VisionRoute.favorites, .journeys, .liveRecordings] {
+            XCTAssertTrue(String(describing: type(of: VisionDestination(route: route).body)).contains("VisionActionHost"),
+                          "\(route)")
+        }
+        let page = VisionSidebarPage(row: .home, gate: VisionProfileGate()).body
+        XCTAssertTrue(String(describing: type(of: page)).contains("VisionActionHost"))
     }
 }

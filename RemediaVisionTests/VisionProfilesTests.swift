@@ -187,4 +187,16 @@ final class VisionProfilesTests: XCTestCase {
         XCTAssertTrue(text.contains("== setup =="))
         XCTAssertFalse(text.contains("192.168.1.100"), "a setting that names a server is left out")
     }
+
+    func test_aSignOutOfTheLastServer_stopsWhatPlays() {
+        let signingOut = gate(asks: false)
+        var closed = 0
+        var told: [Bool] = []
+        signingOut.closesWhatIsOpen = { closed += 1 }
+        signingOut.serversLeft(signedIn: true, changed: { told.append($0) })
+        XCTAssertEqual(closed, 0, "a profile switch empties the rows with the sign-in still there")
+        signingOut.serversLeft(signedIn: false, changed: { told.append($0) })
+        XCTAssertEqual(closed, 1, "with no sign-in left, nothing plays on")
+        XCTAssertEqual(told, [true, false])
+    }
 }

@@ -126,12 +126,25 @@ enum VisionSidebarItem: Hashable {
     }
 }
 
-/// Each sidebar row's pushed pages, so switching rows and back keeps them. A profile or server
-/// switch drops them all: they hold the old one's items.
+/// The browse window's sidebar row and each row's pushed pages, so switching rows and back keeps
+/// them. The app keeps it, so the window comes back where it was when Away closed it. A profile or
+/// server switch drops them all: they hold the old one's items.
 @MainActor
 final class VisionPaths: ObservableObject {
     @Published var paths: [VisionSidebarItem: [VisionRoute]] = [:]
+    @Published var selection: VisionSidebarItem? = .home
     private var generation: Int?
+
+    var current: VisionSidebarItem { selection ?? .home }
+
+    /// Made once, so the environment they are handed down through is the same at every pass.
+    private(set) lazy var open: (VisionRoute) -> Void = { [weak self] in self?.push($0) }
+    private(set) lazy var select: (VisionSidebarItem) -> Void = { [weak self] in self?.selection = $0 }
+
+    /// Pushes a page on the current row's stack.
+    func push(_ route: VisionRoute) {
+        paths[current, default: []].append(route)
+    }
 
     func generationChanged(to new: Int) {
         defer { generation = new }
@@ -139,22 +152,17 @@ final class VisionPaths: ObservableObject {
         reset()
     }
 
-    /// Drops every open page, as a sign-out of the last server must.
+    /// Drops every open page and goes Home, as a sign-out of the last server must.
     func reset() {
         paths = paths.mapValues { _ in [] }
+        if selection != .home { selection = .home }
     }
 
-    /// Drops the pages that show a removed server's content.
+    /// Drops the pages that show a removed server's content, and its row.
     func prune(removing providers: Set<String>) {
         for key in Array(paths.keys) { paths[key] = paths[key]?.filter { !providers.contains($0.providerID) } }
+        if let id = selection?.providerID, providers.contains(id) { selection = .home }
     }
-}
-
-/// A stable reference for what the scene hands down: a fresh closure per body pass would republish
-/// and re-render the root.
-@MainActor
-final class VisionShellBox: ObservableObject {
-    var openWhoIsWatching: () -> Void = {}
 }
 
 extension EnvironmentValues {
@@ -162,6 +170,4 @@ extension EnvironmentValues {
     @Entry var visionOpen: (VisionRoute) -> Void = { _ in }
     /// Selects a sidebar row.
     @Entry var visionSelect: (VisionSidebarItem) -> Void = { _ in }
-    /// Presents Who's Watching.
-    @Entry var visionOpenWhoIsWatching: () -> Void = {}
 }

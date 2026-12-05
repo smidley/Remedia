@@ -181,6 +181,13 @@ final class VisionProfileGate: ObservableObject {
 
     // MARK: - Following the sign-in
 
+    /// The browse store has no server left: a sign-out, or a profile switch that empties the rows
+    /// with the sign-in still there. With no sign-in left, nothing plays on.
+    func serversLeft(signedIn: Bool, changed: (Bool) -> Void = { VisionProfileGate.serversChanged(signedIn: $0) }) {
+        changed(signedIn)
+        if !signedIn { closesWhatIsOpen() }
+    }
+
     /// Called each time the servers are read, and at a sign-out: the saved users follow the
     /// sign-in, the limits of whoever is watching are read again, a picture that waited is sent,
     /// and a setup from a phone that waited is tidied.

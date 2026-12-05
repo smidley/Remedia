@@ -11,6 +11,8 @@ struct RemediaVisionApp: App {
     @StateObject private var multiview = VisionMultiview()
     /// Who is watching: when the window asks, and entering the profile picked.
     @StateObject private var profiles = VisionProfileGate()
+    /// The browse window's row and pages, kept while the window is closed for Away.
+    @StateObject private var paths = VisionPaths()
     @Environment(\.scenePhase) private var scenePhase
     @State private var cinemaStyle: any ImmersionStyle = .full
 
@@ -82,9 +84,10 @@ struct RemediaVisionApp: App {
                 // A sign-out of the last server: the saved users go with it. A profile switch empties
                 // the rows too, with the sign-in still there.
                 .onChange(of: app.browse.hasServers) { old, new in
-                    if old, !new { VisionProfileGate.serversChanged(signedIn: JellyfinSession.account != nil) }
+                    if old, !new { profiles.serversLeft(signedIn: JellyfinSession.account != nil) }
                 }
                 .environmentObject(profiles)
+                .environmentObject(paths)
                 .environmentObject(app)
                 .environmentObject(app.browse)
                 .environmentObject(playback)

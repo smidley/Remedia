@@ -24,7 +24,8 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// The one place item actions run. Applied once at the root of the detail stack.
+    /// The one place item actions run. Applied to each page: a sidebar row's (`VisionSidebarPage`)
+    /// and each pushed one (`VisionDestination`).
     func visionActionHost() -> some View { modifier(VisionActionHost()) }
 
     /// Long-press menu shared by every poster, card and row.

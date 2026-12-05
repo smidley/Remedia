@@ -2,12 +2,28 @@
 
 import SwiftUI
 
-/// What stands in for a screen until it is built.
-struct VisionPlaceholder: View {
-    let title: String
+/// The page a sidebar row opens. Every row has one: a new row does not compile until it does.
+/// The item actions are set on the page itself, as on every pushed page (`VisionDestination`).
+struct VisionSidebarPage: View {
+    let row: VisionSidebarItem
+    let gate: VisionProfileGate
 
     var body: some View {
-        ContentUnavailableView(title, systemImage: "hammer")
+        page.visionActionHost()
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        switch row {
+        case .home: VisionHomeView()
+        case .search: VisionSearchView()
+        case .journeys: VisionJourneysView()
+        case .library(let library): VisionLibraryView(library: library)
+        case .libraryCollections(let library): VisionCollectionsView(library: library)
+        case .timeMachine(let library): VisionTimeMachineView(library: library)
+        case .liveTV: VisionLiveTVView()
+        case .settings: VisionSettingsView(gate: gate)
+        }
     }
 }
 
@@ -16,9 +32,8 @@ struct VisionPlaceholder: View {
 struct VisionRootView: View {
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var profiles: VisionProfileGate
-    @StateObject private var paths = VisionPaths()
-    @StateObject private var shellBox = VisionShellBox()
-    @State private var selection: VisionSidebarItem? = .home
+    /// The app's, not the window's: the window comes back where it was after Away closed it.
+    @EnvironmentObject private var paths: VisionPaths
     /// Whether a Live TV source is in use. Read from the sources alone, so a guide update does not
     /// draw the window again.
     @State private var hasLiveTV = VisionSidebarItem.showsLiveTV(sources: LiveTVDataStore.shared.sources)
@@ -32,9 +47,8 @@ struct VisionRootView: View {
         // Nothing behind Who's Watching can be used: not a page, not its bar, not the sidebar.
         .disabled(profiles.isUp)
         .allowsHitTesting(!profiles.isUp)
-        .environment(\.visionOpen) { push($0) }
-        .environment(\.visionSelect) { selection = $0 }
-        .environment(\.visionOpenWhoIsWatching) { profiles.open() }
+        .environment(\.visionOpen, paths.open)
+        .environment(\.visionSelect, paths.select)
         // Who's Watching covers the window from its first frame: nothing of the user before is seen.
         .overlay {
             if profiles.isUp {
@@ -43,24 +57,18 @@ struct VisionRootView: View {
                     .background(.regularMaterial)
             }
         }
-        .task { shellBox.openWhoIsWatching = { profiles.open() } }
         .onChange(of: browse.sessionGeneration, initial: true) { _, generation in
             paths.generationChanged(to: generation)
-            if selection != .home { selection = .home }
         }
         // Sign-out does not bump the generation: it clears the content, so every page goes with it.
         .onChange(of: browse.hasServers) { old, new in
-            if old, !new {
-                paths.reset()
-                selection = .home
-            }
+            if old, !new { paths.reset() }
         }
         // Signing out of one server drops its pages and rows.
         .onChange(of: browse.providerOrder) { old, new in
             let removed = Set(old).subtracting(new)
             guard !removed.isEmpty else { return }
             paths.prune(removing: removed)
-            if let id = selection?.providerID, removed.contains(id) { selection = .home }
         }
         // The Collections row needs the servers asked which libraries have one.
         .onReceive(LiveTVDataStore.shared.$sources) { hasLiveTV = VisionSidebarItem.showsLiveTV(sources: $0) }
@@ -69,7 +77,7 @@ struct VisionRootView: View {
         }
         // A library that leaves the sidebar leaves its row selected with nothing to show.
         .onChange(of: rows) { _, rows in
-            if let selection, !rows.contains(selection) { self.selection = .home }
+            if let selection = paths.selection, !rows.contains(selection) { paths.selection = .home }
         }
     }
 
@@ -89,19 +97,19 @@ struct VisionRootView: View {
     }
 
     private var sidebar: some View {
-        List(rows, id: \.self, selection: $selection) { row in
+        List(rows, id: \.self, selection: $paths.selection) { row in
             Label(row.title, systemImage: row.icon)
                 .padding(.leading, row.isSetIn ? 20 : 0)
         }
         .navigationTitle("Remedia")
     }
 
-    private var current: VisionSidebarItem { selection ?? .home }
+    private var current: VisionSidebarItem { paths.current }
 
     private var detailStack: some View {
         NavigationStack(path: Binding(get: { paths.paths[current] ?? [] }, set: { paths.paths[current] = $0 })) {
             root
-                .navigationDestination(for: VisionRoute.self) { destination(for: $0) }
+                .navigationDestination(for: VisionRoute.self) { VisionDestination(route: $0) }
         }
         .toolbar(profiles.isUp ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
@@ -114,7 +122,6 @@ struct VisionRootView: View {
             }
             .accessibilityLabel("Who's Watching")
         }
-        .visionActionHost()
         // A new row is a new stack: pages keep their items in view state. Coming back after the
         // time away is a new stack too, so no sheet opened from a page (a new PIN, a picture
         // selector, Add User) stays open behind Who's Watching.
@@ -132,22 +139,29 @@ struct VisionRootView: View {
         if !browse.hasServers, current != .liveTV, current != .settings {
             VisionSetupView()
         } else {
-            switch current {
-            case .home: VisionHomeView()
-            case .search: VisionSearchView()
-            case .journeys: VisionJourneysView()
-            case .library(let library): VisionLibraryView(library: library)
-            case .libraryCollections(let library): VisionCollectionsView(library: library)
-            case .liveTV: VisionLiveTVView()
-            case .settings: VisionSettingsView(gate: profiles)
-            default: VisionPlaceholder(title: current.title)
-            }
+            VisionSidebarPage(row: current, gate: profiles)
         }
     }
+}
 
-    /// The one place a route becomes a view.
+/// The detail column's identity: its sidebar row, and how often the window came back after the time away.
+private struct StackID: Hashable {
+    let row: VisionSidebarItem
+    let resets: Int
+}
+
+/// The one place a route becomes a view. The item actions are set on the page itself: set on the
+/// stack from outside, they did not reach the pages it pushes.
+struct VisionDestination: View {
+    let route: VisionRoute
+    @EnvironmentObject private var browse: BrowseStore
+
+    var body: some View {
+        page.visionActionHost()
+    }
+
     @ViewBuilder
-    private func destination(for route: VisionRoute) -> some View {
+    private var page: some View {
         switch route {
         case .detail(let item):
             // A collection's page is its own; every other title has the title page.
@@ -172,14 +186,4 @@ struct VisionRootView: View {
         case .findSomethingToWatch: VisionFunnelView()
         }
     }
-
-    private func push(_ route: VisionRoute) {
-        paths.paths[current, default: []].append(route)
-    }
-}
-
-/// The detail column's identity: its sidebar row, and how often the window came back after the time away.
-private struct StackID: Hashable {
-    let row: VisionSidebarItem
-    let resets: Int
 }
