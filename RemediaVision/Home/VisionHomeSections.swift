@@ -90,9 +90,10 @@ struct VisionFunnelBar: View {
 }
 
 /// The Networks row: a card for each service the library has three titles of.
-/// A network's own page has no route yet, so a card shows and opens nothing.
+/// A card opens the network's page.
 struct VisionNetworksRow: View {
     let tiles: [RemediaNetworks.Tile]
+    @Environment(\.visionOpen) private var open
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -100,6 +101,7 @@ struct VisionNetworksRow: View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: VisionMetrics.tileGap) {
                     ForEach(tiles, id: \.network.key) { tile in
+                        Button { open(.network(tile.network, providerID: VisionHomeExtras.server?.id ?? "")) } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             ZStack {
                                 if let poster = tile.posters.first { VisionImage(url: poster) } else { Rectangle().fill(.quaternary) }
@@ -110,6 +112,9 @@ struct VisionNetworksRow: View {
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             Text("\(tile.count) titles").font(.caption).foregroundStyle(.secondary)
                         }
+                        }
+                        .buttonStyle(.plain)
+                        .hoverEffect()
                     }
                 }
                 .padding(.vertical, 12)

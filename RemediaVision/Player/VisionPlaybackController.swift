@@ -129,16 +129,16 @@ final class VisionPlaybackController: ObservableObject {
 
     // MARK: - Caller API
 
-    /// Plays a title from any server: a show or season plays the episode Play means. It opens in
+    /// Plays a title from any server: a show or season plays the episode Play means. A `queue` (a playlist, a collection's films) carries on after the title. It opens in
     /// the window unless the cinema is up. A second call while one prepares is ignored.
     @discardableResult
-    func play(_ item: MediaItem, fromBeginning: Bool = false) -> Task<Void, Never>? {
+    func play(_ item: MediaItem, fromBeginning: Bool = false, queue: PlayQueue<PlaylistEntry>? = nil) -> Task<Void, Never>? {
         guard !isPreparing else { return nil }
         isPreparing = true
         return Task {
             defer { isPreparing = false }
             do {
-                let prepared = try await prepare(item, fromBeginning)
+                let prepared = try await prepare(item, fromBeginning, queue)
                 start(makeSession(prepared))
             } catch is CancellationError {
             } catch {
@@ -237,9 +237,9 @@ final class VisionPlaybackController: ObservableObject {
 
     // MARK: - Sessions
 
-    private func prepare(_ item: MediaItem, _ fromBeginning: Bool) async throws -> PreparedPlayback {
+    private func prepare(_ item: MediaItem, _ fromBeginning: Bool, _ queue: PlayQueue<PlaylistEntry>?) async throws -> PreparedPlayback {
         if let prepareOverride { return try await prepareOverride(item, fromBeginning) }
-        return try await PlaybackStart.prepare(item, fromBeginning: fromBeginning, sourceID: nil, queue: nil, app: app)
+        return try await PlaybackStart.prepare(item, fromBeginning: fromBeginning, sourceID: nil, queue: queue, app: app)
     }
 
     private func makeSession(_ prepared: PreparedPlayback) -> any VisionPlaybackSession {

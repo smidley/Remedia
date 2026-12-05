@@ -101,6 +101,8 @@ struct VisionRootView: View {
         } else {
             switch current {
             case .home: VisionHomeView()
+            case .library(let library): VisionLibraryView(library: library)
+            case .libraryCollections(let library): VisionCollectionsView(library: library)
             default: VisionPlaceholder(title: current.title)
             }
         }
@@ -110,10 +112,15 @@ struct VisionRootView: View {
     @ViewBuilder
     private func destination(for route: VisionRoute) -> some View {
         switch route {
-        case .detail(let item): VisionPlaceholder(title: item.title)
+        case .detail(let item):
+            // A collection's page is its own; every other title waits for the title pages.
+            if item.kind == .collection { VisionCollectionView(collection: item) } else { VisionPlaceholder(title: item.title) }
         case .hub(let hub): VisionHubGridView(hub: hub)
-        case .playlist(let playlist): VisionPlaceholder(title: playlist.item.title)
-        case .library(let library): VisionPlaceholder(title: library.title)
+        case .playlist(let playlist): VisionPlaylistView(playlist: playlist)
+        case .playlists(let providerID): VisionPlaylistsView(providerID: providerID)
+        case .favorites: VisionFavoritesView()
+        case .network(let network, let providerID): VisionNetworkPage(network: network, providerID: providerID)
+        case .library(let library): VisionLibraryView(library: library)
         case .person(let person, _): VisionPlaceholder(title: person.name)
         case .timeMachine(let library): VisionPlaceholder(title: library.title)
         case .journeys: VisionPlaceholder(title: String(localized: "Journeys"))

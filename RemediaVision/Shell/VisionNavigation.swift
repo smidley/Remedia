@@ -10,6 +10,12 @@ enum VisionRoute: Hashable {
     /// A See All grid for one row.
     case hub(MediaHub)
     case playlist(MediaPlaylist)
+    /// One server's playlists.
+    case playlists(providerID: String)
+    /// Every server's favorite movies and shows.
+    case favorites
+    /// A network's or a studio's titles in the library.
+    case network(RemediaNetwork, providerID: String)
     case library(MediaLibrary)
     /// A cast or crew member; `providerID` is the server whose artwork URL the portrait is.
     case person(MediaPerson, providerID: String)
@@ -31,9 +37,10 @@ extension VisionRoute {
         case .detail(let item), .relatedMap(let item): item.ref.providerID
         case .hub(let hub): hub.providerID
         case .playlist(let playlist): playlist.item.ref.providerID
+        case .playlists(let providerID), .network(_, let providerID): providerID
         case .library(let library), .timeMachine(let library): library.providerID
         case .person(_, let providerID): providerID
-        case .journeys, .journey, .liveRecordings, .findSomethingToWatch: ""
+        case .favorites, .journeys, .journey, .liveRecordings, .findSomethingToWatch: ""
         }
     }
 }
