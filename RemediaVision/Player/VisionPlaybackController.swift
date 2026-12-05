@@ -91,6 +91,8 @@ final class VisionPlaybackController: ObservableObject {
 
     /// Told when a watch state changes, so open pages repaint; the app sets it.
     weak var app: AppSession?
+    /// The multiview grid, closed when the player starts so one picture has the sound; the app sets it.
+    weak var multiview: VisionMultiview?
 
     typealias Prepare = @MainActor (MediaItem, Bool) async throws -> PreparedPlayback
     private let prepareOverride: Prepare?
@@ -254,6 +256,7 @@ final class VisionPlaybackController: ObservableObject {
 
     func start(_ newSession: any VisionPlaybackSession) {
         end()
+        multiview?.closeAll()
         session = newSession
         newSession.onFinished = { [weak self] in self?.close() }
         rebind()

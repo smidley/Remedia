@@ -7,7 +7,8 @@ import SwiftUI
 /// the viewport; the channel column, the time ruler and the day box are overlays placed from the
 /// scroll offset. The window runs from two hours ago to the loaded guide (8 days at most). The
 /// channel that is playing is marked in the column and its row is lit; a programme that runs past
-/// the window's right edge is cut square there by the window itself.
+/// the window's right edge is cut square there with a notch, and its rounded end comes back once
+/// it is scrolled into view (`RemediaGuideNotch`).
 struct VisionLiveGuideView: View {
     struct Actions {
         let play: (UnifiedChannel) -> Void
@@ -180,6 +181,7 @@ struct VisionLiveGuideView: View {
             isPast: (span.program?.endTime ?? .distantFuture) <= now,
             isPlayingRow: span.channelIndex == playingRow,
             textInset: 14 + min(hidden, max(0, width - 60)),
+            rightCut: VisionLiveGuide.rightCut(x: x, width: width, windowRight: viewport.offset.x + viewport.size.width),
             actions: actions,
             channel: channel
         )
@@ -300,11 +302,12 @@ private struct VisionLiveGuideBlock: View {
     let isPast: Bool
     let isPlayingRow: Bool
     let textInset: CGFloat
+    let rightCut: CGFloat
     let actions: VisionLiveGuideView.Actions
     let channel: UnifiedChannel
 
     private var airing: Bool { program?.isCurrentlyAiring ?? true }
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
+    private var shape: VisionGuideCardShape { VisionGuideCardShape(rightCut: rightCut) }
 
     var body: some View {
         Button {
@@ -326,13 +329,16 @@ private struct VisionLiveGuideBlock: View {
                 }
                 .lineLimit(1)
                 .padding(.leading, textInset)
-                .padding(.trailing, 16)
+                // The words keep clear of the cut and its notch.
+                .padding(.trailing, 16 + (rightCut > 0 ? rightCut + RemediaGuideNotch.depth : 0))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 if isRecording {
                     Circle().fill(.red).frame(width: 9, height: 9).padding(8)
+                        .padding(.trailing, rightCut > 0 ? rightCut + RemediaGuideNotch.depth : 0)
                 }
             }
             .background(shape.fill(.white.opacity(fill)))
+            .clipShape(shape)
             .contentShape(.hoverEffect, shape)
             .contentShape(shape)
         }
@@ -360,6 +366,19 @@ private struct VisionLiveGuideBlock: View {
         if program?.isCurrentlyAiring == true { value.append(String(localized: "On now")) }
         if isRecording { value.append(String(localized: "Recording")) }
         return value.joined(separator: ", ")
+    }
+}
+
+/// A programme's card: rounded, or with `rightCut` points past the window's edge cut off square
+/// and the notch bitten into its middle.
+nonisolated struct VisionGuideCardShape: Shape {
+    static let corner: CGFloat = 12
+    var rightCut: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        guard rightCut > 0 else { return Path(roundedRect: rect, cornerRadius: Self.corner, style: .continuous) }
+        let shown = rect.divided(atDistance: rightCut, from: .maxXEdge).remainder
+        return Path(RemediaGuideNotch.path(showing: shown, corner: Self.corner))
     }
 }
 

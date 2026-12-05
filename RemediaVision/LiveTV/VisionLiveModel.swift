@@ -34,6 +34,12 @@ enum VisionLiveGuide {
         return channels.firstIndex { $0.id == playing.id }
     }
 
+    /// How much of a programme's card at `x`, `width` wide, lies past the window's right edge: the part
+    /// cut off square, with the notch, until it is scrolled into view.
+    static func rightCut(x: CGFloat, width: CGFloat, windowRight: CGFloat) -> CGFloat {
+        RemediaGuideNotch.cut(frame: CGRect(x: x, y: 0, width: width, height: 1), windowRight: windowRight)
+    }
+
     enum State: Equatable {
         case noSource, loading, failed, noChannels, guide
     }

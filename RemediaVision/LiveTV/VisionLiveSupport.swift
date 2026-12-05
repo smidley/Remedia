@@ -5,27 +5,77 @@ import SwiftUI
 // Live TV's pieces shared by the Guide, the programme sheet, the recordings and the player:
 // adapted from the Mac's Live TV support for look and pinch.
 
-/// A channel's logo drawn whole; a faint halo keeps a black wordmark legible on the glass.
+/// A channel's logo as it came, on a tile chosen from the logo itself (`RemediaLogoTile`): pearl
+/// behind dark ink, charcoal behind light ink, mid grey behind both, and none for a badge that is its
+/// own ground. Shown once its tile is chosen, so a logo never changes ground after it appears.
 struct VisionLiveLogo: View {
     let url: URL?
-    @State private var image: UIImage?
+    @State private var shown: (image: UIImage, tile: RemediaLogoTile)?
 
     init(url: URL?) {
         self.url = url
-        _image = State(initialValue: url.flatMap(VisionArtworkCache.shared.cachedImage(for:)))
+        let image = url.flatMap(VisionArtworkCache.shared.cachedImage(for:))
+        _shown = State(initialValue: image.flatMap { image in VisionLiveGuide.keptTile(for: image).map { (image, $0) } })
     }
 
     var body: some View {
         ZStack {
-            if let image { Image(uiImage: image).resizable().scaledToFit() }
+            if let shown {
+                if let grey = shown.tile.grey {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(white: grey))
+                    Image(uiImage: shown.image).resizable().scaledToFit().scaleEffect(VisionLiveGuide.logoFit)
+                } else {
+                    Image(uiImage: shown.image).resizable().scaledToFit()
+                }
+            }
         }
-        .shadow(color: .white.opacity(0.55), radius: 1.5)
         .accessibilityHidden(true)
         .task(id: url) {
-            guard let url else { image = nil; return }
-            if let cached = VisionArtworkCache.shared.cachedImage(for: url) { image = cached; return }
-            image = await VisionArtworkCache.shared.image(for: url)
+            guard let url else { shown = nil; return }
+            let image: UIImage? = if let cached = VisionArtworkCache.shared.cachedImage(for: url) {
+                cached
+            } else {
+                await VisionArtworkCache.shared.image(for: url)
+            }
+            guard let image else { shown = nil; return }
+            let tile = await VisionLiveGuide.tile(for: image)
+            guard !Task.isCancelled else { return }
+            shown = (image, tile)
         }
+    }
+}
+
+extension RemediaLogoTile {
+    /// The tile's grey, or nil where the logo is its own ground.
+    var grey: Double? {
+        switch self {
+        case .pearl: Self.pearlGrey
+        case .charcoal: Self.charcoalGrey
+        case .mid: Self.midGrey
+        case .own: nil
+        }
+    }
+}
+
+extension VisionLiveGuide {
+    /// How large a logo is drawn on its tile, so ink that fills the picture is not at the tile's edge.
+    static let logoFit: CGFloat = 0.885
+
+    /// Each picture's tile, kept with the picture: a picture the artwork cache reads anew is chosen anew.
+    nonisolated(unsafe) private static let tiles = NSCache<UIImage, NSNumber>()
+
+    /// The tile chosen for `image`, once one has been.
+    nonisolated static func keptTile(for image: UIImage) -> RemediaLogoTile? {
+        tiles.object(forKey: image).flatMap { RemediaLogoTile(rawValue: $0.intValue) }
+    }
+
+    /// The tile for `image`: kept, or chosen off the main thread and kept.
+    @concurrent
+    nonisolated static func tile(for image: UIImage) async -> RemediaLogoTile {
+        if let kept = keptTile(for: image) { return kept }
+        let tile = image.cgImage.map(RemediaLogoTile.tile(for:)) ?? .own
+        tiles.setObject(NSNumber(value: tile.rawValue), forKey: image)
+        return tile
     }
 }
 

@@ -44,6 +44,7 @@ struct RemediaVisionApp: App {
                 .visionPlaybackAlert(playback)
                 .onAppear {
                     playback.app = app
+                    playback.multiview = multiview
                     #if DEBUG
                     playback.playForWalk()
                     #endif

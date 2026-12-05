@@ -1,7 +1,24 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import Combine
+import SwiftUI
+import UIKit
 import XCTest
 @testable import Remedia_Vision
+
+/// A session the player starts in place of a channel or a title.
+@MainActor
+private final class QuietSession: VisionPlaybackSession {
+    var route: VisionPlaybackRoute { .aether }
+    var endCard: VisionEndCard? { nil }
+    var onFinished: (() -> Void)?
+    var changes: AnyPublisher<Void, Never> { Empty().eraseToAnyPublisher() }
+    func bind(surface: UIView) {}
+    func unbind(surface: UIView) {}
+    func begin() async {}
+    func pause() {}
+    func end() {}
+}
 
 @MainActor
 final class VisionLiveTVTests: XCTestCase {
@@ -82,5 +99,48 @@ final class VisionLiveTVTests: XCTestCase {
         XCTAssertEqual(multiview.tiles.count, VisionMultiview.limit)
         multiview.closeAll()
         XCTAssertTrue(multiview.tiles.isEmpty)
+    }
+
+    func test_startingThePlayer_closesMultiview() {
+        let multiview = VisionMultiview()
+        let playback = VisionPlaybackController(makeSurface: { UIView() })
+        playback.multiview = multiview
+        multiview.add(channel("a"))
+        multiview.add(channel("b"))
+        playback.start(QuietSession())
+        XCTAssertTrue(multiview.tiles.isEmpty, "the player has the sound: the grid and its window go")
+        XCTAssertNil(multiview.heardID)
+        playback.close()
+    }
+
+    func test_guide_aProgrammePastTheRightEdge_isCutSquareWithANotch() {
+        XCTAssertEqual(VisionLiveGuide.rightCut(x: 1000, width: 600, windowRight: 1400), 200)
+        XCTAssertEqual(VisionLiveGuide.rightCut(x: 1000, width: 300, windowRight: 1400), 0, "a card inside the window keeps its rounded end")
+        let rect = CGRect(x: 0, y: 0, width: 600, height: 80)
+        let cut = VisionGuideCardShape(rightCut: 200).path(in: rect)
+        XCTAssertTrue(cut.contains(CGPoint(x: 399, y: 1)), "square at the window's edge")
+        XCTAssertFalse(cut.contains(CGPoint(x: 401, y: 40)), "nothing past the edge")
+        XCTAssertFalse(cut.contains(CGPoint(x: 400 - RemediaGuideNotch.depth / 2, y: 40)), "the notch bites into the cut")
+        let whole = VisionGuideCardShape(rightCut: 0).path(in: rect)
+        XCTAssertFalse(whole.contains(CGPoint(x: 599, y: 1)), "scrolled into view, its end is rounded again")
+    }
+
+    private func logo(ink: UIColor, filling: Bool) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 96, height: 72)).image { context in
+            ink.setFill()
+            context.fill(filling ? CGRect(x: 0, y: 0, width: 96, height: 72) : CGRect(x: 24, y: 18, width: 48, height: 36))
+        }
+    }
+
+    func test_guide_aLogoStandsOnATileChosenFromIt() async {
+        let dark = logo(ink: .black, filling: false)
+        XCTAssertNil(VisionLiveGuide.keptTile(for: dark), "nothing is chosen for a picture nobody has read")
+        let chosen = await VisionLiveGuide.tile(for: dark)
+        XCTAssertEqual(chosen, .pearl, "dark ink on a clear ground stands on pearl")
+        XCTAssertEqual(VisionLiveGuide.keptTile(for: dark), .pearl, "and the tile is kept with the picture")
+        let light = await VisionLiveGuide.tile(for: logo(ink: .white, filling: false))
+        XCTAssertEqual(light, .charcoal)
+        let badge = await VisionLiveGuide.tile(for: logo(ink: .systemBlue, filling: true))
+        XCTAssertEqual(badge, .own, "a badge is its own ground")
     }
 }
