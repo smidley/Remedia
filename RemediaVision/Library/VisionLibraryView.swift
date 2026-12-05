@@ -110,7 +110,7 @@ struct VisionLibraryView: View {
     @ViewBuilder
     private var list: some View {
         if slots.slots.isEmpty, !slots.claimedPages.isEmpty, !isFetchingFirstPage {
-            ContentUnavailableView(filter.unwatchedOnly ? "Nothing Unwatched" : "No Items", systemImage: library.icon)
+            ContentUnavailableView(filter.unwatchedOnly ? String(localized: "Nothing Unwatched") : String(localized: "No Items"), systemImage: library.icon)
         } else if slots.slots.isEmpty {
             ProgressView().frame(maxWidth: .infinity).padding(40)
         } else {

@@ -23,7 +23,7 @@ struct VisionLiveTVSettingsView: View {
                     LabeledContent {
                         HStack {
                             Text(VisionLiveSourceList.isHidden(source, store) ? "Off"
-                                 : source.isConnected ? "\(source.channelCount) channels" : "Offline")
+                                 : source.isConnected ? String(localized: "\(source.channelCount) channels") : String(localized: "Offline"))
                                 .foregroundStyle(.secondary)
                             Button("Details…") { detailSourceID = source.id }
                         }

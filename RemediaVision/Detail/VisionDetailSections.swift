@@ -33,7 +33,7 @@ struct VisionDetailSections: View {
                 (Text(verbatim: episode.map { $0.prefix + " " } ?? "").bold() + Text(verbatim: text))
                     .lineLimit(summaryExpanded ? nil : 4)
                 if text.count > 260 {
-                    Button(summaryExpanded ? "Less" : "More") { withAnimation { summaryExpanded.toggle() } }
+                    Button(summaryExpanded ? String(localized: "Less") : String(localized: "More")) { withAnimation { summaryExpanded.toggle() } }
                         .buttonStyle(.borderless)
                 }
             }

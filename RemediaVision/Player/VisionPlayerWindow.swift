@@ -335,7 +335,7 @@ private struct VisionTitleControls: View {
                 Button { tapped(player.togglePlayPause) } label: {
                     Image(systemName: player.state == .playing ? "pause.fill" : "play.fill").font(.title2)
                 }
-                .accessibilityLabel(player.state == .playing ? "Pause" : "Play")
+                .accessibilityLabel(player.state == .playing ? String(localized: "Pause") : String(localized: "Play"))
                 Button { skip(Double(skipForward)) } label: { Image(systemName: VisionTime.skipSymbol("goforward", skipForward)) }
                     .accessibilityLabel("Forward \(skipForward) seconds")
                 Spacer(minLength: 0)
@@ -382,7 +382,7 @@ private struct VisionLiveControls: View {
                 } label: {
                     Image(systemName: player.state == .playing ? "pause.fill" : "play.fill").font(.title2)
                 }
-                .accessibilityLabel(player.state == .playing ? "Pause" : "Play")
+                .accessibilityLabel(player.state == .playing ? String(localized: "Pause") : String(localized: "Play"))
                 channelButton(1, symbol: "chevron.up", label: "Next Channel")
                 if !player.liveWindow.isAtLiveEdge { Button("Live", action: session.goLive) }
                 Spacer(minLength: 0)
@@ -456,7 +456,7 @@ private struct VisionModeButton: View {
         Button(action: controller.switchMode) {
             Image(systemName: controller.mode == .window ? "visionpro" : "rectangle.inset.filled")
         }
-        .accessibilityLabel(controller.mode == .window ? "Away" : "In Your Room")
+        .accessibilityLabel(controller.mode == .window ? String(localized: "Away") : String(localized: "In Your Room"))
     }
 }
 

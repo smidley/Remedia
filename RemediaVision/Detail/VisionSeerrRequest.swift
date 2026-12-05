@@ -102,7 +102,7 @@ struct VisionRequestButton: View {
                 Button("Cancel", role: .cancel) {}
             }
         } message: {
-            Text(model.item.kind == .movie ? "Seerr will look for the film." : "Seerr will look for every season.")
+            Text(model.item.kind == .movie ? String(localized: "Seerr will look for the film.") : String(localized: "Seerr will look for every season."))
         }
         .sheet(isPresented: $choosing) { VisionSeasonChoice(model: model) }
         .modifier(VisionRequestFailure(model: model))
@@ -187,7 +187,7 @@ private struct VisionRequestFailure: ViewModifier {
                 Button("OK") {}
             }
         } message: {
-            Text(model.failure == .refused ? "Your account there may not be allowed to request, or has used up its quota." : "Try again in a moment.")
+            Text(model.failure == .refused ? String(localized: "Your account there may not be allowed to request, or has used up its quota.") : String(localized: "Try again in a moment."))
         }
     }
 }

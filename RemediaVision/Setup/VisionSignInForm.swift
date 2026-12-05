@@ -64,7 +64,7 @@ struct VisionJellyfinSignInForm: View {
             Section {
                 Button(action: signIn) {
                     HStack {
-                        Text(isChecking && quickConnectTask == nil ? "Signing In…" : "Sign In")
+                        Text(isChecking && quickConnectTask == nil ? String(localized: "Signing In…") : String(localized: "Sign In"))
                         if isChecking, quickConnectTask == nil { ProgressView() }
                     }
                 }

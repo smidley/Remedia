@@ -151,7 +151,7 @@ struct VisionDetailHeader: View {
                 let target = model.playTarget
                 HStack(spacing: 8) {
                     Image(systemName: "play.fill")
-                    Text(target?.isInProgress == true ? "Resume" : "Play")
+                    Text(target?.isInProgress == true ? String(localized: "Resume") : String(localized: "Play"))
                     if let target, target.isInProgress, let left = target.timeLeftText { Text(left).font(.subheadline) }
                 }
                 .lineLimit(1)
@@ -161,7 +161,7 @@ struct VisionDetailHeader: View {
         case .watched:
             let watched = item.countsAsWatched
             Button { actions.setWatched(item, !watched) } label: {
-                Label(watched ? "Mark as Unwatched" : "Mark as Watched", systemImage: watched ? "checkmark.circle.fill" : "checkmark.circle")
+                Label(watched ? String(localized: "Mark as Unwatched") : String(localized: "Mark as Watched"), systemImage: watched ? "checkmark.circle.fill" : "checkmark.circle")
             }
         default:
             EmptyView()
@@ -184,7 +184,7 @@ struct VisionDetailHeader: View {
                     }
                 case .favorite:
                     let on = browse.isFavorite(item)
-                    Button(on ? "Remove from Favorites" : "Add to Favorites", systemImage: on ? "heart.slash" : "heart") {
+                    Button(on ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites"), systemImage: on ? "heart.slash" : "heart") {
                         actions.setFavorite(item, !on)
                     }
                 case .addToPlaylist:

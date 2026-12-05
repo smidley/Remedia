@@ -49,7 +49,7 @@ struct VisionHomeHero: View {
             HStack(spacing: 14) {
                 if IOSPlaybackGate.canPlay(item.ref) {
                     Button { actions.play(item) } label: {
-                        Label(item.isInProgress ? "Resume" : "Play", systemImage: "play.fill")
+                        Label(item.isInProgress ? String(localized: "Resume") : String(localized: "Play"), systemImage: "play.fill")
                     }
                     .buttonStyle(.borderedProminent)
                 }

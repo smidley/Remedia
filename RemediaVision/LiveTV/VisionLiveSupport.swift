@@ -160,7 +160,7 @@ struct VisionLiveRecordControl: View {
         if program.endTime > Date(), store.canRecord(channel) {
             if let recording = store.activeRecording(for: program) {
                 Menu {
-                    Button(recording.status == .recording ? "Stop Recording" : "Cancel Recording",
+                    Button(recording.status == .recording ? String(localized: "Stop Recording") : String(localized: "Cancel Recording"),
                            systemImage: "stop.circle", role: .destructive) { recorder.cancel(recording) }
                     if recording.ruleIsSeries {
                         Button("Cancel Series", systemImage: "square.stack.3d.up.slash", role: .destructive) {
@@ -168,7 +168,7 @@ struct VisionLiveRecordControl: View {
                         }
                     }
                 } label: {
-                    Label(recording.status == .recording ? "Recording" : "Scheduled", systemImage: "record.circle.fill")
+                    Label(recording.status == .recording ? String(localized: "Recording") : String(localized: "Scheduled"), systemImage: "record.circle.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .tint(.red)
@@ -248,17 +248,17 @@ struct VisionLiveProgrammeSheet: View {
                 onWatch(channel)
                 dismiss()
             } label: {
-                Label(airing ? "Watch" : "Watch \(channel.name) Live", systemImage: "play.fill")
+                Label(airing ? String(localized: "Watch") : String(localized: "Watch \(channel.name) Live"), systemImage: "play.fill")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             HStack(spacing: 12) {
                 if let program { VisionLiveRecordControl(channel: channel, program: program, recorder: recorder) }
                 Button { store.toggleFavorite(channel) } label: {
-                    Label(isFavorite ? "Favorite" : "Add to Favorites", systemImage: isFavorite ? "star.fill" : "star")
+                    Label(isFavorite ? String(localized: "Favorite") : String(localized: "Add to Favorites"), systemImage: isFavorite ? "star.fill" : "star")
                         .frame(maxWidth: .infinity)
                 }
-                .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
+                .accessibilityLabel(isFavorite ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites"))
             }
         }
         .controlSize(.large)
@@ -305,7 +305,7 @@ struct VisionLiveRecordingsView: View {
                 ForEach(upcoming) { recording in
                     row(recording)
                         .contextMenu {
-                            Button(recording.status == .recording ? "Stop Recording" : "Cancel Recording",
+                            Button(recording.status == .recording ? String(localized: "Stop Recording") : String(localized: "Cancel Recording"),
                                    systemImage: "stop.circle", role: .destructive) { recorder.cancel(recording) }
                             if recording.ruleIsSeries {
                                 Button("Cancel Series", systemImage: "square.stack.3d.up.slash", role: .destructive) {

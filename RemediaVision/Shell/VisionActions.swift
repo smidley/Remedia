@@ -112,7 +112,7 @@ struct VisionItemMenu: View {
 
     var body: some View {
         if canPlay {
-            Button(item.isInProgress ? "Resume" : "Play", systemImage: "play.fill") { actions.play(item) }
+            Button(item.isInProgress ? String(localized: "Resume") : String(localized: "Play"), systemImage: "play.fill") { actions.play(item) }
         }
         if item.kind.isTitle, canPlay {
             Button("Watch from Beginning", systemImage: "arrow.counterclockwise") { actions.playFromBeginning(item) }
@@ -121,7 +121,7 @@ struct VisionItemMenu: View {
         Section {
             // A rewatch in progress is not watched yet: the menu offers Mark as Watched.
             Button(
-                item.countsAsWatched ? "Mark as Unwatched" : "Mark as Watched",
+                item.countsAsWatched ? String(localized: "Mark as Unwatched") : String(localized: "Mark as Watched"),
                 systemImage: item.countsAsWatched ? "circle" : "checkmark.circle"
             ) { actions.setWatched(item, !item.countsAsWatched) }
             if browse.canRemoveFromContinueWatching(item) {
@@ -130,7 +130,7 @@ struct VisionItemMenu: View {
             if FavoritesFeed.canFavorite(item) {
                 let isFavorite = browse.isFavorite(item)
                 Button(
-                    isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                    isFavorite ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites"),
                     systemImage: isFavorite ? "heart.slash" : "heart"
                 ) { actions.setFavorite(item, !isFavorite) }
             }

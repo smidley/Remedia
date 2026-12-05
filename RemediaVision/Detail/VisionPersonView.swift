@@ -95,7 +95,7 @@ struct VisionPersonView: View {
                 Text(verbatim: model.person.name).font(.largeTitle.bold())
                 if let bio = model.detail?.biography, !bio.isEmpty {
                     Text(verbatim: bio).lineLimit(bioExpanded ? nil : 5).frame(maxWidth: 760, alignment: .leading)
-                    Button(bioExpanded ? "Less" : "More") { bioExpanded.toggle() }.buttonStyle(.borderless)
+                    Button(bioExpanded ? String(localized: "Less") : String(localized: "More")) { bioExpanded.toggle() }.buttonStyle(.borderless)
                 }
             }
         }

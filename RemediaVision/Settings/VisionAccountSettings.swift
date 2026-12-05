@@ -71,7 +71,7 @@ struct VisionJellyfinSettings: View {
                 Button("Sign Out", role: .destructive) { signOut(nil) }
             }
         } message: {
-            Text(users.count > 1 ? "Every user on this device is signed out." : "You can sign back in at any time.")
+            Text(users.count > 1 ? String(localized: "Every user on this device is signed out.") : String(localized: "You can sign back in at any time."))
         }
     }
 
@@ -168,7 +168,7 @@ private struct VisionNewPINSheet: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            Text(first == nil ? "Enter a New PIN" : "Enter the PIN Again").font(.title)
+            Text(first == nil ? String(localized: "Enter a New PIN") : String(localized: "Enter the PIN Again")).font(.title)
             SecureField("PIN", text: $pin)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.center)
@@ -303,7 +303,7 @@ struct VisionSeerrSettings: View {
             }
             Section {
                 Button(action: connect) {
-                    HStack { Text(isConnecting ? "Connecting…" : "Connect"); if isConnecting { ProgressView() } }
+                    HStack { Text(isConnecting ? String(localized: "Connecting…") : String(localized: "Connect")); if isConnecting { ProgressView() } }
                 }
                 .disabled(isConnecting)
                 if let account = RemediaSeerr.account {

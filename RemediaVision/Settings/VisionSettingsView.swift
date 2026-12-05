@@ -15,13 +15,13 @@ struct VisionSettingsView: View {
         List {
             Section {
                 NavigationLink { VisionJellyfinSettings(gate: gate) } label: {
-                    LabeledContent { Text(JellyfinSession.account == nil ? "Add" : "Connected") } label: {
+                    LabeledContent { Text(JellyfinSession.account == nil ? String(localized: "Add") : String(localized: "Connected")) } label: {
                         Label("Jellyfin Server", systemImage: "server.rack")
                     }
                 }
                 if JellyfinSession.account != nil {
                     NavigationLink { VisionSeerrSettings() } label: {
-                        LabeledContent { Text(RemediaSeerr.account == nil ? "Add" : "Connected") } label: {
+                        LabeledContent { Text(RemediaSeerr.account == nil ? String(localized: "Add") : String(localized: "Connected")) } label: {
                             Label("Seerr", systemImage: "plus.magnifyingglass")
                         }
                     }
