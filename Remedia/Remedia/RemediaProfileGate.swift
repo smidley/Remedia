@@ -228,8 +228,9 @@ final class RemediaProfileGate {
     /// the user's own token. Where the user is not entered, the app stays as it was.
     @discardableResult
     func enter(_ userID: String) async -> Outcome {
+        // `emptyWhatTheUserLeft` stops the kept copy of the rows itself.
         let hooks = RemediaProfileHooks(reload: { ServerDataStore.shared.reload() }, forget: { Self.emptyWhatTheUserLeft() },
-                                        stopKeep: { ServerDataStore.shared.remediaKeep.stop() })
+                                        stopKeep: {})
         return await RemediaProfileRules.enter(userID, patience: patience, hooks: hooks, closesWhatIsOpen: closesWhatIsOpen,
                                                onEntered: onEntered, note: note)
     }

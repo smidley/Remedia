@@ -11,7 +11,6 @@
 //  beside it, can each be switched off in Settings (`RemediaSidebarSwitch`).
 //
 
-import Observation
 import UIKit
 
 @MainActor

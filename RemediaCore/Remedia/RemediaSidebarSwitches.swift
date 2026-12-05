@@ -79,8 +79,8 @@ final class RemediaSidebarSwitch {
     static let timeMachine = RemediaSidebarSwitch(key: "remediaTimeMachineInSidebar")
 
     let key: String
-    /// On unless switched off. Its reader is where the sidebar's rows are made (`RemediaCollectionsRow.added`),
-    /// which the root view does as it draws itself: a change draws the sidebar again at once.
+    /// On unless switched off. Each app's sidebar reads it where it makes its rows, as its root
+    /// view draws itself: a change draws the sidebar again at once.
     var isOn: Bool {
         didSet { if isOn != oldValue { defaults.set(isOn, forKey: key) } }
     }

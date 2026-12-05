@@ -26,11 +26,11 @@ final class RemediaNetworkTitles {
 
     // ponytail: one answer, the last network's. One network's page is open at a time; keep
     // more if two ever are.
-    var kept: (key: String, answer: Answer)?
+    private var kept: (key: String, answer: Answer)?
     /// The page's top picture, from the titles its rows were last made of. Kept apart from the
     /// titles: a watch-state change drops those, and the picture stays until the rows are made again.
-    var top: (key: String, items: [MediaItem])?
-    var asking: [String: Task<Answer, Error>] = [:]
+    private var top: (key: String, items: [MediaItem])?
+    private var asking: [String: Task<Answer, Error>] = [:]
     /// The last order a list was asked for in. A page of the list is a slice of it, so a list is
     /// sorted once for a sort, and not once for each sixty titles the page asks for.
     // ponytail: one order, the last sort's. Going back to a sort sorts again (off the main actor);

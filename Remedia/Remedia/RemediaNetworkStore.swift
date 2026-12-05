@@ -34,9 +34,7 @@ final class RemediaNetworkStore {
     }()
 
     /// The Jellyfin server that is signed in.
-    static var signedIn: JellyfinProvider? {
-        MediaProviderRegistry.shared.secondaryProviders.lazy.compactMap { $0 as? JellyfinProvider }.first
-    }
+    static var signedIn: JellyfinProvider? { RemediaGenreStore.signedIn }
 
     static let key = "remediaNetworkTiles"
     /// Where the row is kept: each saved user's under a key of its own, the first user's under
