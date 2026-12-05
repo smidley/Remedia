@@ -15,6 +15,9 @@ final class VisionTimeMachineModel: ObservableObject {
     @Published private(set) var titles: [RemediaTimeCatalog.Title] = []
     @Published private(set) var isLoading = true
     @Published private(set) var failed = false
+    /// A typed year: the shelf then holds that year's films, and the years can be stepped.
+    @Published private(set) var exactYear: Int?
+    private var years: [Int] = []
     @Published private(set) var today: (line: String, fact: String?)?
 
     private let loadYears: () async throws -> [Int]
@@ -44,7 +47,8 @@ final class VisionTimeMachineModel: ObservableObject {
 
     /// What the shelf holds: one film a year, or every film of the decade.
     var shown: [RemediaTimeCatalog.Title] {
-        mode == .yearlyPicks ? RemediaTimeCatalog.yearlyPicks(from: titles) : titles
+        if let exactYear { return titles.filter { $0.year == exactYear } }
+        return mode == .yearlyPicks ? RemediaTimeCatalog.yearlyPicks(from: titles) : titles
     }
 
     func start() async {
@@ -52,8 +56,10 @@ final class VisionTimeMachineModel: ObservableObject {
         revision += 1
         let asked = revision
         do {
-            let years = Set(try await loadYears().map { $0 / 10 * 10 }).sorted()
+            let released = try await loadYears()
+            let years = Set(released.map { $0 / 10 * 10 }).sorted()
             guard asked == revision, isCurrentUser() else { return }
+            self.years = released.sorted()
             decades = years
             Task { [weak self] in
                 guard let line = await self?.loadToday() else { return }
@@ -72,7 +78,22 @@ final class VisionTimeMachineModel: ObservableObject {
         }
     }
 
+    /// Jumps to a typed year's decade and shows that year. A year the library has no film of is ignored.
+    func select(year: Int) async {
+        guard years.contains(year) else { return }
+        await select(year / 10 * 10)
+        exactYear = year
+    }
+
+    /// The next or previous year the library has films of, across decades.
+    func step(by direction: Int) async {
+        let current = exactYear ?? decade ?? 0
+        let next = direction > 0 ? years.first { $0 > current } : years.last { $0 < current }
+        if let next { await select(year: next) }
+    }
+
     func select(_ newDecade: Int) async {
+        exactYear = nil
         revision += 1
         let asked = revision
         decade = newDecade

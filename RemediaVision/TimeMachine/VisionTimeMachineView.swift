@@ -48,6 +48,8 @@ struct VisionTimeMachineView: View {
 private struct VisionTimeMachineScreen: View {
     @ObservedObject var model: VisionTimeMachineModel
     let server: JellyfinProvider
+    @State private var askingYear = false
+    @State private var typedYear = ""
 
     var body: some View {
         VStack(spacing: 28) {
@@ -58,6 +60,14 @@ private struct VisionTimeMachineScreen: View {
             }
             .pickerStyle(.segmented)
             .frame(maxWidth: 420)
+            HStack(spacing: 24) {
+                Button { Task { await model.step(by: -1) } } label: { Image(systemName: "chevron.left") }
+                    .disabled(model.exactYear == nil)
+                Button("Go to Year") { askingYear = true }
+                Button { Task { await model.step(by: 1) } } label: { Image(systemName: "chevron.right") }
+                    .disabled(model.exactYear == nil)
+            }
+            if let year = model.exactYear { Text(verbatim: String(year)).font(.title.bold()).foregroundStyle(.orange) }
             shelf
             if let today = model.today {
                 VStack(spacing: 4) {
@@ -71,6 +81,11 @@ private struct VisionTimeMachineScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.opacity(0.35))
         .task { await model.start() }
+        .alert("Go to Year", isPresented: $askingYear) {
+            TextField("Year", text: $typedYear).keyboardType(.numberPad)
+            Button("Go") { if let year = Int(typedYear) { Task { await model.select(year: year) } }; typedYear = "" }
+            Button("Cancel", role: .cancel) { typedYear = "" }
+        }
     }
 
     private var dial: some View {
@@ -157,6 +172,12 @@ enum VisionTimeSound {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
               let url = Bundle.main.url(forResource: "RemediaTimeMachineActivate", withExtension: "m4a"),
               let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        // Another app's audio keeps playing: mix with it, as the Apple TV app does, and leave the
+        // category so; the player declares its own at its first load.
+        let session = AVAudioSession.sharedInstance()
+        if session.category == .soloAmbient, session.isOtherAudioPlaying {
+            try? session.setCategory(.ambient, mode: .default, options: [])
+        }
         player = sound
         sound.play()
     }

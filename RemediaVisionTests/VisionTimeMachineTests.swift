@@ -24,4 +24,17 @@ final class VisionTimeMachineTests: XCTestCase {
         XCTAssertEqual(VisionTimeMachineModel.format(forYear: 2005), .dvd)
         XCTAssertEqual(VisionTimeMachineModel.format(forYear: 2006), .bluRay)
     }
+
+    func test_aTypedYear_opensItsDecade() async {
+        let model = VisionTimeMachineModel(years: { [1962, 1975, 1984, 2011] }, titles: { _ in [] })
+        await model.start()
+        await model.select(year: 1975)
+        XCTAssertEqual(model.decade, 1970)
+        XCTAssertEqual(model.exactYear, 1975)
+        await model.select(year: 1999)
+        XCTAssertEqual(model.exactYear, 1975, "a year with no film is ignored")
+        await model.step(by: 1)
+        XCTAssertEqual(model.exactYear, 1984)
+        XCTAssertEqual(model.decade, 1980)
+    }
 }
