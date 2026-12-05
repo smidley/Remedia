@@ -128,7 +128,7 @@ struct VisionRootView: View {
         case .network(let network, let providerID): VisionNetworkPage(network: network, providerID: providerID)
         case .library(let library): VisionLibraryView(library: library)
         case .person(let person, let providerID): VisionPersonView(person: person, providerID: providerID)
-        case .timeMachine(let library): VisionPlaceholder(title: library.title)
+        case .timeMachine(let library): VisionTimeMachineView(library: library)
         case .journeys: VisionJourneysView()
         case .journey(let key): VisionJourneyView(key: key)
         case .wayIn(let way, let providerID): VisionWayInPage(way: way, providerID: providerID)
