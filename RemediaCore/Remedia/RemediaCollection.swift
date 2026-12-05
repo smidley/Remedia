@@ -165,7 +165,7 @@ nonisolated enum RemediaCollection {
     }
 
     /// A length of time in the words `MediaItem.durationFormatted` gives a running time.
-    private static func duration(_ seconds: TimeInterval, in bundle: Bundle = .main) -> String? {
+    static func duration(_ seconds: TimeInterval, in bundle: Bundle = .main) -> String? {
         let minutes = Int(seconds / 60)
         guard minutes > 0 else { return nil }
         let (h, m) = (minutes / 60, minutes % 60)

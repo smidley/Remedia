@@ -102,6 +102,8 @@ struct VisionWhoIsWatchingView: View {
             .buttonStyle(.plain)
             .buttonBorderShape(.circle)
             .hoverEffect()
+            // The face's picture says nothing to VoiceOver: the button is named for whose it is.
+            .accessibilityLabel(profile.account.userName)
             .disabled(gate.screen != .asking(canClose: true) && gate.screen != .asking(canClose: false))
             Text(profile.account.userName).font(.title3)
             if !RemediaProfilePictures.all.isEmpty {

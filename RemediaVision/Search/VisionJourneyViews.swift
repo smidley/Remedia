@@ -84,7 +84,7 @@ struct VisionJourneyView: View {
                         Text(path.progressLine).font(.callout).foregroundStyle(.secondary)
                     }
                     if let next = path.plays {
-                        Button { playback.play(next) } label: {
+                        Button { if IOSPlaybackGate.canPlay(next.ref) { playback.play(next) } } label: {
                             Label(path.playLabel, systemImage: "play.fill").font(.headline).padding(.horizontal, 8)
                         }
                         .buttonStyle(.borderedProminent)

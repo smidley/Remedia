@@ -111,8 +111,8 @@ extension VisionDetailRules {
 
     /// "Theatrical · 1h 57m": the cut's name and its own running time.
     static func cutLine(_ version: RemediaCuts.Version) -> String {
-        let minutes = version.runtime.map { Int($0 / 60) }
-        let time = minutes.map { $0 >= 60 ? "\($0 / 60)h \($0 % 60)m" : "\($0)m" }
+        // The app's own time words, as a running time reads everywhere else.
+        let time = version.runtime.flatMap { RemediaCollection.duration($0) }
         return [version.name, time].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

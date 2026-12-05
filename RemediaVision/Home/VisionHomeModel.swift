@@ -74,18 +74,22 @@ final class VisionHomeExtras: ObservableObject {
     }
 
     /// `ignoringTheSwitch`: the Search page keeps the holiday's section and the year's when Home's switch is off.
-    func load(server: JellyfinProvider?, libraries: [MediaLibrary], ignoringTheSwitch: Bool = false) async {
+    /// `readsYear`: false at a watch mark, which leaves the year as read: its reading is the whole
+    /// library, and the Apple TV's year is not read again at one either.
+    func load(server: JellyfinProvider?, libraries: [MediaLibrary], ignoringTheSwitch: Bool = false,
+              readsYear: Bool = true) async {
         let libraries = server.map { RemediaNetworkCatalog.libraries(libraries, of: $0) } ?? []
         guard let server, !libraries.isEmpty else { return clear() }
         let env = ProcessInfo.processInfo.environment
         let region = Locale.current.region?.identifier
         let now = Date.now
         async let season = Self.readHoliday(libraries: libraries, server: server, now: now, env: env, region: region, ignoringTheSwitch: ignoringTheSwitch)
-        async let listing = Self.readListing(libraries: libraries, server: server, now: now, env: env, ignoringTheSwitch: ignoringTheSwitch)
+        async let listing = Self.readListing(libraries: libraries, server: server, now: now, env: env, ignoringTheSwitch: ignoringTheSwitch,
+                                       readsYear: readsYear)
         let (found, read) = await (season, listing)
         guard !Task.isCancelled else { return }
         holiday = found
-        year = read.year
+        if readsYear { year = read.year }
         networks = read.networks
     }
 
@@ -105,11 +109,12 @@ final class VisionHomeExtras: ObservableObject {
     }
 
     private static func readListing(libraries: [MediaLibrary], server: JellyfinProvider, now: Date,
-                                    env: [String: String], ignoringTheSwitch: Bool) async -> (year: RemediaYearSummary?, networks: [RemediaNetworks.Tile]) {
+                                    env: [String: String], ignoringTheSwitch: Bool,
+                                    readsYear: Bool) async -> (year: RemediaYearSummary?, networks: [RemediaNetworks.Tile]) {
         guard let listing = try? await RemediaNetworkCatalog.listing(in: libraries, of: server) else { return (nil, []) }
         let tiles = RemediaNetworks.tiles(from: listing).filter { $0.network.group == .service }
         var summary: RemediaYearSummary?
-        if seasonalIsOn || ignoringTheSwitch, let year = RemediaYear.showing(now: now, environment: env),
+        if readsYear, seasonalIsOn || ignoringTheSwitch, let year = RemediaYear.showing(now: now, environment: env),
            let reading = try? await RemediaYearCatalog.plays(of: year, in: libraries, of: server) {
             summary = RemediaYear.summary(of: reading.plays, among: listing, year: year)
         }

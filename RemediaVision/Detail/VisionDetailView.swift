@@ -179,7 +179,11 @@ struct VisionDetailHeader: View {
                 case .versions:
                     Menu("Play Version", systemImage: "square.stack") {
                         ForEach(Array(zip(versions, VersionPicker.labels(for: versions))), id: \.0.id) { source, label in
-                            Button(label) { if let target = model.playTarget { playback.play(target, sourceID: source.id) } }
+                            Button(label) {
+                                if let target = model.playTarget, IOSPlaybackGate.canPlay(target.ref) {
+                                    playback.play(target, sourceID: source.id)
+                                }
+                            }
                         }
                     }
                 case .favorite:

@@ -33,11 +33,11 @@ struct VisionHomeView: View {
             trending = await browse.trendingHeroItems()
         }
         .task(id: browse.sessionGeneration) { await loadExtras() }
-        .task(id: browse.watchStateRevision) { await loadExtras() }
+        .task(id: browse.watchStateRevision) { await loadExtras(readsYear: false) }
     }
 
-    private func loadExtras() async {
-        await extras.load(server: VisionHomeExtras.server, libraries: browse.sidebarLibraries)
+    private func loadExtras(readsYear: Bool = true) async {
+        await extras.load(server: VisionHomeExtras.server, libraries: browse.sidebarLibraries, readsYear: readsYear)
     }
 
     private var heroItems: [MediaItem] {
