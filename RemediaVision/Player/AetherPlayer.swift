@@ -702,13 +702,15 @@ final class AetherPlayer: ObservableObject {
             return
         }
         seekableObservation = item.publisher(for: \.seekableTimeRanges)
+            // To the main queue first: KVO can fire off the main thread, and in Swift 6 mode the
+            // closures below are the main actor's.
+            .receive(on: DispatchQueue.main)
             .map { ranges in
                 LiveSeekableWindow(ranges: ranges.map {
                     let range = $0.timeRangeValue
                     return (start: range.start.seconds, duration: range.duration.seconds)
                 })
             }
-            .receive(on: DispatchQueue.main)
             .sink { [weak self] window in self?.itemSeekableWindow = window }
     }
 
@@ -1011,8 +1013,9 @@ final class AetherPlayer: ObservableObject {
         guard let item else { return }
         nativeVideoSizeObservation = item
             .publisher(for: \.presentationSize)
-            .filter { $0.width > 0 && $0.height > 0 }
+            // To the main queue first, as above.
             .receive(on: DispatchQueue.main)
+            .filter { $0.width > 0 && $0.height > 0 }
             .sink { [weak self] size in self?.videoSize = size }
     }
 
