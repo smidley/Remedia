@@ -135,14 +135,32 @@ final class VisionRowsPageLoader: ObservableObject {
     private var drawnSeerr = false
     private var judged: RemediaJudgedList?
     private var listRevision = 0
+    /// How many times the page was read, for the tests.
+    private(set) var reads = 0
+    /// What the visit's answer was read for: a page come back to from a title's page keeps it, as the
+    /// Apple TV's does, and reads again only for a watch mark or another sign-in.
+    private var readFor: (revision: Int, server: ObjectIdentifier)?
+    /// A judged list's next page is being asked for: the grid reaches its end again meanwhile.
+    private var askingMore = false
+    private var askingLogo = false
 
     init(subject: VisionRowsSubject) { self.subject = subject }
 
-    func load(server: JellyfinProvider?, libraries all: [MediaLibrary], watching: [MediaItem], sort: LibrarySortOption) async {
+    deinit {
+        let (seerr, visit) = (seerr, visit)
+        Task { @MainActor in seerr.forget(visit: visit) }
+    }
+
+    /// Reads the page. `revision` is the watch state it is read for.
+    func load(server: JellyfinProvider?, libraries all: [MediaLibrary], watching: [MediaItem], sort: LibrarySortOption,
+              revision: Int) async {
         guard let server else {
             error = String(localized: "Server not available")
             return
         }
+        let key = (revision: revision, server: ObjectIdentifier(server))
+        if own != nil, let readFor, readFor == key { return }
+        reads += 1
         let libraries = RemediaNetworkCatalog.libraries(all, of: server)
         do {
             switch subject {
@@ -150,6 +168,7 @@ final class VisionRowsPageLoader: ObservableObject {
             case .way(let way): try await loadWay(way, server: server, libraries: libraries)
             }
             error = nil
+            readFor = key
         } catch where isCancellationError(error) {
             return
         } catch {
@@ -166,7 +185,13 @@ final class VisionRowsPageLoader: ObservableObject {
         let patience = seerr.waiting()
         defer { patience.cancel() }
         // The logo comes when it comes: the page never waits on it.
-        if logo == nil { Task { logo = await VisionNetworkLogo.url(for: network) } }
+        if logo == nil, !askingLogo {
+            askingLogo = true
+            Task {
+                logo = await VisionNetworkLogo.url(for: network)
+                askingLogo = false
+            }
+        }
         let found = try await RemediaNetworkCatalog.titles(in: libraries, of: server, from: [network.name] + network.spellings, lean: false)
         titles = RemediaNetworks.titles(of: network, among: RemediaNetworks.unique(found))
         let own = titles.map(\.item)
@@ -198,15 +223,23 @@ final class VisionRowsPageLoader: ObservableObject {
     private func everything(of network: RemediaNetwork, server: JellyfinProvider) async -> [RemediaNetworkTitle] {
         let (seerr, visit, titles) = (seerr, visit, titles)
         guard let lists = await seerr.lists(of: network, visit: visit), !seerr.listsTheLibrarys(visit: visit) else { return titles }
-        let making = Task { () -> [RemediaNetworkTitle]? in
-            guard let whole = await seerr.everything(of: network, visit: visit),
-                  let placed = await VisionSeerrPlacing.placed(whole, own: titles.map(\.item), on: server) else { return nil }
-            return await VisionRowsPageModel.merged(own: titles, listed: whole, placed: placed, pictures: lists.pictures)
+        let making = Task { () -> (all: [RemediaNetworkTitle], said: String)? in
+            let began = Date()
+            guard let whole = await seerr.everything(of: network, visit: visit) else { return nil }
+            let read = Date()
+            guard let placed = await VisionSeerrPlacing.placed(whole, own: titles.map(\.item), on: server) else { return nil }
+            let all = await VisionRowsPageModel.merged(own: titles, listed: whole, placed: placed, pictures: lists.pictures)
+            return (all, String(format: "Network list: %d from Seerr in %.1f s, placed in %.1f s, %d listed",
+                                whole.count, read.timeIntervalSince(began), Date().timeIntervalSince(read), all.count))
         }
         let patience = seerr.waitingForAList()
         defer { patience.cancel() }
-        if let all = await RemediaSeerrLists.first(making, before: patience) ?? nil { return all }
+        if let made = await RemediaSeerrLists.first(making, before: patience) ?? nil {
+            DiagLog.notice(.home, made.said)
+            return made.all
+        }
         seerr.leaveList(visit: visit)
+        DiagLog.notice(.home, "Network list: not made, so the library's \(titles.count) are listed")
         return titles
     }
 
@@ -239,6 +272,11 @@ final class VisionRowsPageLoader: ObservableObject {
         let revision = listRevision
         let list = await VisionRowsPageModel.list(listed, by: sort)
         guard revision == listRevision else { return }
+        await show(list)
+    }
+
+    /// All Titles as `list` has them.
+    func show(_ list: VisionRowsList) async {
         switch list {
         case .plain(let all, let letters):
             judged = nil
@@ -254,7 +292,9 @@ final class VisionRowsPageLoader: ObservableObject {
 
     /// The judged list's next page, as the grid reaches its end.
     func more() async {
-        guard let judged else { return }
+        guard let judged, !askingMore else { return }
+        askingMore = true
+        defer { askingMore = false }
         let page = await judged.page(Page(offset: items?.count ?? 0, limit: 60))
         guard judged === self.judged else { return }
         items = (items ?? []) + page.items
@@ -265,7 +305,11 @@ final class VisionRowsPageLoader: ObservableObject {
     /// A judged list with pages still to ask for.
     var hasMore: Bool { judged != nil }
 
-    func leave() { seerr.forget(visit: visit) }
+    /// The profile's limits arrived or changed: a list made before them is made again under them.
+    func limitsChanged(sort: LibrarySortOption) async {
+        guard own != nil else { return }
+        await makeList(by: sort)
+    }
 }
 
 /// A network's white logo, from the user's Seerr: its file, at Seerr's own picture address or TMDB's.
@@ -281,9 +325,10 @@ enum VisionNetworkLogo {
         let key = "\(seerr.absoluteString)|\(network.key)"
         if let known = known[key] { return known }
         async let way = RemediaSeerrPictures.way(of: client)
-        let path = await RemediaNetworkLogoFiles.paths(of: [network], from: client).first?.path
-        guard let relays = await way?.relays else { return nil }
-        let url = path.flatMap { RemediaSeerrPictures.url($0, size: RemediaSeerrPictures.whiteLogo, seerr: seerr, relays: relays) }
+        // Seerr not answering is no answer: nothing is kept, and the next visit asks again.
+        guard let answer = await RemediaNetworkLogoFiles.paths(of: [network], from: client).first,
+              let relays = await way?.relays else { return nil }
+        let url = answer.path.flatMap { RemediaSeerrPictures.url($0, size: RemediaSeerrPictures.whiteLogo, seerr: seerr, relays: relays) }
         known[key] = url
         return url
     }
@@ -333,12 +378,14 @@ struct VisionRowsPage: View {
             UserDefaults.standard.set(new.rawValue, forKey: VisionLibraryModel.sortKey(library))
             Task { await loader.makeList(by: new) }
         }
-        .onDisappear { loader.leave() }
+        .onReceive(NotificationCenter.default.publisher(for: RemediaSeerr.changedNotification)) { _ in
+            Task { await loader.limitsChanged(sort: sort) }
+        }
     }
 
     private func load() async {
         await loader.load(server: browse.provider(for: providerID) as? JellyfinProvider, libraries: browse.sidebarLibraries,
-                          watching: browse.continueWatching, sort: sort)
+                          watching: browse.continueWatching, sort: sort, revision: browse.watchStateRevision)
     }
 
     private var page: some View {

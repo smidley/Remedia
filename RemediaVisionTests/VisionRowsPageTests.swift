@@ -98,4 +98,37 @@ final class VisionRowsPageTests: XCTestCase {
             return XCTFail("a list with nothing of Seerr's is not judged")
         }
     }
+
+    func test_twoOverlappingAsksForMore_appendTheNextPageOnce() async {
+        let titles = (0..<200).map { seerr("s\($0)") }
+        let list = RemediaJudgedList(titles, judge: { _ in try? await Task.sleep(for: .milliseconds(50)) }, shows: { _ in true })
+        let loader = VisionRowsPageLoader(subject: .network(network))
+        await loader.show(.judged(list))
+        XCTAssertEqual(loader.items?.count, 60)
+        async let first: Void = loader.more()
+        async let second: Void = loader.more()
+        _ = await (first, second)
+        let ids = loader.items?.map(\.ref.itemID) ?? []
+        XCTAssertEqual(ids.count, Set(ids).count, "no title twice")
+        XCTAssertEqual(ids.count, 120, "the grid reaching its end twice asks for one page")
+    }
+
+    func test_comingBackToThePage_doesNotReadItAgain_untilTheWatchStateOrTheSignInChanges() async throws {
+        let genre = try XCTUnwrap(RemediaGenres.genre(key: "drama"))
+        let loader = VisionRowsPageLoader(subject: .way(.genre(genre)))
+        func provider() -> JellyfinProvider {
+            JellyfinProvider(serverID: "srv", displayName: "NAS", userID: "u1",
+                             client: JellyfinClient(baseURL: URL(string: "https://jellyfin.invalid")!, token: "tok",
+                                                    transport: { _ in throw URLError(.notConnectedToInternet) }))
+        }
+        let server = provider()
+        await loader.load(server: server, libraries: [], watching: [], sort: .titleAsc, revision: 0)
+        XCTAssertEqual(loader.own, 0)
+        await loader.load(server: server, libraries: [], watching: [], sort: .titleAsc, revision: 0)
+        XCTAssertEqual(loader.reads, 1, "back from a title's page, the visit's answer stands")
+        await loader.load(server: server, libraries: [], watching: [], sort: .titleAsc, revision: 1)
+        XCTAssertEqual(loader.reads, 2, "a watch mark reads it again")
+        await loader.load(server: provider(), libraries: [], watching: [], sort: .titleAsc, revision: 1)
+        XCTAssertEqual(loader.reads, 3, "another sign-in reads it again")
+    }
 }
