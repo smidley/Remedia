@@ -50,12 +50,14 @@
 //  The cards can be switched off: the switch is Settings, Appearance, New Title Cards, on unless
 //  switched off.
 //
+//  Each app makes its own cards and says which libraries it lists, when it is in front, when a
+//  card may be asked for and where a card is shown (the Apple TV's in `RemediaNewTitleCards+App.swift`).
+//
 
-import UIKit
+import Foundation
 
 @MainActor
 final class RemediaNewTitleCards {
-    static let shared = RemediaNewTitleCards()
 
     /// The switch. The Apple TV's, not a user's.
     nonisolated static let settingKey = "remediaNewTitleCards"
@@ -72,13 +74,13 @@ final class RemediaNewTitleCards {
 
     var isOn: () -> Bool = { RemediaNewTitleCards.isSwitchedOn }
     /// The film and TV libraries of a server that the sidebar shows: the ones whose titles the
-    /// app lists. None until the app has read the server's libraries.
-    var libraries: (JellyfinProvider) -> [MediaLibrary] = { RemediaNetworkCatalog.libraries(ServerDataStore.shared.visibleLibraries, of: $0) }
+    /// app lists. None until the app has read the server's libraries. Each app hands its own.
+    var libraries: (JellyfinProvider) -> [MediaLibrary] = { _ in [] }
     /// Whether the app is in front, or on its way there.
-    var inFront: () -> Bool = { UIApplication.shared.applicationState != .background }
+    var inFront: () -> Bool = { true }
     /// Whether anything may be asked for a card now: the moment a look may be taken. In front,
     /// nobody asked who is watching, and no film, episode or channel on screen.
-    var mayShow: () -> Bool = { RemediaNewTitlesLook.shared.mayLook() }
+    var mayShow: () -> Bool = { true }
     var now: () -> Date = Date.init
     /// What the user asked Seerr for. With no Seerr, or one in its quiet time, nothing is asked
     /// of it and nothing is his. nil: it was asked, and did not say in time.
@@ -86,9 +88,9 @@ final class RemediaNewTitleCards {
         await RemediaNewTitleCards.askedOfSeerr(RemediaSeerrLists.shared.takesSearches ? RemediaSeerr.client : nil)
     }
     /// Shows cards, after any that wait for their turn. Handed none, it gives the ones that
-    /// wait their turn.
-    var present: ([RemediaNewTitleCard]) -> Void = { RemediaNewTitleCardPresenter.shared.show($0) }
-    var clear: () -> Void = { RemediaNewTitleCardPresenter.shared.clear() }
+    /// wait their turn. Each app hands its own presenter.
+    var present: ([RemediaNewTitleCard]) -> Void = { _ in }
+    var clear: () -> Void = {}
     var shown: () -> [String: Double] = {
         UserDefaults.standard.dictionary(forKey: RemediaProfiles.scoped(RemediaNewTitleCards.shownKey)) as? [String: Double] ?? [:]
     }
@@ -136,8 +138,10 @@ final class RemediaNewTitleCards {
     private var visit = 0
     private var away: NSObjectProtocol?
 
-    init(center: NotificationCenter = .default) {
-        away = center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil) { [weak self] _ in
+    /// `background` is the notice the app goes to the background by: `HostPlatform.didEnterBackground`
+    /// unless a test names another.
+    init(center: NotificationCenter = .default, background: Notification.Name? = nil) {
+        away = center.addObserver(forName: background ?? HostPlatform.didEnterBackground, object: nil, queue: nil) { [weak self] _ in
             // UIKit posts this on the main thread.
             MainActor.assumeIsolated { self?.forget() }
         }

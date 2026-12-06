@@ -30,18 +30,14 @@
 //  seen to be missed, ask before the rows and keep the answer only once their read has ended
 //  (`RemediaServerReads.ended`: `ServerDataStore.$homeRows` sends only rows that changed).
 //
+//  Each app makes its own look and says what a moment for one is, how the rows are read again and
+//  whom it tells (the Apple TV's in `RemediaNewTitlesLook+App.swift`).
+//
 
-import UIKit
+import Foundation
 
 @MainActor
 final class RemediaNewTitlesLook {
-    static let shared: RemediaNewTitlesLook = {
-        let look = RemediaNewTitlesLook()
-        look.tell = { RemediaNewTitleCards.shared.heard($0, from: $1) }
-        look.forgot = { RemediaNewTitleCards.shared.forget() }
-        look.rowsFailed = { ServerDataStore.shared.remediaFailure != nil }
-        return look
-    }()
 
     /// What a look came to.
     enum Found: Equatable {
@@ -72,17 +68,14 @@ final class RemediaNewTitlesLook {
     /// The Jellyfin server that is signed in. Each sign-in is a provider of its own, so two
     /// users of one server are told apart by it.
     var server: () -> JellyfinProvider? = { MediaProviderRegistry.shared.secondaryProviders.lazy.compactMap { $0 as? JellyfinProvider }.first }
-    /// Reads the servers' rows again: Home and Top Shelf follow.
-    var readAgain: () -> Void = { ServerDataStore.shared.reload() }
+    /// Reads the servers' rows again: Home and Top Shelf follow. Each app hands its own.
+    var readAgain: () -> Void = {}
     /// Whether the rows' last read failed, in whole or in part (`RemediaServerReads`). The app's own
     /// look asks the app's own store, where `shared` is made; a look of a test's own has no such rows.
     var rowsFailed: () -> Bool = { false }
-    /// Whether this is a moment for a look.
-    var mayLook: () -> Bool = {
-        RemediaNewTitlesLook.mayLook(inFront: UIApplication.shared.applicationState == .active,
-                                     asking: RemediaProfileGate.shared.isUp,
-                                     playing: RemediaNewTitlesLook.playerIsUp(over: RemediaNewTitlesLook.appsPage()))
-    }
+    /// Whether this is a moment for a look (`mayLook(inFront:asking:playing:)`). Each app says
+    /// who is asked who is watching and what plays.
+    var mayLook: () -> Bool = { HostPlatform.isForeground() }
     /// The log's line. Counts only: a look names no title.
     static var note: (String) -> Void = { DiagLog.notice(.servers, $0) }
     /// Told what the server holds each time the server has said so and the answer is kept: as
@@ -188,26 +181,5 @@ final class RemediaNewTitlesLook {
     /// In front, with nobody being asked who is watching and nothing playing.
     static func mayLook(inFront: Bool, asking: Bool, playing: Bool) -> Bool {
         inFront && !asking && !playing
-    }
-
-    /// Whether a film, an episode, a channel or multiview is on screen: the page on top of
-    /// `root`'s is a player, or stands over one. The players are the ones a held Play/Pause
-    /// leaves alone, so a new player is named once, there.
-    static func playerIsUp(over root: UIViewController?) -> Bool {
-        var top = root
-        while let over = top?.presentedViewController { top = over }
-        var reached: UIResponder? = top
-        while let here = reached {
-            if RemediaProfileHold.players.contains(where: { here.isKind(of: $0) }) { return true }
-            reached = here.next
-        }
-        return false
-    }
-
-    /// The root page of the app's own window. Who's Watching and the launch film are windows
-    /// above it.
-    static func appsPage() -> UIViewController? {
-        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-            .first { $0.windowLevel == .normal }?.rootViewController
     }
 }

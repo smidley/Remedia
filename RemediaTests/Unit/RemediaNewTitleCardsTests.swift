@@ -1257,7 +1257,7 @@ final class RemediaNewTitleCardsTests: XCTestCase {
             presenter.clear()
             presenter.mayShow = may
         }
-        let cards = RemediaNewTitleCards(center: NotificationCenter())
+        let cards = RemediaNewTitleCards.shared
 
         cards.present([card("Low Tide")])
         XCTAssertEqual(presenter.waiting.map(\.name), ["Low Tide"], "as the app comes, a card goes to the app's presenter")
