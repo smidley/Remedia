@@ -119,7 +119,10 @@ struct VisionPlayerPaneButtons: View {
             }
             button(.details, symbol: "chart.bar.doc.horizontal", label: String(localized: "Details"))
         }
-        .onChange(of: open) { _, pane in chrome.poke(playing: pane == nil && session.player.state == .playing) }
+        .onChange(of: open) { _, pane in
+            chrome.pause.hold(pane != nil)
+            chrome.poke(playing: pane == nil && session.player.state == .playing)
+        }
         #if DEBUG
         .task {
             // A walk opens a panel by itself (`playForWalk`): a simulator cannot be made to tap.

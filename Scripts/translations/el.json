@@ -111,6 +111,10 @@
   "en": "%1$lld hours · %2$lld movies · %3$lld episodes",
   "el": "%1$lld ώρες · %2$lld ταινίες · %3$lld επεισόδια"
  },
+ "%lld hr %lld min": {
+  "en": "%1$lld hr %2$lld min",
+  "el": "%1$lld ώρ. %2$lld λεπ."
+ },
  "%lld hr %lld min left": {
   "en": "%1$lld hr %2$lld min left",
   "el": "Απομένουν %1$lld ώρ. %2$lld λεπ."

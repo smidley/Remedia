@@ -91,6 +91,10 @@
   "en": "%1$lld hours · %2$lld movies · %3$lld episodes",
   "de": "%1$lld Stunden · %2$lld Filme · %3$lld Folgen"
  },
+ "%lld hr %lld min": {
+  "en": "%1$lld hr %2$lld min",
+  "de": "%1$lld Std. %2$lld Min."
+ },
  "%lld in your library, %lld in all": {
   "en": "%1$lld in your library, %2$lld in all",
   "de": "%1$lld in deiner Mediathek, %2$lld insgesamt"

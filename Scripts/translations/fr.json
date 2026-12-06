@@ -91,6 +91,10 @@
   "en": "%1$lld hours · %2$lld movies · %3$lld episodes",
   "fr": "%1$lld heures · %2$lld films · %3$lld épisodes"
  },
+ "%lld hr %lld min": {
+  "en": "%1$lld hr %2$lld min",
+  "fr": "%1$lld h %2$lld min"
+ },
  "%lld in your library, %lld in all": {
   "en": "%1$lld in your library, %2$lld in all",
   "fr": "%1$lld dans votre bibliothèque, %2$lld en tout"

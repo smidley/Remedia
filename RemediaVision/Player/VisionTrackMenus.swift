@@ -74,7 +74,10 @@ struct VisionTrackButtons<Session: VisionTrackSession>: View {
                 button(.speed, symbol: "gauge.with.dots.needle.67percent", label: String(localized: "Speed"))
             }
         }
-        .onChange(of: open) { _, panel in chrome.poke(playing: panel == nil && session.player.state == .playing) }
+        .onChange(of: open) { _, panel in
+            chrome.pause.hold(panel != nil)
+            chrome.poke(playing: panel == nil && session.player.state == .playing)
+        }
         #if DEBUG
         .task {
             // A walk opens a panel by itself: a simulator cannot be made to tap.

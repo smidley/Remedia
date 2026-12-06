@@ -2528,7 +2528,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Std. %lld Min."
+            "value" : "%1$lld Std. %2$lld Min."
           }
         },
         "el" : {

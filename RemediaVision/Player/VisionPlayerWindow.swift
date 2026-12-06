@@ -137,13 +137,16 @@ struct VisionPlayerSurface: UIViewRepresentable {
 }
 
 /// When the controls show: a tap brings them up, and they go after 3 s while a title plays.
-/// Paused or failed keeps them up. The Mac player's rule.
+/// Paused or failed keeps them up. The Mac player's rule. Every input comes through here, so it
+/// also drops the pause screen (`pause`).
 @MainActor
 final class VisionChromeTimer: ObservableObject {
     @Published var visible = true
+    let pause = VisionPauseScreen()
     private var hideTask: Task<Void, Never>?
 
     func poke(playing: Bool) {
+        pause.input()
         visible = true
         hideTask?.cancel()
         guard playing else { return }
@@ -154,7 +157,10 @@ final class VisionChromeTimer: ObservableObject {
         }
     }
 
-    func stop() { hideTask?.cancel() }
+    func stop() {
+        hideTask?.cancel()
+        pause.stop()
+    }
 }
 
 /// The picture, its captions and the end card: the same in the window and on the cinema's screen.
@@ -187,6 +193,8 @@ private struct VisionTitleOverlay: View {
 
     var body: some View {
         ZStack {
+            // Over the picture and under the captions, the scrub picture and the end card.
+            VisionTitlePauseScreen(session: session, player: player, pause: chrome.pause)
             VisionCaptionView(player: player)
             // Over the picture and not in the controls: an ornament cuts off what reaches past it,
             // and the bar must not move under a drag.
@@ -211,6 +219,7 @@ private struct VisionTitleOverlay: View {
             .padding(32)
         }
         .onChange(of: player.state == .playing, initial: true) { _, playing in chrome.poke(playing: playing) }
+        .onChange(of: player.state == .paused, initial: true) { _, paused in chrome.pause.follow(paused: paused) }
     }
 
     private var duration: Double { player.duration > 0 ? player.duration : session.request.item.durationSeconds }
@@ -219,6 +228,24 @@ private struct VisionTitleOverlay: View {
         if let reason = session.serverStopReason { return reason }
         if case .failed(let message) = player.state { return message }
         return nil
+    }
+}
+
+/// The pause screen of the title that plays, while it is paused long enough and nothing else owns
+/// the picture: no end card, and no failure.
+private struct VisionTitlePauseScreen: View {
+    @ObservedObject var session: VisionPlayback
+    @ObservedObject var player: AetherPlayer
+    @ObservedObject var pause: VisionPauseScreen
+
+    var body: some View {
+        if pause.tier != .frame, session.endCard == nil, session.serverStopReason == nil, player.state == .paused {
+            VisionPauseScreenView(
+                content: VisionPauseContent(metadata: session.request.item, item: session.request.providerPlayback?.item),
+                tier: pause.tier, position: player.pendingSeekTarget ?? player.currentTime,
+                duration: player.duration > 0 ? player.duration : session.request.item.durationSeconds)
+            .transition(.opacity)
+        }
     }
 }
 
@@ -423,7 +450,10 @@ private struct VisionChaptersButton: View {
         Button { shown = true } label: { Image(systemName: "list.bullet.rectangle") }
             .accessibilityLabel("Chapters")
             // The controls stay up while the list is open.
-            .onChange(of: shown) { _, open in chrome.poke(playing: !open && session.player.state == .playing) }
+            .onChange(of: shown) { _, open in
+                chrome.pause.hold(open)
+                chrome.poke(playing: !open && session.player.state == .playing)
+            }
             .popover(isPresented: $shown) {
                 ScrollViewReader { list in
                     List(session.chapters) { chapter in
