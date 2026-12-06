@@ -318,9 +318,16 @@ private struct VisionTitleControls: View {
         VStack(spacing: 10) {
             Text(session.request.item.displayTitle).font(.headline).lineLimit(1)
             if duration > 0 {
-                Slider(value: Binding(get: { min(position, duration) }, set: { scrubValue = $0 }), in: 0...duration) { editing in
+                if let scrubValue {
+                    VisionScrubPictureView(scrub: session.scrubPicture, fraction: scrubValue / duration)
+                }
+                Slider(value: Binding(get: { min(position, duration) }, set: {
+                    scrubValue = $0
+                    session.scrub(to: $0)
+                }), in: 0...duration) { editing in
                     chrome.poke(playing: player.state == .playing)
                     guard !editing, let time = scrubValue else { return }
+                    session.endScrub()
                     Task {
                         await player.seek(to: time)
                         scrubValue = nil
@@ -346,6 +353,9 @@ private struct VisionTitleControls: View {
                 Button { skip(Double(skipForward)) } label: { Image(systemName: VisionTime.skipSymbol("goforward", skipForward)) }
                     .accessibilityLabel("Forward \(skipForward) seconds")
                 Spacer(minLength: 0)
+                if !session.chapters.isEmpty {
+                    VisionChaptersButton(session: session, chrome: chrome, playing: session.playingChapter(at: position))
+                }
                 VisionTracksMenu(audio: session.audioTracks, subtitles: session.subtitleTracks,
                                  audioID: session.selectedAudioID, subtitleID: session.selectedSubtitleID,
                                  selectAudio: session.selectAudio, selectSubtitle: session.selectSubtitle)
@@ -363,6 +373,89 @@ private struct VisionTitleControls: View {
     private func tapped(_ action: () -> Void) {
         action()
         chrome.poke(playing: player.state == .playing)
+    }
+}
+
+/// The picture of the time being dragged to, over that point of the seek bar.
+private struct VisionScrubPictureView: View {
+    @ObservedObject var scrub: VisionScrubPicture
+    let fraction: Double
+    private static let size = CGSize(width: 240, height: 135)
+
+    var body: some View {
+        GeometryReader { bar in
+            let half = Self.size.width / 2
+            let centre = min(max(bar.size.width * fraction, half), max(bar.size.width - half, half))
+            Group {
+                if let picture = scrub.picture {
+                    Image(decorative: picture, scale: 1).resizable().aspectRatio(contentMode: .fit)
+                } else {
+                    Color.black.opacity(0.4)
+                }
+            }
+            .frame(width: Self.size.width, height: Self.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .position(x: centre, y: Self.size.height / 2)
+        }
+        .frame(height: Self.size.height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The title's chapters, each with its picture where the server gives one, its name and its time;
+/// the one that plays is marked, and a pick plays from there.
+private struct VisionChaptersButton: View {
+    @ObservedObject var session: VisionPlayback
+    @ObservedObject var chrome: VisionChromeTimer
+    let playing: Int?
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: { Image(systemName: "list.bullet.rectangle") }
+            .accessibilityLabel("Chapters")
+            // The controls stay up while the list is open.
+            .onChange(of: shown) { _, open in chrome.poke(playing: !open && session.player.state == .playing) }
+            .popover(isPresented: $shown) {
+                ScrollViewReader { list in
+                    List(session.chapters) { chapter in
+                        Button {
+                            session.playChapter(chapter)
+                            shown = false
+                        } label: {
+                            VisionChapterRow(chapter: chapter, playing: chapter.id == playing)
+                        }
+                        .id(chapter.id)
+                    }
+                    .onAppear { if let playing { list.scrollTo(playing, anchor: .center) } }
+                }
+                .frame(width: 460, height: 520)
+            }
+    }
+}
+
+private struct VisionChapterRow: View {
+    let chapter: VisionChapter
+    let playing: Bool
+
+    var body: some View {
+        HStack(spacing: 14) {
+            if let url = chapter.imageURL {
+                AsyncImage(url: url) { image in
+                    image.resizable().aspectRatio(contentMode: .fill)
+                } placeholder: {
+                    Color.secondary.opacity(0.2)
+                }
+                .frame(width: 128, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                if playing { Text("Watching").font(.caption.weight(.semibold)).foregroundStyle(.secondary) }
+                Text(chapter.name).lineLimit(2)
+                Text(VisionTime.format(chapter.start)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

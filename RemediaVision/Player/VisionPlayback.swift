@@ -23,6 +23,11 @@ final class VisionPlayback: ObservableObject {
     /// The server's reason when it ended this play session (dashboard Stop, paused too long).
     @Published private(set) var serverStopReason: String?
 
+    /// The picture over the seek bar while it is dragged.
+    private(set) lazy var scrubPicture = VisionScrubPicture { [weak self] seconds in
+        await self?.player.still(atSeconds: seconds, maxWidth: 640)
+    }
+
     /// The content filter with no speech source: language muting from the subtitle lines the
     /// engine hands over and from the title's own subtitle file, and an imported list's skips.
     let contentFilter = ContentFilterManager()
@@ -105,6 +110,7 @@ final class VisionPlayback: ObservableObject {
         longStallTask?.cancel()
         pausedTimelineTask?.cancel()
         alsoLikeTask?.cancel()
+        scrubPicture.clear()
         contentFilter.reset()
         let finish = finishItem(at: leftAt)
         let backend = backend
@@ -796,6 +802,7 @@ final class VisionPlayback: ObservableObject {
                 await backend.stopTranscode(previous)
             }
             request = nextRequest
+            scrubPicture.clear()
             if let queueIndex { queue?.jump(to: queueIndex) }
             chosenAudioID = nil
             chosenSubtitle = nil

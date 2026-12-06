@@ -82,6 +82,9 @@ final class StubMediaProvider: MediaProvider, @unchecked Sendable {
         try await relatedGate?()
         return relatedContent
     }
+    /// What `scrubPreviews(for:sourceID:)` answers: the server's trickplay, or nil for none.
+    var scrubSource: (any ScrubPreviewSource)?
+    func scrubPreviews(for itemRef: MediaItemRef, sourceID: String?) async -> (any ScrubPreviewSource)? { scrubSource }
     func allEpisodes(of showRef: MediaItemRef) async throws -> [MediaItem] { episodesByShow[showRef.itemID] ?? [] }
     /// What the playback calls answer (nil throws `.notFound`), and the calls
     /// made, as "detail(m1)", "stream(m1,nil)", "extras(m1,src)".
