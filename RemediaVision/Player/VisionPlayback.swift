@@ -53,6 +53,9 @@ final class VisionPlayback: ObservableObject {
     private var pendingEngineAudio: Int?
     private var pendingEngineSubtitle: SubtitlePick?
     private var hasPlayed = false
+    /// The title marked watched at its credits, and where they start: a stop at or past that point is
+    /// marked again, since the server keeps a stop's position as the resume point on a watched title too.
+    private var watchedAt: (id: String, time: TimeInterval)?
     private var didFallBack = false
     /// Subtitles turned off in the player hold for this title, whatever the saved mode.
     private var subtitlesPickedOff = false
@@ -495,11 +498,12 @@ final class VisionPlayback: ObservableObject {
         }
     }
 
-    private func tick(_ time: TimeInterval) {
+    func tick(_ time: TimeInterval) {
         // A load's clock reads 0 until it starts; an intro at 0 must not fire mid-reload.
         if !player.isStarting {
             evaluateAutoSkip(at: time)
             applyFilter(at: time)
+            markWatchedAtTheCredits(time)
         }
         guard player.state == .playing else { return }
         let bucket = Int(time) / 10
@@ -538,15 +542,31 @@ final class VisionPlayback: ObservableObject {
     /// keeps its resume point, as on the Apple TV.
     private var leftAt: TimeInterval { hasPlayed ? player.currentTime : (request.startTime ?? 0) }
 
-    /// Stopped, then a scrobble when the viewer got past the watched ceiling.
+    private var runtime: TimeInterval { player.duration > 0 ? player.duration : request.item.durationSeconds }
+
+    /// Marks the title watched once, the first time playback reaches its credits, as the Apple TV does.
+    private func markWatchedAtTheCredits(_ time: TimeInterval) {
+        guard watchedAt?.id != request.id, !reportedStopped,
+              let point = RemediaMarkers.creditsPoint(
+                markers: request.markers, chapters: request.item.Chapter ?? [], duration: runtime,
+                guessesAFilm: request.item.type == "movie" && queue == nil),
+              time >= point else { return }
+        watchedAt = (request.id, point)
+        let request = request
+        let backend = backend
+        Task { await backend.markWatched(request) }
+    }
+
+    /// Stopped, then a scrobble when the viewer got past the watched ceiling or was left at or past
+    /// the credits it was marked watched at.
     @discardableResult
     private func finishItem(at time: TimeInterval) -> Task<Void, Never>? {
         guard !reportedStopped else { return nil }
         reportedStopped = true
         let request = request
         let backend = backend
-        let runtime = player.duration > 0 ? player.duration : request.item.durationSeconds
-        let watched = (WatchProgressPolicy.progress(offsetSeconds: time, runtimeSeconds: runtime) ?? 0)
+        let leftWatched = watchedAt.map { $0.id == request.id && time >= $0.time } ?? false
+        let watched = leftWatched || (WatchProgressPolicy.progress(offsetSeconds: time, runtimeSeconds: runtime) ?? 0)
             >= WatchProgressPolicy.completionThreshold
         return Task {
             await backend.reportProgress(for: request, time: time, state: "stopped")
@@ -785,6 +805,7 @@ final class VisionPlayback: ObservableObject {
             alsoLike = nil
             upNextDismissed = false
             skippedMarkerIDs = []
+            watchedAt = nil
             lastReportBucket = -1
             reportedStopped = false
             serverStopReason = nil

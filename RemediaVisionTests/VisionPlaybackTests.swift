@@ -34,6 +34,8 @@ private final class StandInBackend: PlayerBackend {
     var reloaded: [StreamPlan?] = []
     /// Every progress report, in order: where the title was and what it was doing.
     var reports: [(time: TimeInterval, state: String)] = []
+    /// Reports and watched marks, in the order they reached the server ("watched" for a mark).
+    var events: [String] = []
     /// The next episode the server names, after `nextDelay`.
     var next: TitleMetadata?
     var nextDelay: Duration = .zero
@@ -50,9 +52,10 @@ private final class StandInBackend: PlayerBackend {
                                 at time: TimeInterval) async throws -> (request: PlaybackRequest, trackID: Int)? { nil }
     func reportProgress(for request: PlaybackRequest, time: TimeInterval, state: String) async -> String? {
         reports.append((time, state))
+        events.append(state)
         return nil
     }
-    func markWatched(_ request: PlaybackRequest) async {}
+    func markWatched(_ request: PlaybackRequest) async { events.append("watched") }
     func nextEpisode(after episode: TitleMetadata, in request: PlaybackRequest) async -> TitleMetadata? {
         try? await Task.sleep(for: nextDelay)
         return next
@@ -502,5 +505,129 @@ final class VisionPlaybackTests: XCTestCase {
         XCTAssertNotNil(controller.channel, "the channel stays on")
         XCTAssertEqual(session.loads, 0, "the title that was preparing never starts")
         controller.close()
+    }
+    // MARK: - Watched at the credits
+
+    private func marker(_ type: String, _ start: Int, _ end: Int) -> TitleMarker {
+        TitleMarker(id: start, type: type, startTimeOffset: start * 1000, endTimeOffset: end * 1000)
+    }
+
+    private func chapter(_ title: String, at seconds: Int) -> TitleChapter {
+        TitleChapter(id: nil, tag: title, index: nil, startTimeOffset: seconds * 1000, endTimeOffset: nil, thumb: nil)
+    }
+
+    /// A 100-minute film whose credits marker starts at 5000 s, before the 90% a stop is marked watched by.
+    private func filmWithCredits(startingAt start: TimeInterval?, backend: StandInBackend) -> VisionPlayback {
+        var item = TitleMetadata(ratingKey: "m1", title: "Film")
+        item.type = "movie"
+        item.duration = 6_000_000
+        var request = PlaybackRequest(item: item, url: URL(string: "http://127.0.0.1:9/film.mkv")!, headers: [:],
+                                      markers: [marker("credits", 5000, 5900)], serverURL: "", token: "",
+                                      quality: .original, plan: .original, sourceKbps: nil, mediaIndex: 0,
+                                      transcodeSessionID: nil)
+        request.startTime = start
+        return VisionPlayback(request: request, backend: backend)
+    }
+
+    func test_crossingTheCredits_marksTheTitleWatchedOnce() async {
+        let backend = StandInBackend()
+        let session = filmWithCredits(startingAt: nil, backend: backend)
+        session.tick(4990)
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertFalse(backend.events.contains("watched"), "not before the credits")
+        session.tick(5001)
+        session.tick(5010)
+        session.tick(5400)
+        await waitUntil({ backend.events.contains("watched") }, timeout: 5)
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(backend.events.filter { $0 == "watched" }.count, 1, "marked once, at the credits")
+        session.end()
+    }
+
+    func test_aTitleLeftPastItsCredits_isMarkedAgain_afterTheStop() async {
+        let backend = StandInBackend()
+        // Left at 5200 s: 87%, under the 90% a stop alone is marked watched by.
+        let session = filmWithCredits(startingAt: 5200, backend: backend)
+        session.tick(5001)
+        await waitUntil({ backend.events.contains("watched") }, timeout: 5)
+        session.end()
+        await waitUntil({ backend.events.filter { $0 == "watched" }.count == 2 }, timeout: 5)
+        let stop = backend.events.firstIndex(of: "stopped")
+        XCTAssertNotNil(stop)
+        XCTAssertEqual(backend.events.last, "watched", "the mark after the stop clears the stop's resume point")
+        XCTAssertLessThan(stop ?? .max, backend.events.lastIndex(of: "watched") ?? -1)
+    }
+
+    func test_aTitleScrubbedBackBeforeItsCredits_andLeftThere_isNotMarkedAgain() async {
+        let backend = StandInBackend()
+        let session = filmWithCredits(startingAt: 3000, backend: backend)
+        session.tick(5001)
+        await waitUntil({ backend.events.contains("watched") }, timeout: 5)
+        session.end()
+        await waitUntil({ backend.events.contains("stopped") }, timeout: 5)
+        try? await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(backend.events.filter { $0 == "watched" }.count, 1, "left before the credits: the stop is the resume point")
+    }
+
+    func test_whereTheCreditsStart_marker_thenChapter_thenAGuessForAFilm() {
+        let chapters = [chapter("Chapter 1", at: 0), chapter("End Credits", at: 5500)]
+        // The server's marker wins.
+        XCTAssertEqual(RemediaMarkers.creditsPoint(markers: [marker("intro", 10, 60), marker("credits", 5000, 5900)],
+                                                   chapters: chapters, duration: 6000, guessesAFilm: true), 5000)
+        // A credits marker that reads as no end credits is the server's word: no chapter, no guess.
+        XCTAssertNil(RemediaMarkers.creditsPoint(markers: [marker("credits", 100, 200)], chapters: chapters,
+                                                 duration: 6000, guessesAFilm: true))
+        // No marker: a chapter named for the credits.
+        XCTAssertEqual(RemediaMarkers.creditsPoint(markers: [marker("intro", 10, 60)], chapters: chapters,
+                                                   duration: 6000, guessesAFilm: false), 5500)
+        // Nothing to go by: a film whose Up Next asks is guessed three minutes from its end.
+        XCTAssertEqual(RemediaMarkers.creditsPoint(markers: [], chapters: [], duration: 6000, guessesAFilm: true), 5820)
+        XCTAssertNil(RemediaMarkers.creditsPoint(markers: [], chapters: [], duration: 6000, guessesAFilm: false))
+        XCTAssertNil(RemediaMarkers.creditsPoint(markers: [], chapters: [], duration: 0, guessesAFilm: true), "length unknown")
+    }
+
+    func test_aFilmWithNothingToGoBy_isMarkedThreeMinutesFromItsEnd_butAnEpisodeIsNot() async {
+        func session(type: String, backend: StandInBackend) -> VisionPlayback {
+            var item = TitleMetadata(ratingKey: "m1", title: "Title")
+            item.type = type
+            item.duration = 6_000_000
+            let request = PlaybackRequest(item: item, url: URL(string: "http://127.0.0.1:9/film.mkv")!, headers: [:],
+                                          markers: [], serverURL: "", token: "", quality: .original, plan: .original,
+                                          sourceKbps: nil, mediaIndex: 0, transcodeSessionID: nil)
+            return VisionPlayback(request: request, backend: backend)
+        }
+        let filmBackend = StandInBackend()
+        let film = session(type: "movie", backend: filmBackend)
+        film.tick(5810)
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertFalse(filmBackend.events.contains("watched"))
+        film.tick(5821)
+        await waitUntil({ filmBackend.events.contains("watched") }, timeout: 5)
+        film.end()
+
+        let episodeBackend = StandInBackend()
+        let episode = session(type: "episode", backend: episodeBackend)
+        episode.tick(5900)
+        try? await Task.sleep(for: .milliseconds(300))
+        XCTAssertFalse(episodeBackend.events.contains("watched"), "an episode is not guessed")
+        episode.end()
+    }
+
+    func test_aCreditsChapter_marksTheTitleWatchedThere() async {
+        let backend = StandInBackend()
+        var item = TitleMetadata(ratingKey: "e1", title: "Episode")
+        item.type = "episode"
+        item.duration = 3_000_000
+        item.Chapter = [chapter("Act One", at: 0), chapter("Credits", at: 2800)]
+        let request = PlaybackRequest(item: item, url: URL(string: "http://127.0.0.1:9/film.mkv")!, headers: [:],
+                                      markers: [], serverURL: "", token: "", quality: .original, plan: .original,
+                                      sourceKbps: nil, mediaIndex: 0, transcodeSessionID: nil)
+        let session = VisionPlayback(request: request, backend: backend)
+        session.tick(2790)
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertFalse(backend.events.contains("watched"))
+        session.tick(2801)
+        await waitUntil({ backend.events.contains("watched") }, timeout: 5)
+        session.end()
     }
 }
