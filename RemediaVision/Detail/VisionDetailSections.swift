@@ -51,13 +51,22 @@ struct VisionDetailSections: View {
 }
 
 /// A show's season picker and its episodes, five across and 16:9, with the number and the name
-/// under each picture and the next episode marked.
+/// under each picture, and over them the season line (`VisionSeasonLine`) with its ring on the
+/// episode up next. The rail rests with that episode just past the middle, as on the Apple TV.
 struct VisionEpisodesSection: View {
     @ObservedObject var model: VisionDetailModel
     let width: CGFloat
+    @StateObject private var flow = VisionSeasonLineFlow()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @FocusState private var focused: MediaItemRef?
+    @State private var pointed: MediaItemRef?
 
     private var cardWidth: CGFloat {
         VisionDetailRules.episodeCardWidth(pageWidth: width, margin: VisionMetrics.pageMargin, gap: VisionMetrics.tileGap)
+    }
+
+    private var line: VisionSeasonLine {
+        VisionSeasonLine(episodes: model.episodes, cardWidth: cardWidth, gap: VisionMetrics.tileGap)
     }
 
     var body: some View {
@@ -71,23 +80,51 @@ struct VisionEpisodesSection: View {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal) {
                         LazyHStack(alignment: .top, spacing: VisionMetrics.tileGap) {
-                            ForEach(model.episodes) { episode in
-                                VisionEpisodeCard(episode: episode, isNext: episode.id == model.nextEpisodeID, width: cardWidth).id(episode.id)
+                            ForEach(Array(model.episodes.enumerated()), id: \.element.id) { index, episode in
+                                card(episode, at: index)
                             }
                         }
                         .padding(.vertical, 12)
                     }
                     .contentMargins(.horizontal, VisionMetrics.pageMargin, for: .scrollContent)
                     .scrollIndicators(.hidden)
-                    .onAppear { scrollToNext(proxy) }
-                    .onChange(of: model.episodesSeasonKey) { scrollToNext(proxy) }
+                    .onAppear { arrive(proxy) }
+                    .onChange(of: model.episodesSeasonKey) { arrive(proxy) }
+                    .onChange(of: line) { flow.show(line, reduceMotion: reduceMotion) }
                 }
             }
         }
     }
 
-    private func scrollToNext(_ proxy: ScrollViewProxy) {
-        if let id = model.nextEpisodeID { proxy.scrollTo(id, anchor: .leading) }
+    private func card(_ episode: MediaItem, at index: Int) -> some View {
+        // The flow's own line while it shows these episodes: its front belongs to it.
+        let flowing = flow.line?.ids == line.ids
+        let shown = flowing ? flow.line ?? line : line
+        let marked = focused == episode.id || pointed == episode.id
+        return VStack(alignment: .leading, spacing: 0) {
+            Color.clear
+                .frame(width: cardWidth, height: VisionSeasonLine.height)
+                .overlay {
+                    if shown.points.indices.contains(index) {
+                        VisionSeasonStretchView(line: shown, index: index, travel: flowing ? flow.travel : nil,
+                                                front: flow.front, marked: marked)
+                    }
+                }
+            VisionEpisodeCard(episode: episode, point: shown.points.indices.contains(index) ? shown.points[index] : .init(),
+                              width: cardWidth, marked: marked)
+                .focused($focused, equals: episode.id)
+                .onHover { inside in
+                    if inside { pointed = episode.id } else if pointed == episode.id { pointed = nil }
+                }
+        }
+        .id(episode.id)
+    }
+
+    /// The line draws in and the rail rests where the Apple TV's does.
+    private func arrive(_ proxy: ScrollViewProxy) {
+        let line = line
+        flow.show(line, reduceMotion: reduceMotion)
+        if line.ids.indices.contains(line.leadingIndex) { proxy.scrollTo(line.ids[line.leadingIndex], anchor: .leading) }
     }
 
     @ViewBuilder
@@ -110,11 +147,14 @@ struct VisionEpisodesSection: View {
     }
 }
 
-/// One episode: the picture with its progress, and under it the number and the name.
+/// One episode: the picture, whole, with a tick once it is watched and a play mark on the one to
+/// watch next; under it the number and the name, which brighten while the card is in focus or under
+/// the pointer (the Apple TV's `RemediaEpisodeCardCell`). Its progress is on the season line over it.
 struct VisionEpisodeCard: View {
     let episode: MediaItem
-    let isNext: Bool
+    let point: RemediaSeasonProgress.Point
     let width: CGFloat
+    var marked = false
     @Environment(\.visionActions) private var actions
 
     private var title: String { episode.episodeNumber.map { "\($0). \(episode.displayTitle)" } ?? episode.displayTitle }
@@ -126,15 +166,13 @@ struct VisionEpisodeCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 VisionItemArtwork(item: episode, kind: .thumb, width: width, aspectRatio: 16 / 9)
                     .frame(width: width, height: width * 9 / 16)
-                    .visionWatchState(episode)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(alignment: .topLeading) {
-                        if isNext {
-                            Text("Up Next").font(.caption2.bold()).padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(.regularMaterial, in: .capsule).padding(8)
-                        }
+                    .overlay(alignment: .topTrailing) {
+                        if point.isWatched { mark("checkmark") } else if point.isNext { mark("play.fill") }
                     }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 Text(verbatim: title).font(.callout.weight(.semibold)).lineLimit(1)
+                    .opacity(marked ? 1 : 0.75)
+                    .animation(VisionSeasonLine.mark, value: marked)
                 if let detail { Text(verbatim: detail).font(.caption).foregroundStyle(.secondary) }
             }
             .frame(width: width, alignment: .leading)
@@ -145,8 +183,18 @@ struct VisionEpisodeCard: View {
         .contextMenu { VisionItemMenu(item: episode) }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel([isNext ? String(localized: "Up Next") : nil, title, detail].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel([point.isNext ? String(localized: "Up Next") : nil, title, detail].compactMap { $0 }.joined(separator: ", "))
         .accessibilityValue(episode.watchStateDescription)
+    }
+
+    /// The marks stand on the bare picture, so their discs are dark enough for a white symbol.
+    private func mark(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 14, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 30, height: 30)
+            .background(.black.opacity(0.55), in: Circle())
+            .padding(10)
     }
 }
 
