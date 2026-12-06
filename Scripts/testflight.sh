@@ -1,9 +1,17 @@
 #!/bin/bash
 #
-# Remedia: build the Apple TV app and send it to TestFlight.
+# Remedia: build the Apple TV app, or the Vision Pro app, and send it to TestFlight.
 #
-#   Scripts/testflight.sh <build number>           archive, sign, upload
-#   Scripts/testflight.sh <build number> --local   archive and sign only; leaves the .ipa
+#   Scripts/testflight.sh <build number>                    archive, sign, upload
+#   Scripts/testflight.sh <build number> --local            archive and sign only; leaves the .ipa
+#   Scripts/testflight.sh <build number> --vision --local   the same for the Vision Pro app
+#   Scripts/testflight.sh <build number> --rehearse         --local without the changelog and
+#                                                           what-to-test guards, for a trial number
+#
+# The Vision Pro app shares the App Store record and bundle id; App Store Connect keeps a list of
+# builds for each platform. Its build numbers come from the same counter as the Apple TV app's, a
+# number never used for either, so each upload has its own changelog entry and testing text.
+# The Vision Pro app is not uploaded yet: --vision stops unless --local or --rehearse is given.
 #
 # The build number must be higher than the last one uploaded. CHANGELOG.md must have its entry
 # (what changed) and WHAT_TO_TEST.md its section (what to try). Needs the team's Apple ID
@@ -19,9 +27,24 @@ set -euo pipefail
 shopt -s nullglob
 cd "$(dirname "$0")/.."
 
-build=${1:?usage: Scripts/testflight.sh <build number> [--local]}
+build=${1:?usage: Scripts/testflight.sh <build number> [--local|--rehearse] [--vision]}
 destination=upload
-[ "${2:-}" = "--local" ] && destination=export
+rehearse=
+vision=
+for flag in "${@:2}"; do
+    case $flag in
+        --local) destination=export ;;
+        --rehearse) destination=export; rehearse=1 ;;
+        --vision) vision=1 ;;
+        *) echo "Unknown option $flag" >&2; exit 1 ;;
+    esac
+done
+if [ -n "$vision" ]; then
+    [ "$destination" = export ] || { echo "The Vision Pro app is not uploaded yet: give --local or --rehearse." >&2; exit 1; }
+    scheme="Remedia Vision" platform=visionOS entitlements=RemediaVision/RemediaVision.entitlements out=build/testflight-vision
+else
+    scheme=Remedia platform=tvOS entitlements=Remedia/Remedia.entitlements out=build/testflight
+fi
 # The app is Remedia only: nothing in the tree names the app it began as. The old name stays where
 # the app reads what older builds saved (OldNames.swift and its test), and in the two lists of
 # words the translations and the docs are checked against. The pattern is spelled so it does not
@@ -36,19 +59,23 @@ named=$(git grep -n -i 'riv[u]let' -- . ':!RemediaCore/Remedia/OldNames.swift' '
 # The repository is public: nothing in it reads like a private conversation. The check prints the
 # lines that do and stops the script.
 python3 Scripts/public-check.py
-# Every build has its entry in the changelog, written before the build is made.
-grep -q "^## Build $build " CHANGELOG.md || {
-    echo "CHANGELOG.md has no entry for build $build. Write it first: what changed." >&2
-    exit 1
-}
-# And its section of what to test, which is the text TestFlight shows. This stops the script
-# when the section is missing, empty or over Apple's 4,000 characters, and says which.
-python3 Scripts/what-to-test.py "$build" > /dev/null
+# Every build has its entry in the changelog, written before the build is made. A rehearsal's
+# number is never uploaded, and has none.
+if [ -n "$rehearse" ]; then
+    echo "Rehearsal: build $build is not checked against CHANGELOG.md and WHAT_TO_TEST.md."
+else
+    grep -q "^## Build $build " CHANGELOG.md || {
+        echo "CHANGELOG.md has no entry for build $build. Write it first: what changed." >&2
+        exit 1
+    }
+    # And its section of what to test, which is the text TestFlight shows. This stops the script
+    # when the section is missing, empty or over Apple's 4,000 characters, and says which.
+    python3 Scripts/what-to-test.py "$build" > /dev/null
+fi
 # Every string in the catalogs has every language (Scripts/translate.py says what is missing and
 # how to add it). Asked here, before the long archive, and again after it for the code's strings.
 python3 Scripts/translate.py --check
 team=$(grep -m1 -o 'DEVELOPMENT_TEAM = [A-Z0-9]*' Remedia.xcodeproj/project.pbxproj | awk '{print $3}')
-out=build/testflight
 archive=$out/Remedia.xcarchive
 # The packages come from a folder of this script's own, kept from one build to the next, and not
 # from the one Xcode keeps for this project. Other worktrees build branches that pin another
@@ -62,8 +89,8 @@ rm -rf "$out"
 mkdir -p "$out"
 
 echo "Archiving build $build (several minutes; log in $out/archive.log)"
-xcodebuild archive -project Remedia.xcodeproj -scheme Remedia -configuration Release \
-    -destination 'generic/platform=tvOS' -archivePath "$archive" \
+xcodebuild archive -project Remedia.xcodeproj -scheme "$scheme" -configuration Release \
+    -destination "generic/platform=$platform" -archivePath "$archive" \
     -clonedSourcePackagesDirPath "$packages" -onlyUsePackageVersionsFromResolvedFile \
     CURRENT_PROJECT_VERSION="$build" CODE_SIGNING_ALLOWED=NO \
     > "$out/archive.log" 2>&1 || { grep -E "error:|ARCHIVE FAILED" "$out/archive.log" | head -20; exit 1; }
@@ -112,7 +139,7 @@ for extension in "$app"/PlugIns/*.appex "$app"/Extensions/*.appex; do
     name=$(basename "$extension" .appex)
     stamp "$extension" "$name/$name.entitlements"
 done
-stamp "$app" Remedia/Remedia.entitlements
+stamp "$app" "$entitlements"
 
 cat > "$out/export.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
