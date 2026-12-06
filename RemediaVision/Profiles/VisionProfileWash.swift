@@ -48,13 +48,22 @@ final class VisionProfileWash: ObservableObject {
     /// until its picture is drawn.
     static func tint(of face: RemediaProfilePictures.Face, name: String) async -> RemediaProfileTint.Colour? {
         let initial = RemediaProfileTint.tint(hue: RemediaProfileTint.initialHue(name: name), colourful: 1)
-        let image: UIImage? = switch face {
-        case .chosen(let picture): UIImage(contentsOfFile: picture.url.path)
-        case .jellyfin(let url): await VisionArtworkCache.shared.image(for: url)
+        // The picture is read and measured off the main actor.
+        let read: RemediaProfileTint.Colour?? = switch face {
+        case .chosen(let picture):
+            await Task.detached(priority: .userInitiated) {
+                UIImage(contentsOfFile: picture.url.path)?.cgImage.map(RemediaProfileTint.tint(of:))
+            }.value
+        case .jellyfin(let url):
+            if let image = await VisionArtworkCache.shared.image(for: url)?.cgImage {
+                await Task.detached(priority: .userInitiated) { .some(RemediaProfileTint.tint(of: image)) }.value
+            } else {
+                nil
+            }
         case .initial: nil
         }
-        guard let image else { return initial }
-        return image.cgImage.flatMap(RemediaProfileTint.tint(of:))
+        // nil: no picture at hand, which counts as the initial. .some(nil): a picture with no colour.
+        return read ?? initial
     }
 }
 

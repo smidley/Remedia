@@ -177,8 +177,9 @@ final class HomeFeedLoader {
     /// Libraries left off Home; set it, then `publish()`.
     var hiddenLibraries: Set<String> = []
     /// Called with a server's answer after each good read of it, the last answer standing wherever
-    /// a part of the read failed: what a copy kept on the device keeps (`RemediaHomeKeeping`).
-    var onServerRead: ((String, HomeFeed.ServerRows) -> Void)?
+    /// a part of the read failed: what a copy kept on the device keeps (`RemediaHomeKeeping`). It
+    /// is handed the provider that did the read: two users of one server share a provider id.
+    var onServerRead: ((any MediaProvider, HomeFeed.ServerRows) -> Void)?
     /// Servers whose answer is a copy kept on the device, drawn while the server is read.
     private var drawn: Set<String> = []
 
@@ -231,6 +232,7 @@ final class HomeFeedLoader {
         isLoadingSecondary = !providers.isEmpty
         if gone { publish() }
 
+        let readers = Dictionary(providers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let task = Task { [weak self] in
             await withTaskGroup(of: (String, Result<HomeFeed.ServerRows, Error>).self) { group in
                 for provider in providers {
@@ -242,7 +244,9 @@ final class HomeFeedLoader {
                 }
                 for await (id, result) in group {
                     guard let self, self.generation == current else { return group.cancelAll() }
-                    self.record(result, for: id)
+                    if self.record(result, for: id), let reader = readers[id], let read = self.servers[id] {
+                        self.onServerRead?(reader, read)
+                    }
                     self.publish()
                 }
             }
@@ -255,16 +259,19 @@ final class HomeFeedLoader {
         if servers.isEmpty, let message = failures.values.first { throw HomeFeedError(message: message) }
     }
 
-    private func record(_ result: Result<HomeFeed.ServerRows, Error>, for id: String) {
+    /// True when the read was good.
+    @discardableResult
+    private func record(_ result: Result<HomeFeed.ServerRows, Error>, for id: String) -> Bool {
         switch result {
         case .success(let rows):
             let read = rows.keeping(servers[id])
             servers[id] = read
             drawn.remove(id)
             failures[id] = nil
-            onServerRead?(id, read)
+            return true
         case .failure(let error):
             failures[id] = error.localizedDescription
+            return false
         }
     }
 

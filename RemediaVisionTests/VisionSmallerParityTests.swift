@@ -213,6 +213,35 @@ final class VisionSmallerParityTests: XCTestCase {
         XCTAssertEqual(titles(next), [["arrival"]], "the server's own rows still come")
     }
 
+    func test_aReadForTheUserBefore_landingAfterASwitch_writesNothingToTheNextUsersCopy() async throws {
+        _ = server(user: "u1", holding: true)
+        let next = store(watching: { self.u2 })
+        let reading = Task { await next.refresh() }
+        try await Task.sleep(for: .milliseconds(100))
+        // A switch to u2 on the same server: the registry holds u2's provider under the same id.
+        let u2sServer = StubMediaProvider(id: Self.providerID, kind: .jellyfin)
+        u2sServer.accountIDValue = "u2"
+        MediaProviderRegistry.shared.register(u2sServer)
+        released.forEach { $0.release() }
+        await reading.value
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertFalse(exists(file(of: u2)), "u1's rows are never kept under u2's name")
+    }
+
+    func test_aProfileSwitch_stopsTheCopyBeingRead() async throws {
+        await keptAsU1()
+        _ = server(new: ["arrival"], holding: true)
+        let next = store(watching: { self.u1 })
+        let reading = Task { await next.refresh() }
+        while !next.isLoadingContent { await Task.yield() }
+        // The rows of the user before are emptied for a switch (`VisionProfileGate`'s forgetBrowse).
+        next.clearContent()
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(titles(next), [], "the copy being read is not drawn once the user has switched")
+        released.forEach { $0.release() }
+        await reading.value
+    }
+
     func test_copiesOfUsersNoLongerSaved_areDeleted() async throws {
         await keptAsU1()
         try FileManager.default.copyItem(at: file(of: u1), to: file(of: u2))

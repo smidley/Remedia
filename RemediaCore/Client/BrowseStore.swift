@@ -81,9 +81,8 @@ final class BrowseStore: ObservableObject {
 
     init() {
         loader.onChange = { [weak self] home in self?.apply(home) }
-        loader.onServerRead = { [weak self] id, rows in
-            guard let keep = self?.homeKeep, let provider = MediaProviderRegistry.shared.provider(for: id) else { return }
-            keep.keep(HomeFeed.Kept(rows), readBy: id, accountID: provider.accountID)
+        loader.onServerRead = { [weak self] reader, rows in
+            self?.homeKeep?.keep(HomeFeed.Kept(rows), readBy: reader.id, accountID: reader.accountID)
         }
         loader.hiddenLibraries = hiddenSidebarLibraries
         loader.onSecondaryFinished = { [weak self] in
