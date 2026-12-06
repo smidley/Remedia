@@ -762,6 +762,15 @@ final class AetherPlayer: ObservableObject {
     /// The source has audio and the engine could not build a way to play it.
     var audioIsDropped: Bool { engine.audioDelivery == .droppedNoPipeline }
 
+    /// How the current Dolby Vision source reaches the screen, for the Details panel; nil when not DV.
+    var dolbyVisionPlayback: DolbyVisionPlayback? {
+        DolbyVisionPlayback(sourceProfile: engine.sourceDVProfile,
+                            convertedTo81: engine.dolbyVisionConversion == .profile7ToProfile81,
+                            presentsDolbyVision: engine.videoFormat == .dolbyVision,
+                            presentsHDR: engine.videoFormat != .sdr,
+                            panelSupportsDolbyVision: AetherEngine.displayCapabilities.supportsDolbyVision)
+    }
+
     /// A still of the loaded file at `seconds`, keyframe-snapped and cached by the engine.
     /// nil when the source cannot open a second reader.
     func still(atSeconds seconds: TimeInterval, maxWidth: Int = 480) async -> CGImage? {

@@ -355,6 +355,7 @@ private struct VisionTitleControls: View {
                 Button { skip(Double(skipForward)) } label: { Image(systemName: VisionTime.skipSymbol("goforward", skipForward)) }
                     .accessibilityLabel("Forward \(skipForward) seconds")
                 Spacer(minLength: 0)
+                VisionPlayerPaneButtons(session: session, chrome: chrome)
                 if session.showsChapters {
                     VisionChaptersButton(session: session, chrome: chrome, playing: session.playingChapter(at: position))
                 }

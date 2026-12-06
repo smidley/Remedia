@@ -122,14 +122,15 @@ struct VisionCollectionView: View {
 
     private func play(_ members: [MediaItem]) {
         switch RemediaCollection.start(members) {
-        case .films(let films, let place): PlayQueue(entries: films, startingAt: place).map(actions.playQueue)
+        case .films(let films, let place):
+            PlayQueue(entries: RemediaCollectionQueue.rows(of: films), startingAt: place).map(actions.playQueue)
         case .alone(let title): actions.play(title)
         case nil: break
         }
     }
 
     private func shuffle(_ members: [MediaItem]) {
-        if let queue = PlayQueue.shuffled(RemediaCollection.films(members)) { actions.playQueue(queue) }
+        if let queue = PlayQueue.shuffled(RemediaCollectionQueue.rows(of: RemediaCollection.films(members))) { actions.playQueue(queue) }
     }
 
     /// The collection's titles in its own order: one request on a Jellyfin server, else its children.

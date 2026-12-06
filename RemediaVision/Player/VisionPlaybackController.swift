@@ -179,7 +179,12 @@ final class VisionPlaybackController: ObservableObject {
             do {
                 let prepared = try await prepare(item, fromBeginning, sourceID, startOffset, queue)
                 guard count == playCount, !Task.isCancelled else { return }
-                start(makeSession(prepared))
+                let made = makeSession(prepared)
+                if let title = made as? VisionPlayback, let queue {
+                    title.queueName = RemediaCollectionQueue.railName(of: queue)
+                    title.queueItems = queue.entries.map(\.item)
+                }
+                start(made)
             } catch is CancellationError {
             } catch {
                 guard count == playCount else { return }

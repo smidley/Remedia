@@ -9,7 +9,8 @@ struct VisionActions {
     var play: (MediaItem) -> Void = { _ in }
     var playFromBeginning: (MediaItem) -> Void = { _ in }
     /// Plays a list's current title and carries on through the rest: a playlist, a collection's films.
-    var playQueue: (PlayQueue<MediaItem>) -> Void = { _ in }
+    /// A list's rows say what it is: a collection's are `RemediaCollectionQueue.rows`, a playlist's `playlistQueue`.
+    var playQueue: (PlayQueue<PlaylistEntry>) -> Void = { _ in }
     /// Pushes the item's detail page.
     var open: (MediaItem) -> Void = { _ in }
     var setWatched: (MediaItem, Bool) -> Void = { _, _ in }
@@ -48,8 +49,8 @@ private struct VisionActionHost: ViewModifier {
                 play: { play($0) },
                 playFromBeginning: { play($0, fromBeginning: true) },
                 playQueue: { queue in
-                    guard IOSPlaybackGate.canPlay(queue.current.ref) else { return }
-                    playback.play(queue.current, queue: queue.playlistQueue)
+                    guard IOSPlaybackGate.canPlay(queue.current.item.ref) else { return }
+                    playback.play(queue.current.item, queue: queue)
                 },
                 open: { openRoute(.detail($0)) },
                 setWatched: { item, watched in

@@ -191,7 +191,7 @@ struct VisionPlaylistView: View {
 
     private func start(shuffled: Bool) {
         if shuffled {
-            if let queue = PlayQueue.shuffled(items) { actions.playQueue(queue) }
+            if let queue = PlayQueue.shuffled(items) { actions.playQueue(queue.playlistQueue) }
         } else if let resume = VisionPlaylistRules.continuePoint(items) {
             asking = resume
         } else {
@@ -201,7 +201,7 @@ struct VisionPlaylistView: View {
 
     /// Starts on the picked row itself: never the list's Continue prompt.
     private func playQueue(from index: Int) {
-        if let queue = PlayQueue(entries: items, startingAt: index) { actions.playQueue(queue) }
+        if let queue = PlayQueue(entries: items, startingAt: index) { actions.playQueue(queue.playlistQueue) }
     }
 
     /// The row moves at once; a refusal reloads the server's order.

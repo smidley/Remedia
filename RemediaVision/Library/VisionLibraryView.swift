@@ -200,7 +200,7 @@ struct VisionLibraryView: View {
         let unwatched = filter.unwatchedOnly
         Task {
             do {
-                if let queue = try await provider.shuffleQueue(for: library, unwatchedOnly: unwatched) { actions.playQueue(queue) }
+                if let queue = try await provider.shuffleQueue(for: library, unwatchedOnly: unwatched) { actions.playQueue(queue.playlistQueue) }
             } catch let error where isCancellationError(error) {
             } catch {
                 shuffleFailure = error.localizedDescription

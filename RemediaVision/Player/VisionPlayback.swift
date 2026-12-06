@@ -22,6 +22,13 @@ final class VisionPlayback: ObservableObject {
     @Published private(set) var queue: PlayQueue<TitleMetadata>?
     /// The server's reason when it ended this play session (dashboard Stop, paused too long).
     @Published private(set) var serverStopReason: String?
+    /// The queue's own word when it is no playlist ("Collection" for a collection's films), set by
+    /// the controller from the rows it was handed (`RemediaCollectionQueue.railName`).
+    var queueName: String?
+    /// The queue's titles as the library lists them, for the queue list's kinds and pictures.
+    var queueItems: [MediaItem] = []
+    /// Where this title started when it resumed: the Info panel offers From Beginning.
+    @Published private(set) var resumePoint: TimeInterval?
 
     /// The picture over the seek bar while it is dragged.
     private(set) lazy var scrubPicture = VisionScrubPicture { [weak self] seconds in
@@ -72,6 +79,7 @@ final class VisionPlayback: ObservableObject {
         self.request = request
         self.backend = backend
         self.queue = queue
+        resumePoint = request.startTime
         observePlayer()
     }
 
@@ -823,6 +831,7 @@ final class VisionPlayback: ObservableObject {
                 await backend.stopTranscode(previous)
             }
             request = nextRequest
+            resumePoint = nextRequest.startTime
             scrubPicture.clear()
             if let queueIndex { queue?.jump(to: queueIndex) }
             chosenAudioID = nil
