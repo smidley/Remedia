@@ -340,6 +340,7 @@
  "RemediaVision/Localizable.xcstrings#Released": "Released",
  "RemediaVision/Localizable.xcstrings#Reloads your libraries from all your servers. Cached images are kept.": "Reloads your libraries from all your servers. Cached images are kept.",
  "RemediaVision/Localizable.xcstrings#Remove All": "Remove All",
+ "RemediaVision/Localizable.xcstrings#Remove from Recently Searched": "Remove from Recently Searched",
  "RemediaVision/Localizable.xcstrings#Removes all cached images and metadata. Content will be re-downloaded.": "Removes all cached images and metadata. Content will be re-downloaded.",
  "RemediaVision/Localizable.xcstrings#Removes all cached images and metadata. They download again as needed.": "Removes all cached images and metadata. They download again as needed.",
  "RemediaVision/Localizable.xcstrings#Reset": "Reset",

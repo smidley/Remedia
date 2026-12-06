@@ -10,6 +10,8 @@ struct VisionSearchView: View {
     @Environment(\.visionOpen) private var open
     @State private var query = ""
     @State private var results = SearchHits()
+    /// The query `results` answer, whose letters an episode's title draws heavier.
+    @State private var searched = ""
     @State private var seerr = VisionSeerrSearchPart()
     @State private var isSearching = false
     @State private var error: String?
@@ -20,7 +22,10 @@ struct VisionSearchView: View {
     var body: some View {
         Group {
             if VisionSearchModel.showsDiscover(query) {
-                VisionDiscoverView(recents: recents)
+                VisionDiscoverView(recents: recents) { item in
+                    recents = VisionSearchModel.removing(item, from: recents)
+                    VisionSearchModel.save(recents)
+                }
             } else {
                 resultsPage
             }
@@ -93,7 +98,7 @@ struct VisionSearchView: View {
             VisionPeopleRow(title: title, people: group.people)
         case .episodes:
             VisionRail(title: title, kind: .landscape, items: group.items) { item, width in
-                VisionTileButton(item: item) { VisionContinueCard(item: item, width: width) }
+                VisionTileButton(item: item) { VisionSearchEpisodeCard(item: item, width: width, query: searched) }
             }
         default:
             VisionRail(title: title, items: group.items) { item, width in
@@ -131,6 +136,7 @@ struct VisionSearchView: View {
         let asked = Task { await VisionSeerrSearchPart.matches(value) }
         do {
             results = try await SearchResults.search(value, providers: browse.searchProviders)
+            searched = value
             isSearching = false
             let part = await VisionSeerrSearchPart.part(of: await asked.value, beside: results.titles)
             if !Task.isCancelled { seerr = part }

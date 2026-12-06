@@ -24,7 +24,10 @@ struct RemediaVisionApp: App {
         ClientIdentity.platform = "visionOS"
         ClientIdentity.deviceName = "Apple Vision Pro"
         MediaProviderRegistry.shared.populateFromCurrentAuth()
-        _app = StateObject(wrappedValue: AppSession())
+        let session = AppSession()
+        // Home as the user last read it is drawn at the next start while the server is read.
+        session.browse.homeKeep = RemediaHomeKeeping()
+        _app = StateObject(wrappedValue: session)
         _ = NetworkPathMonitor.shared
         // The Live TV store re-keys old URL-named M3U favorites when it starts. That must finish
         // before the first sync pass, or a playlist URL with its login could be uploaded as a channel id.

@@ -21,8 +21,7 @@ struct VisionProfileFace: View {
     }
 
     static func initial(_ letter: String, name: String) -> some View {
-        let seed = name.unicodeScalars.reduce(UInt32(7)) { ($0 &* 31) &+ $1.value }
-        let hue = Double(seed % 360) / 360
+        let hue = RemediaProfileTint.initialHue(name: name)
         return LinearGradient(colors: [Color(hue: hue, saturation: 0.62, brightness: 0.92),
                                        Color(hue: (hue + 0.09).truncatingRemainder(dividingBy: 1), saturation: 0.7, brightness: 0.72)],
                               startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -35,6 +34,8 @@ struct VisionProfileFace: View {
 struct VisionWhoIsWatchingView: View {
     @ObservedObject var gate: VisionProfileGate
     @State private var telling: (title: String, message: String)?
+    @StateObject private var wash = VisionProfileWash()
+    @FocusState private var focused: String?
 
     private var profiles: [RemediaProfiles.Profile] {
         _ = gate.roster
@@ -52,6 +53,11 @@ struct VisionWhoIsWatchingView: View {
             }
         }
         .padding(60)
+        .backgroundPreferenceValue(VisionFaceCentres.self) { VisionProfileWashLight(wash: wash.shown, centres: $0) }
+        // Focus going to a PIN sheet or a button leaves the colour as it is.
+        .onChange(of: focused) { _, user in
+            if let user, let profile = profiles.first(where: { $0.id == user }) { lightUp(profile) }
+        }
         .sheet(item: $gate.over) { sheet($0) }
         // Back after the time away: nothing opened over the faces stays open.
         .onChange(of: gate.resets) { telling = nil }
@@ -102,6 +108,11 @@ struct VisionWhoIsWatchingView: View {
             .buttonStyle(.plain)
             .buttonBorderShape(.circle)
             .hoverEffect()
+            .focused($focused, equals: profile.id)
+            .onHover { inside in
+                if inside { lightUp(profile) } else { wash.left(profile.id) }
+            }
+            .anchorPreference(key: VisionFaceCentres.self, value: .center) { [profile.id: $0] }
             // The face's picture says nothing to VoiceOver: the button is named for whose it is.
             .accessibilityLabel(profile.account.userName)
             .disabled(gate.screen != .asking(canClose: true) && gate.screen != .asking(canClose: false))
@@ -113,6 +124,13 @@ struct VisionWhoIsWatchingView: View {
             }
         }
         .frame(width: 200)
+    }
+
+    /// The wash takes the colour of `profile`'s face once it has been rested on.
+    private func lightUp(_ profile: RemediaProfiles.Profile) {
+        wash.rest(on: profile.id) {
+            await VisionProfileWash.tint(of: RemediaProfilePictures.face(of: profile), name: profile.account.userName)
+        }
     }
 
     private func name(of userID: String) -> String {

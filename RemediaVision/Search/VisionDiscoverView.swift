@@ -8,6 +8,8 @@ import SwiftUI
 /// Unwatched Movies, Genres, Top Unwatched Shows, Seerr's rows, Networks and Studios.
 struct VisionDiscoverView: View {
     let recents: [MediaItem]
+    /// A card's menu takes its title out of Recently Searched.
+    var removeRecent: (MediaItem) -> Void = { _ in }
     @EnvironmentObject private var browse: BrowseStore
     @StateObject private var loader = VisionDiscoverLoader()
     @ObservedObject private var store = VisionGenreCards.shared
@@ -63,7 +65,7 @@ struct VisionDiscoverView: View {
         switch section {
         case .recents:
             VisionRail(title: String(localized: "Recently Searched"), items: recents) { item, width in
-                VisionTileButton(item: item) { VisionPosterCard(item: item, width: width) }
+                VisionRecentTile(item: item, width: width) { removeRecent(item) }
             }
         case .holiday:
             if let holiday = loader.extras.holiday { VisionHolidaySection(holiday: holiday) }
@@ -185,5 +187,24 @@ struct VisionWayCardView: View {
             Text(line).font(.caption).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A card of Recently Searched. Its menu offers one thing, as the Apple TV's does: taking the title
+/// out of the row.
+struct VisionRecentTile: View {
+    let item: MediaItem
+    let width: CGFloat
+    let remove: () -> Void
+    @Environment(\.visionOpen) private var open
+
+    var body: some View {
+        Button { open(.detail(item)) } label: { VisionPosterCard(item: item, width: width) }
+            .buttonStyle(.plain)
+            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .hoverEffect()
+            .contextMenu {
+                Button("Remove from Recently Searched", systemImage: "xmark", action: remove)
+            }
     }
 }

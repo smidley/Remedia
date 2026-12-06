@@ -20,6 +20,11 @@ enum VisionSearchModel {
         Array(([item] + recents.filter { $0.ref != item.ref }).prefix(recentsLimit))
     }
 
+    /// `recents` without `item`: its card's menu takes it out of Recently Searched.
+    static func removing(_ item: MediaItem, from recents: [MediaItem]) -> [MediaItem] {
+        recents.filter { $0.ref != item.ref }
+    }
+
     static func recents(defaults: UserDefaults = .standard) -> [MediaItem] {
         defaults.data(forKey: recentsKey).flatMap { try? JSONDecoder().decode([MediaItem].self, from: $0) } ?? []
     }
