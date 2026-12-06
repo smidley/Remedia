@@ -183,6 +183,11 @@ final class StubMediaProvider: MediaProvider, @unchecked Sendable {
         markedPlayed.append(itemRef)
     }
     func markUnplayed(_ itemRef: MediaItemRef) async throws { markedUnplayed.append(itemRef) }
+    /// The results "Search for Subtitles" downloaded, by id.
+    private(set) var downloadedSubtitles: [String] = []
+    func downloadSubtitle(_ result: SubtitleSearchResult, for ref: MediaItemRef) async throws {
+        downloadedSubtitles.append(result.id)
+    }
     private(set) var refreshed: [MediaItemRef] = []
     func refreshMetadata(_ itemRef: MediaItemRef) async throws { refreshed.append(itemRef) }
     private(set) var progressUpdates: [(MediaItemRef, TimeInterval)] = []

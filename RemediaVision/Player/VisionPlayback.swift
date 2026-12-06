@@ -415,10 +415,20 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
         let audio = isTranscoding ? chosenAudioID : enginePicksAsServerIDs().audio
         do {
             try await search.download(result)
-            guard let (next, id) = try await backend.requestWithNewSubtitle(previous, known: known, at: time),
-                  !Task.isCancelled, !ended else { return false }
+            guard let (next, id) = try await backend.requestWithNewSubtitle(previous, known: known, at: time) else { return false }
+            // Up Next swaps the title in place: an answer for the title before must not bring it back.
+            func stillHere() -> Bool { !Task.isCancelled && !ended && request.id == previous.id }
+            let backend = backend
+            guard stillHere() else {
+                Task { await backend.stopTranscode(next) }
+                return false
+            }
             let picks = TrackPicks(audio: audio, subtitle: .track(id))
             if next.plan != .original { await backend.selectStream(picks, in: next) }
+            guard stillHere() else {
+                Task { await backend.stopTranscode(next) }
+                return false
+            }
             if let stream = next.item.Media?.first?.Part?.first?.Stream?.first(where: { $0.id == id }) {
                 TrackIntentStore.subtitleIntent = .afterPick(
                     MediaTrack(from: stream), replacing: TrackIntentStore.effectiveSubtitleIntent,
@@ -428,7 +438,6 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
             subtitlesPickedOff = false
             if let audio { chosenAudioID = audio }
             chosenSubtitle = .track(id)
-            let backend = backend
             Task { await backend.stopTranscode(previous) }
             request = next
             await load(keepingTransport: true)

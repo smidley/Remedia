@@ -24,6 +24,42 @@ private final class MenusBackend: PlayerBackend {
     func watchStateDidChange() async {}
 }
 
+/// Answers a subtitle search's reload when the test lets it, and Up Next with the title asked for.
+@MainActor
+private final class SearchBackend: PlayerBackend {
+    var subtitleAsked = false
+    var answersSubtitle = true
+    var stopped: [String] = []
+    let newURL = URL(string: "http://127.0.0.1:9/film-with-subtitle.mkv")!
+
+    func upNextPlayback(for item: TitleMetadata, quality: StreamingQuality?,
+                        previous: PlaybackRequest?) async throws -> PlaybackRequest {
+        PlaybackRequest(item: item, url: URL(string: "http://127.0.0.1:9/\(item.ratingKey ?? "").mkv")!, headers: [:],
+                        markers: [], serverURL: "", token: "", quality: .original, plan: .original, sourceKbps: nil,
+                        mediaIndex: 0, transcodeSessionID: nil)
+    }
+    func reloadedPlayback(of request: PlaybackRequest, quality: StreamingQuality, plan: StreamPlan?,
+                          at time: TimeInterval, streams: TrackPicks?) async throws -> PlaybackRequest { request }
+    func requestWithNewSubtitle(_ request: PlaybackRequest, known: Set<Int>,
+                                at time: TimeInterval) async throws -> (request: PlaybackRequest, trackID: Int)? {
+        subtitleAsked = true
+        while !answersSubtitle { try await Task.sleep(for: .milliseconds(20)) }
+        let next = PlaybackRequest(item: request.item, url: newURL, headers: [:], markers: [], serverURL: "", token: "",
+                                   quality: .original, plan: .original, sourceKbps: nil, mediaIndex: 0,
+                                   transcodeSessionID: nil)
+        return (next, 9)
+    }
+    func reportProgress(for request: PlaybackRequest, time: TimeInterval, state: String) async -> String? { nil }
+    func markWatched(_ request: PlaybackRequest) async {}
+    func nextEpisode(after episode: TitleMetadata, in request: PlaybackRequest) async -> TitleMetadata? { nil }
+    func stopTranscode(_ request: PlaybackRequest) async { stopped.append(request.url.lastPathComponent) }
+    func openPlaySession(_ request: PlaybackRequest) async {}
+    func selectStream(_ picks: TrackPicks, in request: PlaybackRequest) async {}
+    func artworkURL(for item: TitleMetadata, kind: AppSession.ArtworkKind, width: Int, height: Int) -> URL? { nil }
+    func imageURL(path: String?, width: Int, height: Int, serverID: String?) -> URL? { nil }
+    func watchStateDidChange() async {}
+}
+
 @MainActor
 final class VisionTrackMenusTests: XCTestCase {
     private func request(_ key: String) -> PlaybackRequest {
@@ -68,12 +104,91 @@ final class VisionTrackMenusTests: XCTestCase {
         XCTAssertEqual(VisionCaptions.showing([cue], at: 9.5, delay: -1).count, 1)
     }
 
+    // MARK: - Search for Subtitles
+
+    /// A film of a stand-in server, so its title has a subtitle search, in a list of two for Up Next.
+    private func searchable(_ backend: SearchBackend, provider: StubMediaProvider) -> VisionPlayback {
+        let film = MediaItem(
+            ref: MediaItemRef(providerID: "jellyfin:srv", itemID: "vt-a"), kind: .movie, title: "Film", sortTitle: nil,
+            overview: nil, year: nil, runtime: nil, parentRef: nil, grandparentRef: nil, episodeNumber: nil,
+            seasonNumber: nil, childProgress: nil,
+            userState: MediaUserState(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+            artwork: MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
+            parentArtwork: nil, grandparentArtwork: nil)
+        let source = MediaSource(
+            id: "src", container: "mkv", duration: 1500, bitrate: nil, fileSize: nil, fileName: nil,
+            videoResolution: "1080", videoTracks: [], audioTracks: [], subtitleTracks: [],
+            streamKind: .directPlay, streamURL: URL(string: "http://127.0.0.1:9/film.mkv"))
+        let detail = MediaItemDetail(
+            item: film, tagline: nil, genres: [], studios: [], cast: [], directors: [], writers: [],
+            chapters: [], mediaSources: [source], trailerURL: nil, contentRating: nil, nextEpisode: nil, collections: [])
+        var playing = request("vt-a")
+        playing.providerPlayback = ProviderPlayback(provider: provider, item: film, detail: detail,
+                                                    stream: StreamInfo(source: source, playSessionID: "ps", trackInfoAvailable: true),
+                                                    extras: PlaybackExtras())
+        let queue = PlayQueue(entries: [TitleMetadata(ratingKey: "vt-a", title: "Film"),
+                                        TitleMetadata(ratingKey: "vt-b", title: "Next")], startingAt: 0)
+        return VisionPlayback(request: playing, backend: backend, queue: queue)
+    }
+
+    private func waitUntil(_ condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
+        let deadline = Date().addingTimeInterval(10)
+        while !condition(), Date() < deadline { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(condition(), "timed out", file: file, line: line)
+    }
+
+    private let result = SubtitleSearchResult(id: "r1", title: "English", language: "English", format: "srt",
+                                              isHearingImpaired: false, isForced: false)
+
+    func test_aSubtitleFromSearch_isDownloaded_andTheTitleReloadsWithIt() async throws {
+        let backend = SearchBackend(), provider = StubMediaProvider(id: "jellyfin:srv")
+        let title = searchable(backend, provider: provider)
+        let search = try XCTUnwrap(title.makeSubtitleSearch())
+        search.start()
+        await waitUntil({ search.phase == .results([]) })
+        var closed = false
+        search.choose(result) { closed = true }
+        await waitUntil({ closed })
+        XCTAssertEqual(provider.downloadedSubtitles, ["r1"])
+        XCTAssertEqual(title.request.url, backend.newURL, "reloaded with the server's new subtitle")
+        title.end()
+    }
+
+    func test_aSubtitleThatLandsAfterUpNext_leavesTheNextTitlePlaying() async throws {
+        let backend = SearchBackend(), provider = StubMediaProvider(id: "jellyfin:srv")
+        backend.answersSubtitle = false
+        let title = searchable(backend, provider: provider)
+        let search = try XCTUnwrap(title.makeSubtitleSearch())
+        search.start()
+        await waitUntil({ search.phase == .results([]) })
+        search.choose(result) {}
+        await waitUntil({ backend.subtitleAsked })
+        title.playEntry(at: 1)
+        await waitUntil({ title.request.id == TitleMetadata(ratingKey: "vt-b", title: "Next").id })
+        backend.answersSubtitle = true
+        await waitUntil({ search.phase == .failed })
+        XCTAssertEqual(title.request.item.ratingKey, "vt-b", "the title before is not brought back")
+        XCTAssertTrue(backend.stopped.contains(backend.newURL.lastPathComponent), "the answer's stream is let go")
+        title.end()
+    }
+
     // MARK: - Speed
 
     func test_speed_offersTheAppleTVsSet_andSetsThePlayersRate() {
         let title = VisionPlayback(request: request("vt-a"), backend: MenusBackend())
         XCTAssertEqual(VisionPlayback.speeds, [0.5, 1, 1.25, 1.5, 2])
         title.setSpeed(1.5)
+        XCTAssertEqual(title.player.rate, 1.5)
+        title.end()
+    }
+
+    func test_theSpeed_carriesOnToTheNextTitle_asOnTheAppleTV() async {
+        let backend = SearchBackend()
+        let title = searchable(backend, provider: StubMediaProvider(id: "jellyfin:srv"))
+        title.setSpeed(1.5)
+        title.playEntry(at: 1)
+        await waitUntil({ title.request.item.ratingKey == "vt-b" })
+        try? await Task.sleep(for: .milliseconds(200))
         XCTAssertEqual(title.player.rate, 1.5)
         title.end()
     }

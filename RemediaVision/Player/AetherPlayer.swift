@@ -615,11 +615,9 @@ final class AetherPlayer: ObservableObject {
         isStarting = false
         isStalled = false
         liveWindow = .idle
-        // The engine forgets the speed when the source changes; a reload reapplies it.
-        if !keepingTransport {
-            rate = 1
-            userIntendsToPlay = true
-        }
+        // The engine forgets the speed when the source changes; the load reapplies it, so a title
+        // swapped in place (Up Next) keeps its speed, as on the Apple TV. `stop()` sets it back to 1x.
+        if !keepingTransport { userIntendsToPlay = true }
         tornDownAt = nil
         audioAdjustments = .saved
         // Audio session activation is an XPC round trip; keep it off main.
