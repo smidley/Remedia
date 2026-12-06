@@ -658,81 +658,6 @@ private final class CardBandGradientView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
-// MARK: - StreamingModeInfo
-
-/// Per-category delivery mode (Direct Play / Direct Stream / Transcode)
-/// shown at the top of each section, so users can confirm playback status
-/// without opening the server's dashboard.
-/// How a Dolby Vision source reaches the screen, for the Details tab.
-enum DolbyVisionPlayback: String, Equatable {
-    case convertedTo81 = "Profile 8.1 (converted)"
-    case convertedTo81Unconfirmed = "Profile 8.1 (converted), TV not confirmed"
-    case dolbyVision = "Dolby Vision"
-    case dolbyVisionUnconfirmed = "Dolby Vision, TV not confirmed"
-    case hdr10BaseLayer = "HDR10 Base Layer"
-    case sdr = "SDR"
-
-    /// Display text; rawValue stays the stable English.
-    var title: String {
-        switch self {
-        case .convertedTo81: String(localized: "Profile 8.1 (converted)")
-        case .convertedTo81Unconfirmed: String(localized: "Profile 8.1 (converted), TV not confirmed")
-        case .dolbyVision: "Dolby Vision"
-        case .dolbyVisionUnconfirmed: String(localized: "Dolby Vision, TV not confirmed")
-        case .hdr10BaseLayer: String(localized: "HDR10 Base Layer")
-        case .sdr: "SDR"
-        }
-    }
-
-    /// The engine reads SDR until it proves the panel is in HDR, which a TV already in HDR may never
-    /// prove, so Dolby Vision sent to a Dolby Vision TV is "not confirmed", never SDR.
-    init?(sourceProfile: Int?, convertedTo81: Bool,
-          presentsDolbyVision: Bool, presentsHDR: Bool, panelSupportsDolbyVision: Bool = false) {
-        guard sourceProfile != nil else { return nil }
-        if presentsDolbyVision {
-            self = convertedTo81 ? .convertedTo81 : .dolbyVision
-        } else if panelSupportsDolbyVision {
-            self = convertedTo81 ? .convertedTo81Unconfirmed : .dolbyVisionUnconfirmed
-        } else {
-            self = presentsHDR ? .hdr10BaseLayer : .sdr
-        }
-    }
-}
-
-/// A Profile 7 source's enhancement layer, for the Details tab.
-enum DolbyVisionLayerType: String, Equatable {
-    case full = "Full (FEL)"
-    case minimal = "Minimal (MEL)"
-
-    /// Display text; rawValue stays the stable English.
-    var title: String {
-        switch self {
-        case .full: String(localized: "Full (FEL)")
-        case .minimal: String(localized: "Minimal (MEL)")
-        }
-    }
-}
-
-struct StreamingModeInfo {
-    enum Mode: String {
-        case directPlay = "Direct Play"
-        case directStream = "Direct Stream"
-        case transcode = "Transcode"
-
-        /// Display text; rawValue stays the stable English.
-        var title: String {
-            switch self {
-            case .directPlay: String(localized: "Direct Play")
-            case .directStream: String(localized: "Direct Stream")
-            case .transcode: String(localized: "Transcode")
-            }
-        }
-    }
-    let video: Mode
-    let audio: Mode
-    let subtitles: Mode
-}
-
 // MARK: - PlayerDetailsPaneView
 
 /// The Details tab in the Info card's glass box: the media facts, then the
@@ -740,15 +665,8 @@ struct StreamingModeInfo {
 /// next under the same rule), scrolled sideways with focus.
 final class PlayerDetailsPaneView: UIView {
 
-    struct Row: Equatable {
-        var label: String?
-        var value: String
-    }
-
-    struct Section: Equatable {
-        var title: String
-        var rows: [Row]
-    }
+    typealias Row = PlayerMediaFacts.Row
+    typealias Section = PlayerMediaFacts.Section
 
     private enum Metrics {
         static let height: CGFloat = 250
@@ -951,76 +869,14 @@ final class PlayerDetailsPaneView: UIView {
                               enhancementLayer: DolbyVisionLayerType? = nil,
                               enhanceDialogue: String? = nil,
                               upscale: String? = nil) -> [Section] {
-        let media = metadata.Media?.first
-        let streams = media?.Part?.first?.Stream ?? []
-        var sections: [Section] = []
-
-        var video = [Row(label: String(localized: "Mode"), value: modes.video.title)]
-        if let stream = streams.first(where: { $0.isVideo }) {
-            if let title = stream.displayTitle ?? stream.extendedDisplayTitle {
-                video.append(Row(label: String(localized: "Format"), value: title))
-            }
-            if stream.isDolbyVision {
-                var profile = String(localized: "Profile \(stream.DOVIProfile ?? 0)")
-                if let compat = stream.DOVIBLCompatID { profile += " (CompatID \(compat))" }
-                video.append(Row(label: "Dolby Vision", value: profile))
-                if let enhancementLayer { video.append(Row(label: String(localized: "Enhancement Layer"), value: enhancementLayer.title)) }
-                if let dolbyVision { video.append(Row(label: String(localized: "Playing As"), value: dolbyVision.title)) }
-            } else if stream.isHDR {
-                video.append(Row(label: "HDR", value: "HDR10"))
-            }
-            let color = [stream.bitDepth.map { "\($0)-bit" }, stream.colorSpace].compactMap { $0 }
-            if !color.isEmpty { video.append(Row(label: String(localized: "Color"), value: color.joined(separator: " · "))) }
-        } else if let media {
-            if let codec = media.videoCodec { video.append(Row(label: String(localized: "Codec"), value: codec.uppercased())) }
-            if let resolution = media.videoResolution { video.append(Row(label: String(localized: "Resolution"), value: resolution)) }
-        }
-        if let media {
-            if let width = media.width, let height = media.height {
-                video.append(Row(label: String(localized: "Dimensions"), value: "\(width) × \(height)"))
-            }
-            if let frameRate = media.videoFrameRate { video.append(Row(label: String(localized: "Frame Rate"), value: frameRate)) }
-            if let upscale { video.append(Row(label: String(localized: "Upscaling"), value: upscale)) }
-            // The metadata carries kbps; the formatter takes bits/sec.
-            if let bitrate = media.bitrate {
-                video.append(Row(label: String(localized: "Bitrate"), value: PlayerInfoSheetStyle.bitrate(bitrate * 1000)))
-            }
-        }
-        sections.append(Section(title: String(localized: "VIDEO"), rows: video))
-
-        let audio = streams.filter { $0.isAudio }
-        if !audio.isEmpty {
-            var rows = [Row(label: String(localized: "Mode"), value: modes.audio.title)]
-            if let enhanceDialogue { rows.append(Row(label: String(localized: "Enhance Dialogue"), value: enhanceDialogue)) }
-            for (index, stream) in audio.enumerated() { rows.append(audioRow(stream, index: index)) }
-            sections.append(Section(title: String(localized: "AUDIO"), rows: rows))
-        }
-
-        if let part = media?.Part?.first {
-            var rows: [Row] = []
-            if let path = part.file { rows.append(Row(label: String(localized: "Name"), value: (path as NSString).lastPathComponent)) }
-            if let container = part.container ?? media?.container { rows.append(Row(label: String(localized: "Container"), value: container.uppercased())) }
-            if let size = part.size { rows.append(Row(label: String(localized: "Size"), value: PlayerInfoSheetStyle.fileSize(Int64(size)))) }
-            if let duration = metadata.duration ?? part.duration {
-                rows.append(Row(label: String(localized: "Duration"), value: PlayerInfoSheetStyle.duration(duration)))
-            }
-            if !rows.isEmpty { sections.append(Section(title: Self.fileTitle, rows: rows)) }
-        }
-        return sections
+        PlayerMediaFacts.sections(metadata: metadata, modes: modes, dolbyVision: dolbyVision,
+                                  enhancementLayer: enhancementLayer, enhanceDialogue: enhanceDialogue, upscale: upscale)
     }
 
-    /// "English: TrueHD 7.1 Atmos · 4.5 Mbps": parsed fields only, never the track's title.
-    static func audioRow(_ stream: TitleStream, index: Int) -> Row {
-        let track = MediaTrack(from: stream)
-        var parts = [stream.codec == nil ? nil : track.audioFormat, track.audioRole]
-        if let bitrate = stream.bitrate, bitrate > 0 { parts.append(PlayerInfoSheetStyle.bitrate(bitrate * 1000)) }
-        let value = parts.compactMap { $0 }.joined(separator: " · ")
-        return Row(label: stream.language ?? String(localized: "Track \(index + 1)"),
-                   value: value.isEmpty ? String(localized: "Unknown") : value)
-    }
+    static func audioRow(_ stream: TitleStream, index: Int) -> Row { PlayerMediaFacts.audioRow(stream, index: index) }
 
     /// Headers the pane also orders its columns by.
-    static let fileTitle = String(localized: "FILE")
+    static let fileTitle = PlayerMediaFacts.fileTitle
     static let engineTitle = String(localized: "ENGINE")
 
     private typealias StatRow = (title: String, value: (AetherAdvancedStats) -> String?)

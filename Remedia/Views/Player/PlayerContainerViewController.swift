@@ -1770,16 +1770,7 @@ class PlayerContainerViewController: UIViewController {
         switch tab {
         case .info:
             let meta = vm.metadata
-            var badges: [String] = []
-            if let rating = meta.displayContentRating { badges.append(rating) }
-            // No SD badge: Apple's TV app has none.
-            switch meta.Media?.first?.videoResolution?.lowercased() {
-            case "4k", "2160": badges.append("4K")
-            case "1080", "720": badges.append("HD")
-            default: break
-            }
-            if meta.hasDolbyVision { badges.append("Dolby Vision") } else if meta.hasHDR { badges.append("HDR") }
-            if !vm.subtitleTracks.isEmpty { badges.append("CC") }
+            let badges = PlayerMediaFacts.infoBadges(of: meta, hasSubtitles: !vm.subtitleTracks.isEmpty)
             let card = PlayerInfoCardView(content: .init(
                 posterURL: vm.nowPlayingArtworkURL,
                 title: meta.type == "episode" ? (meta.grandparentTitle ?? vm.title) : vm.title,
