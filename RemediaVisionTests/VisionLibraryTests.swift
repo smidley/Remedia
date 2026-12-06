@@ -108,4 +108,32 @@ final class VisionLibraryTests: XCTestCase {
         XCTAssertNil(VisionPlaylistRules.continuePoint([item("a"), item("b")]))
         XCTAssertEqual(VisionPlaylistRules.continuePoint([item("a", played: true), item("b")]), 1)
     }
+
+    func test_rowOfShows_isCards_unlessAFilmACollectionTwoEpisodesOfOneShow_orPosterView() {
+        let a = item("a", kind: .show), b = item("b", kind: .show)
+        XCTAssertTrue(VisionShowCard.isRow([a, b], posters: false))
+        XCTAssertFalse(VisionShowCard.isRow([a, b], posters: true), "Poster View puts them back")
+        XCTAssertFalse(VisionShowCard.isRow([a, item("m", kind: .movie)], posters: false))
+        XCTAssertFalse(VisionShowCard.isRow([a, item("c", kind: .collection)], posters: false))
+        XCTAssertFalse(VisionShowCard.isRow([], posters: false))
+        let e1 = item("e1", kind: .episode, show: "a"), e2 = item("e2", kind: .episode, show: "a")
+        XCTAssertFalse(VisionShowCard.isRow([e1, e2], posters: false), "two episodes of one show")
+        XCTAssertTrue(VisionShowCard.isRow([e1, b], posters: false), "a lone episode stands for its show")
+    }
+
+    func test_loneEpisode_isDrawnAsItsShow() {
+        let art = MediaArtwork(poster: nil, backdrop: URL(string: "https://x/show-backdrop"), thumbnail: nil, logo: nil)
+        var episode = item("e1", kind: .episode, title: "Pilot", show: "a")
+        episode = MediaItem(ref: episode.ref, kind: .episode, title: "Pilot", sortTitle: nil, overview: nil, year: nil, runtime: nil,
+                            parentRef: nil, grandparentRef: episode.grandparentRef, seriesTitle: "The Show",
+                            episodeNumber: 1, seasonNumber: 1, childProgress: nil, userState: episode.userState,
+                            artwork: episode.artwork, parentArtwork: nil, grandparentArtwork: art)
+        let shown = VisionShowCard.shown(episode)
+        XCTAssertEqual(shown.kind, .show)
+        XCTAssertEqual(shown.ref.itemID, "a")
+        XCTAssertEqual(shown.title, "The Show")
+        XCTAssertEqual(shown.artwork.backdrop, art.backdrop)
+        let show = item("s", kind: .show)
+        XCTAssertEqual(VisionShowCard.shown(show).ref, show.ref, "a show is itself")
+    }
 }

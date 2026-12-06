@@ -346,6 +346,9 @@ struct VisionShelfView: View {
                        across: VisionMetrics.continueAcross) { item, width in
                 VisionTileButton(item: item) { VisionContinueCard(item: item, width: width) }
             }
+        } else if VisionShowCard.isRow(items, posters: RemediaLibrarySwitch.showsPosters.isOn()) {
+            VisionShowRail(title: hub.title, hub: hub.pagingKey != nil ? hub : nil, items: items,
+                           badge: browse.labels.badge(providerID: hub.providerID))
         } else {
             VisionRail(title: hub.title, hub: hub.pagingKey != nil ? hub : nil, kind: .poster, items: items,
                        badge: browse.labels.badge(providerID: hub.providerID)) { item, width in
