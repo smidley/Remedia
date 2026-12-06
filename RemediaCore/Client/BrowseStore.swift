@@ -60,6 +60,9 @@ final class BrowseStore: ObservableObject {
 
     /// Run after each refresh that reached a server (offline progress is sent here).
     var afterRefresh: (() async -> Void)?
+    /// Home as the user last read it, kept on this device and drawn at a start, or a switch back to
+    /// that user, while the server is read (`RemediaHomeKeeping`). Nil keeps none.
+    var homeKeep: RemediaHomeKeeping<HomeFeed.Kept>?
 
     let registry = MediaProviderRegistry.shared
     private let loader = HomeFeedLoader()
@@ -78,6 +81,10 @@ final class BrowseStore: ObservableObject {
 
     init() {
         loader.onChange = { [weak self] home in self?.apply(home) }
+        loader.onServerRead = { [weak self] id, rows in
+            guard let keep = self?.homeKeep, let provider = MediaProviderRegistry.shared.provider(for: id) else { return }
+            keep.keep(HomeFeed.Kept(rows), readBy: id, accountID: provider.accountID)
+        }
         loader.hiddenLibraries = hiddenSidebarLibraries
         loader.onSecondaryFinished = { [weak self] in
             self?.isLoadingOtherServers = false
@@ -123,6 +130,7 @@ final class BrowseStore: ObservableObject {
             signature = current
             resetForNewSession()
         }
+        drawKept(of: providers.map(\.id).filter { loader.servers[$0] == nil })
         isLoadingContent = true
         defer { if generation == refreshGeneration { isLoadingContent = false } }
         isLoadingOtherServers = true
@@ -146,6 +154,14 @@ final class BrowseStore: ObservableObject {
         }
         await afterRefresh?()
         await loadPermissions(providers)
+    }
+
+    /// A server with nothing loaded is drawn at once from the copy this device kept of it.
+    private func drawKept(of providerIDs: [String]) {
+        homeKeep?.drawKept(of: providerIDs, rows: { $0.rowCount },
+                           draw: { [weak self] kept, id in self?.loader.draw(kept.serverRows, for: id) ?? false },
+                           undraw: { [weak self] id in self?.loader.undraw(id) },
+                           line: { "Home: drawn from the copy kept on this device, \($0) rows, while the server is read" })
     }
 
     /// Foreground return: refetch only when Home is more than five minutes old.
@@ -186,6 +202,8 @@ final class BrowseStore: ObservableObject {
 
     private func resetForNewSession() {
         favoriteOverrides = [:]
+        // A switch of profile: the copy being read is the user before's.
+        homeKeep?.stop()
         loader.reset()
         heroSources.reset()
         personalTask?.cancel()

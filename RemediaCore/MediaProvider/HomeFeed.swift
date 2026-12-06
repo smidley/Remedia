@@ -100,6 +100,59 @@ nonisolated enum HomeFeed {
     }
 }
 
+extension HomeFeed {
+    /// One server's Home as a copy kept on the device writes it (`RemediaHomeKeeping`): its
+    /// libraries and its rows. `MediaLibrary` and `MediaHub` are not `Codable`: their fields.
+    nonisolated struct Kept: Codable, Sendable {
+        private var libraries: [RemediaKeptLibrary]
+        private var photoLibraries: [RemediaKeptLibrary]
+        private var continueWatching: [MediaItem]?
+        private var rowsByLibrary: [String: [Hub]]
+
+        init(_ rows: ServerRows) {
+            libraries = rows.libraries.map(RemediaKeptLibrary.init)
+            photoLibraries = rows.photoLibraries.map(RemediaKeptLibrary.init)
+            continueWatching = rows.continueWatching
+            rowsByLibrary = rows.rowsByLibrary.mapValues { $0.map(Hub.init) }
+        }
+
+        var serverRows: ServerRows {
+            ServerRows(libraries: libraries.map(\.library), photoLibraries: photoLibraries.map(\.library),
+                       continueWatching: continueWatching, rowsByLibrary: rowsByLibrary.mapValues { $0.map(\.hub) })
+        }
+
+        /// How many of Home's rows the copy holds: Continue Watching and each library's rows.
+        var rowCount: Int {
+            (continueWatching?.isEmpty == false ? 1 : 0) + rowsByLibrary.values.reduce(0) { $0 + $1.count }
+        }
+
+        private nonisolated struct Hub: Codable, Sendable {
+            let id: String
+            let providerID: String
+            let title: String
+            let style: MediaHub.HubStyle
+            let items: [MediaItem]
+            let pagingKey: String?
+            let isPromoted: Bool
+
+            init(_ hub: MediaHub) {
+                id = hub.id
+                providerID = hub.providerID
+                title = hub.title
+                style = hub.style
+                items = hub.items
+                pagingKey = hub.pagingKey
+                isPromoted = hub.isPromoted
+            }
+
+            var hub: MediaHub {
+                MediaHub(id: id, providerID: providerID, title: title, style: style, items: items,
+                         pagingKey: pagingKey, isPromoted: isPromoted)
+            }
+        }
+    }
+}
+
 extension MediaHub {
     /// Continue Watching, On Deck and in-progress rows, matched on the identifier, never on the
     /// localized title.
@@ -123,6 +176,11 @@ final class HomeFeedLoader {
     var onSecondaryFinished: (() -> Void)?
     /// Libraries left off Home; set it, then `publish()`.
     var hiddenLibraries: Set<String> = []
+    /// Called with a server's answer after each good read of it, the last answer standing wherever
+    /// a part of the read failed: what a copy kept on the device keeps (`RemediaHomeKeeping`).
+    var onServerRead: ((String, HomeFeed.ServerRows) -> Void)?
+    /// Servers whose answer is a copy kept on the device, drawn while the server is read.
+    private var drawn: Set<String> = []
 
     private var serverIDs: [String] = []
     private var generation = 0
@@ -134,7 +192,25 @@ final class HomeFeedLoader {
         task?.cancel()
         servers = [:]
         failures = [:]
+        drawn = []
         isLoadingSecondary = false
+    }
+
+    /// Draws `rows`, a copy kept on the device, as `id`'s answer while the server being read has
+    /// not answered. False when it has: the copy is not drawn over the server's rows.
+    @discardableResult func draw(_ rows: HomeFeed.ServerRows, for id: String) -> Bool {
+        guard servers[id] == nil, serverIDs.contains(id) else { return false }
+        servers[id] = rows
+        drawn.insert(id)
+        publish()
+        return true
+    }
+
+    /// Takes a drawn copy down again, while the server's read has not replaced it.
+    func undraw(_ id: String) {
+        guard drawn.remove(id) != nil else { return }
+        servers[id] = nil
+        publish()
     }
 
     /// Awaits the servers, for tests and callers that need them all.
@@ -151,6 +227,7 @@ final class HomeFeedLoader {
         let gone = servers.keys.contains { !present.contains($0) } || failures.keys.contains { !present.contains($0) }
         servers = servers.filter { present.contains($0.key) }
         failures = failures.filter { present.contains($0.key) }
+        drawn = drawn.filter { present.contains($0) }
         isLoadingSecondary = !providers.isEmpty
         if gone { publish() }
 
@@ -181,8 +258,11 @@ final class HomeFeedLoader {
     private func record(_ result: Result<HomeFeed.ServerRows, Error>, for id: String) {
         switch result {
         case .success(let rows):
-            servers[id] = rows.keeping(servers[id])
+            let read = rows.keeping(servers[id])
+            servers[id] = read
+            drawn.remove(id)
             failures[id] = nil
+            onServerRead?(id, read)
         case .failure(let error):
             failures[id] = error.localizedDescription
         }
