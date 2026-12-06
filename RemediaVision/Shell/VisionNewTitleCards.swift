@@ -70,6 +70,12 @@ final class VisionNewTitleCardPresenter: ObservableObject {
     var picture: @MainActor (URL) async -> UIImage? = { await VisionArtworkCache.shared.image(for: $0) }
     /// How long a card takes to come and go, the Apple TV's `RemediaMotion.settle`.
     static let fade: TimeInterval = 0.35
+    var reduceMotion: () -> Bool = { UIAccessibility.isReduceMotionEnabled }
+
+    /// A card comes and goes in `fade`; with Reduce Motion it is simply there, and gone.
+    static func animation(reduced: Bool) -> Animation? { reduced ? nil : .easeOut(duration: fade) }
+    /// It slides in from the side as it fades; with Reduce Motion it does neither.
+    static func transition(reduced: Bool) -> AnyTransition { reduced ? .identity : .opacity.combined(with: .offset(x: 24)) }
     private static let glance: Duration = .milliseconds(250)
     private var turn: Task<Void, Never>?
 
@@ -97,7 +103,7 @@ final class VisionNewTitleCardPresenter: ObservableObject {
             // Newer cards came meanwhile, and this one gave way to them.
             guard waiting.first == card else { continue }
             waiting.removeFirst()
-            withAnimation(.easeOut(duration: Self.fade)) { shown = Shown(card: card, picture: image) }
+            withAnimation(Self.animation(reduced: reduceMotion())) { shown = Shown(card: card, picture: image) }
             AccessibilityNotification.Announcement("\(String(localized: "NEW")), \(card.name), \(card.line)").post()
             let leaves = ContinuousClock.now + stay
             while ContinuousClock.now < leaves, mayShow() {
@@ -108,7 +114,7 @@ final class VisionNewTitleCardPresenter: ObservableObject {
                 shown = nil
                 break
             }
-            withAnimation(.easeOut(duration: Self.fade)) { shown = nil }
+            withAnimation(Self.animation(reduced: reduceMotion())) { shown = nil }
             guard (try? await Task.sleep(for: .seconds(Self.fade))) != nil else { return }
         }
         turn = nil
@@ -165,13 +171,14 @@ extension View {
 
 private struct VisionNewTitleCardOrnament: ViewModifier {
     @ObservedObject var presenter: VisionNewTitleCardPresenter
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content.ornament(attachmentAnchor: .scene(.topTrailing), contentAlignment: .bottomTrailing) {
             ZStack {
                 if let shown = presenter.shown {
                     VisionNewTitleCardView(shown: shown)
-                        .transition(.opacity.combined(with: .offset(x: 24)))
+                        .transition(VisionNewTitleCardPresenter.transition(reduced: reduceMotion))
                 }
             }
             .padding(.bottom, 12)

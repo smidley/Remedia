@@ -2269,6 +2269,10 @@
   "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
   "de": "Wenn du das Fenster eines Live-Senders schließt, läuft er mit Ton in der Ecke des Programms weiter. Wähle ihn aus, um zu seinem Fenster zurückzukehren."
  },
+ "Where You've Seen Them": {
+  "en": "Where You've Seen Them",
+  "de": "Wo du sie gesehen hast"
+ },
  "Who's Watching": {
   "en": "Who's Watching",
   "de": "Wer schaut zu"

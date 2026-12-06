@@ -196,6 +196,15 @@ final class VisionDetailParityTests: XCTestCase {
         XCTAssertEqual(model.shown?.role, "as Louise")
     }
 
+    func test_castSeen_aLineThatComes_isSaidToVoiceOver() async {
+        let model = castModel(clock: { 0 }) { _ in RemediaCastSeen(item: self.item("arrival"), title: "Arrival", role: "Louise") }
+        var said: [String] = []
+        model.announce = { said.append($0) }
+        model.follow(person("a"))
+        await model.task?.value
+        XCTAssertEqual(said, ["You watched Name a in Arrival, as Louise"])
+    }
+
     func test_castSeen_aPersonThePointerOnlyPasses_isNotAskedFor() async {
         var now: TimeInterval = 10
         var asked: [String] = []

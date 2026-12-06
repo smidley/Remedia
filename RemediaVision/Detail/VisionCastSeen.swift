@@ -4,7 +4,7 @@ import Combine
 import SwiftUI
 
 /// Beside "Cast & Crew", where the profile watching has seen the person under the pointer or in
-/// focus: one poster and "You watched (name) in (title)" over "as (character)" when the credit names
+/// focus, or the one whose menu asked (eyes and a pinch give no hover): one poster and "You watched (name) in (title)" over "as (character)" when the credit names
 /// one, as the Apple TV's `RemediaCastSeenView`. A person the pointer only passes is not asked for:
 /// moves that come within `rest` of each other wait `rest` before asking. An answer for a person no
 /// longer wanted, or for a sign-in that is no longer the app's (`RemediaCastSeen.answer`), is dropped.
@@ -16,6 +16,8 @@ final class VisionCastSeenModel: ObservableObject {
     static let rest: TimeInterval = 0.2
 
     var ask: Ask = { person, title in try await RemediaCastSeen.answer(for: person, on: title) }
+    /// Says a line that comes to VoiceOver, which sees nothing come at the heading's end.
+    var announce: @MainActor (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
     var clock: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
 
     private(set) var title: MediaItem?
@@ -74,6 +76,7 @@ final class VisionCastSeenModel: ObservableObject {
     private func draw(_ next: Shown?) {
         guard next != shown else { return }
         withAnimation(.easeInOut(duration: Self.rest)) { shown = next }
+        if let next { announce([next.line, next.role].compactMap { $0 }.joined(separator: ", ")) }
     }
 }
 

@@ -264,7 +264,12 @@ struct VisionCastAndCrew: View {
         .onHover { inside in
             if inside { seen.follow(person) } else if seen.wanted?.id == person.id { seen.follow(nil) }
         }
+        // The eyes give no hover, and a pinch opens the person: the menu and VoiceOver ask for the line.
+        .contextMenu {
+            Button("Where You've Seen Them", systemImage: "eye") { seen.follow(person) }
+        }
         .accessibilityElement(children: .combine)
+        .accessibilityAction(named: Text("Where You've Seen Them")) { seen.follow(person) }
     }
 }
 

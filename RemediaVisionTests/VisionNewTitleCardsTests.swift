@@ -40,6 +40,11 @@ final class VisionNewTitleCardsTests: XCTestCase {
         return presenter
     }
 
+    func test_withReduceMotion_aCardIsSimplyThere_andGone() {
+        XCTAssertNil(VisionNewTitleCardPresenter.animation(reduced: true), "no fade or slide with Reduce Motion")
+        XCTAssertNotNil(VisionNewTitleCardPresenter.animation(reduced: false))
+    }
+
     func test_aCard_isShownForItsStay_andGoes_andTheNextHasItsTurn() async {
         let presenter = presenter { true }
         presenter.show([card("Low Tide"), card("Old Harbor")])

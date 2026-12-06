@@ -2835,6 +2835,10 @@
   "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
   "el": "Όταν κλείνεις το παράθυρο ενός ζωντανού καναλιού, συνεχίζει να παίζει με ήχο στη γωνία του Οδηγού. Επίλεξέ το για να επιστρέψεις στο παράθυρό του."
  },
+ "Where You've Seen Them": {
+  "en": "Where You've Seen Them",
+  "el": "Πού τους έχεις δει"
+ },
  "Who's Watching": {
   "en": "Who's Watching",
   "el": "Ποιος παρακολουθεί"

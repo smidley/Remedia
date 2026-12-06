@@ -10,15 +10,19 @@ import UIKit
 final class VisionSettingsTests: XCTestCase {
     private let keys = [VisionSidebarOrder.storageKey, HomeRowOrder.storageKey, VisionHomeExtras.seasonalKey,
                         ContentFilterManager.Keys.profanityStrength, FilterCategory.profanity.enabledDefaultsKey]
+    /// The app's own defaults as they were: the Resets write Home's hidden rows, favorites, playlist
+    /// pins and each server's library order, which other suites read. Put back whole after each test.
+    private let domain = Bundle.main.bundleIdentifier ?? ""
     private var kept: [String: Any] = [:]
 
     override func setUp() {
         super.setUp()
-        for key in keys { kept[key] = UserDefaults.standard.object(forKey: key); UserDefaults.standard.removeObject(forKey: key) }
+        kept = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
+        for key in keys { UserDefaults.standard.removeObject(forKey: key) }
     }
 
     override func tearDown() {
-        for key in keys { UserDefaults.standard.set(kept[key], forKey: key) }
+        UserDefaults.standard.setPersistentDomain(kept, forName: domain)
         super.tearDown()
     }
 
@@ -65,11 +69,6 @@ final class VisionSettingsTests: XCTestCase {
     }
 
     func test_homeRows_reset_bringsHomesOrderBack_andTheSeasonalSection() {
-        // The real Reset also touches Home's hidden rows, favorites and playlist pins: put the
-        // app's defaults back as they were.
-        let domain = Bundle.main.bundleIdentifier ?? ""
-        let before = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
-        defer { UserDefaults.standard.setPersistentDomain(before, forName: domain) }
         HomeRowOrder.move("b", to: 0, among: ["a", "b"])
         UserDefaults.standard.set(false, forKey: VisionHomeExtras.seasonalKey)
         VisionHomeRowsSettings.reset(BrowseStore())
