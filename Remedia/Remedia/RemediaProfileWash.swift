@@ -72,49 +72,19 @@ final class RemediaProfileWash: UIView {
 
     // MARK: - The colour
 
-    /// The wash for a picture: its strongest hue, drawn muted. Each pixel's hue counts by how
-    /// colourful and how bright it is, so a picture's dark background and grey edges count for
-    /// little. nil: the picture has no pixel that shows, or no colour.
+    /// The wash for a picture (`RemediaProfileTint`). nil: the picture has no pixel that shows, or no colour.
     static func tint(of image: CGImage) -> UIColor? {
-        let side = 32
-        // The context owns its pixels, which are read while it lives.
-        guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
-              let data = context.data else { return nil }
-        context.interpolationQuality = .medium
-        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-        let pixels = UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: side * side * 4)
-
-        let bins = 36
-        var weights = [CGFloat](repeating: 0, count: bins)
-        var shown = 0
-        for index in stride(from: 0, to: pixels.count, by: 4) where pixels[index + 3] > 127 {
-            let alpha = CGFloat(pixels[index + 3]) / 255
-            let colour = UIColor(red: CGFloat(pixels[index]) / 255 / alpha, green: CGFloat(pixels[index + 1]) / 255 / alpha,
-                                 blue: CGFloat(pixels[index + 2]) / 255 / alpha, alpha: 1)
-            var (hue, saturation, brightness): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
-            colour.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil)
-            weights[Int(hue * CGFloat(bins)) % bins] += saturation * brightness * brightness
-            shown += 1
-        }
-        let colourful = weights.reduce(0, +) / CGFloat(shown)
-        // A black-and-white photo has no hue to lend.
-        guard shown > 0, colourful >= 0.02 else { return nil }
-        // Each hue with its neighbours, so a picture whose colour sits on a bin's edge is not split.
-        let smoothed = (0..<bins).map { weights[($0 + bins - 1) % bins] + 2 * weights[$0] + weights[($0 + 1) % bins] }
-        let strongest = smoothed.indices.max { smoothed[$0] < smoothed[$1] } ?? 0
-        return tint(hue: (CGFloat(strongest) + 0.5) / CGFloat(bins), colourful: colourful)
+        RemediaProfileTint.tint(of: image).map(colour)
     }
 
-    /// Every hue at one muted strength, fainter for a picture with little colour in it. The app's
-    /// pictures measure 0.2 and up; a grey one under 0.1. Judged in a simulator over the screen's
-    /// own glow, which is bright: at half this strength the phoenix's copper did not show.
+    /// Every hue at one muted strength, fainter for a picture with little colour in it.
     static func tint(hue: CGFloat, colourful: CGFloat) -> UIColor {
-        let strength = 0.85 * min(1, max(0.35, colourful / 0.2))
-        return UIColor(hue: hue, saturation: 0.7, brightness: 0.7, alpha: strength)
+        colour(RemediaProfileTint.tint(hue: hue, colourful: colourful))
     }
 
+    private static func colour(_ tint: RemediaProfileTint.Colour) -> UIColor {
+        UIColor(hue: tint.hue, saturation: tint.saturation, brightness: tint.brightness, alpha: tint.alpha)
+    }
 }
 
 /// One light: a radial gradient, faded by its view's alpha.

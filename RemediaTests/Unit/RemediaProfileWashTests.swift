@@ -56,6 +56,18 @@ final class RemediaProfileWashTests: XCTestCase {
         XCTAssertNil(RemediaProfileWash.tint(of: plain(.black)))
     }
 
+    /// The shared rule reads a colour's hue, saturation and brightness as UIKit does.
+    func test_theSharedRule_readsAColour_asUIKitDoes() {
+        for (red, green, blue) in [(0.8, 0.3, 0.1), (0.2, 0.7, 0.4), (0.1, 0.2, 0.9), (0.9, 0.1, 0.6), (0.5, 0.5, 0.5), (0, 0, 0)] {
+            var (hue, saturation, brightness): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
+            UIColor(red: red, green: green, blue: blue, alpha: 1).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil)
+            let shared = RemediaProfileTint.hsb(red: red, green: green, blue: blue)
+            XCTAssertEqual(shared.hue, hue, accuracy: 0.0001)
+            XCTAssertEqual(shared.saturation, saturation, accuracy: 0.0001)
+            XCTAssertEqual(shared.brightness, brightness, accuracy: 0.0001)
+        }
+    }
+
     func test_onlyTheFaceFocusRestsOn_settlesItsColour() async throws {
         let wash = RemediaProfileWash(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
         wash.rest = 0.1
