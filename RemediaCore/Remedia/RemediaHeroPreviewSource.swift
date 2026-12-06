@@ -97,3 +97,43 @@ extension JellyfinProvider {
         }
     }
 }
+
+/// What a title's clips play, and for how long, wherever they play: a top picture, or behind the
+/// title's own page. The players that follow it are each app's own.
+nonisolated enum RemediaClipPlan {
+    /// How long a title is rested on before its server is asked anything. Behind a title's own page,
+    /// how long the page is open before its trailer plays.
+    static let rest: Duration = .seconds(3)
+    /// Where a trailer gives way: a trailer here is kept very short, under a minute.
+    static let cut: TimeInterval = 45
+
+    /// A clip to play, where it plays from, and the title's theme videos after it.
+    typealias Found = (clip: RemediaHeroClip, url: URL, later: [RemediaHeroClip])
+
+    /// A title's clips in the order they play. Behind a title's own page its trailers come first and
+    /// its theme videos after them in an order picked for the visit; a top picture plays them as listed.
+    @MainActor
+    static func order(_ clips: [RemediaHeroClip], onTitlePage: Bool,
+                      shuffled: @MainActor ([RemediaHeroClip]) -> [RemediaHeroClip]) -> [RemediaHeroClip] {
+        guard onTitlePage else { return clips }
+        return clips.filter { $0.kind == .trailer } + shuffled(clips.filter { $0.kind == .theme })
+    }
+
+    /// Where a clip gives way: a trailer at `cut`, a theme video at its own end. Never an end time on
+    /// the player's item: past a file's own end that holds its last frame.
+    static func end(of clip: RemediaHeroClip?, cut: TimeInterval) -> TimeInterval {
+        clip?.kind == .trailer ? cut : .infinity
+    }
+
+    /// The first of `clips` its server can play as the file is, with the theme videos after it. One
+    /// trailer plays, first, and then the theme videos: a title's other trailers only stand in for
+    /// one that cannot play as the file is.
+    @MainActor
+    static func playable(_ clips: [RemediaHeroClip],
+                         address: @MainActor @Sendable (RemediaHeroClip) async throws -> URL?) async -> Found? {
+        for (index, clip) in clips.enumerated() where !Task.isCancelled {
+            if let url = try? await address(clip) { return (clip, url, clips[(index + 1)...].filter { $0.kind == .theme }) }
+        }
+        return nil
+    }
+}

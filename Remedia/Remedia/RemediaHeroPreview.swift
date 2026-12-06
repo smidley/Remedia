@@ -34,9 +34,9 @@ final class RemediaHeroPreview {
     /// How long a title is rested on before its server is asked anything: a trailer starts after
     /// three seconds of focus. Behind a title's own page, how long the page is open before its
     /// trailer plays.
-    static var rest: Duration = .seconds(3)
+    static var rest: Duration = RemediaClipPlan.rest
     /// Where a trailer gives way: a trailer here is kept very short, under a minute.
-    static var cut: TimeInterval = 45
+    static var cut: TimeInterval = RemediaClipPlan.cut
     /// A title's clips, in the order they play. A title's own page played a theme video for a title of
     /// any kind, and still does. A test hands in its own.
     static var clips: @MainActor @Sendable (MediaItemRef, Place) async throws -> [RemediaHeroClip] = { title, place in
@@ -109,7 +109,7 @@ final class RemediaHeroPreview {
     /// Told when a title's clips have all played.
     var onDone: (() -> Void)?
 
-    private typealias Found = (clip: RemediaHeroClip, url: URL, later: [RemediaHeroClip])
+    private typealias Found = RemediaClipPlan.Found
     /// The clip in hand, and the title's clips after it.
     private var playing: RemediaHeroClip?
     private var later: [RemediaHeroClip] = []
@@ -288,10 +288,8 @@ final class RemediaHeroPreview {
         // also one that begins while the clip before is still fading out, when nothing says it was let go.
         if place == .titlePage { sound = false }
         if place == .topPicture { try await Task.sleep(for: Self.rest) }
-        var clips = try await Self.clips(title, place)
-        if place == .titlePage {
-            clips = clips.filter { $0.kind == .trailer } + Self.shuffled(clips.filter { $0.kind == .theme })
-        }
+        let clips = RemediaClipPlan.order(try await Self.clips(title, place), onTitlePage: place == .titlePage,
+                                          shuffled: Self.shuffled)
         let found = await Self.playable(clips)
         if place == .titlePage, found?.clip.kind == .trailer {
             try await Task.sleep(until: opened + Self.rest, clock: .continuous)
@@ -301,14 +299,9 @@ final class RemediaHeroPreview {
         return found?.url
     }
 
-    /// The first of `clips` its server can play as the file is, with the theme videos after it. One
-    /// trailer plays, first, and then the theme videos: a title's other trailers only stand in for
-    /// one that cannot play as the file is.
+    /// The first of `clips` its server can play as the file is, with the theme videos after it.
     private static func playable(_ clips: [RemediaHeroClip]) async -> Found? {
-        for (index, clip) in clips.enumerated() where !Task.isCancelled {
-            if let url = try? await address(clip) { return (clip, url, clips[(index + 1)...].filter { $0.kind == .theme }) }
-        }
-        return nil
+        await RemediaClipPlan.playable(clips, address: address)
     }
 
     /// The theme player has handed its player a clip, or (nil) has let its clip go.
@@ -330,7 +323,7 @@ final class RemediaHeroPreview {
         let clip = clip
         next = Task { [later] in await Self.playable(later) }
         // Never an end time on the item: past a file's own end that holds its last frame.
-        let end = playing?.kind == .trailer ? Self.cut : .infinity
+        let end = RemediaClipPlan.end(of: playing, cut: Self.cut)
         clock = Task { [weak self] in
             var moved = (at: -1.0, since: ContinuousClock.now), begun = false
             while (try? await Task.sleep(for: .milliseconds(100))) != nil {
