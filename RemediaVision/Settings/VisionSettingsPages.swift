@@ -38,9 +38,16 @@ enum VisionSidebarOrder {
         UserDefaults.standard.set(order, forKey: storageKey)
     }
 
-    /// Every row back in its original order, as the Apple TV's Reset puts it.
+    /// Every row back in its original order and shown, as the Apple TV's Reset puts it: the combined
+    /// list seeded, and each signed-in server's own order and hidden list emptied
+    /// (`LibrarySettingsManager.resetSidebar`, keys from its `providerKey`).
     static func reset() {
-        UserDefaults.standard.set(SidebarArrangement.seed(libraryOrder: [], liveTVAbove: false), forKey: storageKey)
+        let defaults = UserDefaults.standard
+        defaults.set(SidebarArrangement.seed(libraryOrder: [], liveTVAbove: false), forKey: storageKey)
+        for provider in MediaProviderRegistry.shared.secondaryProviders {
+            let scope = "_provider_\(provider.id)" + (provider.accountID.map { "_\($0)" } ?? "")
+            for base in ["libraryOrder", "hiddenLibraryKeys"] { defaults.set([String](), forKey: base + scope) }
+        }
     }
 }
 
@@ -79,6 +86,8 @@ struct VisionHomeRowsSettings: View {
             }
         }
         .navigationTitle("Rows")
+        // A Form reorders only in edit mode on visionOS, as a List does (Apple's EditMode docs).
+        .toolbar { EditButton() }
         .confirmationDialog("Reset Home Rows?", isPresented: $confirmingReset, titleVisibility: .visible) {
             Button("Reset", role: .destructive) { Self.reset(browse); revision += 1 }
         } message: {
@@ -96,6 +105,7 @@ struct VisionHomeRowsSettings: View {
     private var switches: [Switch] {
         var all: [Switch] = []
         if JellyfinSession.account != nil { all.append(Switch(id: "seasonal", title: "Seasonal", isOn: $seasonal)) }
+        guard VisionHomeExtras.homeHasNetworks else { return all }
         all.append(Switch(id: "networks", title: "Networks", isOn: Binding(
             get: { !HomeRowSettings.isHidden(VisionAppearanceSettings.networksID) },
             set: { HomeRowSettings.setHidden(!$0, for: VisionAppearanceSettings.networksID); revision += 1 })))

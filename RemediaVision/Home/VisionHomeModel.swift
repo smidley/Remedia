@@ -61,7 +61,13 @@ final class VisionHomeExtras: ObservableObject {
 
     @Published private(set) var holiday: Holiday?
     @Published private(set) var year: RemediaYearSummary?
-    @Published private(set) var networks: [RemediaNetworks.Tile] = []
+    @Published private(set) var networks: [RemediaNetworks.Tile] = [] {
+        didSet { Self.homeHasNetworks = !networks.isEmpty }
+    }
+
+    /// Whether Home has a Networks row to show or hide, as last read: Settings lists the Networks
+    /// switch only then, as the Apple TV does (`RemediaNetworkRow.homeHasNetworks`).
+    private(set) static var homeHasNetworks = false
 
     static var server: JellyfinProvider? {
         MediaProviderRegistry.shared.secondaryProviders.lazy.compactMap { $0 as? JellyfinProvider }.first

@@ -135,6 +135,8 @@ struct VisionAppearanceSettings: View {
             }
         }
         .navigationTitle("Appearance")
+        // The sidebar's libraries reorder only in edit mode, as a List's rows do on visionOS.
+        .toolbar { if !browse.libraries.isEmpty { EditButton() } }
         .confirmationDialog("Reset the Sidebar?", isPresented: $confirmingSidebarReset, titleVisibility: .visible) {
             Button("Reset", role: .destructive) {
                 VisionSidebarOrder.reset()

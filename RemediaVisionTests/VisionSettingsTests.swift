@@ -65,6 +65,11 @@ final class VisionSettingsTests: XCTestCase {
     }
 
     func test_homeRows_reset_bringsHomesOrderBack_andTheSeasonalSection() {
+        // The real Reset also touches Home's hidden rows, favorites and playlist pins: put the
+        // app's defaults back as they were.
+        let domain = Bundle.main.bundleIdentifier ?? ""
+        let before = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
+        defer { UserDefaults.standard.setPersistentDomain(before, forName: domain) }
         HomeRowOrder.move("b", to: 0, among: ["a", "b"])
         UserDefaults.standard.set(false, forKey: VisionHomeExtras.seasonalKey)
         VisionHomeRowsSettings.reset(BrowseStore())
