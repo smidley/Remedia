@@ -80,6 +80,17 @@ final class VisionDetailParityTests: XCTestCase {
         XCTAssertEqual(title?.ref.itemID, "key-t1", "asked by its playback handle, not its id")
     }
 
+    func test_anExtraOfAServerTheAppCannotPlay_isNotAskedFor() async {
+        let stub = StubMediaProvider(id: pid)
+        let any = detail(item("key-t1"))
+        stub.detailResultFor = { _ in any }
+        let model = VisionDetailModel(item: item("film")) { _ in stub }
+        let foreign = MediaItemDetail.Extra(id: "t1", title: "t1", thumbnailURL: nil, duration: nil, playbackKey: "key-t1",
+                                            providerID: "unknown", subtype: .trailer)
+        let title = await model.playable(foreign)
+        XCTAssertNil(title, "the page's play gate holds an extra too")
+    }
+
     // MARK: - Information
 
     func test_info_saysWhatTheAppleTVsColumnsSay() {
@@ -113,6 +124,17 @@ final class VisionDetailParityTests: XCTestCase {
         XCTAssertFalse(model.isWritingWatched)
         XCTAssertNil(model.watchFailure)
         XCTAssertFalse(refreshed, "the write that was taken has had every surface read again itself")
+    }
+
+    func test_watched_aReadThatLandsDuringTheWrite_givesTheServersWord_onceTheWriteEnds() async {
+        let stub = StubMediaProvider(id: pid)
+        let unwatched = detail(item("film", played: false))
+        stub.detailResultFor = { _ in unwatched }
+        let model = VisionDetailModel(item: item("film")) { _ in stub }
+        await model.load(revision: 0)
+        // The server bumps the watch state before the write returns: its reload lands while writing.
+        await model.setWatched(true, write: { _ in await model.load(revision: 1) }, refreshAfterRefusal: {})?.value
+        XCTAssertFalse(model.watched, "the server's word, read during the write, stands once it ends")
     }
 
     func test_watched_refused_isPutBack_andSaysWhy_forItsTime() async throws {

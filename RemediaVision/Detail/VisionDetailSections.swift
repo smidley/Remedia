@@ -211,8 +211,10 @@ struct VisionCastAndCrew: View {
         .contentShape(.hoverEffect, Circle())
         .hoverEffect()
         .focused($focused, equals: person.id)
-        // A pointer that leaves a person leaves the line as it is, as focus leaving the row does.
-        .onHover { if $0 { seen.follow(person) } }
+        // A pointer that leaves a person empties the line, unless it has moved on to another already.
+        .onHover { inside in
+            if inside { seen.follow(person) } else if seen.wanted?.id == person.id { seen.follow(nil) }
+        }
         .accessibilityElement(children: .combine)
     }
 }

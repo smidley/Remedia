@@ -148,9 +148,11 @@ final class VisionDetailModel: ObservableObject {
     }
 
     /// The title an extra plays: asked of its own server by its playback handle, not its id, as
-    /// the Apple TV's `ExtraPlayer` does. nil when the server cannot say.
+    /// the Apple TV's `ExtraPlayer` does. nil when the server cannot say, or the app cannot play
+    /// its server's titles (`IOSPlaybackGate`), as every other play path of the page asks.
     func playable(_ extra: MediaItemDetail.Extra) async -> MediaItem? {
         let ref = MediaItemRef(providerID: extra.providerID, itemID: extra.playbackKey ?? extra.id)
+        guard IOSPlaybackGate.canPlay(ref) else { return nil }
         return try? await providerFor(ref).fullDetail(for: ref).item
     }
 
@@ -182,6 +184,7 @@ final class VisionDetailModel: ObservableObject {
                     refreshAfterRefusal: @escaping () async -> Void) -> Task<Void, Never>? {
         guard !isWritingWatched else { return nil }
         let before = watched
+        let readAtPress = loadedRevision
         isWritingWatched = true
         say(nil)
         watchedShown = target
@@ -192,6 +195,10 @@ final class VisionDetailModel: ObservableObject {
             if let refused {
                 watchedShown = before
                 say((refused as? LocalizedError)?.errorDescription ?? MediaProviderError.unreachable.localizedDescription)
+            } else if loadedRevision != readAtPress {
+                // The server took it and bumped the watch state before answering, so a read that
+                // landed during the write has its word: the press's mark gives way to it now.
+                watchedShown = nil
             }
             NotificationCenter.default.post(name: .watchStateChanged, object: nil)
             if refused != nil { await refreshAfterRefusal() }
