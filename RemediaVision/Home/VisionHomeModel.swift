@@ -105,13 +105,21 @@ final class VisionHomeExtras: ObservableObject {
               let holiday = RemediaSeasons.holiday(on: day, region: region),
               let found = try? await RemediaSeasonCatalog.titles(of: holiday, in: libraries, of: server) else { return nil }
         let began = RemediaSeasons.began(holiday, on: day, region: region)
-        let featured = await RemediaSeasons.featured(of: found, holiday, since: began).filter { !RemediaSeasons.isMore($0) }
-        guard !featured.isEmpty else { return nil }
-        // The large card is a film; a holiday with none has its row alone.
-        if let first = featured.first, first.kind == .movie {
-            return Holiday(holiday: holiday, large: first, row: Array(featured.dropFirst()))
-        }
-        return Holiday(holiday: holiday, large: nil, row: featured)
+        return Self.holiday(holiday, featuring: await RemediaSeasons.featured(of: found, holiday, since: began))
+    }
+
+    /// The section of `featured` (`RemediaSeasons.featured`): the large card is a film, and a holiday
+    /// with none has its row alone. The row ends in the More card when the holiday has more titles
+    /// than the section shows. nil with no title.
+    static func holiday(_ holiday: RemediaHoliday, featuring featured: [MediaItem]) -> Holiday? {
+        guard featured.contains(where: { !RemediaSeasons.isMore($0) }) else { return nil }
+        guard let first = featured.first, first.kind == .movie else { return Holiday(holiday: holiday, large: nil, row: featured) }
+        return Holiday(holiday: holiday, large: first, row: Array(featured.dropFirst()))
+    }
+
+    /// Where a card of the holiday's row goes when it is the More card: the holiday's page. nil for a title.
+    static func route(ofMore item: MediaItem, providerID: String) -> VisionRoute? {
+        RemediaSeasons.holiday(ofMore: item).map { .season($0, providerID: providerID) }
     }
 
     private static func readListing(libraries: [MediaLibrary], server: JellyfinProvider, now: Date,

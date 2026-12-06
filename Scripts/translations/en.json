@@ -225,8 +225,27 @@
  "Ready to Connect": "Ready to Connect",
  "RemediaVision/Localizable.xcstrings#": "",
  "RemediaVision/Localizable.xcstrings# ": " ",
+ "RemediaVision/Localizable.xcstrings#%@ of your year": "%@ of your year",
  "RemediaVision/Localizable.xcstrings#%lld in your library, %lld in all": "%1$lld in your library, %2$lld in all",
  "RemediaVision/Localizable.xcstrings#%lld min": "%lld min",
+ "RemediaVision/Localizable.xcstrings#%lld movies": {
+  "variations": {
+   "plural": {
+    "one": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld movie"
+     }
+    },
+    "other": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld movies"
+     }
+    }
+   }
+  }
+ },
  "RemediaVision/Localizable.xcstrings#%lld of %lld episodes watched.": "%1$lld of %2$lld episodes watched.",
  "RemediaVision/Localizable.xcstrings#%lld titles in your library": "%lld titles in your library",
  "RemediaVision/Localizable.xcstrings#%lldm %llds": "%1$lldm %2$llds",
@@ -287,6 +306,7 @@
  "RemediaVision/Localizable.xcstrings#Minimal (MEL)": "Minimal (MEL)",
  "RemediaVision/Localizable.xcstrings#Mode": "Mode",
  "RemediaVision/Localizable.xcstrings#Moderate and up": "Moderate and up",
+ "RemediaVision/Localizable.xcstrings#Next · S%lld, E%lld": "Next · S%1$lld, E%2$lld",
  "RemediaVision/Localizable.xcstrings#No Subtitles Found": "No Subtitles Found",
  "RemediaVision/Localizable.xcstrings#No accessibility features detected.": "No accessibility features detected.",
  "RemediaVision/Localizable.xcstrings#Open in YouTube": "Open in YouTube",
@@ -330,8 +350,34 @@
  "RemediaVision/Localizable.xcstrings#Visual": "Visual",
  "RemediaVision/Localizable.xcstrings#Word or Phrase": "Word or Phrase",
  "RemediaVision/Localizable.xcstrings#You watched %@ in %@": "You watched %1$@ in %2$@",
+ "RemediaVision/Localizable.xcstrings#You watched mostly": "You watched mostly",
+ "RemediaVision/Localizable.xcstrings#You watched mostly %@, then %@ and %@.": "You watched mostly %1$@, then %2$@ and %3$@.",
+ "RemediaVision/Localizable.xcstrings#You watched mostly %@, then %@.": "You watched mostly %1$@, then %2$@.",
+ "RemediaVision/Localizable.xcstrings#You watched mostly %@.": "You watched mostly %@.",
  "RemediaVision/Localizable.xcstrings#Your own words to mute, such as \"shut up\". Muted whenever the filter is on. A word matches only on its own, never inside another.": "Your own words to mute, such as \"shut up\". Muted whenever the filter is on. A word matches only on its own, never inside another.",
+ "RemediaVision/Localizable.xcstrings#Your top mood": "Your top mood",
+ "RemediaVision/Localizable.xcstrings#Your top show": "Your top show",
+ "RemediaVision/Localizable.xcstrings#about %lld hours": {
+  "variations": {
+   "plural": {
+    "one": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "about %lld hour"
+     }
+    },
+    "other": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "about %lld hours"
+     }
+    }
+   }
+  }
+ },
  "RemediaVision/Localizable.xcstrings#as %@": "as %@",
+ "RemediaVision/Localizable.xcstrings#then %@": "then %@",
+ "RemediaVision/Localizable.xcstrings#then %@ and %@": "then %1$@ and %2$@",
  "RemediaVision/Localizable.xcstrings#vision.mode.away": "Away",
  "Remove %@?": "Remove %@?",
  "Remove PIN": "Remove PIN",

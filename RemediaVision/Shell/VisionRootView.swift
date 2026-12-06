@@ -174,6 +174,7 @@ struct VisionDestination: View {
         case .journeys: VisionJourneysView()
         case .journey(let key): VisionJourneyView(key: key)
         case .wayIn(let way, let providerID): VisionRowsPage(subject: .way(way), providerID: providerID)
+        case .season(let holiday, let providerID): VisionSeasonPage(holiday: holiday, providerID: providerID)
         case .relatedMap(let item): VisionRelatedMapView(item: item)
         case .liveRecordings: VisionLiveRecordingsView()
         case .findSomethingToWatch: VisionFunnelView()

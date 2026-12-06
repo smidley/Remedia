@@ -1757,9 +1757,51 @@
   "en": "Remedia connects to your Jellyfin servers and Live TV sources on your local network to play your media.",
   "el": "Το Remedia συνδέεται με τους διακομιστές Jellyfin και τις πηγές ζωντανής τηλεόρασης στο τοπικό σου δίκτυο για να αναπαράγει τα πολυμέσα σου."
  },
+ "RemediaVision/Localizable.xcstrings#%lld movies": {
+  "en": "%lld movies",
+  "el": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld ταινία"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld ταινίες"
+      }
+     }
+    }
+   }
+  }
+ },
  "RemediaVision/Localizable.xcstrings#%lld of %lld episodes watched.": {
   "en": "%1$lld of %2$lld episodes watched.",
   "el": "Παρακολουθήθηκαν %1$lld από %2$lld επεισόδια."
+ },
+ "RemediaVision/Localizable.xcstrings#about %lld hours": {
+  "en": "about %lld hours",
+  "el": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "περίπου %lld ώρα"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "περίπου %lld ώρες"
+      }
+     }
+    }
+   }
+  }
  },
  "Remove %@ from This Device?": {
   "en": "Remove %@ from This Device?",

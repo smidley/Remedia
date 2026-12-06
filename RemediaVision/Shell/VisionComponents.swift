@@ -237,13 +237,23 @@ struct VisionContinueCard: View {
 
     let item: MediaItem
     let width: CGFloat
+    /// A card of a Continue Watching row, the one row whose line says "Next" and "left".
+    var inContinueWatching = false
 
     private var height: CGFloat { width / Self.aspectRatio }
 
     private var info: String {
-        [item.episodeCode, item.timeLeftText ?? item.runtimeText ?? item.year.map(String.init)]
+        if inContinueWatching { return Self.line(of: item) }
+        return [item.episodeCode, item.timeLeftText ?? item.runtimeText ?? item.year.map(String.init)]
             .compactMap { $0 }
             .joined(separator: " · ")
+    }
+
+    /// The line of a Continue Watching card, as the Apple TV's (`RemediaProgressLine`): "Next · S1, E2"
+    /// for an episode not started, and what is left of a title with a position ("S1, E2 · 35m left").
+    static func line(of item: MediaItem) -> String {
+        RemediaProgressLine.text(season: item.seasonNumber, episode: item.episodeNumber, runtime: item.runtime,
+                                 position: item.userState.viewOffset, inContinueWatching: true)
     }
 
     var body: some View {
@@ -373,7 +383,7 @@ struct VisionShelfView: View {
                        items: VisionHomeModel.continueWatching(hub.items),
                        badge: isMergedContinueWatching ? nil : browse.labels.badge(providerID: hub.providerID),
                        across: VisionMetrics.continueAcross) { item, width in
-                VisionTileButton(item: item) { VisionContinueCard(item: item, width: width) }
+                VisionTileButton(item: item) { VisionContinueCard(item: item, width: width, inContinueWatching: true) }
             }
         } else if VisionShowCard.isRow(items, posters: RemediaLibrarySwitch.showsPosters.isOn()) {
             VisionShowRail(title: hub.title, hub: hub.pagingKey != nil ? hub : nil, items: items,

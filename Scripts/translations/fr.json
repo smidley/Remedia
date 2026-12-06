@@ -1419,9 +1419,51 @@
   "en": "Remedia connects to your Jellyfin servers and Live TV sources on your local network to play your media.",
   "fr": "Remedia se connecte à vos serveurs Jellyfin et à vos sources TV en direct sur votre réseau local pour lire vos médias."
  },
+ "RemediaVision/Localizable.xcstrings#%lld movies": {
+  "en": "%lld movies",
+  "fr": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld film"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld films"
+      }
+     }
+    }
+   }
+  }
+ },
  "RemediaVision/Localizable.xcstrings#%lld of %lld episodes watched.": {
   "en": "%1$lld of %2$lld episodes watched.",
   "fr": "%1$lld épisodes sur %2$lld vus."
+ },
+ "RemediaVision/Localizable.xcstrings#about %lld hours": {
+  "en": "about %lld hours",
+  "fr": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "environ %lld heure"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "environ %lld heures"
+      }
+     }
+    }
+   }
+  }
  },
  "Remove %@ from This Device?": {
   "en": "Remove %@ from This Device?",
