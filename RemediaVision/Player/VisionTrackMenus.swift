@@ -172,7 +172,7 @@ private struct VisionSubtitlesPanel<Session: VisionTrackSession>: View {
                 if let search { VisionSubtitleSearchList(model: search, close: close) }
             }
         }
-        .frame(width: 480, height: min(VisionPaneSize.factCap, 420 + CGFloat(session.subtitleChoices.count) * 84))
+        .frame(width: 480, height: min(VisionPaneSize.factCap, 500 + CGFloat(session.subtitleChoices.count) * 84))
     }
 }
 
@@ -234,17 +234,19 @@ private struct VisionAudioPanel<Session: VisionTrackSession>: View {
                         Toggle("Reduce Loud Sounds", isOn: adjustment(\.reduceLoudSounds))
                     }
                 }
-                Section {
-                    ForEach(session.audioChoices) { choice in
-                        Button {
-                            session.selectAudio(choice.id)
-                            close()
-                        } label: {
-                            VisionTrackRowView(row: choice.row, selected: choice.id == session.selectedAudioID)
+                if !session.audioChoices.isEmpty {
+                    Section {
+                        ForEach(session.audioChoices) { choice in
+                            Button {
+                                session.selectAudio(choice.id)
+                                close()
+                            } label: {
+                                VisionTrackRowView(row: choice.row, selected: choice.id == session.selectedAudioID)
+                            }
                         }
+                    } header: {
+                        if player.canAdjustAudio { Text("Audio Track") }
                     }
-                } header: {
-                    if player.canAdjustAudio { Text("Audio Track") }
                 }
                 Section {
                     Stepper {
@@ -259,7 +261,8 @@ private struct VisionAudioPanel<Session: VisionTrackSession>: View {
             .navigationTitle(player.canAdjustAudio ? String(localized: "Audio Adjustments") : String(localized: "Audio Track"))
             .navigationBarTitleDisplayMode(.inline)
         }
-        .frame(width: 480, height: min(VisionPaneSize.factCap, 360 + CGFloat(session.audioChoices.count) * 84))
+        .frame(width: 480, height: min(VisionPaneSize.factCap,
+                                        (player.canAdjustAudio ? 440 : 260) + CGFloat(session.audioChoices.count) * 84))
     }
 
     private func adjustment(_ path: WritableKeyPath<AetherPlayer.AudioAdjustments, Bool>) -> Binding<Bool> {
