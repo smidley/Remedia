@@ -510,7 +510,7 @@ private struct VisionLiveControls: View {
     private func channelButton(_ offset: Int, symbol: String, label: LocalizedStringKey) -> some View {
         if let neighbour = session.neighbour(offset) {
             Button {
-                session.switchChannel(to: neighbour)
+                session.zapChannel(by: offset)
                 chrome.poke(playing: true)
             } label: {
                 Image(systemName: symbol)

@@ -184,3 +184,24 @@ final class VisionMultiview: ObservableObject {
         }
     }
 }
+
+/// The channels the Guide lists, and the next or previous one in that order: the player's
+/// Channel Up and Down follow the lineup on screen, wrapping at the ends.
+enum VisionLiveLineup {
+    static let filterKey = "visionLiveTVGuideFilter"
+    static let favoritesFilter = "Favorites"
+
+    /// The filtered lineup. A filter whose channels vanished falls back to all.
+    static func channels(all: [UnifiedChannel], favorites: [UnifiedChannel], filter: String) -> [UnifiedChannel] {
+        if filter == favoritesFilter { return favorites.isEmpty ? all : favorites }
+        guard !filter.isEmpty else { return all }
+        let matching = all.filter { $0.groupTitle?.trimmingCharacters(in: .whitespacesAndNewlines) == filter }
+        return matching.isEmpty ? all : matching
+    }
+
+    /// The channel `offset` places along `lineup`, wrapping. Nil when it has no other, or `channel` is not in it.
+    static func neighbour(of channel: UnifiedChannel, offset: Int, in lineup: [UnifiedChannel]) -> UnifiedChannel? {
+        guard lineup.count > 1, let index = lineup.firstIndex(where: { $0.id == channel.id }) else { return nil }
+        return lineup[((index + offset) % lineup.count + lineup.count) % lineup.count]
+    }
+}

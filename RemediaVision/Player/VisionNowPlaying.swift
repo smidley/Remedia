@@ -10,6 +10,8 @@ enum VisionRemoteCommand: Equatable, Sendable {
     case togglePlayPause
     case skip(Double)
     case seek(Double)
+    /// Channel Up (1) or Down (-1), from next and previous track, for Live TV.
+    case channel(Int)
 }
 
 /// The system Now Playing card and its remote commands, for the one session the controller holds.
@@ -103,7 +105,10 @@ final class VisionNowPlaying {
         add(center.togglePlayPauseCommand) { _ in .togglePlayPause }
         add(center.skipBackwardCommand) { _ in .skip(-skipBack) }
         add(center.skipForwardCommand) { _ in .skip(skipForward) }
-        if !live {
+        if live {
+            add(center.nextTrackCommand) { _ in .channel(1) }
+            add(center.previousTrackCommand) { _ in .channel(-1) }
+        } else {
             add(center.changePlaybackPositionCommand) { event in
                 (event as? MPChangePlaybackPositionCommandEvent).map { .seek($0.positionTime) }
             }

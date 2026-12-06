@@ -22,6 +22,28 @@ private final class QuietSession: VisionPlaybackSession {
 
 @MainActor
 final class VisionLiveTVTests: XCTestCase {
+    private func channel(_ id: String, group: String? = nil) -> UnifiedChannel {
+        UnifiedChannel(id: id, sourceType: .genericM3U, sourceId: "s", name: id, groupTitle: group)
+    }
+
+    func test_theLineup_isTheGuidesFilteredList_withAFallbackToAll() {
+        let all = [channel("a", group: "News"), channel("b", group: "Film"), channel("c", group: "News")]
+        XCTAssertEqual(VisionLiveLineup.channels(all: all, favorites: [], filter: "News").map(\.id), ["a", "c"])
+        XCTAssertEqual(VisionLiveLineup.channels(all: all, favorites: [], filter: "").map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(VisionLiveLineup.channels(all: all, favorites: [], filter: "Gone").map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(VisionLiveLineup.channels(all: all, favorites: [all[1]], filter: "Favorites").map(\.id), ["b"])
+        XCTAssertEqual(VisionLiveLineup.channels(all: all, favorites: [], filter: "Favorites").map(\.id), ["a", "b", "c"])
+    }
+
+    func test_channelUpAndDown_goAlongTheLineup_andWrapAtTheEnds() {
+        let line = [channel("a"), channel("b"), channel("c")]
+        XCTAssertEqual(VisionLiveLineup.neighbour(of: line[0], offset: 1, in: line)?.id, "b")
+        XCTAssertEqual(VisionLiveLineup.neighbour(of: line[2], offset: 1, in: line)?.id, "a")
+        XCTAssertEqual(VisionLiveLineup.neighbour(of: line[0], offset: -1, in: line)?.id, "c")
+        XCTAssertNil(VisionLiveLineup.neighbour(of: line[0], offset: 1, in: [line[0]]), "a lineup of one has no other")
+        XCTAssertNil(VisionLiveLineup.neighbour(of: channel("gone"), offset: 1, in: line), "a channel no longer in the lineup")
+    }
+
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!

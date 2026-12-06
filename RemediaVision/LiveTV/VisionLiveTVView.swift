@@ -8,7 +8,7 @@ import SwiftUI
 struct VisionLiveTVView: View {
     @ObservedObject private var store = LiveTVDataStore.shared
     @StateObject private var recorder = LiveRecorder()
-    @AppStorage("visionLiveTVGuideFilter") private var guideFilter = ""
+    @AppStorage(VisionLiveLineup.filterKey) private var guideFilter = ""
     @State private var selection: LiveProgrammeSelection?
     @State private var pendingPlay: UnifiedChannel?
     @State private var jumpToken = 0
@@ -18,7 +18,7 @@ struct VisionLiveTVView: View {
     @Environment(\.visionOpen) private var open
     @Environment(\.openWindow) private var openWindow
 
-    private static let favoritesFilter = "Favorites"
+    private static let favoritesFilter = VisionLiveLineup.favoritesFilter
 
     private var state: VisionLiveGuide.State {
         VisionLiveGuide.state(hasSources: store.hasConfiguredSources, channels: store.channels.count,
@@ -121,17 +121,8 @@ struct VisionLiveTVView: View {
         LiveGroupOrder.titles(in: store.channels, sourceOrder: store.sources.map(\.id))
     }
 
-    /// The filtered lineup. A filter whose channels vanished falls back to all.
     private var guideChannels: [UnifiedChannel] {
-        if guideFilter == Self.favoritesFilter {
-            let favorites = store.favorites(in: store.channels)
-            return favorites.isEmpty ? store.channels : favorites
-        }
-        guard !guideFilter.isEmpty else { return store.channels }
-        let matching = store.channels.filter {
-            $0.groupTitle?.trimmingCharacters(in: .whitespacesAndNewlines) == guideFilter
-        }
-        return matching.isEmpty ? store.channels : matching
+        VisionLiveLineup.channels(all: store.channels, favorites: store.favorites(in: store.channels), filter: guideFilter)
     }
 
     // MARK: Toolbar

@@ -29,6 +29,7 @@ private final class RemoteSession: VisionPlaybackSession {
     func togglePlayPause() { commands.append("toggle") }
     func skip(by seconds: Double) { commands.append("skip \(Int(seconds))") }
     func seekPosition(to seconds: Double) { commands.append("seek \(Int(seconds))") }
+    func zapChannel(by offset: Int) { commands.append("zap \(offset)") }
 }
 
 @MainActor
@@ -147,6 +148,19 @@ final class VisionNowPlayingTests: XCTestCase {
         controller.handle(.seek(55))
         controller.handle(.skip(30))
         XCTAssertEqual(session.commands, ["skip 30"])
+        controller.close()
+    }
+
+    func test_nextAndPreviousTrack_areChannelUpAndDown_forLiveTVOnly() async {
+        let channels = controller(RemoteSession(.init(item: live, elapsed: 0, duration: 0, isPlaying: true)))
+        XCTAssertTrue(MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled)
+        XCTAssertTrue(MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled)
+        channels.close()
+        let filmSession = RemoteSession(.init(item: film, elapsed: 0, duration: 100, isPlaying: true))
+        let controller = controller(filmSession)
+        XCTAssertFalse(MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled)
+        controller.handle(.channel(1))
+        XCTAssertEqual(filmSession.commands, ["zap 1"], "the controller hands the step to the session")
         controller.close()
     }
 

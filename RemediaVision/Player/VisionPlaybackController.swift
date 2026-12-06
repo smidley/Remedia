@@ -77,6 +77,8 @@ protocol VisionPlaybackSession: AnyObject {
     func skip(by seconds: Double)
     /// Moves a title to a point of its timeline; a channel has no timeline the card can move.
     func seekPosition(to seconds: Double)
+    /// Tunes the channel `offset` places along the lineup; a title has none.
+    func zapChannel(by offset: Int)
 }
 
 /// A session with nothing for the card does nothing for its commands.
@@ -87,6 +89,7 @@ extension VisionPlaybackSession {
     func togglePlayPause() {}
     func skip(by seconds: Double) {}
     func seekPosition(to seconds: Double) {}
+    func zapChannel(by offset: Int) {}
 }
 
 extension VisionPlayback: VisionPlaybackSession {
@@ -195,6 +198,7 @@ final class VisionPlaybackController: ObservableObject {
         case .pause: session.pause()
         case .togglePlayPause: session.togglePlayPause()
         case .skip(let seconds): session.skip(by: seconds)
+        case .channel(let offset): session.zapChannel(by: offset)
         case .seek(let seconds):
             guard session.nowPlaying?.item.isLive != true else { return }
             session.seekPosition(to: seconds)
