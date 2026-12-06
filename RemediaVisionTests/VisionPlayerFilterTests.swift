@@ -127,6 +127,19 @@ final class VisionPlayerFilterTests: XCTestCase {
         XCTAssertEqual(reading(enabled: false, tracks: [spanish]), VisionFilterReading(notice: nil, silent: nil))
     }
 
+    /// The engine says which track it shows a main-queue turn later: a tick in between must take the
+    /// pick as shown, or the unseen read would select its own track over it.
+    func test_aPickedTrack_isShownAtOnce_beforeTheEngineSaysSo() {
+        let saved = TrackIntentStore.subtitleIntent
+        defer { TrackIntentStore.subtitleIntent = saved }
+        let session = session()
+        session.selectSubtitle(5)
+        XCTAssertEqual(session.selectedSubtitleID, 5, "the unseen read sees the pick, not Off")
+        session.selectSubtitle(nil)
+        XCTAssertNil(session.selectedSubtitleID)
+        session.end()
+    }
+
     func test_aDelayedLine_isMutedWhenItShows() {
         filtering()
         let session = session()

@@ -32,13 +32,14 @@ struct VisionContentFilterButton: View {
         if session.offersFilterPause {
             Menu {
                 Section("Content Filter") {
-                    Toggle(isOn: Binding(get: { !filter.isPaused }, set: { if $0 { session.setFilterPaused(false) } })) {
+                    // Each is a choice, as the Apple TV's rows: picking one sets it, also when it is already set.
+                    Toggle(isOn: Binding(get: { !filter.isPaused }, set: { _ in session.setFilterPaused(false) })) {
                         Text("Filtering On")
                         // The menu's second line: what the filter cannot read.
                         if let notice = session.contentFilterNotice { Text(verbatim: notice) }
                     }
                     Toggle("Pause for This Title", isOn: Binding(get: { filter.isPaused },
-                                                                 set: { if $0 { session.setFilterPaused(true) } }))
+                                                                 set: { _ in session.setFilterPaused(true) }))
                 }
             } label: {
                 Image(systemName: session.filterActs ? "hand.raised.fill" : "hand.raised")
