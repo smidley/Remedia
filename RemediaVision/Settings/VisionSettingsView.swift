@@ -77,6 +77,14 @@ struct VisionAppearanceSettings: View {
                     Toggle("Journeys in Sidebar", isOn: Bindable(RemediaJourneyPlace.shared).inSidebar)
                 }
             }
+            if JellyfinSession.account != nil {
+                // A title's clips: in a top picture, and behind a title's own page (`RemediaTeasers`).
+                Section("Teasers") {
+                    Toggle("Hero Rotation", isOn: binding(get: { RemediaTeasers.inHeroRotation },
+                                                          set: { RemediaTeasers.inHeroRotation = $0 }))
+                    Toggle("Backdrop", isOn: binding(get: { RemediaTeasers.inBackdrop }, set: { RemediaTeasers.inBackdrop = $0 }))
+                }
+            }
             Section("Hero") {
                 ForEach(HeroSources.Source.allCases.filter { !$0.isFavorites || browse.offersFavorites }, id: \.self) { source in
                     Toggle(source.title, isOn: binding(get: { HeroSources.isOn(source) }, set: { HeroSources.set(source, on: $0) }))

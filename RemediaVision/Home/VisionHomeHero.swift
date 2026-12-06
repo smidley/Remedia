@@ -4,9 +4,15 @@ import SwiftUI
 
 /// Full-width hero: one title's wide art with its logo, a line of facts and Play and Details.
 /// It moves on by itself every eight seconds while Home is showing; the dots choose a title.
+/// A title on screen for a short while plays its clips over its picture (`VisionClipPreview`): the
+/// picture stays on that title while a clip shows, and moves on once its clips are over.
 struct VisionHomeHero: View {
     let items: [MediaItem]
     @State private var index = 0
+    @StateObject private var preview = VisionClipPreview(place: .topPicture)
+    /// On screen: in the page, and scrolled into view.
+    @State private var appeared = false
+    @State private var inView = true
     @Environment(\.visionOpen) private var open
     @Environment(\.visionActions) private var actions
     @Environment(\.scenePhase) private var scenePhase
@@ -19,6 +25,7 @@ struct VisionHomeHero: View {
                 VisionItemArtwork(item: current, kind: .backdrop, width: 1400, aspectRatio: 16 / 9)
                     .id(current.id)
                     .transition(.opacity)
+                VisionClipView(backdrop: preview.backdrop)
                 LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .black.opacity(0.75), location: 1)],
                                startPoint: .top, endPoint: .bottom)
                 controls(for: current)
@@ -31,13 +38,30 @@ struct VisionHomeHero: View {
             .contentShape(.rect)
             .onTapGesture { open(.detail(current)) }
             .visionContextMenu(current)
-            .task(id: "\(index)|\(items.count)|\(scenePhase == .active)") {
-                guard items.count > 1, scenePhase == .active else { return }
+            .onAppear { appeared = true }
+            .onDisappear { appeared = false }
+            .onScrollVisibilityChange(threshold: 0.5) { inView = $0 }
+            .onChange(of: "\(current.id)|\(resting)", initial: true) { preview.show(current.ref, onScreen: resting) }
+            .onChange(of: preview.finished) { advance() }
+            .task(id: "\(index)|\(items.count)|\(scenePhase == .active)|\(preview.holds)") {
+                guard Self.rotates(count: items.count, active: scenePhase == .active, holding: preview.holds) else { return }
                 try? await Task.sleep(for: .seconds(8))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: 0.5)) { index = (index + 1) % items.count }
+                advance()
             }
         }
+    }
+
+    /// Rested on: on screen in a window in front. The title's clips play only then.
+    private var resting: Bool { appeared && inView && scenePhase == .active }
+
+    /// Whether the picture moves on by itself: more than one title, the window in front, and no clip
+    /// holding the picture on its title.
+    static func rotates(count: Int, active: Bool, holding: Bool) -> Bool { count > 1 && active && !holding }
+
+    private func advance() {
+        guard items.count > 1 else { return }
+        withAnimation(.easeInOut(duration: 0.5)) { index = (index + 1) % items.count }
     }
 
     private func controls(for item: MediaItem) -> some View {
@@ -54,6 +78,7 @@ struct VisionHomeHero: View {
                     .buttonStyle(.borderedProminent)
                 }
                 Button { open(.detail(item)) } label: { Label("Details", systemImage: "info.circle") }
+                if preview.showsSoundButton { VisionSoundButton(on: preview.sound) { preview.soundPressed() } }
             }
             .controlSize(.large)
         }

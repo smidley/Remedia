@@ -37,10 +37,21 @@ struct VisionDetailView: View {
     }
 }
 
-/// Backdrop with the title block over it: logo, facts line, score and the buttons.
+/// Backdrop with the title block over it: logo, facts line, score and the buttons. A film's or a
+/// show's clips play over the backdrop (`VisionClipPreview`), with a sound button on the row while
+/// one does; a season's or an episode's theme video loops there.
 struct VisionDetailHeader: View {
     @ObservedObject var model: VisionDetailModel
     let width: CGFloat
+    @StateObject private var preview: VisionClipPreview
+    @State private var appeared = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(model: VisionDetailModel, width: CGFloat) {
+        self.model = model
+        self.width = width
+        _preview = StateObject(wrappedValue: VisionClipPreview(place: VisionClipPreview.place(for: model.shown.kind)))
+    }
 
     @Environment(\.visionActions) private var actions
     @Environment(\.visionOpen) private var open
@@ -55,6 +66,7 @@ struct VisionDetailHeader: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             VisionItemArtwork(item: item, kind: .backdrop, width: width, aspectRatio: 16 / 9)
+                .overlay { VisionClipView(backdrop: preview.backdrop) }
                 .overlay {
                     LinearGradient(stops: [.init(color: .clear, location: 0.2), .init(color: .black.opacity(0.7), location: 0.7),
                                            .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom)
@@ -67,6 +79,13 @@ struct VisionDetailHeader: View {
         }
         .frame(height: height)
         .clipped()
+        .onAppear { appeared = true }
+        .onDisappear { appeared = false }
+        // The clip plays on behind the page; its title leaving the screen is moving away, and mutes it.
+        .onScrollVisibilityChange(threshold: 0.2) { if !$0 { preview.movedAway() } }
+        .onChange(of: "\(item.id)|\(appeared && scenePhase == .active)", initial: true) {
+            preview.show(item.isMetadataOnly ? nil : item.ref, onScreen: appeared && scenePhase == .active)
+        }
     }
 
     private var facts: String {
@@ -136,6 +155,7 @@ struct VisionDetailHeader: View {
             HStack(spacing: 12) {
                 ForEach(row.shown, id: \.self) { button($0) }
                 if !row.more.isEmpty { moreMenu(row.more) }
+                if preview.showsSoundButton { VisionSoundButton(on: preview.sound) { preview.soundPressed() } }
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
