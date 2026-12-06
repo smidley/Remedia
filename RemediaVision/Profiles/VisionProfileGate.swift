@@ -165,7 +165,12 @@ final class VisionProfileGate: ObservableObject {
     func enter(_ userID: String) async -> Outcome {
         let forgetBrowse = forgetBrowse, reloadBrowse = reloadBrowse
         let hooks = RemediaProfileHooks(reload: reloadBrowse,
-                                        forget: { RemediaProfileRules.forgetShared(); forgetBrowse() },
+                                        forget: {
+                                            RemediaProfileRules.forgetShared()
+                                            // Which libraries have collections was the user before's answer.
+                                            RemediaCollectionsStore.shared.forget()
+                                            forgetBrowse()
+                                        },
                                         stopKeep: {})
         return await rules(userID, hooks, closesWhatIsOpen, sessionChanged)
     }

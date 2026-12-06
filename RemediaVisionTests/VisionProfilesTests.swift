@@ -199,4 +199,17 @@ final class VisionProfilesTests: XCTestCase {
         XCTAssertEqual(closed, 1, "with no sign-in left, nothing plays on")
         XCTAssertEqual(told, [true, false])
     }
+
+    func test_aProfileSwitch_forgetsWhichLibrariesHaveCollections() async {
+        keep(RemediaProfiles.scoped(RemediaCollectionsStore.key))
+        RemediaCollectionsStore.shared.having = ["the-user-befores-library"]
+        let switching = VisionProfileGate { _, hooks, _, onEntered in
+            hooks.forget()
+            onEntered()
+            return .entered
+        }
+        _ = await switching.enter("kid")
+        XCTAssertTrue(RemediaCollectionsStore.shared.having.isEmpty,
+                      "the sidebar's Collections rows were the user before's answer")
+    }
 }
