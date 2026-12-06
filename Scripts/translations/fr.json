@@ -2205,6 +2205,10 @@
   "en": "Versions",
   "fr": "Versions"
  },
+ "View": {
+  "en": "View",
+  "fr": "Affichage"
+ },
  "Waiting for Setup": {
   "en": "Waiting for Setup",
   "fr": "En attente de configuration"

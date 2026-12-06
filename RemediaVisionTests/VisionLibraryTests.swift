@@ -35,7 +35,7 @@ final class VisionLibraryTests: XCTestCase {
         let defaults = defaults()
         let movies = library(.movies)
         XCTAssertEqual(VisionLibraryModel.sort(for: movies, defaults: defaults), .titleAsc)
-        defaults.set(LibrarySortOption.addedAtDesc.rawValue, forKey: VisionLibraryModel.sortKey(movies))
+        VisionLibraryModel.setSort(.addedAtDesc, for: movies, defaults: defaults)
         XCTAssertEqual(VisionLibraryModel.sort(for: movies, defaults: defaults), .addedAtDesc, "the chosen sort is remembered")
         let other = MediaLibrary(id: "other", providerID: server, title: "Other", kind: .movies)
         XCTAssertEqual(VisionLibraryModel.sort(for: other, defaults: defaults), .titleAsc, "per library")

@@ -209,7 +209,7 @@ struct VisionPosterCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            VisionItemArtwork(item: item, kind: item.isMusicItem ? .thumb : .poster, width: width ?? 220, aspectRatio: ratio)
+            VisionPosterArtwork(item: item, kind: item.isMusicItem ? .thumb : .poster, width: width ?? 220, aspectRatio: ratio)
                 .aspectRatio(ratio, contentMode: .fit)
                 .visionWatchState(item)
                 .overlay(alignment: .topTrailing) { VisionRequestMark(item: item).padding(8) }

@@ -47,7 +47,7 @@ struct VisionSeasonPage: View {
         // Read again at a watch mark, so the page shows its marks as they are.
         .task(id: browse.watchStateRevision) { await load() }
         .onChange(of: sort) { _, new in
-            UserDefaults.standard.set(new.rawValue, forKey: VisionLibraryModel.sortKey(RemediaSeasonPage.library(for: holiday, onServer: providerID)))
+            VisionLibraryModel.setSort(new, for: RemediaSeasonPage.library(for: holiday, onServer: providerID))
             Task { await makeList() }
         }
     }

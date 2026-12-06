@@ -2,20 +2,25 @@
 
 import SwiftUI
 
-/// One library: its own rows, then every title as a paged grid from A to Z (or the sort chosen
-/// for it) with Sort, Filter, letters and Shuffle. Pushed by `VisionRoute.library`. The movie
-/// library's Collections row is under its rows; the library's server's Playlists and Favorites
-/// are reached from the toolbar menu.
+/// One library, as the Apple TV draws it: a top picture of its newest titles (Settings, Library,
+/// Hero), its own rows with Recently Added left to the picture and the Collections row after the
+/// last Continue Watching or recent row, then every title as a paged grid from A to Z (or the sort
+/// chosen for it) with Sort, Filter, letters and Shuffle. A library with collections can list them
+/// in place of its titles (View). Pushed by `VisionRoute.library`. The library's server's Playlists
+/// and Favorites are reached from the toolbar menu.
 struct VisionLibraryView: View {
     let library: MediaLibrary
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.visionActions) private var actions
     @Environment(\.visionOpen) private var open
+    @AppStorage("showLibraryHero") private var showsHero = true
+    @AppStorage("showLibraryRecentRows") private var recentRows = true
     @State private var sort: LibrarySortOption
     @State private var filter = LibraryFilter.none
     @State private var filterOptions = LibraryFilterOptions()
-    @State private var rows: [MediaHub] = []
+    @State private var hubs: [MediaHub] = []
     @State private var collections: [MediaItem] = []
+    @State private var showsCollections = false
     @State private var letters: [LibraryFirstCharacter] = []
     @State private var slots = PagedSlots<MediaItem>(pageSize: VisionLibraryView.pageSize)
     @State private var error: String?
@@ -26,44 +31,50 @@ struct VisionLibraryView: View {
     @State private var shuffleFailure: String?
 
     private static let pageSize = 90
-    private static let sorts: [(LibrarySortOption, String)] = [
-        (.titleAsc, String(localized: "Title")),
-        (.addedAtDesc, String(localized: "Date Added")),
-        (.releaseDateDesc, String(localized: "Release Date")),
-        (.ratingDesc, String(localized: "Rating"))
-    ]
 
     init(library: MediaLibrary) {
         self.library = library
         _sort = State(initialValue: VisionLibraryModel.sort(for: library))
     }
 
-    private var sorts: [(LibrarySortOption, String)] {
-        let offered = IOSLibrarySorts.menu(
-            offered: browse.provider(for: library.providerID)?.sortOptions(for: library.kind) ?? LibrarySortOption.expressible(for: library.kind))
-        return Self.sorts.filter { offered.contains($0.0) }
+    private var sorts: [LibrarySortOption] {
+        VisionLibraryModel.sorts(for: library, provider: browse.provider(for: library.providerID))
     }
 
     private var queryKey: String { "\(sort.rawValue)|\(filter)" }
     private var offersGenreAndDecade: Bool { library.kind == .movies || library.kind == .shows }
-    private var tile: RemediaLibraryList.Tile { VisionLibraryModel.tile(in: library) }
-    private var jumpsByLetter: Bool { sort == .titleAsc && !filter.isActive && !letters.isEmpty }
+    private var hero: [MediaItem] { showsHero ? VisionLibraryModel.hero(hubs) : [] }
+    private var sections: [VisionLibraryRow] {
+        // `recentRows` is read so a change in Settings draws the rows again.
+        _ = recentRows
+        return VisionLibraryModel.sections(rows: VisionLibraryModel.rows(hubs, in: library, underAHero: !hero.isEmpty),
+                                           collections: VisionLibraryModel.collectionsRow(collections, in: library),
+                                           collectionsView: showsCollections)
+    }
+    private var jumpsByLetter: Bool {
+        VisionLibraryModel.jumpsByLetter(sort: sort, filtered: filter.isActive, collectionsView: showsCollections, letters: letters)
+    }
     private var hasPlaylists: Bool { !browse.playlists(providerID: library.providerID).isEmpty }
 
     var body: some View {
         Group {
-            if slots.slots.isEmpty, rows.isEmpty, let error {
+            if slots.slots.isEmpty, hubs.isEmpty, let error {
                 VisionErrorView(title: "Couldn't Load Library", message: error) { await restart() }
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 28) {
-                            ForEach(rows) { hub in
-                                VisionShelfView(hub: hub)
-                            }
-                            if !collections.isEmpty {
-                                VisionRail(title: String(localized: "Collections"), items: collections) { item, width in
-                                    VisionTileButton(item: item) { VisionPosterCard(item: item, width: width) }
+                            if !hero.isEmpty { VisionHomeHero(items: hero) }
+                            ForEach(sections) { section in
+                                switch section {
+                                case .hub(let hub) where VisionLibraryRow.isContinueWatching(id: hub.id):
+                                    VisionContinueRail(title: hub.title, items: hub.items)
+                                case .hub(let hub):
+                                    VisionShelfView(hub: hub)
+                                case .collections(let items):
+                                    VisionRail(title: String(localized: "Collections"), items: items) { item, width in
+                                        VisionTileButton(item: item) { VisionPosterCard(item: item, width: width) }
+                                    }
                                 }
                             }
                             listHeader
@@ -81,7 +92,7 @@ struct VisionLibraryView: View {
         }
         .navigationTitle(browse.labels.title(library.title, providerID: library.providerID))
         .toolbar { toolbar }
-        .onChange(of: sort) { _, new in UserDefaults.standard.set(new.rawValue, forKey: VisionLibraryModel.sortKey(library)) }
+        .onChange(of: sort) { _, new in VisionLibraryModel.setSort(new, for: library) }
         .alert("Couldn't Shuffle", isPresented: Binding(get: { shuffleFailure != nil }, set: { if !$0 { shuffleFailure = nil } }),
                actions: { Button("OK") {} }, message: { Text(shuffleFailure ?? "") })
         .task(id: library.id) {
@@ -100,8 +111,8 @@ struct VisionLibraryView: View {
 
     private var listHeader: some View {
         HStack {
-            Text("All Titles").font(.title2.bold())
-            if filter.isActive { Text("Filtered").font(.callout).foregroundStyle(.secondary) }
+            Text(showsCollections ? "Collections" : "All Titles").font(.title2.bold())
+            if filter.isActive, !showsCollections { Text("Filtered").font(.callout).foregroundStyle(.secondary) }
         }
         .padding(.horizontal, VisionMetrics.pageMargin)
         .accessibilityAddTraits(.isHeader)
@@ -109,12 +120,15 @@ struct VisionLibraryView: View {
 
     @ViewBuilder
     private var list: some View {
-        if slots.slots.isEmpty, !slots.claimedPages.isEmpty, !isFetchingFirstPage {
+        if showsCollections {
+            // Whole, in the server's order: no paging, letters or sort, as on the Apple TV.
+            VisionLibraryGrid(slots: collections.map(Optional.some), tile: VisionLibraryModel.tile(in: library, collections: true)) { _ in }
+        } else if slots.slots.isEmpty, !slots.claimedPages.isEmpty, !isFetchingFirstPage {
             ContentUnavailableView(filter.unwatchedOnly ? String(localized: "Nothing Unwatched") : String(localized: "No Items"), systemImage: library.icon)
         } else if slots.slots.isEmpty {
             ProgressView().frame(maxWidth: .infinity).padding(40)
         } else {
-            VisionLibraryGrid(slots: slots.slots, tile: tile, slotAppeared: slotAppeared)
+            VisionLibraryGrid(slots: slots.slots, tile: VisionLibraryModel.tile(in: library), slotAppeared: slotAppeared)
         }
     }
 
@@ -125,41 +139,56 @@ struct VisionLibraryView: View {
                 Menu("Letter", systemImage: "textformat.abc") {
                     ForEach(letters, id: \.title) { letter in
                         Button(letter.title) {
-                            jump = VisionLibraryModel.offset(of: letter.title, in: letters)
+                            jump = VisionLibraryModel.offset(of: letter.title, in: letters, descending: sort == .titleDesc)
                         }
                     }
                 }
             }
         }
         ToolbarItem {
-            Menu("Sort", systemImage: "arrow.up.arrow.down") {
-                Picker("Sort By", selection: $sort) {
-                    ForEach(sorts, id: \.0) { Text($0.1).tag($0.0) }
+            if !collections.isEmpty {
+                Menu("View", systemImage: showsCollections ? "square.stack" : "square.grid.2x2") {
+                    Picker("View", selection: $showsCollections) {
+                        Text("Titles").tag(false)
+                        Text("Collections").tag(true)
+                    }
+                    .pickerStyle(.inline)
                 }
-                .pickerStyle(.inline)
             }
         }
         ToolbarItem {
-            Menu("Filter", systemImage: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease") {
-                Picker("Show", selection: $filter.unwatchedOnly) {
-                    Text("All").tag(false)
-                    Text("Unwatched").tag(true)
-                }
-                .pickerStyle(.inline)
-                if offersGenreAndDecade {
-                    if !filterOptions.genres.isEmpty {
-                        Picker("Genre", selection: Binding(
-                            get: { filter.genre?.id ?? "" },
-                            set: { id in filter.genre = filterOptions.genres.first { $0.id == id } })) {
-                            Text("All").tag("")
-                            ForEach(filterOptions.genres, id: \.id) { Text(verbatim: $0.name).tag($0.id) }
-                        }
+            if !showsCollections {
+                Menu("Sort", systemImage: "arrow.up.arrow.down") {
+                    Picker("Sort By", selection: $sort) {
+                        ForEach(sorts, id: \.self) { Text($0.displayName).tag($0) }
                     }
-                    if !filterOptions.decades.isEmpty {
-                        Picker("Decade", selection: Binding(
-                            get: { filter.decade ?? 0 }, set: { filter.decade = $0 == 0 ? nil : $0 })) {
-                            Text("All").tag(0)
-                            ForEach(filterOptions.decades, id: \.self) { Text(verbatim: LibraryFilter.decadeTitle($0)).tag($0) }
+                    .pickerStyle(.inline)
+                }
+            }
+        }
+        ToolbarItem {
+            if !showsCollections {
+                Menu("Filter", systemImage: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease") {
+                    Picker("Show", selection: $filter.unwatchedOnly) {
+                        Text("All").tag(false)
+                        Text("Unwatched").tag(true)
+                    }
+                    .pickerStyle(.inline)
+                    if offersGenreAndDecade {
+                        if !filterOptions.genres.isEmpty {
+                            Picker("Genre", selection: Binding(
+                                get: { filter.genre?.id ?? "" },
+                                set: { id in filter.genre = filterOptions.genres.first { $0.id == id } })) {
+                                Text("All").tag("")
+                                ForEach(filterOptions.genres, id: \.id) { Text(verbatim: $0.name).tag($0.id) }
+                            }
+                        }
+                        if !filterOptions.decades.isEmpty {
+                            Picker("Decade", selection: Binding(
+                                get: { filter.decade ?? 0 }, set: { filter.decade = $0 == 0 ? nil : $0 })) {
+                                Text("All").tag(0)
+                                ForEach(filterOptions.decades, id: \.self) { Text(verbatim: LibraryFilter.decadeTitle($0)).tag($0) }
+                            }
                         }
                     }
                 }
@@ -188,11 +217,9 @@ struct VisionLibraryView: View {
             filterOptions = (try? await provider.filterOptions(in: library)) ?? LibraryFilterOptions()
         }
         letters = (try? await provider.letterCounts(in: library)) ?? []
-        let hubs = (try? await HomeFeed.libraryRows(provider, library)) ?? []
-        rows = VisionLibraryModel.rows(hubs, in: library)
-        if library.kind == .movies, let found = try? await provider.collections(in: library) {
-            collections = VisionLibraryModel.collectionsRow(found, in: library)
-        }
+        hubs = (try? await HomeFeed.libraryRows(provider, library)) ?? []
+        // Every library's collections, as the Apple TV asks: the row, and the View that lists them.
+        if let found = try? await provider.collections(in: library) { collections = found }
     }
 
     private func shuffle() {
@@ -223,7 +250,7 @@ struct VisionLibraryView: View {
         loadedRevision = browse.watchStateRevision
         for start in slots.claimedPages { await fetch(start) }
         if let provider = browse.provider(for: library.providerID) {
-            rows = VisionLibraryModel.rows((try? await HomeFeed.libraryRows(provider, library)) ?? [], in: library)
+            hubs = (try? await HomeFeed.libraryRows(provider, library)) ?? hubs
         }
     }
 
@@ -248,6 +275,19 @@ struct VisionLibraryView: View {
             guard query == queryKey else { return }
             slots.release(start)
             if !isCancellationError(error), slots.slots.isEmpty { self.error = error.localizedDescription }
+        }
+    }
+}
+
+/// A Continue Watching row of a library's or a network's page: its Continue Watching cards, with the
+/// line that says "Next" and what is left, the titles as the page lists them.
+struct VisionContinueRail: View {
+    let title: String
+    let items: [MediaItem]
+
+    var body: some View {
+        VisionRail(title: title, kind: .landscape, items: items, across: VisionMetrics.continueAcross) { item, width in
+            VisionTileButton(item: item) { VisionContinueCard(item: item, width: width, inContinueWatching: true) }
         }
     }
 }

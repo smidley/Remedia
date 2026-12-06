@@ -378,7 +378,7 @@ struct VisionRowsPage: View {
         .toolbar { toolbar }
         .task(id: browse.watchStateRevision) { await load() }
         .onChange(of: sort) { _, new in
-            UserDefaults.standard.set(new.rawValue, forKey: VisionLibraryModel.sortKey(library))
+            VisionLibraryModel.setSort(new, for: library)
             Task { await loader.makeList(by: new) }
         }
         .onReceive(NotificationCenter.default.publisher(for: RemediaSeerr.changedNotification)) { _ in
@@ -405,7 +405,11 @@ struct VisionRowsPage: View {
                     }
                     ForEach(VisionRowsPageModel.shown(loader.rows, of: subject, underAHero: !hero.isEmpty, recentRows: recentRows),
                             id: \.id) { row in
-                        VisionTitleRail(title: row.title, items: row.items)
+                        if VisionLibraryRow.isContinueWatching(id: row.id) {
+                            VisionContinueRail(title: row.title, items: row.items)
+                        } else {
+                            VisionTitleRail(title: row.title, items: row.items)
+                        }
                     }
                     Text("All Titles").font(.title2.bold())
                         .padding(.horizontal, VisionMetrics.pageMargin)
