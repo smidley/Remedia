@@ -24,7 +24,6 @@ struct VisionPlaybackSettingsView: View {
     @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
     @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
     @AppStorage(ContentFilterManager.Keys.enabled) private var filtering = false
-    @AppStorage(ContentFilterManager.Keys.listSourceURL) private var filterList = ""
 
     var body: some View {
         Form {
@@ -91,16 +90,10 @@ struct VisionPlaybackSettingsView: View {
                 Text("Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if Apple Vision Pro can't keep up. HDR and Dolby Vision play as before.")
             }
 
-            Section {
-                Toggle("Content Filtering", isOn: $filtering)
-                if filtering {
-                    TextField("Filter List Source", text: $filterList, prompt: Text("Optional"))
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+            Section("Filtering") {
+                NavigationLink { VisionContentFilterSettings() } label: {
+                    LabeledContent("Content Filtering") { Text(filtering ? String(localized: "On") : String(localized: "Off")) }
                 }
-            } footer: {
-                Text("Mutes language and skips scenes on this device, without changing the file. Scene skips come from a filter list: a folder or address that holds a title's EDL list.")
             }
         }
         .formStyle(.grouped)

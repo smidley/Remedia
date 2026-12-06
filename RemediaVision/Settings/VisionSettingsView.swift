@@ -44,6 +44,7 @@ struct VisionSettingsView: View {
                 }
             }
             Section {
+                NavigationLink { VisionCacheSettings() } label: { Label("Cache & Storage", systemImage: "internaldrive") }
                 NavigationLink { VisionAboutSettings() } label: { Label("About", systemImage: "info.circle") }
             }
         }
@@ -60,12 +61,15 @@ struct VisionSettingsView: View {
     }
 }
 
-/// Appearance: what the sidebar lists under a movie library, what Home shows, and what a
-/// library's page lists.
+/// Appearance: what the sidebar lists under a movie library, what Home shows and in what order,
+/// what a library's page lists, and the sidebar's libraries and their order.
 struct VisionAppearanceSettings: View {
     @EnvironmentObject private var browse: BrowseStore
-    @AppStorage(VisionHomeExtras.seasonalKey) private var seasonal = true
+    /// The Apple TV's keys for Appearance > Library.
+    @AppStorage("showLibraryHero") private var libraryHero = true
+    @AppStorage("showLibraryRecentRows") private var recentRows = true
     @State private var revision = 0
+    @State private var confirmingSidebarReset = false
 
     var body: some View {
         let _ = revision
@@ -90,19 +94,13 @@ struct VisionAppearanceSettings: View {
                     Toggle(source.title, isOn: binding(get: { HeroSources.isOn(source) }, set: { HeroSources.set(source, on: $0) }))
                 }
             }
-            Section {
-                if JellyfinSession.account != nil {
-                    Toggle("Seasonal", isOn: $seasonal)
-                }
-                Toggle("Networks", isOn: binding(get: { !HomeRowSettings.isHidden(Self.networksID) },
-                                                 set: { HomeRowSettings.setHidden(!$0, for: Self.networksID) }))
-                ForEach(browse.homeRowEntries) { entry in
-                    Toggle(isOn: binding(get: { entry.isOn }, set: { browse.setHomeRow(entry, shown: $0) })) {
-                        Text(verbatim: entry.title)
-                    }
-                }
-            } header: {
-                Text("Home")
+            Section("Home") {
+                NavigationLink("Rows") { VisionHomeRowsSettings() }
+            }
+            // A library's, a network's, a genre's and a mood's page read both (`VisionRowsPage`).
+            Section("Library") {
+                Toggle("Hero", isOn: $libraryHero)
+                Toggle("Recent Rows", isOn: $recentRows)
             }
             if JellyfinSession.account != nil {
                 Section("Movie Libraries") {
@@ -115,13 +113,20 @@ struct VisionAppearanceSettings: View {
                 }
             }
             if !browse.libraries.isEmpty {
+                let libraries = VisionSidebarOrder.arranged(browse.libraries.sidebarOrder(servers: browse.providerOrder))
                 Section {
-                    ForEach(browse.libraries.sidebarOrder(servers: browse.providerOrder)) { library in
+                    Button("Reset", role: .destructive) { confirmingSidebarReset = true }
+                    Button("Add All") { browse.setSidebarLibraries(browse.libraries, shown: true) }
+                    Button("Remove All", role: .destructive) { browse.setSidebarLibraries(browse.libraries, shown: false) }
+                }
+                Section {
+                    ForEach(libraries) { library in
                         Toggle(isOn: binding(get: { browse.isSidebarLibraryShown(library) },
                                              set: { browse.setSidebarLibrary(library, shown: $0) })) {
                             Text(verbatim: browse.labels.title(library.title, providerID: library.providerID))
                         }
                     }
+                    .onMove { VisionSidebarOrder.move(from: $0, to: $1, among: libraries); revision += 1; browse.homeSettingsRevision += 1 }
                 } header: {
                     Text("Sidebar Libraries")
                 } footer: {
@@ -130,6 +135,16 @@ struct VisionAppearanceSettings: View {
             }
         }
         .navigationTitle("Appearance")
+        .confirmationDialog("Reset the Sidebar?", isPresented: $confirmingSidebarReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) {
+                VisionSidebarOrder.reset()
+                browse.setSidebarLibraries(browse.libraries, shown: true)
+                revision += 1
+                browse.homeSettingsRevision += 1
+            }
+        } message: {
+            Text("Every row comes back in the original order. Home follows the library order.")
+        }
     }
 
     /// Home's Networks row, as Settings hides it on every device.

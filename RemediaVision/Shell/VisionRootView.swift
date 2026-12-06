@@ -86,7 +86,7 @@ struct VisionRootView: View {
 
     private var rows: [VisionSidebarItem] {
         VisionSidebarItem.rows(
-            libraries: browse.sidebarLibraries.sidebarOrder(servers: browse.providerOrder),
+            libraries: VisionSidebarOrder.arranged(browse.sidebarLibraries.sidebarOrder(servers: browse.providerOrder)),
             hasCollections: RemediaCollectionsStore.shared.having, liveTV: hasLiveTV,
             collectionsOn: RemediaSidebarSwitch.collections.isOn, timeMachineOn: RemediaSidebarSwitch.timeMachine.isOn,
             journeysInSidebar: RemediaJourneyPlace.shared.inSidebar,
