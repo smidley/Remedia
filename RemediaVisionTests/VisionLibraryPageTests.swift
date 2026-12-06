@@ -66,7 +66,7 @@ final class VisionLibraryPageTests: XCTestCase {
     }
 
     func test_lettersJump_inATitleSortEitherWay_withNoFilter_andNotInTheCollectionsView() {
-        let letters = [LibraryFirstCharacter(title: "A", size: 2)]
+        let letters = [LibraryFirstCharacter(title: "A", size: 2), LibraryFirstCharacter(title: "B", size: 1)]
         XCTAssertTrue(VisionLibraryModel.jumpsByLetter(sort: .titleAsc, filtered: false, collectionsView: false, letters: letters))
         XCTAssertTrue(VisionLibraryModel.jumpsByLetter(sort: .titleDesc, filtered: false, collectionsView: false, letters: letters))
         XCTAssertFalse(VisionLibraryModel.jumpsByLetter(sort: .addedAtDesc, filtered: false, collectionsView: false, letters: letters))
@@ -116,6 +116,51 @@ final class VisionLibraryPageTests: XCTestCase {
         XCTAssertTrue(VisionLibraryRow.isContinueWatching(id: "lib.continueWatching"))
         XCTAssertTrue(VisionLibraryRow.isContinueWatching(id: "netflix.continueWatching"), "a network's own row")
         XCTAssertFalse(VisionLibraryRow.isContinueWatching(id: "netflix.recentlyAdded"))
+    }
+
+    /// Episodes of twenty shows, each watched in progress, and one more of the first show, watched last.
+    private func inProgress() -> [MediaItem] {
+        func episode(_ id: String, show: String, watched: TimeInterval) -> MediaItem {
+            MediaItem(ref: MediaItemRef(providerID: server, itemID: id), kind: .episode, title: id, sortTitle: nil, overview: nil,
+                      year: nil, runtime: 1000, parentRef: nil, grandparentRef: MediaItemRef(providerID: server, itemID: show),
+                      episodeNumber: nil, seasonNumber: nil, childProgress: nil,
+                      userState: MediaUserState(isPlayed: false, viewOffset: 10, isFavorite: false,
+                                                lastViewedAt: Date(timeIntervalSince1970: watched)),
+                      artwork: MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
+                      parentArtwork: nil, grandparentArtwork: nil)
+        }
+        return (0..<20).map { episode("e\($0)", show: "show\($0)", watched: TimeInterval(100 + $0)) }
+            + [episode("again", show: "show0", watched: 9000)]
+    }
+
+    func test_rows_knowContinueWatchingByItsIdSuffix_andTrimItToFifteenAShowOnce() {
+        let defaults = defaults()
+        let shows = MediaLibrary(id: "lib", providerID: server, title: "Shows", kind: .shows)
+        let watching = hub("lib.continueWatching", inProgress())
+        let other = hub("lib.genre.continued", [item("c")])
+        XCTAssertEqual(VisionLibraryModel.rows([watching, other], in: shows, defaults: defaults).map(\.id), ["lib.genre.continued"],
+                       "a row that only says continue is no Continue Watching row")
+        RemediaLibrarySwitch.showsContinueWatching.set(true, defaults: defaults)
+        let rows = VisionLibraryModel.rows([watching, other], in: shows, defaults: defaults)
+        XCTAssertEqual(rows.first?.items.count, RemediaContinueWatching.libraryLimit)
+        XCTAssertEqual(rows.first?.items.first?.ref.itemID, "again", "watched last first, a show once")
+    }
+
+    func test_aNetworksContinueWatchingRow_isTrimmedToFifteenAShowOnce() throws {
+        let network = try XCTUnwrap(RemediaNetworks.all.first)
+        let row = RemediaNetworkPage.Row(id: "\(network.key).continueWatching", title: "Continue Watching", items: inProgress())
+        let shown = VisionRowsPageModel.shown([row], of: .network(network), underAHero: true, recentRows: true)
+        XCTAssertEqual(shown.first?.items.count, RemediaContinueWatching.libraryLimit)
+        XCTAssertEqual(shown.first?.items.first?.ref.itemID, "again")
+    }
+
+    func test_theLetterMenu_followsTheSortsDirection() {
+        let letters = [LibraryFirstCharacter(title: "#", size: 2), LibraryFirstCharacter(title: "A", size: 5),
+                       LibraryFirstCharacter(title: "B", size: 3)]
+        XCTAssertEqual(VisionLibraryModel.letterEntries(letters, descending: false).map(\.title), ["#", "A", "B"])
+        let down = VisionLibraryModel.letterEntries(letters, descending: true)
+        XCTAssertEqual(down.map(\.title), ["B", "A", "#"])
+        XCTAssertEqual(down.map(\.offset), [0, 3, 8])
     }
 
     // MARK: - Cover set in type

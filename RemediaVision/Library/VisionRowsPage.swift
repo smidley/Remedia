@@ -51,9 +51,14 @@ enum VisionRowsPageModel {
     static func shown(_ rows: [RemediaNetworkPage.Row], of subject: VisionRowsSubject, underAHero: Bool,
                       recentRows: Bool) -> [RemediaNetworkPage.Row] {
         let library = subject.library(onServer: "")
-        return rows.filter { row in
-            guard row.id.lowercased().contains("recentlyadded") else { return true }
-            return recentRows && RemediaLibraryRows.listsRecentlyAdded(in: library, underAHero: underAHero)
+        return rows.compactMap { row in
+            // Continue Watching lists the fifteen watched last, a show once, as a library's own row does.
+            if VisionLibraryRow.isContinueWatching(id: row.id) {
+                let items = RemediaContinueWatching.listed(row.items, limit: RemediaContinueWatching.libraryLimit)
+                return items.isEmpty ? nil : RemediaNetworkPage.Row(id: row.id, title: row.title, items: items)
+            }
+            guard row.id.lowercased().contains("recentlyadded") else { return row }
+            return recentRows && RemediaLibraryRows.listsRecentlyAdded(in: library, underAHero: underAHero) ? row : nil
         }
     }
 
@@ -360,7 +365,9 @@ struct VisionRowsPage: View {
     private var showsHero: Bool { (UserDefaults.standard.object(forKey: "showLibraryHero") as? Bool) ?? true }
     private var recentRows: Bool { (UserDefaults.standard.object(forKey: "showLibraryRecentRows") as? Bool) ?? true }
     private var hero: [MediaItem] { showsHero ? loader.hero : [] }
-    private var jumpsByLetter: Bool { (sort == .titleAsc || sort == .titleDesc) && !loader.letters.isEmpty }
+    private var jumpsByLetter: Bool {
+        VisionLibraryModel.jumpsByLetter(sort: sort, filtered: false, collectionsView: false, letters: loader.letters)
+    }
 
     var body: some View {
         Group {
@@ -462,10 +469,8 @@ struct VisionRowsPage: View {
         ToolbarItem {
             if jumpsByLetter {
                 Menu("Letter", systemImage: "textformat.abc") {
-                    ForEach(loader.letters, id: \.title) { letter in
-                        Button(letter.title) {
-                            jump = VisionLibraryModel.offset(of: letter.title, in: loader.letters, descending: sort == .titleDesc)
-                        }
+                    ForEach(VisionLibraryModel.letterEntries(loader.letters, descending: sort == .titleDesc), id: \.title) { entry in
+                        Button(entry.title) { jump = entry.offset }
                     }
                 }
             }

@@ -137,10 +137,8 @@ struct VisionLibraryView: View {
         ToolbarItem {
             if jumpsByLetter {
                 Menu("Letter", systemImage: "textformat.abc") {
-                    ForEach(letters, id: \.title) { letter in
-                        Button(letter.title) {
-                            jump = VisionLibraryModel.offset(of: letter.title, in: letters, descending: sort == .titleDesc)
-                        }
+                    ForEach(VisionLibraryModel.letterEntries(letters, descending: sort == .titleDesc), id: \.title) { entry in
+                        Button(entry.title) { jump = entry.offset }
                     }
                 }
             }
@@ -251,6 +249,7 @@ struct VisionLibraryView: View {
         for start in slots.claimedPages { await fetch(start) }
         if let provider = browse.provider(for: library.providerID) {
             hubs = (try? await HomeFeed.libraryRows(provider, library)) ?? hubs
+            if let found = try? await provider.collections(in: library) { collections = found }
         }
     }
 

@@ -39,7 +39,7 @@ enum VisionLibraryModel {
     /// Whether the letters jump: a list of titles by title, either way, with no filter.
     static func jumpsByLetter(sort: LibrarySortOption, filtered: Bool, collectionsView: Bool,
                               letters: [LibraryFirstCharacter]) -> Bool {
-        (sort == .titleAsc || sort == .titleDesc) && !filtered && !collectionsView && !letters.isEmpty
+        (sort == .titleAsc || sort == .titleDesc) && !filtered && !collectionsView && letters.filter { $0.size > 0 }.count > 1
     }
 
     /// The top picture: the titles of every row but Continue Watching that have a wide picture, ten
@@ -61,7 +61,7 @@ enum VisionLibraryModel {
         let recentRows = defaults.object(forKey: "showLibraryRecentRows") as? Bool ?? true
         return hubs.compactMap { hub in
             guard !hub.items.isEmpty else { return nil }
-            if hub.isContinueWatchingFamily {
+            if VisionLibraryRow.isContinueWatching(id: hub.id) {
                 guard RemediaLibraryRows.listsContinueWatching(in: library, defaults: defaults) else { return nil }
                 let items = RemediaContinueWatching.listed(hub.items, limit: RemediaContinueWatching.libraryLimit)
                 return items.isEmpty ? nil : MediaHub(id: hub.id, providerID: hub.providerID, title: hub.title, style: hub.style,
@@ -78,7 +78,7 @@ enum VisionLibraryModel {
     static func sections(rows: [MediaHub], collections: [MediaItem], collectionsView: Bool) -> [VisionLibraryRow] {
         var sections = rows.map(VisionLibraryRow.hub)
         guard !collections.isEmpty, !collectionsView else { return sections }
-        let kinds = rows.map { (isContinueWatching: $0.isContinueWatchingFamily,
+        let kinds = rows.map { (isContinueWatching: VisionLibraryRow.isContinueWatching(id: $0.id),
                                 isRecent: RemediaLibraryRows.isRecent(identifier: $0.id, title: $0.title)) }
         sections.insert(.collections(collections), at: RemediaLibraryRows.collectionsRowIndex(rows: kinds))
         return sections
@@ -90,11 +90,16 @@ enum VisionLibraryModel {
                                 posters: RemediaLibrarySwitch.showsPosters.isOn(defaults: defaults))
     }
 
-    /// A movie library's Collections row: its first twenty collections from A to Z; empty when the
-    /// switch is off.
+    /// The library's Collections row: all its collections in the server's order, as the Apple TV lists
+    /// them; empty when a movie library's switch is off.
     static func collectionsRow(_ collections: [MediaItem], in library: MediaLibrary, defaults: UserDefaults = .standard) -> [MediaItem] {
-        guard RemediaLibraryRows.listsCollectionsRow(in: library, defaults: defaults) else { return [] }
-        return Array(RemediaLibraryCollections.listed(collections).prefix(HomeFeed.railLimit))
+        RemediaLibraryRows.listsCollectionsRow(in: library, defaults: defaults) ? collections : []
+    }
+
+    /// The Letter menu's letters, in the order the list runs: Z to A for a list sorted Z to A, as the
+    /// Apple TV's strip has them, each with the slot it jumps to.
+    static func letterEntries(_ letters: [LibraryFirstCharacter], descending: Bool) -> [LibraryAlphabetIndex.Entry] {
+        LibraryAlphabetIndex(characters: letters, descending: descending).entries
     }
 
     /// The grid slot a letter jumps to, by the library's letter counts, for a title-sorted list.

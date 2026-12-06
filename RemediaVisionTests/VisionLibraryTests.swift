@@ -63,10 +63,11 @@ final class VisionLibraryTests: XCTestCase {
         XCTAssertEqual(VisionLibraryModel.tile(in: library(.shows), defaults: defaults), .poster)
     }
 
-    func test_library_collectionsRow_followsItsSwitch_fromAToZ() {
+    func test_library_collectionsRow_followsItsSwitch_allInTheServersOrder() {
         let defaults = defaults()
-        let boxes = [item("b", kind: .collection, title: "Beta"), item("a", kind: .collection, title: "Alpha")]
-        XCTAssertEqual(VisionLibraryModel.collectionsRow(boxes, in: library(.movies), defaults: defaults).map(\.title), ["Alpha", "Beta"])
+        let boxes = (0..<25).map { item("b\($0)", kind: .collection, title: "Box \(25 - $0)") }
+        XCTAssertEqual(VisionLibraryModel.collectionsRow(boxes, in: library(.movies), defaults: defaults).map(\.title),
+                       boxes.map(\.title))
         RemediaLibrarySwitch.moviesCollectionsRow.set(false, defaults: defaults)
         XCTAssertTrue(VisionLibraryModel.collectionsRow(boxes, in: library(.movies), defaults: defaults).isEmpty)
     }
