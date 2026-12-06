@@ -376,7 +376,7 @@ final class UniversalPlayerViewModel: ObservableObject {
 
     /// Persistence key for this item's sticky subtitle adjustments (delay and
     /// height). Shared by both, so a title carries one identity.
-    var subtitleMediaKey: String { "\(OldNames.subtitleDelayPrefix)\(metadata.ratingKey ?? "unknown")" }
+    var subtitleMediaKey: String { SubtitleDelay.key(forRatingKey: metadata.ratingKey) }
 
     /// The global subtitle height in stepper units. Published so the overlay
     /// re-renders on a step.
