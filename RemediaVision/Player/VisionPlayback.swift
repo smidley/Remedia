@@ -43,6 +43,21 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
     /// The content filter with no speech source: language muting from the subtitle lines the
     /// engine hands over and from the title's own subtitle file, and an imported list's skips.
     let contentFilter = ContentFilterManager()
+    /// What the controls' filter menu says while filtering has no language to work from.
+    @Published private(set) var contentFilterNotice: String?
+    /// The engine track the filter reads without showing it: subtitles off, no other language source.
+    private var silentSubtitleTrackId: Int?
+    /// The engine's lines the filter last had, read again at every tick.
+    private var filterCues: [AetherPlayer.SubtitleCue] = []
+    /// Reads the words of image lines (PGS, VobSub) ahead of the playhead.
+    private lazy var subtitleImageReader: SubtitleImageReader = {
+        let reader = SubtitleImageReader()
+        reader.onRead = { [weak self] in
+            guard let self else { return }
+            self.applyFilter(at: self.player.currentTime)
+        }
+        return reader
+    }()
 
     private let backend: any PlayerBackend
     private var skippedMarkerIDs: Set<String> = []
@@ -147,6 +162,7 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
         alsoLikeTask?.cancel()
         scrubPicture.clear()
         contentFilter.reset()
+        subtitleImageReader.read([])
         let finish = finishItem(at: leftAt)
         let backend = backend
         let request = request
@@ -173,6 +189,10 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
             loadSubtitleDelay()
             refreshSubtitleSearch()
             contentFilter.beginItem(contentFilterItem())
+            silentSubtitleTrackId = nil
+            player.unseenSubtitleTrackId = nil
+            filterCues = []
+            subtitleImageReader.read([])
             subtitlesPickedOff = false
             needsStartingTracks = !isTranscoding
             if isTranscoding {
@@ -329,8 +349,14 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
         isTranscoding ? request.serverTracks(streamType: 3) : player.subtitleTracks
     }
 
+    /// The engine's subtitle selection as the user sees it: the track the filter reads unseen is Off.
+    private var shownEngineSubtitleID: Int? {
+        let id = player.currentSubtitleTrackId
+        return id != nil && id == silentSubtitleTrackId ? nil : id
+    }
+
     var selectedSubtitleID: Int? {
-        guard isTranscoding else { return player.currentSubtitleTrackId }
+        guard isTranscoding else { return shownEngineSubtitleID }
         guard let chosenSubtitle else { return request.selectedServerStreamID(streamType: 3) }
         return chosenSubtitle.trackID
     }
@@ -365,6 +391,10 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
 
     func selectSubtitle(_ id: Int?) {
         subtitlesPickedOff = id == nil
+        // A pick ends the unseen read: a track picked to show is shown (the one read unseen included),
+        // and Off clears the engine, after which the next tick reads a track unseen again.
+        silentSubtitleTrackId = nil
+        player.unseenSubtitleTrackId = nil
         let audio = mediaAudio.first { $0.id == selectedAudioID }
         TrackIntentStore.subtitleIntent = .afterPick(
             id.flatMap { id in mediaSubtitles.first { $0.id == id } },
@@ -454,7 +484,7 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
             TrackMerge.serverID(forEngine: $0, engine: player.audioTracks.map(Self.mediaTrack),
                                 server: streams.filter(\.isAudio).map { MediaTrack(from: $0) })
         }
-        guard let subtitleID = player.currentSubtitleTrackId else { return TrackPicks(audio: audio, subtitle: .off) }
+        guard let subtitleID = shownEngineSubtitleID else { return TrackPicks(audio: audio, subtitle: .off) }
         let subtitle = TrackMerge.serverID(forEngine: subtitleID, engine: player.subtitleTracks.map(Self.mediaTrack),
                                            server: streams.filter(\.isSubtitle).map { MediaTrack(from: $0) })
         return TrackPicks(audio: audio, subtitle: subtitle.map(SubtitlePick.track))
@@ -693,18 +723,80 @@ final class VisionPlayback: ObservableObject, VisionTrackSession {
 
     // MARK: - Content filter
 
-    /// The engine's cues as the filter's lines; a cue with no text is no line.
+    /// The controls offer the filter's pause while filtering is on, never to a profile with limits.
+    var offersFilterPause: Bool { contentFilter.isEnabled && !RemediaProfiles.activeHasLimits }
+    /// The filter button's glyph is filled while the filter acts on this title.
+    var filterActs: Bool { !contentFilter.isPaused && (contentFilterNotice == nil || contentFilter.hasSceneSkips) }
+
+    /// Pauses filtering for this title only, or takes it up again.
+    func setFilterPaused(_ paused: Bool) {
+        contentFilter.setPaused(paused)
+        applyFilter(at: player.currentTime)
+    }
+
+    /// The engine's lines as the filter has them; read again at every tick.
     func filterCuesChanged(_ cues: [AetherPlayer.SubtitleCue], at time: TimeInterval) {
-        contentFilter.subtitleLinesDidChange(cues.compactMap { cue in
-            VisionCaptions.plainText(of: cue.body).map { SubtitleLine(id: cue.id, start: cue.startTime, end: cue.endTime, text: $0) }
-        })
+        filterCues = cues
         applyFilter(at: time)
     }
 
-    /// Skips a listed scene, and silences the player while the filter mutes.
+    /// The Apple TV's step at each tick: the lines on screen (each as late as its Delay shows it),
+    /// the unseen read and the notice, then a listed scene skipped and the player silenced while
+    /// the filter mutes.
     private func applyFilter(at time: TimeInterval) {
+        // Off for the title (read at its start), with nothing left to clear.
+        if !contentFilter.isEnabled, silentSubtitleTrackId == nil, contentFilterNotice == nil,
+           !contentFilter.isFilterMuting, !player.isMuted { return }
+        let delay = player.subtitleDelay
+        readSubtitleImages(at: time, delay: delay)
+        contentFilter.subtitleLinesDidChange(filterCues.compactMap { cue in
+            let start = cue.startTime + delay, end = cue.endTime + delay
+            guard end > time - 1, start < time + 6, let text = filterText(of: cue.body) else { return nil }
+            return SubtitleLine(id: cue.id, start: start, end: end, text: text)
+        })
+        // A conversion's tracks give the filter no cues of their own: its file is read instead.
+        let tracks = isTranscoding ? [] : mediaSubtitles
+        let shown = selectedSubtitleID
+        contentFilter.displayedSubtitleDidChange(
+            streamKey: isTranscoding ? nil : tracks.first { $0.id == shown }?.subtitleKey, delay: delay)
+        syncSilentSubtitleRead(tracks: tracks, shown: shown)
         if let target = contentFilter.timeDidUpdate(time) { Task { await player.seek(to: target, exact: true) } }
         if player.isMuted != contentFilter.isFilterMuting { player.setMuted(contentFilter.isFilterMuting) }
+    }
+
+    private func filterText(of body: AetherPlayer.SubtitleCue.Body) -> String? {
+        if case .image(let image, _) = body { return image.cgImage.flatMap(subtitleImageReader.text(for:)) }
+        return VisionCaptions.plainText(of: body)
+    }
+
+    /// Starts, moves or ends the filter's unseen read, and works out the notice. Never saves a
+    /// preference: the user's subtitles stay Off. Waits for the title's starting tracks.
+    private func syncSilentSubtitleRead(tracks: [MediaTrack], shown: Int?) {
+        let reading = VisionFilterReading.of(
+            enabled: contentFilter.isEnabled, paused: contentFilter.isPaused, readsText: contentFilter.readsSubtitleText,
+            hasLanguageSource: contentFilter.hasLanguageSource, tracks: tracks, shown: shown)
+        if reading.notice != contentFilterNotice { contentFilterNotice = reading.notice }
+        guard !needsStartingTracks, pendingEngineSubtitle == nil, reading.silent != silentSubtitleTrackId else { return }
+        silentSubtitleTrackId = reading.silent
+        player.unseenSubtitleTrackId = reading.silent
+        // A track the user has on already holds the engine's one selection.
+        if shown == nil { player.selectSubtitleTrack(id: reading.silent) }
+    }
+
+    /// Has the image lines around the playhead read, ahead of time so a line's words are known
+    /// before it is spoken.
+    private func readSubtitleImages(at time: TimeInterval, delay: TimeInterval) {
+        let trackID = selectedSubtitleID ?? silentSubtitleTrackId
+        guard contentFilter.isEnabled, !contentFilter.isPaused, !contentFilter.hasLanguageSource,
+              contentFilter.readsSubtitleText, !isTranscoding,
+              let track = mediaSubtitles.first(where: { $0.id == trackID }),
+              ContentFilterSources.isReadable(track), !ContentFilterSources.isTextSubtitle(codec: track.codec)
+        else { return subtitleImageReader.read([]) }
+        let now = time - delay
+        subtitleImageReader.read(filterCues.compactMap { cue in
+            guard cue.endTime >= now, cue.startTime <= now + 30, case .image(let image, _) = cue.body else { return nil }
+            return image.cgImage
+        })
     }
 
     /// What the filter looks a title's list up by, as on the Apple TV.

@@ -313,7 +313,7 @@ struct VisionDetailHeader: View {
         if let cuts = model.cuts, item.isPlayable {
             playCut(cuts, fromBeginning: false)
         } else if let target = model.playTarget {
-            actions.play(target)
+            actions.playNow(target)
         }
     }
 

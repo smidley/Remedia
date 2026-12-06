@@ -360,6 +360,7 @@ private struct VisionTitleControls: View {
                     VisionChaptersButton(session: session, chrome: chrome, playing: session.playingChapter(at: position))
                 }
                 VisionTrackButtons(session: session, chrome: chrome, speed: session)
+                VisionContentFilterButton(session: session, filter: session.contentFilter, chrome: chrome)
                 VisionModeButton()
             }
         }

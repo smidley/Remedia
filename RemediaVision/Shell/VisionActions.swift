@@ -6,9 +6,13 @@ import SwiftUI
 /// the default does nothing. Playback goes through `VisionPlaybackController`. The app deletes no
 /// media (`RemediaScope.deleteMedia`), so there is no delete here.
 struct VisionActions {
+    /// Plays from a tile, the top picture or a menu: behind the Resume or Restart Prompt.
     var play: (MediaItem) -> Void = { _ in }
+    /// Plays at once, asking nothing: a title page's own Play, with From Beginning beside it.
+    var playNow: (MediaItem) -> Void = { _ in }
     var playFromBeginning: (MediaItem) -> Void = { _ in }
-    /// Plays a list's current title and carries on through the rest: a playlist, a collection's films.
+    /// Plays a list's current title, behind its Resume or Restart Prompt, and carries on through the
+    /// rest: a playlist, a collection's films.
     /// A list's rows say what it is: a collection's are `RemediaCollectionQueue.rows`, a playlist's `playlistQueue`.
     var playQueue: (PlayQueue<PlaylistEntry>) -> Void = { _ in }
     /// Pushes the item's detail page.
@@ -42,15 +46,22 @@ private struct VisionActionHost: ViewModifier {
     @State private var failure: (title: String, message: String)?
     @State private var newPlaylistSeed: MediaItem?
     @State private var newPlaylistName = ""
+    /// The Resume or Restart Prompt waiting for an answer: where the title resumes, and its start.
+    @State private var resumeAsk: (offset: TimeInterval, start: (Bool) -> Void)?
 
     func body(content: Content) -> some View {
         content
             .environment(\.visionActions, VisionActions(
-                play: { play($0) },
+                play: { item in
+                    guard IOSPlaybackGate.canPlay(item.ref) else { return }
+                    askToResume(item) { play(item, fromBeginning: $0) }
+                },
+                playNow: { play($0) },
                 playFromBeginning: { play($0, fromBeginning: true) },
                 playQueue: { queue in
-                    guard IOSPlaybackGate.canPlay(queue.current.item.ref) else { return }
-                    playback.play(queue.current.item, queue: queue)
+                    let item = queue.current.item
+                    guard IOSPlaybackGate.canPlay(item.ref) else { return }
+                    askToResume(item) { playback.play(item, fromBeginning: $0, queue: queue) }
                 },
                 open: { openRoute(.detail($0)) },
                 setWatched: { item, watched in
@@ -81,12 +92,27 @@ private struct VisionActionHost: ViewModifier {
                     run(String(localized: "Couldn't Create Playlist")) { try await browse.createPlaylist(title: name, seededWith: item) }
                 }
             }
+            .confirmationDialog("Resume Playback?", isPresented: Binding(get: { resumeAsk != nil },
+                                                                         set: { if !$0 { resumeAsk = nil } }),
+                                titleVisibility: .visible) {
+                if let ask = resumeAsk {
+                    Button("Resume from \(TitleMetadata.formatResumeTime(Int(ask.offset * 1000)))") { ask.start(false) }
+                    Button("Start from Beginning") { ask.start(true) }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
             .alert(
                 failure?.title ?? "",
                 isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }),
                 actions: { Button("OK") {} },
                 message: { Text(failure?.message ?? "") }
             )
+    }
+
+    /// The Apple TV's prompt for a title in progress, when it is switched on; else plays at once.
+    private func askToResume(_ item: MediaItem, then start: @escaping (Bool) -> Void) {
+        guard let offset = VisionResumePrompt.asks(item) else { return start(false) }
+        resumeAsk = (offset, start)
     }
 
     private func play(_ item: MediaItem, fromBeginning: Bool = false) {

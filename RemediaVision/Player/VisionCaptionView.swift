@@ -16,7 +16,9 @@ struct VisionCaptionView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let cues = VisionCaptions.showing(player.subtitleCues, at: player.sourceTime, delay: player.subtitleDelay)
+            // A track the content filter reads unseen is never drawn.
+            let engineCues = player.unseenSubtitleTrackId == nil ? player.subtitleCues : []
+            let cues = VisionCaptions.showing(engineCues, at: player.sourceTime, delay: player.subtitleDelay)
                 + player.nativeSubtitleCues
             let picture = VisionCaptions.pictureRect(in: proxy.size, videoSize: player.videoSize)
             let pointSize = VisionCaptions.pointSize(pictureHeight: picture.height, reported: style.fontScale,

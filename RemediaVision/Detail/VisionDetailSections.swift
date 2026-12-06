@@ -122,7 +122,7 @@ struct VisionEpisodeCard: View {
 
     var body: some View {
         // A server the gate refuses opens the episode's page instead.
-        Button { IOSPlaybackGate.canPlay(episode.ref) ? actions.play(episode) : actions.open(episode) } label: {
+        Button { IOSPlaybackGate.canPlay(episode.ref) ? actions.playNow(episode) : actions.open(episode) } label: {
             VStack(alignment: .leading, spacing: 8) {
                 VisionItemArtwork(item: episode, kind: .thumb, width: width, aspectRatio: 16 / 9)
                     .frame(width: width, height: width * 9 / 16)
@@ -315,7 +315,7 @@ struct VisionExtrasRow: View {
         preparing = extra.id
         Task {
             defer { preparing = nil }
-            if let item = await model.playable(extra) { actions.play(item) }
+            if let item = await model.playable(extra) { actions.playNow(item) }
         }
     }
 

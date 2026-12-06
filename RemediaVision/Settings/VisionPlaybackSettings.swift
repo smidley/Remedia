@@ -2,7 +2,7 @@
 
 import SwiftUI
 
-/// Settings > Playback: audio and subtitles, streaming quality, skip buttons, markers, autoplay,
+/// Settings > Playback: audio and subtitles, the resume prompt, streaming quality, skip buttons, markers, autoplay,
 /// upscaling and Content Filtering.
 struct VisionPlaybackSettingsView: View {
     @AppStorage(SkipLengthKeys.back) private var skipBackwardSeconds = 10
@@ -24,10 +24,20 @@ struct VisionPlaybackSettingsView: View {
     @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
     @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
     @AppStorage(ContentFilterManager.Keys.enabled) private var filtering = false
+    /// The Apple TV's key; the action host reads it (`VisionResumePrompt`).
+    @AppStorage(VisionResumePrompt.key) private var promptResumeOrRestart = false
 
     var body: some View {
         Form {
             audioAndSubtitles
+
+            Section {
+                Toggle("Resume or Restart Prompt", isOn: $promptResumeOrRestart)
+            } header: {
+                Text("Resume")
+            } footer: {
+                Text("Before playing something you have started, asks whether to resume or start from the beginning, like the Apple TV app.")
+            }
 
             Section {
                 Picker(String(localized: "streaming.home", defaultValue: "Home"), selection: $homeQuality) { qualityOptions }

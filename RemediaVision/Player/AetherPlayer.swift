@@ -147,6 +147,8 @@ final class AetherPlayer: ObservableObject {
     @Published private(set) var isMuted = false
     /// The subtitle Delay: positive shows each line later. The session sets it per title or channel.
     @Published var subtitleDelay: Double = 0
+    /// The selected track the content filter reads without showing it; nil when the selection shows.
+    @Published var unseenSubtitleTrackId: Int?
     /// Enhance Dialogue and Reduce Loud Sounds, as the engine applies them.
     @Published private(set) var audioAdjustments = AudioAdjustments.saved
     /// The engine decodes this source's sound, so it can shape it. Not where AVPlayer plays an HLS
