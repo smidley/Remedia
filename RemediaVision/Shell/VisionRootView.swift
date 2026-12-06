@@ -60,6 +60,8 @@ struct VisionRootView: View {
                     .background(.regularMaterial)
             }
         }
+        // A title added while the app is open: a small card at the window's top trailing corner.
+        .visionNewTitleCard()
         .onChange(of: browse.sessionGeneration, initial: true) { _, generation in
             paths.generationChanged(to: generation)
         }

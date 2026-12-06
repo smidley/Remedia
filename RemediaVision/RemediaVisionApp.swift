@@ -48,7 +48,11 @@ struct RemediaVisionApp: App {
         guard !profiles.isFollowed else { return }
         profiles.isFollowed = true
         let app = app, playback = playback, multiview = multiview
-        profiles.forgetBrowse = { app.clearContent() }
+        profiles.forgetBrowse = {
+            app.clearContent()
+            // What the cards for new titles knew is the user before's.
+            VisionNewTitles.look.forget()
+        }
         profiles.reloadBrowse = { Task { await app.refresh() } }
         profiles.sessionChanged = {
             app.contentSessionChanged()
@@ -58,13 +62,17 @@ struct RemediaVisionApp: App {
             playback.close()
             multiview.closeAll()
         }
+        VisionNewTitles.wire(browse: app.browse, refresh: { Task { await app.refresh() } },
+                             asking: { profiles.isUp }, playing: { VisionNewTitles.isPlaying(playback, multiview) })
         let before = app.browse.afterRefresh
         app.browse.afterRefresh = {
             await before?()
             VisionProfileGate.serversChanged(signedIn: true)
+            VisionNewTitles.serversChanged(signedIn: true)
         }
         // The first read of the servers may have ended before this ran.
         VisionProfileGate.serversChanged(signedIn: JellyfinSession.account != nil)
+        VisionNewTitles.serversChanged(signedIn: JellyfinSession.account != nil)
         profiles.arm()
     }
 
@@ -86,7 +94,12 @@ struct RemediaVisionApp: App {
                 // A sign-out of the last server: the saved users go with it. A profile switch empties
                 // the rows too, with the sign-in still there.
                 .onChange(of: app.browse.hasServers) { old, new in
-                    if old, !new { profiles.serversLeft(signedIn: JellyfinSession.account != nil) }
+                    if old, !new {
+                        profiles.serversLeft(signedIn: JellyfinSession.account != nil) {
+                            VisionProfileGate.serversChanged(signedIn: $0)
+                            VisionNewTitles.serversChanged(signedIn: $0)
+                        }
+                    }
                 }
                 .environmentObject(profiles)
                 .environmentObject(paths)

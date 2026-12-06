@@ -75,6 +75,11 @@ struct VisionAppearanceSettings: View {
         let _ = revision
         Form {
             if JellyfinSession.account != nil {
+                // A card in the corner when a title is added while the app is open.
+                Section {
+                    Toggle("New Title Cards", isOn: binding(get: { RemediaNewTitleCards.isSwitchedOn },
+                                                            set: { RemediaNewTitleCards.isSwitchedOn = $0 }))
+                }
                 Section("Sidebar") {
                     Toggle("Collections in Sidebar", isOn: Bindable(RemediaSidebarSwitch.collections).isOn)
                     Toggle("Time Machine in Sidebar", isOn: Bindable(RemediaSidebarSwitch.timeMachine).isOn)
