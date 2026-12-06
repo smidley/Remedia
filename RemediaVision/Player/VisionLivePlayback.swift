@@ -7,7 +7,7 @@ import UIKit
 /// A Live TV channel on the visionOS player; switches channel in place. Tuning, the session
 /// closer and the refusal messages are `VisionLiveTuner`. Copied from the Mac's live session.
 @MainActor
-final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
+final class VisionLivePlayback: ObservableObject, VisionPlaybackSession, VisionTrackSession {
     let player = AetherPlayer()
     @Published private(set) var channel: UnifiedChannel
     /// Shown instead of the engine's failure: a refused tune or a busy tuner.
@@ -96,8 +96,10 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
 
     // MARK: - Tracks
 
-    var audioTracks: [AetherPlayer.Track] { player.audioTracks }
-    var subtitleTracks: [AetherPlayer.Track] { player.subtitleTracks }
+    var audioChoices: [VisionTrackChoice] { VisionTrackChoice.audio(player.audioTracks.map(VisionPlayback.mediaTrack)) }
+    var subtitleChoices: [VisionTrackChoice] { VisionTrackChoice.subtitles(player.subtitleTracks.map(VisionPlayback.mediaTrack)) }
+    /// The Delay is kept per channel, under the Apple TV's key.
+    var subtitleDelayKey: String { SubtitleDelay.key(forChannel: channel.id) }
     var selectedAudioID: Int? { player.currentAudioTrackId }
     var selectedSubtitleID: Int? { player.currentSubtitleTrackId }
     func selectAudio(_ id: Int) { player.selectAudioTrack(id: id) }
@@ -149,6 +151,7 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
 
     private func load() async {
         notice = nil
+        loadSubtitleDelay()
         windowSeeker.cancelPending()
         let channel = channel
         guard let stream = await tuner.tune(channel) else {

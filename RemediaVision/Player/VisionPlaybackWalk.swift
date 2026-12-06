@@ -13,7 +13,7 @@ extension VisionPlaybackController {
     /// finger would, so the picture over the bar can be seen (a simulator cannot be made to drag).
     /// `REMEDIA_VISION_RESUME=<seconds>` starts it from a resume point, `REMEDIA_VISION_QUEUE=<n>` plays it
     /// as the first of a list of n (`REMEDIA_VISION_COLLECTION=1`: a collection's), and
-    /// `REMEDIA_VISION_PANE=info|queue|details` opens that panel of the controls.
+    /// `REMEDIA_VISION_PANE=info|queue|details|subtitles|audio|speed` opens that panel of the controls.
     /// Debug builds only.
     func playForWalk() {
         let environment = ProcessInfo.processInfo.environment

@@ -16,8 +16,8 @@ struct VisionCaptionView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let time = player.sourceTime
-            let cues = player.subtitleCues.filter { $0.startTime <= time && $0.endTime >= time } + player.nativeSubtitleCues
+            let cues = VisionCaptions.showing(player.subtitleCues, at: player.sourceTime, delay: player.subtitleDelay)
+                + player.nativeSubtitleCues
             let picture = VisionCaptions.pictureRect(in: proxy.size, videoSize: player.videoSize)
             let pointSize = VisionCaptions.pointSize(pictureHeight: picture.height, reported: style.fontScale,
                                                      font: style.font(ofSize: 100) as UIFont)
@@ -131,6 +131,14 @@ nonisolated enum VisionCaptions {
     static let pitchLadder: [(reported: CGFloat, pitchFraction: CGFloat)] = [
         (0.60, 0.04475), (1.00, 0.07215), (1.50, 0.11231), (2.00, 0.13945)
     ]
+
+    /// The engine's lines on screen at `time`, each `delay` seconds later than its own time, as the
+    /// Apple TV's Delay stepper moves them. AVPlayer's own lines (a native HLS stream) arrive as they
+    /// show and are not moved.
+    static func showing(_ cues: [AetherPlayer.SubtitleCue], at time: Double, delay: Double) -> [AetherPlayer.SubtitleCue] {
+        let shifted = time - delay
+        return cues.filter { $0.startTime <= shifted && $0.endTime >= shifted }
+    }
 
     /// A cue's text with its styling dropped, nil when it has none to show.
     static func plainText(of body: AetherPlayer.SubtitleCue.Body) -> String? {

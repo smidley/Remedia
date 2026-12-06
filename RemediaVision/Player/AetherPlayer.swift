@@ -145,6 +145,13 @@ final class AetherPlayer: ObservableObject {
     @Published private(set) var isStarting = false
     @Published private(set) var rate: Float = 1
     @Published private(set) var isMuted = false
+    /// The subtitle Delay: positive shows each line later. The session sets it per title or channel.
+    @Published var subtitleDelay: Double = 0
+    /// Enhance Dialogue and Reduce Loud Sounds, as the engine applies them.
+    @Published private(set) var audioAdjustments = AudioAdjustments.saved
+    /// The engine decodes this source's sound, so it can shape it. Not where AVPlayer plays an HLS
+    /// stream's sound itself (a conversion, a channel that is HLS).
+    @Published private(set) var canAdjustAudio = false
     @Published private(set) var canRetry = true
     @Published var fillsScreen = false {
         didSet { engine.videoGravity = fillsScreen ? .resizeAspectFill : .resizeAspect }
@@ -416,6 +423,41 @@ final class AetherPlayer: ObservableObject {
     /// `\an` and `\pos` as the cue's placement, instead of raw event lines.
     static let preservesASSMarkup = false
 
+    /// Enhance Dialogue and Reduce Loud Sounds. The Apple TV's are tvOS's own sound settings, which
+    /// visionOS has none of, so here the engine shapes the sound itself: a dialogue lift, and its
+    /// night-mode compressor. Kept for every title on this device. While either is on the engine
+    /// decodes the sound to shape it, so Atmos and a lossless track play as PCM.
+    struct AudioAdjustments: Equatable {
+        var enhanceDialogue = false
+        var reduceLoudSounds = false
+
+        static let enhanceDialogueKey = "remediaEnhanceDialogue"
+        static let reduceLoudSoundsKey = "remediaReduceLoudSounds"
+        /// The dialogue lift, in dB: half the engine's most.
+        static let dialogueGainDB: Double = 6
+
+        static var saved: AudioAdjustments {
+            AudioAdjustments(enhanceDialogue: UserDefaults.standard.bool(forKey: enhanceDialogueKey),
+                             reduceLoudSounds: UserDefaults.standard.bool(forKey: reduceLoudSoundsKey))
+        }
+
+        fileprivate var shaping: AudioShaping {
+            AudioShaping(dialogueGainDB: enhanceDialogue ? Self.dialogueGainDB : 0,
+                         compressor: reduceLoudSounds ? AudioShaping.Compressor.night : nil)
+        }
+    }
+
+    /// Saves `adjustments` and hands them to the running session, which rebuilds its sound at the playhead.
+    func setAudioAdjustments(_ adjustments: AudioAdjustments) {
+        UserDefaults.standard.set(adjustments.enhanceDialogue, forKey: AudioAdjustments.enhanceDialogueKey)
+        UserDefaults.standard.set(adjustments.reduceLoudSounds, forKey: AudioAdjustments.reduceLoudSoundsKey)
+        audioAdjustments = adjustments
+        engine.setAudioShaping(adjustments.shaping)
+    }
+
+    /// The shaping the engine holds, in its own log's words ("off", "dialogue +6.0 dB, ...").
+    var audioShapingSummary: String { engine.audioShaping.summary }
+
     /// Same key as the tvOS Upscale SD and 720p setting; absent = off.
     static let upscaleKey = "upscaleLowResolution"
 
@@ -429,6 +471,7 @@ final class AetherPlayer: ObservableObject {
     private func performLiveLoad(url: URL, headers: [String: String]) async throws {
         beginLoad()
         let isNativeHLS = Self.isHLSURL(url)
+        canAdjustAudio = !isNativeHLS
         // A wireless receiver buffers ~2 s before it sounds; mount paused and
         // let the route catch up instead of playing silent picture.
         let joinsWirelessAudio = Self.isWirelessAudioRoute()
@@ -454,6 +497,7 @@ final class AetherPlayer: ObservableObject {
             // depth on short-GOP channels: the playlist caps at 900 segments.
             options.liveJoinProfile = .fastZap
             options.audioDelaySeconds = AudioSync.seconds()
+            options.audioShaping = AudioAdjustments.saved.shaping
             if joinsWirelessAudio {
                 options.liveJoinStartsImmediately = false
                 options.autoplay = false
@@ -533,6 +577,8 @@ final class AetherPlayer: ObservableObject {
         )
         options.autoplay = userIntendsToPlay
         options.audioDelaySeconds = AudioSync.seconds()
+        options.audioShaping = AudioAdjustments.saved.shaping
+        canAdjustAudio = !Self.isHLSURL(url)
         // Read ahead as far as the engine's disk budget allows.
         options.forwardBufferSegments = .max
         // Engine takes it only for SDR below the screen's size and switches it off if it can't keep up.
@@ -575,6 +621,7 @@ final class AetherPlayer: ObservableObject {
             userIntendsToPlay = true
         }
         tornDownAt = nil
+        audioAdjustments = .saved
         // Audio session activation is an XPC round trip; keep it off main.
         Task.detached(priority: .userInitiated) {
             try? AVAudioSession.sharedInstance().setActive(true)

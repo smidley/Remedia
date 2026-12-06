@@ -9,7 +9,7 @@ import UIKit
 /// the cinema. Copied from the Mac session of the same job; the logic is the same line for line,
 /// with You May Also Like added at a title's end.
 @MainActor
-final class VisionPlayback: ObservableObject {
+final class VisionPlayback: ObservableObject, VisionTrackSession {
     let player = AetherPlayer()
     @Published private(set) var request: PlaybackRequest
     @Published private(set) var nextEpisode: TitleMetadata?
@@ -170,6 +170,8 @@ final class VisionPlayback: ObservableObject {
         hasPlayed = false
         stallTracker.noteSeekOrLoad(at: .now)
         if startsItem {
+            loadSubtitleDelay()
+            refreshSubtitleSearch()
             contentFilter.beginItem(contentFilterItem())
             subtitlesPickedOff = false
             needsStartingTracks = !isTranscoding
@@ -283,15 +285,19 @@ final class VisionPlayback: ObservableObject {
 
     private var isTranscoding: Bool { request.plan != .original }
 
-    /// By language over `MediaTrack.audioMenuSubtitle`.
-    var audioTracks: [AetherPlayer.Track] {
-        let tracks = mediaAudio
-        return tracks.map { track in
-            AetherPlayer.Track(id: track.id, name: track.audioMenuTitle, codec: "", language: nil, channels: 0,
-                               isDefault: track.isDefault, isForced: false, isHearingImpaired: false,
-                               menuDetail: track.audioMenuSubtitle(among: tracks))
-        }
-    }
+    /// The Audio panel's tracks, each said in three parts (`RemediaTrackRow`).
+    var audioChoices: [VisionTrackChoice] { VisionTrackChoice.audio(mediaAudio) }
+
+    /// The Subtitles panel's tracks, ids as `selectedSubtitleID` reads them.
+    var subtitleChoices: [VisionTrackChoice] { VisionTrackChoice.subtitles(mediaSubtitles) }
+
+    /// The Delay is kept per title under the Apple TV's key.
+    var subtitleDelayKey: String { SubtitleDelay.key(forRatingKey: request.item.ratingKey) }
+
+    /// The Apple TV's speed set. A title starts at 1x.
+    static let speeds: [Float] = [0.5, 1, 1.25, 1.5, 2]
+
+    func setSpeed(_ speed: Float) { player.setRate(speed) }
 
     /// The tracks the menu and the saved intents read: the server's streams on a transcode,
     /// the engine's joined to them otherwise (ids are the engine's there).
@@ -307,7 +313,7 @@ final class VisionPlayback: ObservableObject {
             : TrackMerge.mergeSubtitles(engine: player.subtitleTracks.map(Self.mediaTrack), server: serverSubtitles)
     }
 
-    private static func mediaTrack(_ track: AetherPlayer.Track) -> MediaTrack {
+    static func mediaTrack(_ track: AetherPlayer.Track) -> MediaTrack {
         MediaTrack(id: track.id, name: track.name, language: track.language, languageCode: track.language,
                    codec: track.codec, isDefault: track.isDefault, isForced: track.isForced,
                    isHearingImpaired: track.isHearingImpaired, isCommentary: track.isCommentary,
@@ -370,6 +376,67 @@ final class VisionPlayback: ObservableObject {
     }
 
     private var serverStreams: [TitleStream] { request.item.Media?.first?.Part?.first?.Stream ?? [] }
+
+    // MARK: - Subtitle search
+
+    /// Whether the Subtitles panel offers a search: the server's rights and providers decide.
+    @Published private(set) var subtitleSearchAvailable = false
+    private var subtitleSearchTask: Task<Void, Never>?
+
+    private func refreshSubtitleSearch() {
+        subtitleSearchTask?.cancel()
+        subtitleSearchAvailable = false
+        let id = request.id, search = request.subtitleSearch
+        subtitleSearchTask = Task { [weak self] in
+            let available = await search?.isAvailable() ?? false
+            guard let self, !Task.isCancelled, id == request.id else { return }
+            subtitleSearchAvailable = available
+        }
+    }
+
+    func makeSubtitleSearch() -> SubtitleSearchModel? {
+        SubtitleSearchModel(
+            search: { [weak self] in
+                guard let search = self?.request.subtitleSearch else { return [] }
+                let language = SubtitleSearchLanguage.alpha2(
+                    preferred: TrackIntentStore.effectiveSubtitleIntent.language, device: TrackLanguage.device)
+                return try await search.search(language: language)
+            },
+            install: { [weak self] in await self?.installSubtitle($0) ?? false })
+    }
+
+    /// Downloads a result, waits for the server to list it, then reloads at the playhead with it on,
+    /// as the Apple TV does.
+    private func installSubtitle(_ result: SubtitleSearchResult) async -> Bool {
+        let previous = request
+        guard let search = previous.subtitleSearch else { return false }
+        let known = Set(serverStreams.filter(\.isSubtitle).map(\.id))
+        let time = player.pendingSeekTarget ?? player.currentTime
+        let audio = isTranscoding ? chosenAudioID : enginePicksAsServerIDs().audio
+        do {
+            try await search.download(result)
+            guard let (next, id) = try await backend.requestWithNewSubtitle(previous, known: known, at: time),
+                  !Task.isCancelled, !ended else { return false }
+            let picks = TrackPicks(audio: audio, subtitle: .track(id))
+            if next.plan != .original { await backend.selectStream(picks, in: next) }
+            if let stream = next.item.Media?.first?.Part?.first?.Stream?.first(where: { $0.id == id }) {
+                TrackIntentStore.subtitleIntent = .afterPick(
+                    MediaTrack(from: stream), replacing: TrackIntentStore.effectiveSubtitleIntent,
+                    audioLanguage: mediaAudio.first { $0.id == selectedAudioID }.flatMap { $0.languageCode ?? $0.language })
+            }
+            reloadTask?.cancel()
+            subtitlesPickedOff = false
+            if let audio { chosenAudioID = audio }
+            chosenSubtitle = .track(id)
+            let backend = backend
+            Task { await backend.stopTranscode(previous) }
+            request = next
+            await load(keepingTransport: true)
+            return true
+        } catch {
+            return false
+        }
+    }
 
     /// The engine's playing tracks as server stream ids, joined as `TrackMerge` joins them.
     private func enginePicksAsServerIDs() -> TrackPicks {

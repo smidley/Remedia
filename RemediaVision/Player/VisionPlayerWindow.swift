@@ -359,9 +359,7 @@ private struct VisionTitleControls: View {
                 if session.showsChapters {
                     VisionChaptersButton(session: session, chrome: chrome, playing: session.playingChapter(at: position))
                 }
-                VisionTracksMenu(audio: session.audioTracks, subtitles: session.subtitleTracks,
-                                 audioID: session.selectedAudioID, subtitleID: session.selectedSubtitleID,
-                                 selectAudio: session.selectAudio, selectSubtitle: session.selectSubtitle)
+                VisionTrackButtons(session: session, chrome: chrome, speed: session)
                 VisionModeButton()
             }
         }
@@ -496,9 +494,7 @@ private struct VisionLiveControls: View {
                 channelButton(1, symbol: "chevron.up", label: "Next Channel")
                 if !player.liveWindow.isAtLiveEdge { Button("Live", action: session.goLive) }
                 Spacer(minLength: 0)
-                VisionTracksMenu(audio: session.audioTracks, subtitles: session.subtitleTracks,
-                                 audioID: session.selectedAudioID, subtitleID: session.selectedSubtitleID,
-                                 selectAudio: session.selectAudio, selectSubtitle: session.selectSubtitle)
+                VisionTrackButtons(session: session, chrome: chrome)
                 VisionModeButton()
             }
         }
@@ -521,42 +517,6 @@ private struct VisionLiveControls: View {
             .accessibilityLabel(label)
             .accessibilityValue(neighbour.numberAndName)
         }
-    }
-}
-
-private struct VisionTracksMenu: View {
-    let audio: [AetherPlayer.Track]
-    let subtitles: [AetherPlayer.Track]
-    let audioID: Int?
-    let subtitleID: Int?
-    let selectAudio: (Int) -> Void
-    let selectSubtitle: (Int?) -> Void
-
-    var body: some View {
-        Menu {
-            if audio.count > 1 {
-                Section("Audio") {
-                    ForEach(audio) { track in
-                        Toggle(isOn: Binding(get: { track.id == audioID }, set: { if $0 { selectAudio(track.id) } })) {
-                            Text(track.name)
-                            Text(track.detail)
-                        }
-                    }
-                }
-            }
-            Section("Subtitles") {
-                Toggle("Off", isOn: Binding(get: { subtitleID == nil }, set: { if $0 { selectSubtitle(nil) } }))
-                ForEach(subtitles) { track in
-                    Toggle(isOn: Binding(get: { track.id == subtitleID }, set: { if $0 { selectSubtitle(track.id) } })) {
-                        Text(track.name)
-                        Text(track.detail)
-                    }
-                }
-            }
-        } label: {
-            Image(systemName: "captions.bubble")
-        }
-        .accessibilityLabel("Audio and Subtitles")
     }
 }
 
