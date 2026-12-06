@@ -176,6 +176,52 @@ final class VisionPlaybackTests: XCTestCase {
         XCTAssertEqual(other.wantedScenes, [.browse, .player])
     }
 
+    func test_theCinemaGoneToTheBackground_withNoDisappear_pausesOnce_andTheSpaceIsDismissed() async {
+        let session = StandInSession()
+        let controller = await playing(session)
+        controller.sceneAppeared(.browse)
+        _ = controller.claimSceneSteps()
+        controller.sceneAppeared(.player)
+        controller.switchMode()
+        XCTAssertEqual(controller.claimSceneSteps().open, [.cinema])
+        controller.sceneAppeared(.cinema)
+        let space = VisionSceneToken()
+        controller.sceneShown(space.id)
+
+        // The space went to the background (the system, the Digital Crown, the app left) and
+        // SwiftUI sent no onDisappear: the backstop pauses and brings the title back to the window.
+        XCTAssertTrue(controller.cinemaWentToBackground(space.id))
+        XCTAssertTrue(session.isPaused, "nothing plays unseen")
+        XCTAssertEqual(controller.mode, .window)
+        let steps = controller.claimSceneSteps()
+        XCTAssertEqual(Set(steps.open), [.browse, .player])
+        XCTAssertEqual(steps.dismiss, [.cinema], "a space still up (the app only left) is dismissed too")
+
+        // The same going told again, by onDisappear or the phase, acts no more.
+        session.isPaused = false
+        XCTAssertFalse(controller.sceneGone(.cinema, instance: space.id))
+        XCTAssertFalse(controller.cinemaWentToBackground(space.id))
+        XCTAssertFalse(session.isPaused, "paused once")
+        XCTAssertEqual(controller.mode, .window)
+    }
+
+    func test_theCinemaLeftByItsOwnButton_thenGoneToTheBackground_changesNothing() async {
+        let session = StandInSession()
+        let controller = await playing(session)
+        controller.switchMode()
+        _ = controller.claimSceneSteps()
+        controller.sceneAppeared(.cinema)
+        let space = VisionSceneToken()
+        controller.sceneShown(space.id)
+
+        controller.switchMode()
+        XCTAssertEqual(controller.claimSceneSteps().dismiss, [.cinema], "the director dismisses it")
+        XCTAssertFalse(controller.cinemaWentToBackground(space.id), "the director's own close: nothing to do")
+        XCTAssertFalse(controller.sceneGone(.cinema, instance: space.id))
+        XCTAssertFalse(session.isPaused, "the title plays on in the window")
+        XCTAssertEqual(controller.claimSceneSteps().dismiss, [], "nothing dismissed twice")
+    }
+
     func test_aSystemDismissalOfTheCinema_pauses_andTheBrowseWindowReopensThePlayer() async {
         let session = StandInSession()
         let controller = await playing(session)

@@ -65,18 +65,31 @@ private struct VisionSceneDirector: ViewModifier {
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
     /// The window scene this content is in, once it is in one.
     @State private var instance: ObjectIdentifier?
+    /// The cinema has no window scene to name it: its content's own identity does.
+    @State private var space = VisionSceneToken()
+    @Environment(\.scenePhase) private var phase
 
     func body(content: Content) -> some View {
         content
             .onChange(of: controller.wantedScenes) { apply() }
             // The browse window reconciles what is really shown when it comes up.
-            .onAppear { if controller.sceneAppeared(scene) { apply() } }
+            .onAppear {
+                if scene == .cinema { controller.sceneShown(space.id) }
+                if controller.sceneAppeared(scene) { apply() }
+            }
             // A disappearing scene gets no onChange, and the cinema the system dismissed may be
             // the last one up, so it brings back what is wanted itself.
-            .onDisappear { if controller.sceneGone(scene, instance: instance) { apply() } }
+            .onDisappear {
+                if controller.sceneGone(scene, instance: scene == .cinema ? space.id : instance) { apply() }
+            }
+            // The cinema can go with no onDisappear too: its space going to the background (the
+            // system, the Digital Crown, the app left) does the same, once.
+            .onChange(of: phase) { _, phase in
+                if scene == .cinema, phase == .background, controller.cinemaWentToBackground(space.id) { apply() }
+            }
             // A window closed can end its scene with no onDisappear: its disconnect does the same,
             // once. The other scenes follow `wantedScenes`. The cinema is an immersive space,
-            // with no window scene to watch.
+            // with no window scene to watch: its phase stands in.
             .background {
                 if scene != .cinema {
                     VisionSceneGoneProbe(shown: { id in
