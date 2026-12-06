@@ -23,12 +23,12 @@ enum RemediaCollectionQueue {
     /// How long a start that has its stream waits to hear what follows. The server is asked
     /// beside the stream's own requests, so this shows only on a server slower at the one than
     /// at the other. A film whose answer is late starts with no list, and plays as it did.
-    static let grace = Duration.milliseconds(400)
+    nonisolated static let grace = Duration.milliseconds(400)
     /// A film is asked of this many of its collections at most.
     static let asked = 4
     /// Where the lookup says how it went: the log, so a log that is sent says why a film had no
     /// Up Next. Counts only, and never a title.
-    static let log: @Sendable (String) -> Void = { DiagLog.notice(.playback, $0) }
+    nonisolated static let log: @Sendable (String) -> Void = { DiagLog.notice(.playback, $0) }
 
     /// What the row ids of a list Remedia gave a film start with. A row's id only names the row
     /// (a playlist's is the server's, for taking a row out), so the list carries its own mark.
