@@ -182,6 +182,8 @@ final class VisionDetailParityTests: XCTestCase {
         await model.task?.value
         now += 0.05
         model.follow(person("b"))
+        // Time enough for a person asked for at once to be asked.
+        for _ in 0..<10 { await Task.yield() }
         now += 0.05
         model.follow(person("c"))
         await model.task?.value
