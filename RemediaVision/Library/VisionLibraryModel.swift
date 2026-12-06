@@ -53,13 +53,3 @@ enum VisionLibraryModel {
         LibraryAlphabetIndex(characters: counts, descending: descending).entries.first { $0.title == letter }?.offset
     }
 }
-
-/// A network page's list: the library's titles from that network, from A to Z unless another sort is picked.
-@MainActor
-enum VisionNetworkModel {
-    static func titles(of network: RemediaNetwork, among listing: [RemediaNetworkTitle],
-                       sort: SortOption = .titleAsc) -> (items: [MediaItem], letters: [LibraryFirstCharacter]) {
-        let own = RemediaNetworks.titles(of: network, among: RemediaNetworks.unique(listing))
-        return (RemediaNetworkPage.listed(own, by: sort), RemediaNetworkPage.letters(of: own))
-    }
-}

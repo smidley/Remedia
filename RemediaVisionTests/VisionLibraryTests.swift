@@ -93,17 +93,6 @@ final class VisionLibraryTests: XCTestCase {
         XCTAssertEqual(PlayQueue(entries: films, startingAt: place)?.current.ref.itemID, "b")
     }
 
-    func test_aNetworkPage_listsItsTitlesAToZ() throws {
-        let network = try XCTUnwrap(RemediaNetworks.all.first { $0.group == .service })
-        func title(_ name: String, studio: String) -> RemediaNetworkTitle {
-            RemediaNetworkTitle(item: item(name, kind: .show), studios: [studio], added: nil, rating: nil)
-        }
-        let listing = [title("Mango", studio: network.name), title("Apple", studio: network.name),
-                       title("Zebra", studio: network.name), title("Other", studio: "Nobody Studios")]
-        XCTAssertEqual(VisionNetworkModel.titles(of: network, among: listing).items.map(\.title), ["Apple", "Mango", "Zebra"])
-        XCTAssertEqual(VisionNetworkModel.titles(of: network, among: listing).letters.map(\.title), ["A", "M", "Z"])
-    }
-
     func test_playlist_playFromTheTop_asksOnlyWhenPartWatched() {
         XCTAssertNil(VisionPlaylistRules.continuePoint([item("a"), item("b")]))
         XCTAssertEqual(VisionPlaylistRules.continuePoint([item("a", played: true), item("b")]), 1)
