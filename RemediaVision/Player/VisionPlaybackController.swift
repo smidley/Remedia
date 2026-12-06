@@ -67,6 +67,26 @@ protocol VisionPlaybackSession: AnyObject {
     func begin() async
     func pause()
     func end()
+
+    /// What the system's Now Playing card shows; nil shows nothing.
+    var nowPlaying: VisionNowPlaying.State? { get }
+    /// Fires when `nowPlaying` may have changed: play, pause, a seek, a new title or programme.
+    var nowPlayingChanges: AnyPublisher<Void, Never> { get }
+    func play()
+    func togglePlayPause()
+    func skip(by seconds: Double)
+    /// Moves a title to a point of its timeline; a channel has no timeline the card can move.
+    func seekPosition(to seconds: Double)
+}
+
+/// A session with nothing for the card does nothing for its commands.
+extension VisionPlaybackSession {
+    var nowPlaying: VisionNowPlaying.State? { nil }
+    var nowPlayingChanges: AnyPublisher<Void, Never> { Empty().eraseToAnyPublisher() }
+    func play() {}
+    func togglePlayPause() {}
+    func skip(by seconds: Double) {}
+    func seekPosition(to seconds: Double) {}
 }
 
 extension VisionPlayback: VisionPlaybackSession {
@@ -107,6 +127,8 @@ final class VisionPlaybackController: ObservableObject {
     private var playTask: Task<Void, Never>?
     private var playCount = 0
     private var cancellables = Set<AnyCancellable>()
+    /// The system's Now Playing card and remote commands, for the session that plays.
+    private let nowPlaying = VisionNowPlaying()
     /// The scenes the director has asked for, so a change opens and dismisses only the difference.
     private var requestedScenes: Set<VisionScene> = [.browse]
     /// The scenes that are up, as their roots report them.
@@ -163,6 +185,20 @@ final class VisionPlaybackController: ObservableObject {
         }
         playTask = task
         return task
+    }
+
+    /// A remote command for the session that plays; a channel takes no position.
+    func handle(_ command: VisionRemoteCommand) {
+        guard let session else { return }
+        switch command {
+        case .play: session.play()
+        case .pause: session.pause()
+        case .togglePlayPause: session.togglePlayPause()
+        case .skip(let seconds): session.skip(by: seconds)
+        case .seek(let seconds):
+            guard session.nowPlaying?.item.isLive != true else { return }
+            session.seekPosition(to: seconds)
+        }
     }
 
     func playLive(_ channel: UnifiedChannel) {
@@ -288,7 +324,28 @@ final class VisionPlaybackController: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        startNowPlaying(newSession)
         beginTask = Task { await newSession.begin() }
+    }
+
+    /// Registers the remote commands (no position for a channel) at the Skip Length setting, and
+    /// writes the card now and whenever the session says it changed.
+    private func startNowPlaying(_ newSession: any VisionPlaybackSession) {
+        let defaults = UserDefaults.standard
+        nowPlaying.start(live: newSession.nowPlaying?.item.isLive == true,
+                         skipBack: Double(defaults.object(forKey: SkipLengthKeys.back) as? Int ?? 10),
+                         skipForward: Double(defaults.object(forKey: SkipLengthKeys.forward) as? Int ?? 30)) { [weak self] in
+            self?.handle($0)
+        }
+        publishNowPlaying()
+        newSession.nowPlayingChanges
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.publishNowPlaying() }
+            .store(in: &cancellables)
+    }
+
+    private func publishNowPlaying() {
+        if let state = session?.nowPlaying { nowPlaying.update(state) }
     }
 
     /// Final reports and the player stopped.
@@ -300,6 +357,7 @@ final class VisionPlaybackController: ObservableObject {
         boundSurface = nil
         session.end()
         cancellables.removeAll()
+        nowPlaying.stop()
         self.session = nil
     }
 

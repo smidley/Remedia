@@ -99,6 +99,27 @@ final class VisionPlayback: ObservableObject {
     func unbind(surface: UIView) { player.unbind(surface: surface) }
     func pause() { player.pause() }
 
+    // MARK: - Now Playing
+
+    var nowPlaying: VisionNowPlaying.State? {
+        let artwork = request.localArtworkURL ?? backend.artworkURL(for: request.item, kind: .poster, width: 600, height: 900)
+        return VisionNowPlaying.State(item: VisionNowPlaying.item(request.item, artworkURL: artwork),
+                                      elapsed: player.pendingSeekTarget ?? leftAt, duration: runtime,
+                                      isPlaying: player.state == .playing)
+    }
+
+    /// Transport changes and a new title; the system runs the clock on between them.
+    var nowPlayingChanges: AnyPublisher<Void, Never> {
+        Publishers.Merge4(player.$state.map { @Sendable _ in () }, player.$duration.map { @Sendable _ in () },
+                          player.$pendingSeekTarget.map { @Sendable _ in () }, $request.map { @Sendable _ in () })
+            .eraseToAnyPublisher()
+    }
+
+    func play() { player.play() }
+    func togglePlayPause() { player.togglePlayPause() }
+    func skip(by seconds: Double) { Task { await player.skip(by: seconds) } }
+    func seekPosition(to seconds: Double) { Task { await player.seek(to: seconds) } }
+
     func end() {
         ended = true
         cancellables.removeAll()

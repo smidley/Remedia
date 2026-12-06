@@ -54,6 +54,19 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
     func bind(surface: UIView) { player.bind(surface: surface) }
     func unbind(surface: UIView) { player.unbind(surface: surface) }
     func pause() { player.pause() }
+    func play() { player.play() }
+    func togglePlayPause() { player.togglePlayPause() }
+
+    /// The channel and its programme, live: the card draws no scrubber.
+    var nowPlaying: VisionNowPlaying.State? {
+        VisionNowPlaying.State(item: VisionNowPlaying.item(channel: channel, programme: programme),
+                               elapsed: 0, duration: 0, isPlaying: player.state == .playing)
+    }
+
+    /// Play and pause, a channel switch and a programme's rollover (both through `objectWillChange`).
+    var nowPlayingChanges: AnyPublisher<Void, Never> {
+        player.$state.map { @Sendable _ in () }.merge(with: objectWillChange.map { @Sendable _ in () }).eraseToAnyPublisher()
+    }
 
     // MARK: - Transport
 
