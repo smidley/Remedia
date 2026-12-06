@@ -9,8 +9,8 @@
 //  holiday is near, the Search page at rest features the library's own films, series and episodes
 //  of it, under the holiday's name. One holiday at a time, and none most of the year.
 //
-//  The large card is a film, and moves on to the next once its film is watched in the holiday's
-//  days. The row under it starts with the holiday's best films. A holiday with more titles than
+//  The large card is a film: each day another of the best few not watched in the holiday's days
+//  (`turned`), and a watched one gives it up. The row under it starts with the holiday's best films. A holiday with more titles than
 //  the section shows ends the row with a More card, which opens a page of all of them
 //  (`RemediaSeasonPage`).
 //
@@ -222,7 +222,8 @@ nonisolated enum RemediaSeasons {
     /// in an earlier year can be the card again. With every film watched in these days it is the
     /// one watched longest ago. With no day (`began` nil) no film counts as watched. A film in two
     /// libraries is watched when either copy is. A holiday with no film has no large card: what is
-    /// featured is its row alone (`RemediaSeasonRow.split`).
+    /// featured is its row alone (`RemediaSeasonRow.split`). This is the card with no day: a page
+    /// draws the day's film on it (`turned`).
     ///
     /// The row is `inRow` at most: the other films, the best rated first, then the series, then
     /// the episodes, one episode a show, its best rated: two cards of one show are one picture
@@ -231,10 +232,7 @@ nonisolated enum RemediaSeasons {
     static func featured(tagged: [RemediaNetworkTitle], named: [RemediaNetworkTitle], of holiday: RemediaHoliday,
                          since began: Date? = nil) -> [MediaItem] {
         let shown = sorted(tagged: tagged, named: named, of: holiday, wide: true)
-        func own(_ film: RemediaNetworkTitle) -> Date? {
-            guard let began, film.item.userState.isPlayed, let last = film.item.userState.lastViewedAt, last >= began else { return nil }
-            return last
-        }
+        func own(_ film: RemediaNetworkTitle) -> Date? { Self.watched(film.item, since: began) }
         // A film that sits in two libraries (Films and 4K Films) is listed once, and the server
         // keeps a watch for each copy: the film was watched when any copy was, at the latest of them.
         var copies: [String: Date] = [:]
@@ -250,10 +248,53 @@ nonisolated enum RemediaSeasons {
         var shows = Set<MediaItemRef>()
         let episodes = shown.episodes.filter { shows.insert($0.item.grandparentRef ?? $0.item.ref).inserted }
         let row = (shown.films.filter { $0.item.ref != card?.item.ref } + shown.series + episodes).prefix(inRow)
-        let titles = ((card.map { [$0] } ?? []) + row).map(\.item)
+        // A film watched in these days as its other copy is drawn as watched then, so the day's turn
+        // (`turned`), which reads a film's own watch, passes it over too.
+        let titles = ((card.map { [$0] } ?? []) + row).map { title -> MediaItem in
+            var item = title.item
+            if item.kind == .movie, own(title) == nil, let last = watched(title) {
+                let state = item.userState
+                item.userState = MediaUserState(isPlayed: true, viewOffset: state.viewOffset, isFavorite: state.isFavorite, lastViewedAt: last)
+            }
+            return item
+        }
         guard !titles.isEmpty else { return [] }
         let all = everything(tagged: tagged, named: named, of: holiday)
         return titles + (all.titles.count + all.episodes.count > titles.count ? [more(of: holiday)] : [])
+    }
+
+    /// How many of the holiday's best films not watched in its days take the large card in turn.
+    static let cardsInTurn = 5
+
+    /// When an item was watched in the holiday's days: played, and last played since `began`. nil
+    /// when not, and always with no day the holiday began on.
+    static func watched(_ item: MediaItem, since began: Date?) -> Date? {
+        guard let began, item.userState.isPlayed, let last = item.userState.lastViewedAt, last >= began else { return nil }
+        return last
+    }
+
+    /// `featured`'s titles as a page draws them on `day`: the large card goes round the best
+    /// `cardsInTurn` films not watched in the holiday's days, the next each day, as a mood's card
+    /// goes round its pictures (`RemediaGenres.picture(of:on:)`). The day is read where a page
+    /// draws the section, so titles kept from an earlier day turn with no read of the server.
+    /// With no day, or a card that was itself watched (every film was), as they came.
+    ///
+    /// The film that gives the card up takes the place in the row of the one that took it, and
+    /// each film between moves along by one, so the films that take turns keep their order.
+    // ponytail: a watched film rated between the best and the next film that takes turns stands
+    // before the best on the days it gives the card up: a draw has no ratings. Carry the rating
+    // on the item if that shows.
+    static func turned(_ items: [MediaItem], on day: Int?, since began: Date?) -> [MediaItem] {
+        guard let day, let card = items.first, card.kind == .movie, watched(card, since: began) == nil else { return items }
+        let turns = ([0] + items.indices.dropFirst().filter { items[$0].kind == .movie && watched(items[$0], since: began) == nil })
+            .prefix(cardsInTurn)
+        let today = ((day % turns.count) + turns.count) % turns.count
+        guard today > 0 else { return items }
+        let places = Array(turns)
+        var drawn = items
+        for turn in stride(from: today, to: 0, by: -1) { drawn[places[turn]] = items[places[turn - 1]] }
+        drawn[0] = items[places[today]]
+        return drawn
     }
 
     /// `featured`, off its caller's actor. A library's Christmas can be two thousand titles and more,

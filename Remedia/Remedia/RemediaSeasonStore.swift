@@ -22,7 +22,7 @@
 //  and what is kept for the next launch is that read's.
 //
 
-import Foundation
+import UIKit
 
 @MainActor
 final class RemediaSeasonStore {
@@ -82,6 +82,7 @@ final class RemediaSeasonStore {
     /// The server and the libraries the titles were last asked of, for the ask a watch mark brings.
     private var last: (server: JellyfinProvider, libraries: [MediaLibrary])?
     private var hearing: NSObjectProtocol?
+    private var turning: NSObjectProtocol?
 
     // The titles are kept whole, as the Networks row's tiles are, in a file of their own under Caches
     // (RemediaKeptFiles). Measured: 30 kB for 18 titles, so about 35 kB for the 21 a holiday can feature.
@@ -160,8 +161,14 @@ final class RemediaSeasonStore {
         await bringUpToDate(of: last.server, in: last.libraries)
     }
 
-    /// Hears a watch mark change. The app's own store does, and a test's when it says so.
+    /// Hears a watch mark change, and the day change: the large card takes the day's film where Home draws it
+    /// (`RemediaSeasons.turned`), so a Home left on screen past midnight is told to draw again. The app's own
+    /// store does, and a test's when it says so.
     func followWatchState() {
+        turning = NotificationCenter.default.addObserver(forName: UIApplication.significantTimeChangeNotification, object: nil,
+                                                         queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.changed() }
+        }
         hearing = NotificationCenter.default.addObserver(forName: .watchStateChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { _ = Task { await self?.again() } }
         }

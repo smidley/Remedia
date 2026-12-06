@@ -6,7 +6,7 @@
 //
 //  The holiday's section on the Search page at rest. While a holiday
 //  is near, the page's first titles are his own films, series and episodes of it, under the
-//  holiday's name: the best rated film not watched in the holiday's days on one large card,
+//  holiday's name: one of the best films not watched in the holiday's days on one large card, another each day,
 //  and the rest in a row of small cards under it, the films first. Which holiday, and which titles,
 //  is `RemediaSeasons` in RemediaCore.
 //  Discover's provider asks for them beside its own rows (`RemediaDiscover.swift`), as one row.
@@ -86,7 +86,11 @@ enum RemediaSeasonRow {
     /// is no title, says that its first is its large card whatever it is.
     static func split(_ sections: [HomeSectionData], largeCard: (MediaItem) -> Bool = { $0.kind == .movie }) -> [HomeSectionData] {
         sections.flatMap { section -> [HomeSectionData] in
-            guard section.id == sectionID, let first = section.items.first else { return [section] }
+            guard section.id == sectionID else { return [section] }
+            // The day's film on the large card (`RemediaSeasons.turned`). The year's card is no film, and does not turn.
+            var section = section
+            section.items = RemediaSeasons.turned(section.items, on: RemediaGenreRow.day(), since: began())
+            guard let first = section.items.first else { return [section] }
             func part(_ id: HomeSectionID, _ title: String?, _ items: [MediaItem]) -> HomeSectionData {
                 HomeSectionData(id: id, kind: section.kind, title: title, headerStyle: section.headerStyle, totalSize: nil, items: items,
                                 hubKey: nil, hubIdentifier: nil)
