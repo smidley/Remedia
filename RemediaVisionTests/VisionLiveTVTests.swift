@@ -237,6 +237,51 @@ final class VisionLiveTVTests: XCTestCase {
         XCTAssertNil(playback.corner)
     }
 
+    /// A window closed with no `onDisappear` (its scene's disconnect is the backstop) and with both:
+    /// the close is applied once, and a later report of the same scene does nothing.
+    func test_aClosedWindowsScene_isActedOnOnce_byWhicheverReportComesFirst() async {
+        let window = NSObject()
+        let scene = ObjectIdentifier(window)
+        defer { withExtendedLifetime(window) {} }
+        let live = StandInChannel(channel("a"))
+        let playback = await playing(live, keep: true)
+        playback.sceneShown(scene)
+        XCTAssertFalse(playback.sceneGone(.player, instance: scene), "the disconnect alone moves the channel")
+        XCTAssertTrue(playback.corner === live)
+        let title = StandInChannel(nil)
+        playback.start(title)
+        XCTAssertFalse(playback.sceneGone(.player, instance: scene), "onDisappear coming after it does nothing")
+        XCTAssertTrue(playback.session === title, "the next title is not closed by the old window's report")
+        XCTAssertFalse(title.ended)
+        playback.close()
+    }
+
+    func test_aTitlesWindowScene_disconnecting_endsTheTitle() async {
+        let window = NSObject()
+        let scene = ObjectIdentifier(window)
+        defer { withExtendedLifetime(window) {} }
+        let title = StandInChannel(nil)
+        let playback = await playing(title, keep: true)
+        playback.sceneShown(scene)
+        playback.sceneGone(.player, instance: scene)
+        XCTAssertTrue(title.ended, "a title whose window closed stops")
+        XCTAssertNil(playback.session)
+        XCTAssertNil(playback.corner)
+    }
+
+    func test_theDisconnectBackstop_tellsEachWatchedSceneOnce() {
+        let one = NSObject(), two = NSObject()
+        let scene = ObjectIdentifier(one), other = ObjectIdentifier(two)
+        var told = 0
+        VisionSceneGone.watch(scene) { _ in told += 1 }
+        VisionSceneGone.disconnected(other)
+        XCTAssertEqual(told, 0, "another scene's disconnect is not this one's")
+        VisionSceneGone.disconnected(scene)
+        VisionSceneGone.disconnected(scene)
+        XCTAssertEqual(told, 1)
+        withExtendedLifetime((one, two)) {}
+    }
+
     func test_theCornersChannel_comesBackFull_withNoNewTune() async {
         let live = StandInChannel(channel("a"))
         let playback = await playing(live, keep: true)

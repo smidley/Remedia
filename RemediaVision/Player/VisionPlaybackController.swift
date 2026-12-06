@@ -343,6 +343,22 @@ final class VisionPlaybackController: ObservableObject {
         return true
     }
 
+    /// The scenes whose going has been handled, by SwiftUI's `onDisappear` or by the backstop of
+    /// their disconnect (`VisionSceneGone`): whichever comes first acts, the other does nothing.
+    private var goneScenes: Set<ObjectIdentifier> = []
+
+    /// A scene's content came into its window: it can go again.
+    func sceneShown(_ instance: ObjectIdentifier) { goneScenes.remove(instance) }
+
+    /// `scene` went away, told by its `onDisappear` or by its disconnect. `instance` is its window
+    /// scene; each is acted on once, so a close both report is applied once. nil (a scene whose
+    /// window was never seen) always acts.
+    @discardableResult
+    func sceneGone(_ scene: VisionScene, instance: ObjectIdentifier?) -> Bool {
+        if let instance, !goneScenes.insert(instance).inserted { return false }
+        return sceneDisappeared(scene)
+    }
+
     /// A scene went away. Closing the player window ends playback, which `wantedScenes` carries
     /// to the other scenes; closing the browse window changes nothing. The system dismissing the
     /// cinema (the Digital Crown) pauses the title and brings it back to the window; the cinema

@@ -25,6 +25,22 @@ final class VisionHomeCardsTests: XCTestCase {
         XCTAssertEqual(VisionContinueCard.line(of: title(.movie, runtime: 115 * 60, position: 36 * 60)), "1h 19m left")
     }
 
+    func test_continueWatchingCard_saysItsLine_toVoiceOver() {
+        let next = VisionContinueCard.spoken(title(.episode, runtime: 45 * 60, position: 0), inContinueWatching: true)
+        XCTAssertEqual(next.label, "A Show, Next · S1, E2")
+        XCTAssertEqual(next.value, "")
+        let film = VisionContinueCard.spoken(title(.movie, runtime: 115 * 60, position: 36 * 60), inContinueWatching: true)
+        XCTAssertEqual(film.label, "A Film, 1h 19m left")
+        XCTAssertEqual(film.value, "", "the line says what is left: it is not said twice")
+        let elsewhere = VisionContinueCard.spoken(title(.episode, runtime: 45 * 60, position: 0), inContinueWatching: false)
+        XCTAssertEqual(elsewhere.label, "A Show, S1, E2", "a card of another row is as it was")
+    }
+
+    func test_whosWatching_standsOnAnEmptyWindow() {
+        XCTAssertEqual(VisionRootView.contentOpacity(asking: true), 0, "nothing of the page behind shows")
+        XCTAssertEqual(VisionRootView.contentOpacity(asking: false), 1)
+    }
+
     // MARK: - The year's cards
 
     private func summary(show: MediaItem?) -> RemediaYearSummary {

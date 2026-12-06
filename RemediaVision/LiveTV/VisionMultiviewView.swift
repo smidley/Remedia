@@ -49,6 +49,8 @@ struct VisionMultiviewView: View {
             Button("Exit") { multiview.closeAll() }
         }
         .onDisappear { multiview.closeAll() }
+        // A closed window can end its scene with no onDisappear: its disconnect ends the grid too.
+        .background { VisionSceneGoneProbe { _ in multiview.closeAll() } }
         .onChange(of: multiview.tiles.isEmpty) { _, empty in
             if empty { dismissWindow(id: VisionMultiview.windowID) }
         }

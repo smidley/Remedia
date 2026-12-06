@@ -50,6 +50,9 @@ struct VisionRootView: View {
         // Nothing behind Who's Watching can be used: not a page, not its bar, not the tab bar.
         .disabled(profiles.isUp)
         .allowsHitTesting(!profiles.isUp)
+        // Nor seen: a glass element of the page draws through the overlay's material, and the
+        // posters behind are the user before's. The overlay stands on an empty window.
+        .opacity(Self.contentOpacity(asking: profiles.isUp))
         .environment(\.visionOpen, paths.open)
         .environment(\.visionSelect, paths.select)
         // Who's Watching covers the window from its first frame: nothing of the user before is seen.
@@ -86,6 +89,9 @@ struct VisionRootView: View {
         }
     }
 
+    /// The window's content while Who's Watching is up: none of it shows.
+    static func contentOpacity(asking: Bool) -> Double { asking ? 0 : 1 }
+
     private var rows: [VisionSidebarItem] {
         VisionSidebarItem.rows(
             libraries: VisionSidebarOrder.arranged(browse.sidebarLibraries.sidebarOrder(servers: browse.providerOrder)),
@@ -107,6 +113,8 @@ struct VisionRootView: View {
                 .navigationDestination(for: VisionRoute.self) { VisionDestination(route: $0) }
         }
         .toolbar(profiles.isUp ? .hidden : .automatic, for: .navigationBar)
+        // The tab bar's ornament too: nothing of the window shows round Who's Watching.
+        .toolbar(profiles.isUp ? .hidden : .automatic, for: .tabBar)
         .toolbar {
             Button { profiles.open() } label: {
                 if let watching = watching {

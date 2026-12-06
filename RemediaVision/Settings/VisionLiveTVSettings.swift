@@ -66,6 +66,7 @@ struct VisionLiveTVSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .navigationTitle("Live TV")
         .sheet(isPresented: $showingAddSource) { VisionLiveAddSourceSheet() }
         .sheet(isPresented: $showingFavorites) { VisionLiveFavoritesSheet() }
         .sheet(isPresented: Binding(get: { detailSourceID != nil }, set: { if !$0 { detailSourceID = nil } })) {

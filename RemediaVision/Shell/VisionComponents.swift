@@ -256,6 +256,16 @@ struct VisionContinueCard: View {
                                  position: item.userState.viewOffset, inContinueWatching: true)
     }
 
+    /// What VoiceOver says of a card. In a Continue Watching row the card's line is part of it
+    /// ("Cold Front, Next · S1, E4"), and the line already says what is left, so nothing more is.
+    static func spoken(_ item: MediaItem, inContinueWatching: Bool) -> (label: String, value: String) {
+        guard inContinueWatching else {
+            return ([item.showTitle, item.episodeCode].compactMap { $0 }.joined(separator: ", "), item.watchStateDescription)
+        }
+        let line = Self.line(of: item)
+        return ([item.showTitle, line.isEmpty ? nil : line].compactMap { $0 }.joined(separator: ", "), "")
+    }
+
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             VisionItemArtwork(item: item, kind: .backdrop, width: width, aspectRatio: Self.aspectRatio)
@@ -275,8 +285,8 @@ struct VisionContinueCard: View {
         .frame(width: width, height: height)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([item.showTitle, item.episodeCode].compactMap { $0 }.joined(separator: ", "))
-        .accessibilityValue(item.watchStateDescription)
+        .accessibilityLabel(Self.spoken(item, inContinueWatching: inContinueWatching).label)
+        .accessibilityValue(Self.spoken(item, inContinueWatching: inContinueWatching).value)
     }
 }
 

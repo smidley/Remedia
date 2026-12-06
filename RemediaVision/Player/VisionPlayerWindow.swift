@@ -63,6 +63,8 @@ private struct VisionSceneDirector: ViewModifier {
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    /// The window scene this content is in, once it is in one.
+    @State private var instance: ObjectIdentifier?
 
     func body(content: Content) -> some View {
         content
@@ -71,7 +73,18 @@ private struct VisionSceneDirector: ViewModifier {
             .onAppear { if controller.sceneAppeared(scene) { apply() } }
             // A disappearing scene gets no onChange, and the cinema the system dismissed may be
             // the last one up, so it brings back what is wanted itself.
-            .onDisappear { if controller.sceneDisappeared(scene) { apply() } }
+            .onDisappear { if controller.sceneGone(scene, instance: instance) { apply() } }
+            // A window closed can end its scene with no onDisappear: its disconnect does the same,
+            // once. The other scenes follow `wantedScenes`. The cinema is an immersive space,
+            // with no window scene to watch.
+            .background {
+                if scene != .cinema {
+                    VisionSceneGoneProbe(shown: { id in
+                        if instance != id { instance = id }
+                        controller.sceneShown(id)
+                    }, gone: { [controller, scene] id in controller.sceneGone(scene, instance: id) })
+                }
+            }
     }
 
     private func apply() {

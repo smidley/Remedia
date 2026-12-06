@@ -107,6 +107,7 @@ struct VisionPlaybackSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .navigationTitle("Playback")
     }
 
     /// Same intents as the tvOS Audio & Subtitles settings.
