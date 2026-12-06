@@ -69,3 +69,23 @@ extension RemediaLibraryRows {
         library.kind != .movies || RemediaLibrarySwitch.moviesCollectionsRow.isOn(defaults: defaults)
     }
 }
+
+nonisolated extension RemediaLibraryRows {
+    /// A "recent" library row: Recently Added, Recently Released, Newest Releases. Gated by the Recent
+    /// Rows setting. Titles are translated, so identifiers decide; titles only catch a row whose
+    /// identifier is unknown.
+    static func isRecent(identifier: String?, title: String) -> Bool {
+        let id = (identifier ?? "").lowercased()
+        let title = title.lowercased()
+        return id.contains("recentlyadded") || title.contains("recently added")
+            || id.contains("recentlyreleased") || id.contains("recentlyaired") || title.contains("recently released")
+            || id.contains("newestreleases") || title.contains("newest releases")
+    }
+
+    /// Where the Collections row goes among a library's rows: right after the LAST Continue Watching
+    /// or recent row, else first. Keyed on the last essential row so a genre or promoted-collection
+    /// row an admin moved above them cannot pull Collections up with it.
+    static func collectionsRowIndex(rows: [(isContinueWatching: Bool, isRecent: Bool)]) -> Int {
+        rows.lastIndex { $0.isContinueWatching || $0.isRecent }.map { $0 + 1 } ?? 0
+    }
+}

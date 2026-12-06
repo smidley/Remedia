@@ -3643,11 +3643,7 @@ final class HomeViewController: UIViewController {
     /// Releases. Gated by the "Recent Rows" setting. Titles are translated, so
     /// identifiers decide; titles only catch a hub whose identifier is unknown.
     nonisolated static func isRecentRow(_ hub: CachedHomeHub) -> Bool {
-        let id = (hub.hubIdentifier ?? "").lowercased()
-        let title = hub.title.lowercased()
-        return id.contains("recentlyadded") || title.contains("recently added")
-            || id.contains("recentlyreleased") || id.contains("recentlyaired") || title.contains("recently released")
-            || id.contains("newestreleases") || title.contains("newest releases")
+        RemediaLibraryRows.isRecent(identifier: hub.hubIdentifier, title: hub.title)
     }
 
     /// Where the Collections row goes among a library's hub rows: right after
@@ -3655,7 +3651,7 @@ final class HomeViewController: UIViewController {
     /// last essential row so a genre or promoted-collection hub that an
     /// admin moved above them cannot pull Collections up with it.
     nonisolated static func collectionsRowInsertionIndex(rows: [(isContinueWatching: Bool, isRecent: Bool)]) -> Int {
-        rows.lastIndex { $0.isContinueWatching || $0.isRecent }.map { $0 + 1 } ?? 0
+        RemediaLibraryRows.collectionsRowIndex(rows: rows)
     }
 
     /// Grid slots → cell items, position for position. An unloaded slot
