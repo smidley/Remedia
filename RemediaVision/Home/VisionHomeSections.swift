@@ -27,10 +27,12 @@ struct VisionHolidaySection: View {
             }
             if !holiday.row.isEmpty {
                 VisionRail(title: "", kind: .landscape, items: holiday.row) { item, width in
-                    if let route = VisionHomeExtras.route(ofMore: item, providerID: VisionHomeExtras.server?.id ?? "") {
-                        Button { open(route) } label: { VisionSeasonMoreCard(width: width) }
+                    if RemediaSeasons.isMore(item) {
+                        let route = VisionHomeExtras.route(ofMore: item, providerID: VisionHomeExtras.server?.id ?? "")
+                        Button { if let route { open(route) } } label: { VisionSeasonMoreCard(width: width) }
                             .buttonStyle(.plain)
                             .hoverEffect()
+                            .disabled(route == nil)
                     } else {
                         VisionTileButton(item: item) { VisionPosterCard(item: item, width: width) }
                     }
@@ -71,20 +73,23 @@ struct VisionYearCard: Identifiable, Hashable {
 /// The year's cards, as the Apple TV's (`RemediaYearRow`): the large card opens the top kind's page,
 /// and the row under it is the top kinds, the top mood and the top show, each opening its own page.
 enum VisionYearCards {
+    /// With no server (`providerID` empty) a page of a server opens nowhere; the show's own page still opens.
     static func large(of summary: RemediaYearSummary, providerID: String) -> VisionRoute? {
-        summary.kinds.first.flatMap { RemediaGenres.genre(key: $0.key) }.map { .wayIn(.genre($0), providerID: providerID) }
+        guard !providerID.isEmpty else { return nil }
+        return summary.kinds.first.flatMap { RemediaGenres.genre(key: $0.key) }.map { .wayIn(.genre($0), providerID: providerID) }
     }
 
     static func row(of summary: RemediaYearSummary, providerID: String) -> [VisionYearCard] {
         var cards = summary.kinds.prefix(RemediaYear.kindsInRow).map { kind in
             VisionYearCard(id: "kind.\(kind.key)", name: RemediaYearWords.name(of: kind), line: RemediaYearWords.line(of: kind),
                            picture: kind.picture,
-                           route: RemediaGenres.genre(key: kind.key).map { .wayIn(.genre($0), providerID: providerID) })
+                           route: providerID.isEmpty ? nil : RemediaGenres.genre(key: kind.key).map { .wayIn(.genre($0), providerID: providerID) })
         }
         if let mood = summary.mood {
             let way = RemediaMoods.mood(key: mood.key)
             cards.append(VisionYearCard(id: "mood.\(mood.key)", name: way?.name ?? "", line: RemediaYearWords.moodLine,
-                                        picture: mood.picture, route: way.map { .wayIn(.mood($0), providerID: providerID) }))
+                                        picture: mood.picture,
+                                        route: providerID.isEmpty ? nil : way.map { .wayIn(.mood($0), providerID: providerID) }))
         }
         if let show = summary.show {
             cards.append(VisionYearCard(id: "show", name: show.item.title, line: RemediaYearWords.line(of: show),

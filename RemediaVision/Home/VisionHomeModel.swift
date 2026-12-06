@@ -117,9 +117,11 @@ final class VisionHomeExtras: ObservableObject {
         return Holiday(holiday: holiday, large: first, row: Array(featured.dropFirst()))
     }
 
-    /// Where a card of the holiday's row goes when it is the More card: the holiday's page. nil for a title.
+    /// Where a card of the holiday's row goes when it is the More card: the holiday's page. nil for a
+    /// title, and with no server to read the page from.
     static func route(ofMore item: MediaItem, providerID: String) -> VisionRoute? {
-        RemediaSeasons.holiday(ofMore: item).map { .season($0, providerID: providerID) }
+        guard !providerID.isEmpty else { return nil }
+        return RemediaSeasons.holiday(ofMore: item).map { .season($0, providerID: providerID) }
     }
 
     private static func readListing(libraries: [MediaLibrary], server: JellyfinProvider, now: Date,

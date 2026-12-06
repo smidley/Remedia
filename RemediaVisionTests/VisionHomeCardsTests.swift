@@ -53,6 +53,9 @@ final class VisionHomeCardsTests: XCTestCase {
         // The large card opens the top kind's page.
         XCTAssertEqual(VisionYearCards.large(of: summary(show: nil), providerID: "jellyfin:srv"), .wayIn(.genre(comedy), providerID: "jellyfin:srv"))
         XCTAssertEqual(VisionYearCards.row(of: summary(show: nil), providerID: "p").count, 4, "no show, no show card")
+        // With the server gone no page of a server is opened: a kind's and the mood's card, and the large card, go nowhere.
+        XCTAssertNil(VisionYearCards.large(of: summary(show: show), providerID: ""))
+        XCTAssertEqual(VisionYearCards.row(of: summary(show: show), providerID: "").map(\.route), [nil, nil, nil, nil, .detail(show)])
     }
 
     // MARK: - The holiday's More card
@@ -67,9 +70,33 @@ final class VisionHomeCardsTests: XCTestCase {
         XCTAssertEqual(holiday.row.map { $0.ref }, [other.ref, more.ref])
         XCTAssertEqual(VisionHomeExtras.route(ofMore: more, providerID: "jellyfin:srv"), .season(christmas, providerID: "jellyfin:srv"))
         XCTAssertNil(VisionHomeExtras.route(ofMore: film, providerID: "jellyfin:srv"))
+        XCTAssertNil(VisionHomeExtras.route(ofMore: more, providerID: ""), "with the server gone, More opens nothing")
         // A holiday with no film has its row alone; one with only a More card has no section.
         let show = title(.show, id: "show", runtime: nil, position: 0)
         XCTAssertNil(try XCTUnwrap(VisionHomeExtras.holiday(christmas, featuring: [show, more])).large)
         XCTAssertNil(VisionHomeExtras.holiday(christmas, featuring: [more]))
+    }
+
+    // MARK: - The holiday's page
+
+    /// A read cut short by a newer one (a watch mark while the page reads) keeps none of its older
+    /// marks, even when it lands after the newer one.
+    func test_seasonPage_aCancelledRead_landingLate_leavesTheNewerReadsTitles() async {
+        let loader = VisionSeasonPageLoader()
+        let old = RemediaNetworkTitle(item: title(.movie, id: "old", runtime: 6000, position: 0), studios: [], added: nil, rating: nil)
+        let new = RemediaNetworkTitle(item: title(.movie, id: "new", runtime: 6000, position: 0), studios: [], added: nil, rating: nil)
+        var gate: CheckedContinuation<Void, Never>?
+        let first = Task {
+            await loader.load {
+                await withCheckedContinuation { gate = $0 }
+                return (titles: [old], episodes: [])
+            }
+        }
+        while gate == nil { await Task.yield() }
+        first.cancel()
+        await loader.load { (titles: [new], episodes: []) }
+        gate?.resume()
+        await first.value
+        XCTAssertEqual(loader.all?.titles.map(\.item.ref.itemID), ["new"])
     }
 }

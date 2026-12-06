@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import Combine
 import SwiftUI
 
 /// A holiday's page, which its section's More card opens: every title of the holiday in the
@@ -10,9 +11,8 @@ struct VisionSeasonPage: View {
     let holiday: RemediaHoliday
     let providerID: String
     @EnvironmentObject private var browse: BrowseStore
-    @State private var all: (titles: [RemediaNetworkTitle], episodes: [RemediaNetworkTitle])?
+    @StateObject private var loader = VisionSeasonPageLoader()
     @State private var items: [MediaItem]?
-    @State private var error: String?
     @State private var sort: LibrarySortOption
 
     init(holiday: RemediaHoliday, providerID: String) {
@@ -25,9 +25,9 @@ struct VisionSeasonPage: View {
 
     var body: some View {
         Group {
-            if let all {
+            if let all = loader.all {
                 page(all)
-            } else if let error {
+            } else if let error = loader.error {
                 VisionErrorView(title: "Couldn't Load", message: error) { await load() }
             } else {
                 ProgressView()
@@ -54,23 +54,18 @@ struct VisionSeasonPage: View {
 
     private func load() async {
         guard let server = browse.provider(for: providerID) as? JellyfinProvider else {
-            error = String(localized: "Server not available")
-            return
+            return loader.fail(String(localized: "Server not available"))
         }
-        do {
-            let found = try await RemediaSeasonCatalog.titles(of: holiday, in: RemediaNetworkCatalog.libraries(browse.sidebarLibraries, of: server),
-                                                              of: server)
-            all = await RemediaSeasons.everything(of: found, holiday)
-            error = nil
-            await makeList()
-        } catch where isCancellationError(error) {
-        } catch {
-            if all == nil { self.error = error.localizedDescription }
+        let (holiday, libraries) = (holiday, RemediaNetworkCatalog.libraries(browse.sidebarLibraries, of: server))
+        await loader.load {
+            let found = try await RemediaSeasonCatalog.titles(of: holiday, in: libraries, of: server)
+            return await RemediaSeasons.everything(of: found, holiday)
         }
+        await makeList()
     }
 
     private func makeList() async {
-        guard let titles = all?.titles else { return }
+        guard let titles = loader.all?.titles else { return }
         let asked = sort
         let sorted = await VisionRowsPageModel.sorted(titles, by: asked.seamSort)
         // A sort chosen meanwhile makes its own list.
@@ -118,5 +113,32 @@ struct VisionSeasonPage: View {
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.5), radius: 8)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Reads the holiday's page, and keeps the latest read's titles.
+@MainActor
+final class VisionSeasonPageLoader: ObservableObject {
+    typealias Titles = (titles: [RemediaNetworkTitle], episodes: [RemediaNetworkTitle])
+
+    @Published private(set) var all: Titles?
+    @Published private(set) var error: String?
+
+    func load(_ read: () async throws -> Titles) async {
+        do {
+            let found = try await read()
+            // A read a newer one cut short keeps none of its older marks, even landing after it.
+            guard !Task.isCancelled else { return }
+            all = found
+            error = nil
+        } catch where isCancellationError(error) {
+        } catch {
+            fail(error.localizedDescription)
+        }
+    }
+
+    /// Said only while the page has nothing to show.
+    func fail(_ message: String) {
+        if all == nil { error = message }
     }
 }
