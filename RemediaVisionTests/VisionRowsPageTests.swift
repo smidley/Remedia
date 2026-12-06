@@ -113,6 +113,21 @@ final class VisionRowsPageTests: XCTestCase {
         XCTAssertEqual(ids.count, 120, "the grid reaching its end twice asks for one page")
     }
 
+    func test_aListSwappedWhileAPageIsAskedFor_stillLoadsTheNewListsFirstPage() async {
+        let old = RemediaJudgedList((0..<200).map { seerr("old\($0)") },
+                                    judge: { _ in try? await Task.sleep(for: .milliseconds(50)) }, shows: { _ in true })
+        let new = RemediaJudgedList((0..<200).map { seerr("new\($0)") }, judge: { _ in }, shows: { _ in true })
+        let loader = VisionRowsPageLoader(subject: .network(network))
+        await loader.show(.judged(old))
+        async let paging: Void = loader.more()
+        await Task.yield()
+        await loader.show(.judged(new))
+        _ = await paging
+        let ids = loader.items?.map(\.ref.itemID) ?? []
+        XCTAssertEqual(ids.count, 60, "a sort change or new limits during paging shows the new list's first page")
+        XCTAssertTrue(ids.allSatisfy { $0.contains("new") })
+    }
+
     func test_comingBackToThePage_doesNotReadItAgain_untilTheWatchStateOrTheSignInChanges() async throws {
         let genre = try XCTUnwrap(RemediaGenres.genre(key: "drama"))
         let loader = VisionRowsPageLoader(subject: .way(.genre(genre)))

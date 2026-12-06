@@ -139,9 +139,12 @@ final class VisionRowsPageLoader: ObservableObject {
     private(set) var reads = 0
     /// What the visit's answer was read for: a page come back to from a title's page keeps it, as the
     /// Apple TV's does, and reads again only for a watch mark or another sign-in.
-    private var readFor: (revision: Int, server: ObjectIdentifier)?
-    /// A judged list's next page is being asked for: the grid reaches its end again meanwhile.
-    private var askingMore = false
+    private var readRevision: Int?
+    /// Held weakly and compared by identity: a sign-in that has gone is never another one's.
+    private weak var readServer: JellyfinProvider?
+    /// The judged list whose next page is being asked for: the grid reaches its end again meanwhile.
+    /// Keyed to the list, so a list swapped in meanwhile still asks for its first page.
+    private var askingMore: RemediaJudgedList?
     private var askingLogo = false
 
     init(subject: VisionRowsSubject) { self.subject = subject }
@@ -158,8 +161,7 @@ final class VisionRowsPageLoader: ObservableObject {
             error = String(localized: "Server not available")
             return
         }
-        let key = (revision: revision, server: ObjectIdentifier(server))
-        if own != nil, let readFor, readFor == key { return }
+        if own != nil, readRevision == revision, readServer === server { return }
         reads += 1
         let libraries = RemediaNetworkCatalog.libraries(all, of: server)
         do {
@@ -168,7 +170,8 @@ final class VisionRowsPageLoader: ObservableObject {
             case .way(let way): try await loadWay(way, server: server, libraries: libraries)
             }
             error = nil
-            readFor = key
+            // A read cut short (the page left) is no answer to keep.
+            if !Task.isCancelled { (readRevision, readServer) = (revision, server) }
         } catch where isCancellationError(error) {
             return
         } catch {
@@ -292,9 +295,9 @@ final class VisionRowsPageLoader: ObservableObject {
 
     /// The judged list's next page, as the grid reaches its end.
     func more() async {
-        guard let judged, !askingMore else { return }
-        askingMore = true
-        defer { askingMore = false }
+        guard let judged, askingMore !== judged else { return }
+        askingMore = judged
+        defer { if askingMore === judged { askingMore = nil } }
         let page = await judged.page(Page(offset: items?.count ?? 0, limit: 60))
         guard judged === self.judged else { return }
         items = (items ?? []) + page.items
