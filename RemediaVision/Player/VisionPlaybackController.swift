@@ -269,6 +269,15 @@ final class VisionPlaybackController: ObservableObject {
         mode = .window
     }
 
+    /// Whether the Live TV Guide is on screen: a channel goes on in its corner only then.
+    private(set) var guideIsShowing = false
+
+    /// The Guide came on screen, or left it (another tab, a page over it): leaving ends the corner.
+    func guide(showing: Bool) {
+        guideIsShowing = showing
+        if !showing { endCorner() }
+    }
+
     /// Ends the channel playing in the Guide's corner: leaving the Guide, or the app, ends it, as on
     /// the Apple TV, where its tune would expire.
     func endCorner() {
@@ -284,7 +293,8 @@ final class VisionPlaybackController: ObservableObject {
     /// the Guide's corner, with its sound, instead of ending. Only from the window: the cinema has no
     /// Guide beside it.
     private func keepPlayingInGuide() -> Bool {
-        guard mode == .window, let session, session.liveChannel != nil,
+        // Only into a Guide that is on screen: one off screen would play on unseen.
+        guard guideIsShowing, mode == .window, let session, session.liveChannel != nil,
               UserDefaults.standard.object(forKey: Self.keepPlayingInGuideKey) as? Bool ?? true else { return false }
         playCount += 1
         playTask?.cancel()

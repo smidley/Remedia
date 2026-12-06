@@ -101,6 +101,8 @@ private struct VisionLiveSourceDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingRemove = false
     @State private var isRefreshing = false
+    /// The save Edit Source opened, kept while its form is up.
+    @State private var editing: RemediaSourceSave?
 
     private var source: LiveTVDataStore.LiveTVSourceInfo? { VisionLiveSourceList.all(store).first { $0.id == sourceId } }
 
@@ -166,10 +168,10 @@ private struct VisionLiveSourceDetailSheet: View {
                     // A server's own Live TV leaves with its sign-in.
                     if !source.sourceType.followsServer, !store.remediaIsWithheld(id: source.id) {
                         Section {
-                            // Read as the form opens: the source can have changed since this page drew it.
-                            if let edit = RemediaSourceSave(sourceID: source.id),
-                               let form = VisionLiveSourceEdit.form(for: edit.was.type) {
-                                NavigationLink("Edit Source") { VisionLiveSourceEdit.view(form, edit: edit) { dismiss() } }
+                            if RemediaSourceSave.saved()[source.id].flatMap({ VisionLiveSourceEdit.form(for: $0.type) }) != nil {
+                                // Read as the form opens, once: the source can have changed since this page drew it,
+                                // and the save keeps for the form's life whether its password is still the saved one.
+                                Button("Edit Source") { editing = RemediaSourceSave(sourceID: source.id) }
                             }
                             Button("Remove Source…", role: .destructive) { confirmingRemove = true }
                                 .confirmationDialog("Remove Source?", isPresented: $confirmingRemove, titleVisibility: .visible) {
@@ -195,6 +197,11 @@ private struct VisionLiveSourceDetailSheet: View {
                 Button("Done") { dismiss() }
             }
             .padding(12)
+        }
+        .navigationDestination(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
+            if let editing, let form = VisionLiveSourceEdit.form(for: editing.was.type) {
+                VisionLiveSourceEdit.view(form, edit: editing) { dismiss() }
+            }
         }
         }
     }

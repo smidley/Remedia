@@ -16,6 +16,7 @@ struct VisionLiveTVView: View {
     @State private var isRetrying = false
     @EnvironmentObject private var playback: VisionPlaybackController
     @EnvironmentObject private var multiview: VisionMultiview
+    @EnvironmentObject private var paths: VisionPaths
     @Environment(\.visionOpen) private var open
     @Environment(\.openWindow) private var openWindow
 
@@ -34,12 +35,17 @@ struct VisionLiveTVView: View {
                 VisionLiveProgrammeSheet(selection: selection) { pendingPlay = $0 }
             }
             .visionLiveRecorder(recorder)
-            .onAppear { store.remediaLiveScreen(true) }
+            .onAppear {
+                store.remediaLiveScreen(true)
+                playback.guide(showing: true)
+            }
             .onDisappear {
                 store.remediaLiveScreen(false)
                 // Leaving the Guide ends the channel in its corner, as on the Apple TV.
-                playback.endCorner()
+                playback.guide(showing: false)
             }
+            // A tab kept alive off screen is left too.
+            .onChange(of: paths.current) { _, row in if row != .liveTV { playback.guide(showing: false) } }
             // So does leaving the app: the corner's tune would expire.
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                 playback.endCorner()

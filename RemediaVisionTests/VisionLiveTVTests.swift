@@ -204,7 +204,7 @@ final class VisionLiveTVTests: XCTestCase {
     // MARK: Keep Playing in Guide
 
     /// A controller playing `session` in its window, with Keep Playing in Guide as `keep` (nil: never set).
-    private func playing(_ session: StandInChannel, keep: Bool?) async -> VisionPlaybackController {
+    private func playing(_ session: StandInChannel, keep: Bool?, guideShowing: Bool = true) async -> VisionPlaybackController {
         let defaults = UserDefaults.standard
         let key = VisionPlaybackController.keepPlayingInGuideKey
         let before = defaults.object(forKey: key)
@@ -213,6 +213,7 @@ final class VisionLiveTVTests: XCTestCase {
             if let before { defaults.set(before, forKey: key) } else { defaults.removeObject(forKey: key) }
         }
         let playback = VisionPlaybackController(makeSurface: { UIView() })
+        playback.guide(showing: guideShowing)
         playback.start(session)
         playback.sceneAppeared(.browse)
         _ = playback.claimSceneSteps()
@@ -274,6 +275,35 @@ final class VisionLiveTVTests: XCTestCase {
         let playback = await playing(title, keep: true)
         playback.sceneDisappeared(.player)
         XCTAssertTrue(title.ended, "a film or an episode is no channel to keep")
+        XCTAssertNil(playback.corner)
+    }
+
+    func test_closingAChannelsWindow_whileTheGuideIsNotShowing_endsIt() async {
+        let live = StandInChannel(channel("a"))
+        let playback = await playing(live, keep: true, guideShowing: false)
+        playback.sceneDisappeared(.player)
+        XCTAssertTrue(live.ended, "no Guide on screen: nothing to keep it in, so it does not play on unseen")
+        XCTAssertNil(playback.corner)
+    }
+
+    func test_leavingTheGuide_endsTheCorner() async {
+        let live = StandInChannel(channel("a"))
+        let playback = await playing(live, keep: true)
+        playback.sceneDisappeared(.player)
+        XCTAssertNotNil(playback.corner)
+        playback.guide(showing: false)
+        XCTAssertTrue(live.ended, "another tab, or a page over the Guide, ends the corner")
+        XCTAssertNil(playback.corner)
+    }
+
+    func test_aSignOut_endsTheCorner() async {
+        let live = StandInChannel(channel("a"))
+        let playback = await playing(live, keep: true)
+        playback.sceneDisappeared(.player)
+        let gate = VisionProfileGate()
+        gate.closesWhatIsOpen = { playback.close() }
+        gate.serversLeft(signedIn: false, changed: { _ in })
+        XCTAssertTrue(live.ended, "with no sign-in left, nothing plays on")
         XCTAssertNil(playback.corner)
     }
 
