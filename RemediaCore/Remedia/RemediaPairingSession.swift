@@ -93,7 +93,7 @@ final class RemediaPairingSession {
     private let signIn: (URL, String, String) async throws -> Void
     private let connectSeerr: (URL) async throws -> Void
     private let addLiveTV: (RemediaPairing.Setup.LiveTV) async throws -> Void
-    private let signedIn: () -> Bool
+    private let signedIn: @MainActor () -> Bool
     private let now: () -> Date
     private let sleep: (TimeInterval) async throws -> Void
 
@@ -118,7 +118,7 @@ final class RemediaPairingSession {
              // The check and add of the Apple TV's own Dispatcharr form, which tries an Xtream Codes login where it has to.
              try await LiveTVSourceConnector().connect(RemediaPairingSession.liveTVRequest(for: $0), name: "")
          },
-         signedIn: @escaping () -> Bool = { JellyfinSession.account != nil },
+         signedIn: @escaping @MainActor () -> Bool = { JellyfinSession.account != nil },
          now: @escaping () -> Date = Date.init,
          sleep: @escaping (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
         self.service = service

@@ -13,7 +13,8 @@ import Foundation
 enum MarkerRules {
     /// The credits marker that opens Up Next: the earliest that reads as end credits.
     /// Not server order: an early "credits" marker would otherwise keep Up Next shut until the file ends.
-    static func upNextCredits(_ markers: [TitleMarker], duration: TimeInterval) -> TitleMarker? {
+    // Remedia: nonisolated, so where a title's credits start can be read off the main actor too.
+    nonisolated static func upNextCredits(_ markers: [TitleMarker], duration: TimeInterval) -> TitleMarker? {
         markers
             .filter { $0.isCredits && $0.endTimeSeconds > $0.startTimeSeconds && readsAsEndCredits($0, duration: duration) }
             .min { $0.startTimeSeconds < $1.startTimeSeconds }

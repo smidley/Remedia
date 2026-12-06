@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+import Combine
+import SwiftUI
+
+/// One block of Home, top to bottom.
+enum VisionHomeSection: Hashable {
+    case continueWatching(MediaHub)
+    case holiday
+    case year
+    case findSomethingToWatch
+    case shelf(MediaHub)
+    case networks
+}
+
+/// What Home lists and in which order, as the Apple TV does: Continue Watching, then the
+/// holiday's section (or "Your year" at the turn of the year) right under it, then the other
+/// rows, and the Networks row last.
+enum VisionHomeModel {
+    /// Continue Watching as the Apple TV lists it: the ten titles watched last, a show once. The
+    /// merged row already carries the next episode of a show in progress, dated by its last watch.
+    static func continueWatching(_ items: [MediaItem]) -> [MediaItem] {
+        RemediaContinueWatching.listed(items)
+    }
+
+    static func sections(rows: [MediaHub], showsHolidayOrYear: Bool, offersFunnel: Bool, showsNetworks: Bool) -> [VisionHomeSection] {
+        // Under Continue Watching: the holiday's section or the year, then Find Something to Watch.
+        var under: [VisionHomeSection] = showsHolidayOrYear ? [.holiday, .year] : []
+        if offersFunnel { under.append(.findSomethingToWatch) }
+        var sections: [VisionHomeSection] = []
+        var placed = false
+        for hub in rows {
+            let isContinue = hub.id == BrowseStore.continueWatchingID || hub.isContinueWatchingFamily
+            sections.append(isContinue ? .continueWatching(hub) : .shelf(hub))
+            if isContinue, !placed {
+                sections += under
+                placed = true
+            }
+        }
+        // With no Continue Watching row they stand first, under the hero.
+        if !placed { sections.insert(contentsOf: under, at: 0) }
+        if showsNetworks { sections.append(.networks) }
+        return sections
+    }
+}
+
+/// The titles of Home's holiday section, "Your year" and the Networks row. Read through the same
+/// core catalogs the Apple TV reads, off the main thread, for the server and libraries Home shows.
+@MainActor
+final class VisionHomeExtras: ObservableObject {
+    struct Holiday {
+        let holiday: RemediaHoliday
+        /// The large card: a film. nil when the holiday has none.
+        let large: MediaItem?
+        let row: [MediaItem]
+    }
+
+    /// The Settings switch for the holiday's section and the year's, on unless switched off.
+    static let seasonalKey = "remediaSeasonOnHome"
+    static var seasonalIsOn: Bool { UserDefaults.standard.object(forKey: seasonalKey) as? Bool ?? true }
+
+    @Published private(set) var holiday: Holiday?
+    @Published private(set) var year: RemediaYearSummary?
+    @Published private(set) var networks: [RemediaNetworks.Tile] = []
+
+    static var server: JellyfinProvider? {
+        MediaProviderRegistry.shared.secondaryProviders.lazy.compactMap { $0 as? JellyfinProvider }.first
+    }
+
+    func clear() {
+        holiday = nil
+        year = nil
+        networks = []
+    }
+
+    /// `ignoringTheSwitch`: the Search page keeps the holiday's section and the year's when Home's switch is off.
+    /// `readsYear`: false at a watch mark, which leaves the year as read: its reading is the whole
+    /// library, and the Apple TV's year is not read again at one either.
+    func load(server: JellyfinProvider?, libraries: [MediaLibrary], ignoringTheSwitch: Bool = false,
+              readsYear: Bool = true) async {
+        let libraries = server.map { RemediaNetworkCatalog.libraries(libraries, of: $0) } ?? []
+        guard let server, !libraries.isEmpty else { return clear() }
+        let env = ProcessInfo.processInfo.environment
+        let region = Locale.current.region?.identifier
+        let now = Date.now
+        async let season = Self.readHoliday(libraries: libraries, server: server, now: now, env: env, region: region, ignoringTheSwitch: ignoringTheSwitch)
+        async let listing = Self.readListing(libraries: libraries, server: server, now: now, env: env, ignoringTheSwitch: ignoringTheSwitch,
+                                       readsYear: readsYear)
+        let (found, read) = await (season, listing)
+        guard !Task.isCancelled else { return }
+        holiday = found
+        if readsYear { year = read.year }
+        networks = read.networks
+    }
+
+    private static func readHoliday(libraries: [MediaLibrary], server: JellyfinProvider, now: Date,
+                                    env: [String: String], region: String?, ignoringTheSwitch: Bool) async -> Holiday? {
+        guard seasonalIsOn || ignoringTheSwitch, let day = RemediaSeasons.today(now: now, environment: env),
+              let holiday = RemediaSeasons.holiday(on: day, region: region),
+              let found = try? await RemediaSeasonCatalog.titles(of: holiday, in: libraries, of: server) else { return nil }
+        let began = RemediaSeasons.began(holiday, on: day, region: region)
+        let featured = await RemediaSeasons.featured(of: found, holiday, since: began).filter { !RemediaSeasons.isMore($0) }
+        guard !featured.isEmpty else { return nil }
+        // The large card is a film; a holiday with none has its row alone.
+        if let first = featured.first, first.kind == .movie {
+            return Holiday(holiday: holiday, large: first, row: Array(featured.dropFirst()))
+        }
+        return Holiday(holiday: holiday, large: nil, row: featured)
+    }
+
+    private static func readListing(libraries: [MediaLibrary], server: JellyfinProvider, now: Date,
+                                    env: [String: String], ignoringTheSwitch: Bool,
+                                    readsYear: Bool) async -> (year: RemediaYearSummary?, networks: [RemediaNetworks.Tile]) {
+        guard let listing = try? await RemediaNetworkCatalog.listing(in: libraries, of: server) else { return (nil, []) }
+        let tiles = RemediaNetworks.tiles(from: listing).filter { $0.network.group == .service }
+        var summary: RemediaYearSummary?
+        if readsYear, seasonalIsOn || ignoringTheSwitch, let year = RemediaYear.showing(now: now, environment: env),
+           let reading = try? await RemediaYearCatalog.plays(of: year, in: libraries, of: server) {
+            summary = RemediaYear.summary(of: reading.plays, among: listing, year: year)
+        }
+        return (summary, tiles.count >= RemediaNetworks.networksForHomesRow ? tiles : [])
+    }
+}

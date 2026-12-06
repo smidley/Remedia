@@ -17,33 +17,7 @@
 //
 
 import Combine
-import Observation
 import UIKit
-
-/// Where the journeys are reached from: a row under Movies in the sidebar, or a row of cards on
-/// the Search page. The Apple TV's, not a user's, and not carried by iCloud.
-@MainActor
-@Observable
-final class RemediaJourneyPlace {
-    static let shared = RemediaJourneyPlace()
-    nonisolated static let key = "remediaJourneysInSidebar"
-
-    /// Settings, Appearance, Journeys in Sidebar. On unless switched off.
-    var inSidebar: Bool {
-        didSet {
-            guard inSidebar != oldValue else { return }
-            defaults.set(inSidebar, forKey: Self.key)
-            // The Search page at rest gains its row, or loses it, while it stands drawn.
-            NotificationCenter.default.post(name: RemediaGenreStore.changedNotification, object: nil)
-        }
-    }
-    @ObservationIgnored private let defaults: UserDefaults
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        inSidebar = defaults.object(forKey: Self.key) as? Bool ?? true
-    }
-}
 
 @MainActor
 enum RemediaJourneyPages {

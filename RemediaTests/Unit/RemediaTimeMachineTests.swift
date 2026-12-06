@@ -151,6 +151,16 @@ final class RemediaTimeMachineTests: XCTestCase {
         XCTAssertNil(picks[1].discURL(on: provider))
     }
 
+    func test_theCatalog_readsNoTVOSStore() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("/Items", body:
+            #"{"Items":[{"Id":"a","Type":"Movie","ProductionYear":1991,"CommunityRating":6},{"Id":"b","Type":"Movie","ProductionYear":1991,"CommunityRating":9},{"Id":"c","Type":"Movie","ProductionYear":1994,"CommunityRating":4}],"TotalRecordCount":3}"#)
+        let server = provider(fake)
+        let catalog = RemediaTimeCatalog(server: server, visible: [library(server)])
+        let picks = RemediaTimeCatalog.yearlyPicks(from: try await catalog.titles(in: 1990))
+        XCTAssertEqual(picks.map(\.id), ["b", "c"])
+    }
+
     func testLaterPageCompetesForFirstPlaceAcrossTheWholeDecade() async throws {
         let fake = FakeJellyfinServer()
         fake.respond("/Items", query: ["startIndex": "0"], body:

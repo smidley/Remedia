@@ -8,7 +8,8 @@ import Foundation
 ///
 /// tvOS has no local network privacy and wants no entitlement for a broadcast (Apple's TN3179).
 /// iOS, iPadOS and visionOS want a usage string and the multicast entitlement, which Apple grants
-/// on request: this file is the Apple TV app's, and would need both before it ran there.
+/// on request. The Apple TV app and the Vision Pro app search with it; where the system refuses
+/// the broadcast, a search throws `networkUnavailable` and the screen offers the address form.
 @MainActor
 enum RemediaLocalDiscovery {
     struct Server: Equatable {

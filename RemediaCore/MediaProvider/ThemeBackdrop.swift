@@ -194,8 +194,7 @@ final class ThemeBackdrop {
 
         let player = AVQueuePlayer()
         player.isMuted = !remediaSound   // Remedia: muted unless a press of its preview's sound button switched sound on
-        player.allowsExternalPlayback = false
-        player.preventsDisplaySleepDuringVideoPlayback = false
+        player.remediaKeepAtHome()   // Remedia: each app says what keeping a clip on this screen means
         player.audiovisualBackgroundPlaybackPolicy = .pauses
         let template = AVPlayerItem(url: url)
         template.preferredForwardBufferDuration = 3

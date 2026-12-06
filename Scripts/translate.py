@@ -19,6 +19,11 @@ A string a file holds is shown as the file has it. A string it does not hold is 
 catalog has it. The files of de, el and fr hold only what the catalog lacked when they were
 written.
 
+The Vision Pro app's catalogs share the files: a string its catalog holds under a key the Apple
+TV app's catalogs also hold, with the same English, shows what the Apple TV app shows. Where its
+English differs, its translations are its own, under "<catalog>#<key>" (as --missing names it).
+en.json lists a Vision Pro string under that name too, and it is added to that catalog.
+
 The English of a key can change under it: a catalog's English can be reworded, and en.json
 can be edited. A translation made from other English than the string shows
 now is a problem to --check, and --missing lists it again.
@@ -45,12 +50,17 @@ ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "Scripts" / "translations"
 SOURCE = "en"
 LANGS = ["de", "el", "es", "fr", "it", "nl", "pt-BR"]
-# The Apple TV app, its permission prompt and its Top Shelf rows. The iPhone and Mac catalogs
-# keep the German, French and Greek they have, and are not filled from these files.
-CATALOGS = ["Remedia/Localizable.xcstrings", "Remedia/InfoPlist.xcstrings", "TopShelfExtension/Localizable.xcstrings"]
-OWN = CATALOGS[0]  # where en.json's strings go
-# catalog -> the build folder of the target whose code it serves
-TARGETS = {"Remedia/Localizable.xcstrings": "Remedia.build", "TopShelfExtension/Localizable.xcstrings": "TopShelfExtension.build"}
+# The Apple TV app, its permission prompt and its Top Shelf rows, then the Vision Pro app and its
+# prompts. The iPhone and Mac catalogs keep the German, French and Greek they have, and are not
+# filled from these files.
+APPLE_TV = ["Remedia/Localizable.xcstrings", "Remedia/InfoPlist.xcstrings", "TopShelfExtension/Localizable.xcstrings"]
+VISION = ["RemediaVision/Localizable.xcstrings", "RemediaVision/InfoPlist.xcstrings"]
+CATALOGS = APPLE_TV + VISION
+OWN = CATALOGS[0]  # where en.json's strings go, but for those named "<catalog>#<key>"
+# catalog -> the build folder of the target whose code it serves, and a word of its platform's folder
+TARGETS = {"Remedia/Localizable.xcstrings": ("Remedia.build", "appletv"),
+           "TopShelfExtension/Localizable.xcstrings": ("TopShelfExtension.build", "appletv"),
+           "RemediaVision/Localizable.xcstrings": ("Remedia Vision.build", "xr")}
 OTHERS = ["Plex", "Emby", "Rivulet"]
 
 SPECIFIER = re.compile(r"%(?:\d+\$)?(?:#@\w+@|@|l{0,2}[du]|\.?\d*f|%)")
@@ -68,6 +78,16 @@ def leaves(shown):
     if isinstance(shown, dict):
         return [shown["value"]] if isinstance(shown.get("value"), str) else [t for v in shown.values() for t in leaves(v)]
     return []
+
+
+def scoped(rel, key):
+    """The name of a catalog's own string in the translation files: "<catalog>#<key>"."""
+    return f"{rel}#{key}"
+
+
+def owner(name):
+    """The catalog a name in the files is scoped to, or None for a plain key."""
+    return next((rel for rel in CATALOGS if name.startswith(rel + "#")), None)
 
 
 def unit(shown):
@@ -114,8 +134,15 @@ def ours():
 
 
 def shown_now():
-    """key -> the English each string of the catalogs shows now."""
-    return {key: english(key, entry) for rel in CATALOGS for key, entry in read(rel)[1]["strings"].items()}
+    """key -> the English each string of the catalogs shows now: the first catalog's that holds it.
+    A later catalog that shows other English for the key has it as its own, under scoped()."""
+    now = {}
+    for rel in CATALOGS:
+        for key, entry in read(rel)[1]["strings"].items():
+            shown = now.setdefault(key, english(key, entry))
+            if shown != english(key, entry):
+                now[scoped(rel, key)] = english(key, entry)
+    return now
 
 
 def stale():
@@ -135,10 +162,13 @@ def write(rel, raw, catalog):
     (ROOT / rel).write_text(out + ("\n" if raw.endswith("\n") else ""), encoding="utf-8")
 
 
-def fill(rel, catalog, tables, own):
-    """Add Remedia's own strings and write every translation our files hold; returns how many."""
-    strings, changed = catalog["strings"], 0
-    for key, shown in sorted(own.items()) if rel == OWN else ():
+def fill(rel, catalog, tables, own, now=None, borrowed=None):
+    """Add Remedia's own strings and write every translation our files hold; returns how many.
+    now: shown_now(). borrowed: key -> lang -> text the Apple TV app's catalogs show."""
+    strings, changed, now, borrowed = catalog["strings"], 0, now or {}, borrowed or {}
+    own = {name.split("#", 1)[1]: shown for name, shown in own.items() if owner(name) == rel} if rel != OWN \
+        else {name: shown for name, shown in own.items() if owner(name) is None}
+    for key, shown in sorted(own.items()):
         if key not in strings:
             # Where the catalog's own order puts it (Xcode sorts by code point), moving nothing
             # else, so Xcode's next sort of the catalog changes nothing.
@@ -149,13 +179,18 @@ def fill(rel, catalog, tables, own):
         elif shown == key and SOURCE in strings[key].get("localizations", {}):
             del strings[key]["localizations"][SOURCE]  # en.json says the key is the English again
             changed += 1
-    if rel == OWN:
-        # The English of a string of Remedia's own is en.json's, where it is not the key itself.
-        tables = {**tables, SOURCE: {key: shown for key, shown in own.items() if shown != key}}
+    # The English of a string of Remedia's own is en.json's, where it is not the key itself.
+    tables = {**tables, SOURCE: {key: shown for key, shown in own.items() if shown != key}}
     for key, entry in strings.items():
         shown_in = entry.get("localizations", {})
-        new = {lang: unit(table[key]) for lang, table in tables.items()
-               if key in table and shown_in.get(lang) != unit(table[key])}
+        # Plain rows were made from the English the first catalog holding the key shows.
+        plain = now.get(key, english(key, entry)) == english(key, entry)
+        found = {lang: table.get(scoped(rel, key), table.get(key) if plain or lang == SOURCE else None)
+                 for lang, table in tables.items()}
+        found = {lang: shown if shown is not None else borrowed.get(key, {}).get(lang) if plain else None
+                 for lang, shown in {**{lang: None for lang in LANGS}, **found}.items()}
+        new = {lang: unit(shown) for lang, shown in found.items()
+               if shown is not None and shown_in.get(lang) != unit(shown)}
         if new:
             entry["localizations"] = dict(sorted({**shown_in, **new}.items()))
             changed += len(new)
@@ -163,42 +198,53 @@ def fill(rel, catalog, tables, own):
 
 
 def apply():
-    tables, own, total = ours(), load(SOURCE), 0
+    tables, own, total, now, borrowed = ours(), load(SOURCE), 0, shown_now(), {}
     for rel in CATALOGS:
         raw, catalog = read(rel)
-        changed = fill(rel, catalog, tables, own)
+        changed = fill(rel, catalog, tables, own, now, borrowed if rel in VISION else {})
         if changed:
             write(rel, raw, catalog)
         total += changed
+        if rel in APPLE_TV:
+            for key, entry in catalog["strings"].items():
+                shown_in = entry.get("localizations", {})
+                borrowed.setdefault(key, {lang: text(shown_in[lang]) for lang in LANGS if lang in shown_in})
     return total
+
+
+def blank(key, entry):
+    """A string that is only white space, as SwiftUI's Text(" "): every language shows it as it is."""
+    return not str(english(key, entry)).strip()
 
 
 def gaps():
     """(catalog, key, language) for every string a language lacks."""
     return [(rel, key, lang) for rel in CATALOGS for key, entry in read(rel)[1]["strings"].items()
-            for lang in LANGS if lang not in entry.get("localizations", {})]
+            for lang in LANGS if lang not in entry.get("localizations", {}) and not blank(key, entry)]
 
 
 def missing(lang):
     """What is left to translate into lang: key -> the English shown, with German and French for context."""
-    todo, again = {}, {key for other, key in stale() if other == lang}
+    todo, again, now = {}, {key for other, key in stale() if other == lang}, shown_now()
     for rel in CATALOGS:
         for key, entry in read(rel)[1]["strings"].items():
             shown_in = entry.get("localizations", {})
-            if lang not in shown_in or key in again:
+            name = key if now[key] == english(key, entry) else scoped(rel, key)
+            if (lang not in shown_in or name in again) and not blank(key, entry):
                 context = {other: leaves(shown_in[other]) for other in ("de", "fr") if other in shown_in and other != lang}
-                todo[key] = {SOURCE: english(key, entry), **{k: v[0] if len(v) == 1 else v for k, v in context.items()}}
+                todo[name] = {SOURCE: english(key, entry), **{k: v[0] if len(v) == 1 else v for k, v in context.items()}}
     return todo
 
 
 def extracted(built):
-    """catalog -> {key: English shown} for each string the built code holds and the catalog lacks."""
+    """catalog -> {key: English shown} for each string the built code holds and the catalog lacks.
+    A target not built under DIR is passed over; DIR has to hold one."""
     found = {}
-    for rel, target in TARGETS.items():
+    for rel, (target, platform) in TARGETS.items():
         folders = [d for d in glob.glob(f"{built}/**/{target}/Objects-normal/*", recursive=True)
-                   if "appletv" in d and glob.glob(f"{d}/*.stringsdata")]
+                   if platform in d and glob.glob(f"{d}/*.stringsdata")]
         if not folders:
-            sys.exit(f"translate: no .stringsdata for {target} under {built}. Build the Apple TV app there first.")
+            continue
         newest = max(folders, key=os.path.getmtime)
         with tempfile.TemporaryDirectory() as scratch:
             copy = Path(scratch) / Path(rel).name
@@ -208,12 +254,14 @@ def extracted(built):
             synced = json.loads(copy.read_text(encoding="utf-8"))["strings"]
         have = read(rel)[1]["strings"]
         found[rel] = {key: english(key, entry) for key, entry in synced.items() if key not in have}
+    if not found:
+        sys.exit(f"translate: no .stringsdata under {built}. Build the Apple TV or the Vision Pro app there first.")
     return found
 
 
 def unknown():
     """(language, key) for each translation of a string no catalog holds."""
-    known = set().union(*(read(rel)[1]["strings"] for rel in CATALOGS)) | set(load(SOURCE))
+    known = set(shown_now()) | set(load(SOURCE))
     return [(lang, key) for lang in LANGS for key in load(lang) if key not in known]
 
 
@@ -245,6 +293,7 @@ def selftest():
     assert not fits("Play", "") and fits("Play", "Reproducir")
     plural = {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Un episodio"}},
                                         "other": {"stringUnit": {"state": "translated", "value": "%lld episodios"}}}}}
+    assert blank(" ", {}) and blank("", {}) and not blank("Play", {})
     assert fits({"variations": {"plural": {"other": {"stringUnit": {"value": "%lld Episodes"}}}}}, plural)
     catalog = {"strings": {"Play": {"localizations": {"de": unit("Wiedergabe")}}, "Zebra": {}}}
     changed = fill(OWN, catalog, {"de": {"Play": "X", "Add": "Hinzufügen"}, "es": {"Play": "Reproducir"}}, {"Add": "Add", "k": "Shown"})
@@ -255,6 +304,14 @@ def selftest():
     assert strings["k"]["localizations"][SOURCE]["stringUnit"]["value"] == "Shown" and changed == 6, changed
     assert fill(OWN, catalog, {"de": {"Play": "X"}}, {"Add": "Add"}) == 0, "a second run changes nothing"
     assert fill(OWN, catalog, {"de": {"Play": "Y"}}, {}) == 1, "a text written again replaces the one before"
+    rel = VISION[0]
+    vision = {"strings": {"Play": {}, "Ask": {"localizations": {SOURCE: unit("Ask me")}}}}
+    tables = {"de": {"Play": "Y", "Ask": "Frag", scoped(rel, "Ask"): "Frag mich"}, "es": {}}
+    fill(rel, vision, tables, {scoped(rel, "New"): "New one"}, {"Play": "Play", "Ask": "Ask"}, {"Play": {"es": "Reproducir"}})
+    loc = {key: {lang: text(shown) for lang, shown in entry.get("localizations", {}).items()} for key, entry in vision["strings"].items()}
+    assert loc["Play"] == {"de": "Y", "es": "Reproducir"}, "a shared string takes the files', then the Apple TV app's"
+    assert loc["Ask"]["de"] == "Frag mich" and "es" not in loc["Ask"], "other English takes only its own rows"
+    assert loc["New"] == {SOURCE: "New one"} and owner(scoped(rel, "New")) == rel and owner("New") is None
     print("translate: selftest passed")
 
 
@@ -271,7 +328,8 @@ def main(args):
         print(f"translate: {sum(key in now for key in taken)} of {len(taken)} answer(s) taken into {lang}.json")
     if "--adopt" in args:
         new = extracted(built or sys.exit("translate: --adopt needs --built DIR"))
-        save(SOURCE, {**load(SOURCE), **{key: shown for found in new.values() for key, shown in found.items()}})
+        save(SOURCE, {**load(SOURCE), **{(scoped(rel, key) if rel != OWN else key): shown
+                                         for rel, found in new.items() for key, shown in found.items()}})
         print(f"translate: {sum(map(len, new.values()))} new string(s) listed in en.json")
     if "--prune" in args:
         gone = unknown()

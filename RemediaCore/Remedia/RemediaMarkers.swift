@@ -43,5 +43,19 @@ nonisolated enum RemediaMarkers {
         duration > 600 ? duration - 180 : nil
     }
 
+    /// Where a title's credits start, which is where it counts as watched: the server's credits marker
+    /// that reads as end credits (a title with credits markers goes by them alone), else a chapter named
+    /// for the credits, else three minutes from the end of a film whose Up Next asks (`guessesAFilm`).
+    /// Nil when nothing says.
+    static func creditsPoint(markers: [TitleMarker], chapters: [TitleChapter], duration: TimeInterval,
+                             guessesAFilm: Bool) -> TimeInterval? {
+        guard !markers.contains(where: \.isCredits) else {
+            return MarkerRules.upNextCredits(markers, duration: duration)?.startTimeSeconds
+        }
+        guard duration > 0 else { return nil }
+        return creditsStart(chapters, duration: duration)
+            ?? (guessesAFilm ? guessedCreditsStart(ofAFilmLasting: duration) : nil)
+    }
+
     nonisolated(unsafe) static var note: (String) -> Void = { DiagLog.notice(.playback, $0) }
 }

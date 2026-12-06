@@ -17,63 +17,6 @@
 
 import Foundation
 
-/// Every film and series of the libraries the sidebar shows, each once, as a library page
-/// lists them. Kept ten minutes, and dropped when a watch mark changes, as a network's titles
-/// are: a page opened after he has watched something asks again and shows the marks as they are.
-@MainActor
-final class RemediaLibraryListing {
-    static let shared = RemediaLibraryListing()
-    static let lifetime: TimeInterval = 600
-
-    /// One listing, shared by those who ask at once, and dropped on a watch-state change.
-    private let kept = RemediaNetworkTitles()
-    private var listed: (key: String, at: Date)?
-    private let now: () -> Date
-    /// Where the log's line of a listing goes. The app's log unless a test passes another.
-    var note: @Sendable (String) -> Void = { DiagLog.notice(.home, $0) }
-
-    init(now: @escaping () -> Date = Date.init) {
-        self.now = now
-    }
-
-    /// A switch of profile: the listing was the user's before, and so is one still on its way.
-    func forget() {
-        kept.forgetAll()
-        listed = nil
-    }
-
-    /// Each title once. Off the main actor: a listing is the whole library, thousands of titles.
-    @concurrent
-    static func once(_ titles: [RemediaNetworkTitle]) async -> [RemediaNetworkTitle] {
-        RemediaNetworks.unique(titles)
-    }
-
-    /// The titles of `libraries`. `fresh` asks the server even when a listing is in hand.
-    func titles(of server: JellyfinProvider, in libraries: [MediaLibrary], fresh: Bool = false) async throws -> [RemediaNetworkTitle] {
-        // Kept for the user it was asked for as: two users of one server have one provider id,
-        // and a listing holds one user's watch marks and only what that user may see.
-        let key = ([server.id, server.userID] + libraries.map(\.id)).joined(separator: "|")
-        let old = fresh || listed.map { $0.key != key || now().timeIntervalSince($0.at) >= Self.lifetime } ?? true
-        let note = note, asked = libraries.count == 1 ? "1 library" : "\(libraries.count) libraries"
-        let titles = try await kept.answer(of: key, fresh: old) {
-            // What a listing costs on an Apple TV is not known, so the log is told: a count and a
-            // time, and no title.
-            let began = Date()
-            func took() -> String { String(format: "%.1f s", Date().timeIntervalSince(began)) }
-            do {
-                let titles = await Self.once(try await RemediaNetworkCatalog.listing(in: libraries, of: server))
-                note("Library listing: \(titles.count) titles of \(asked) in \(took())")
-                return .init(titles: titles)
-            } catch {
-                note("Library listing: not read after \(took())")
-                throw error
-            }
-        }.titles
-        if old { listed = (key, now()) }
-        return titles
-    }
-}
-
 /// The tiles of the Search page's Moods row and of its Genres row, kept. They are made from a
 /// listing of the library whenever the Networks row is asked for (`RemediaNetworkStore.alongside`),
 /// so once the servers have loaded and then at most every ten minutes, and the next launch draws
@@ -105,9 +48,14 @@ final class RemediaGenreStore {
     /// The provider id of the server the tiles are of.
     private(set) var serverID: String?
 
+    /// The Jellyfin server that is signed in.
+    static var signedIn: JellyfinProvider? {
+        MediaProviderRegistry.shared.secondaryProviders.lazy.compactMap { $0 as? JellyfinProvider }.first
+    }
+
     /// The sign-in of whoever is watching. Two users of one server have one id, so the sign-in
     /// itself says whose tiles these would be. The app's own unless a test sets another.
-    var watching: () -> JellyfinProvider? = { RemediaNetworkStore.signedIn }
+    var watching: () -> JellyfinProvider? = { RemediaGenreStore.signedIn }
 
     private let defaults: RemediaKeptRecords   // files under Caches for the app (RemediaKeptFiles), a test's suite for a test
     private let listing: RemediaLibraryListing
@@ -132,7 +80,7 @@ final class RemediaGenreStore {
         self.defaults = RemediaKeptFiles.records(for: defaults)
         self.listing = listing ?? .shared
         self.changed = changed ?? { NotificationCenter.default.post(name: Self.changedNotification, object: nil) }
-        let signedIn = signedIn.map { $0() } ?? RemediaNetworkStore.signedIn?.id ?? JellyfinSession.account?.providerID
+        let signedIn = signedIn.map { $0() } ?? Self.signedIn?.id ?? JellyfinSession.account?.providerID
         if let data = self.defaults.data(forKey: Self.keptKey), let kept = try? JSONDecoder().decode(Kept.self, from: data),
            kept.server == signedIn {
             tiles = kept.tiles
