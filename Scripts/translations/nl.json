@@ -7021,6 +7021,10 @@
   "en": "Now Playing",
   "nl": "Nu in de bioscoop"
  },
+ "vision.mode.away": {
+  "en": "Away",
+  "nl": "Bioscoop"
+ },
  "▶ LIVE": {
   "en": "▶ LIVE",
   "nl": "▶ LIVE"

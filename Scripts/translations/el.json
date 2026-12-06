@@ -3166,5 +3166,9 @@
  "then %@ and %@": {
   "en": "then %1$@ and %2$@",
   "el": "μετά %1$@ και %2$@"
+ },
+ "vision.mode.away": {
+  "en": "Away",
+  "el": "Σινεμά"
  }
 }

@@ -105,14 +105,10 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession {
 
     // MARK: - Channels
 
-    /// The channel `offset` places along the lineup the Guide shows, wrapping. A channel the Guide's
-    /// filter leaves out steps along the whole lineup. Nil when the lineup has no other.
+    /// The channel `offset` places along the whole lineup in its order, wrapping, as the Apple TV
+    /// app does; the Guide's filter does not matter. Nil when the lineup has no other.
     func neighbour(_ offset: Int) -> UnifiedChannel? {
-        let all = store.channels
-        let shown = VisionLiveLineup.channels(all: all, favorites: store.favorites(in: all),
-                                              filter: UserDefaults.standard.string(forKey: VisionLiveLineup.filterKey) ?? "")
-        return VisionLiveLineup.neighbour(of: channel, offset: offset, in: shown)
-            ?? VisionLiveLineup.neighbour(of: channel, offset: offset, in: all)
+        VisionLiveLineup.neighbour(of: channel, offset: offset, in: store.channels)
     }
 
     func zapChannel(by offset: Int) {

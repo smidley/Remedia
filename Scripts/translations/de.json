@@ -2576,5 +2576,9 @@
  "then %@ and %@": {
   "en": "then %1$@ and %2$@",
   "de": "dann %1$@ und %2$@"
+ },
+ "vision.mode.away": {
+  "en": "Away",
+  "de": "Kino"
  }
 }

@@ -7021,6 +7021,10 @@
   "en": "Now Playing",
   "pt-BR": "Em cartaz"
  },
+ "vision.mode.away": {
+  "en": "Away",
+  "pt-BR": "Cinema"
+ },
  "▶ LIVE": {
   "en": "▶ LIVE",
   "pt-BR": "▶ AO VIVO"

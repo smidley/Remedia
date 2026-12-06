@@ -503,6 +503,8 @@ private struct VisionLiveControls: View {
         }
         .frame(width: VisionTime.controlsWidth)
         .buttonStyle(.borderless)
+        // A zap from the system's remote commands shows the controls too.
+        .onChange(of: session.channel.id) { chrome.poke(playing: true) }
     }
 
     /// The channel `offset` places along the lineup, switched in place; none with a lineup of one.
@@ -565,7 +567,7 @@ private struct VisionModeButton: View {
         Button(action: controller.switchMode) {
             Image(systemName: controller.mode == .window ? "visionpro" : "rectangle.inset.filled")
         }
-        .accessibilityLabel(controller.mode == .window ? String(localized: "Away") : String(localized: "In Your Room"))
+        .accessibilityLabel(controller.mode == .window ? String(localized: "vision.mode.away", defaultValue: "Away") : String(localized: "In Your Room"))
     }
 }
 

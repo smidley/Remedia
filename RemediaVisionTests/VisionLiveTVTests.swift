@@ -35,6 +35,22 @@ final class VisionLiveTVTests: XCTestCase {
         XCTAssertEqual(VisionLiveLineup.channels(all: all, favorites: [], filter: "Favorites").map(\.id), ["a", "b", "c"])
     }
 
+    func test_channelUpAndDown_stepTheWholeLineup_whateverTheGuideFilterIs() {
+        let store = LiveTVDataStore.shared
+        let saved = store.channels
+        let all = [channel("a", group: "News"), channel("b", group: "Film"), channel("c", group: "News")]
+        store.channels = all
+        UserDefaults.standard.set("News", forKey: VisionLiveLineup.filterKey)
+        defer {
+            store.channels = saved
+            UserDefaults.standard.removeObject(forKey: VisionLiveLineup.filterKey)
+        }
+        let playing = VisionLivePlayback(channel: all[0])
+        XCTAssertEqual(playing.neighbour(1)?.id, "b", "a Guide filter does not skip channels")
+        XCTAssertEqual(playing.neighbour(-1)?.id, "c")
+        playing.end()
+    }
+
     func test_channelUpAndDown_goAlongTheLineup_andWrapAtTheEnds() {
         let line = [channel("a"), channel("b"), channel("c")]
         XCTAssertEqual(VisionLiveLineup.neighbour(of: line[0], offset: 1, in: line)?.id, "b")
