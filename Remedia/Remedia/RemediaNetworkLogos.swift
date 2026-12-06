@@ -117,7 +117,7 @@ final class RemediaNetworkLogos {
 
         asking.formUnion(due.map(\.key))
         async let way = RemediaSeerrPictures.way(of: client)
-        let answers = await Self.logos(of: due, from: client)
+        let answers = await RemediaNetworkLogoFiles.paths(of: due, from: client)
         let relayed = await way?.relays
         asking.subtract(due.map(\.key))
 
@@ -134,28 +134,5 @@ final class RemediaNetworkLogos {
         kept = next
         save()
         NotificationCenter.default.post(name: Self.changedNotification, object: self)
-    }
-
-    // MARK: - Seerr's answers
-
-    private nonisolated struct Answer: Decodable, Sendable {
-        let logoPath: String?
-    }
-
-    /// Each network's logo file, for the networks Seerr answered about.
-    private static func logos(of networks: [RemediaNetwork], from client: RemediaSeerrClient) async -> [(key: String, path: String?)] {
-        await withTaskGroup(of: (key: String, path: String?)?.self) { group in
-            for network in networks {
-                group.addTask {
-                    guard let answer: Answer = try? await client.get(network.seerrPath) else { return nil }
-                    return (network.key, answer.logoPath)
-                }
-            }
-            var found: [(key: String, path: String?)] = []
-            for await answer in group {
-                if let answer { found.append(answer) }
-            }
-            return found
-        }
     }
 }
