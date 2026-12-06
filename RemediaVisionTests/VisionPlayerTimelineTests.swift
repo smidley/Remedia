@@ -98,6 +98,7 @@ final class VisionPlayerTimelineTests: XCTestCase {
         XCTAssertEqual(session.chapters.map(\.name), ["Opening", "Chapter 2", "Finale"], "a chapter with no name is numbered")
         XCTAssertEqual(session.chapters.map(\.start), [0, 600, 5000])
         XCTAssertEqual(session.chapters.map(\.imageURL), [nil, image, nil], "the server's image, where it gives one")
+        XCTAssertTrue(session.showsChapters)
         XCTAssertEqual(session.playingChapter(at: 700), 1)
         XCTAssertEqual(session.playingChapter(at: 5999), 2)
 
@@ -110,13 +111,13 @@ final class VisionPlayerTimelineTests: XCTestCase {
         session.end()
     }
 
-    func test_aTitleWithNoChapters_listsNone() {
+    func test_aTitleWithNoChapters_offersNoChapterList() {
         let none = session(chapters: nil)
-        XCTAssertTrue(none.chapters.isEmpty)
+        XCTAssertFalse(none.showsChapters)
         XCTAssertNil(none.playingChapter(at: 10))
         none.end()
         let empty = session(chapters: [])
-        XCTAssertTrue(empty.chapters.isEmpty)
+        XCTAssertFalse(empty.showsChapters)
         empty.end()
     }
 
@@ -129,10 +130,10 @@ final class VisionPlayerTimelineTests: XCTestCase {
         var engineAsked: [TimeInterval] = []
         let scrub = VisionScrubPicture(engineFrame: { engineAsked.append($0); return nil })
         let playback = playback(provider)
-        scrub.want(10, for: playback)
+        scrub.want(10, for: playback, engine: true)
         await waitUntil({ sheets.asked == [10] })
-        scrub.want(20, for: playback)
-        scrub.want(30, for: playback)
+        scrub.want(20, for: playback, engine: true)
+        scrub.want(30, for: playback, engine: true)
         sheets.release()
         await waitUntil({ scrub.picture?.width == 30 })
         XCTAssertEqual(sheets.asked, [10, 30], "the step passed over is never asked for")
@@ -146,7 +147,7 @@ final class VisionPlayerTimelineTests: XCTestCase {
         let provider = StubMediaProvider(id: "jellyfin:srv")
         provider.scrubSource = sheets
         let scrub = VisionScrubPicture(engineFrame: { _ in nil })
-        scrub.want(10, for: playback(provider))
+        scrub.want(10, for: playback(provider), engine: true)
         await waitUntil({ sheets.asked == [10] })
         scrub.stop()
         sheets.release()
@@ -158,13 +159,34 @@ final class VisionPlayerTimelineTests: XCTestCase {
         let provider = StubMediaProvider(id: "jellyfin:srv")
         var engineAsked: [TimeInterval] = []
         let scrub = VisionScrubPicture(engineFrame: { engineAsked.append($0); return picture(width: Int($0)) })
-        scrub.want(42, for: playback(provider))
+        scrub.want(42, for: playback(provider), engine: true)
         await waitUntil({ scrub.picture?.width == 42 })
         XCTAssertEqual(engineAsked, [42])
         scrub.stop()
         // A title with no server playback goes straight to the engine.
-        scrub.want(7, for: nil)
+        scrub.want(7, for: nil, engine: true)
         await waitUntil({ scrub.picture?.width == 7 })
+        scrub.stop()
+    }
+
+    func test_thePicturesBoxShows_fromTheFirstStep_untilTheDragIsLetGo() {
+        let scrub = VisionScrubPicture(engineFrame: { _ in nil })
+        XCTAssertFalse(scrub.isShowing)
+        scrub.want(10, for: nil, engine: true)
+        XCTAssertTrue(scrub.isShowing)
+        scrub.stop()
+        XCTAssertFalse(scrub.isShowing, "let go: gone at once, before the seek lands")
+    }
+
+    func test_onAServerConversion_theEngineIsNotAskedForAFrame() async {
+        let provider = StubMediaProvider(id: "jellyfin:srv")
+        var engineAsked: [TimeInterval] = []
+        let scrub = VisionScrubPicture(engineFrame: { engineAsked.append($0); return picture(width: 1) })
+        scrub.want(42, for: playback(provider), engine: false)
+        scrub.want(43, for: nil, engine: false)
+        try? await Task.sleep(for: .milliseconds(300))
+        XCTAssertTrue(engineAsked.isEmpty, "a conversion has no frames of the engine's")
+        XCTAssertNil(scrub.picture)
         scrub.stop()
     }
 
@@ -174,7 +196,7 @@ final class VisionPlayerTimelineTests: XCTestCase {
             await withCheckedContinuation { gate = $0 }
             return picture(width: Int(seconds))
         })
-        scrub.want(5, for: nil)
+        scrub.want(5, for: nil, engine: true)
         await waitUntil({ gate != nil })
         scrub.stop()
         gate?.resume()

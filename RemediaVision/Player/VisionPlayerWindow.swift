@@ -318,9 +318,6 @@ private struct VisionTitleControls: View {
         VStack(spacing: 10) {
             Text(session.request.item.displayTitle).font(.headline).lineLimit(1)
             if duration > 0 {
-                if let scrubValue {
-                    VisionScrubPictureView(scrub: session.scrubPicture, fraction: scrubValue / duration)
-                }
                 Slider(value: Binding(get: { min(position, duration) }, set: {
                     scrubValue = $0
                     session.scrub(to: $0)
@@ -332,6 +329,10 @@ private struct VisionTitleControls: View {
                         await player.seek(to: time)
                         scrubValue = nil
                     }
+                }
+                // Over the bar, never in the stack: the bar must not move under a drag.
+                .overlay(alignment: .top) {
+                    VisionScrubPictureView(scrub: session.scrubPicture, fraction: min(position, duration) / duration)
                 }
                 HStack {
                     Text(VisionTime.format(position))
@@ -353,7 +354,7 @@ private struct VisionTitleControls: View {
                 Button { skip(Double(skipForward)) } label: { Image(systemName: VisionTime.skipSymbol("goforward", skipForward)) }
                     .accessibilityLabel("Forward \(skipForward) seconds")
                 Spacer(minLength: 0)
-                if !session.chapters.isEmpty {
+                if session.showsChapters {
                     VisionChaptersButton(session: session, chrome: chrome, playing: session.playingChapter(at: position))
                 }
                 VisionTracksMenu(audio: session.audioTracks, subtitles: session.subtitleTracks,
@@ -376,28 +377,33 @@ private struct VisionTitleControls: View {
     }
 }
 
-/// The picture of the time being dragged to, over that point of the seek bar.
+/// The picture of the time being dragged to, over that point of the seek bar. An overlay of the
+/// bar, drawn above it: it takes no room in the controls and no touch.
 private struct VisionScrubPictureView: View {
     @ObservedObject var scrub: VisionScrubPicture
     let fraction: Double
     private static let size = CGSize(width: 240, height: 135)
+    /// Between the picture's foot and the bar's top.
+    private static let gap: CGFloat = 12
 
     var body: some View {
         GeometryReader { bar in
-            let half = Self.size.width / 2
-            let centre = min(max(bar.size.width * fraction, half), max(bar.size.width - half, half))
-            Group {
-                if let picture = scrub.picture {
-                    Image(decorative: picture, scale: 1).resizable().aspectRatio(contentMode: .fit)
-                } else {
-                    Color.black.opacity(0.4)
+            if scrub.isShowing {
+                let half = Self.size.width / 2
+                let centre = min(max(bar.size.width * fraction, half), max(bar.size.width - half, half))
+                Group {
+                    if let picture = scrub.picture {
+                        Image(decorative: picture, scale: 1).resizable().aspectRatio(contentMode: .fit)
+                    } else {
+                        Color.black.opacity(0.4)
+                    }
                 }
+                .frame(width: Self.size.width, height: Self.size.height)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .position(x: centre, y: -Self.gap - Self.size.height / 2)
             }
-            .frame(width: Self.size.width, height: Self.size.height)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .position(x: centre, y: Self.size.height / 2)
         }
-        .frame(height: Self.size.height)
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

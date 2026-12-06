@@ -21,6 +21,8 @@ struct VisionChapter: Identifiable, Equatable {
 @MainActor
 final class VisionScrubPicture: ObservableObject {
     @Published private(set) var picture: CGImage?
+    /// Whether the picture's box shows: from a drag's first step until it is let go.
+    @Published private(set) var isShowing = false
     private let pictures = RemediaScrubPictures()
     private let engineFrame: (TimeInterval) async -> CGImage?
     private var scrubbing = false
@@ -32,19 +34,25 @@ final class VisionScrubPicture: ObservableObject {
     }
 
     /// The picture for a step of the drag. With no server playback (nothing to ask for trickplay),
-    /// the engine's frame.
-    func want(_ seconds: TimeInterval, for playback: ProviderPlayback?) {
+    /// the engine's frame. `engine` says whether the engine has the file: a server conversion
+    /// has no frames of the engine's.
+    func want(_ seconds: TimeInterval, for playback: ProviderPlayback?, engine: Bool) {
         scrubbing = true
-        guard let playback else { return fromEngine(seconds) }
-        pictures.want(seconds, for: playback, engine: true) { [weak self] still, time in
+        if !isShowing { isShowing = true }
+        guard let playback else {
+            if engine { fromEngine(seconds) }
+            return
+        }
+        pictures.want(seconds, for: playback, engine: engine) { [weak self] still, time in
             guard let self, self.scrubbing else { return }
-            if let still { self.picture = still } else { self.fromEngine(time) }
+            if let still { self.picture = still } else if engine { self.fromEngine(time) }
         }
     }
 
     /// The drag is over: nothing on its way is shown.
     func stop() {
         scrubbing = false
+        isShowing = false
         pictures.stop()
         engineLoop?.cancel()
         engineLoop = nil
@@ -75,6 +83,9 @@ final class VisionScrubPicture: ObservableObject {
 }
 
 extension VisionPlayback {
+    /// Whether the controls offer the chapter list.
+    var showsChapters: Bool { !(request.item.Chapter ?? []).isEmpty }
+
     /// The title's chapters, from its metadata, each with the server's picture where it has one.
     var chapters: [VisionChapter] {
         let pictures = request.providerPlayback?.detail.chapters ?? []
@@ -96,6 +107,6 @@ extension VisionPlayback {
     }
 
     /// A step of the seek bar's drag.
-    func scrub(to seconds: TimeInterval) { scrubPicture.want(seconds, for: request.providerPlayback) }
+    func scrub(to seconds: TimeInterval) { scrubPicture.want(seconds, for: request.providerPlayback, engine: route == .aether) }
     func endScrub() { scrubPicture.stop() }
 }
