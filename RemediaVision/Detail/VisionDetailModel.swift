@@ -67,6 +67,8 @@ final class VisionDetailModel: ObservableObject {
             let loaded = try await provider.fullDetail(for: item.ref)
             detail = loaded
             error = nil
+            // The server's word of the mark is read again: a press's mark gives way to it.
+            if !isWritingWatched { watchedShown = nil }
             switch loaded.item.kind {
             case .show:
                 seasons = try await provider.children(of: loaded.item.ref).filter { $0.kind == .season }.sortedByNumber()
@@ -135,5 +137,91 @@ final class VisionDetailModel: ObservableObject {
         guard shown.kind == .show, let key = seasonKey else { return }
         let loaded = try? await providerFor(key).fullDetail(for: key).extras
         if seasonKey == key { seasonExtras = loaded ?? [] }
+    }
+
+    // MARK: - Trailers and extras
+
+    /// The Trailers row and the Extras row: the title's own, with a show's chosen season's.
+    var extraRows: (trailers: [MediaItemDetail.Extra], extras: [MediaItemDetail.Extra]) {
+        let art = shown.artwork
+        return VisionDetailRules.extraRows(of: detail, adding: seasonExtras, fallbackArt: art.thumbnail ?? art.backdrop ?? art.poster)
+    }
+
+    /// The title an extra plays: asked of its own server by its playback handle, not its id, as
+    /// the Apple TV's `ExtraPlayer` does. nil when the server cannot say.
+    func playable(_ extra: MediaItemDetail.Extra) async -> MediaItem? {
+        let ref = MediaItemRef(providerID: extra.providerID, itemID: extra.playbackKey ?? extra.id)
+        return try? await providerFor(ref).fullDetail(for: ref).item
+    }
+
+    // MARK: - Watched
+
+    /// How long a refused mark is said. A test shortens it.
+    static var failureStays: Duration = .seconds(3)
+
+    /// The mark a press set, shown until the server's word of the title is read again.
+    @Published private(set) var watchedShown: Bool?
+    /// Why the server refused the last press, said for `failureStays`.
+    @Published private(set) var watchFailure: String?
+    /// True from a press until the server has answered it: another press is ignored meanwhile.
+    private(set) var isWritingWatched = false
+    private var failureEnds: Task<Void, Never>?
+
+    /// The mark the Watched button shows.
+    var watched: Bool { watchedShown ?? shown.countsAsWatched }
+
+    /// What a show's Watched asks before it changes every episode.
+    var showWatchPrompt: ShowWatchPrompt { ShowWatchPrompt(progress: shown.childProgress) }
+
+    /// A press that asks for `target`, as the Apple TV's `RemediaWatchedButton`: the mark changes at
+    /// once and `write` asks the server. A refused mark is put back and why is said for
+    /// `failureStays`; `refreshAfterRefusal` then has every surface read the server again (a write
+    /// that is taken has done so itself). Either way `.watchStateChanged` is posted when it ends.
+    @discardableResult
+    func setWatched(_ target: Bool, write: @escaping (Bool) async throws -> Void,
+                    refreshAfterRefusal: @escaping () async -> Void) -> Task<Void, Never>? {
+        guard !isWritingWatched else { return nil }
+        let before = watched
+        isWritingWatched = true
+        say(nil)
+        watchedShown = target
+        return Task {
+            var refused: Error?
+            do { try await write(target) } catch { refused = error }
+            isWritingWatched = false
+            if let refused {
+                watchedShown = before
+                say((refused as? LocalizedError)?.errorDescription ?? MediaProviderError.unreachable.localizedDescription)
+            }
+            NotificationCenter.default.post(name: .watchStateChanged, object: nil)
+            if refused != nil { await refreshAfterRefusal() }
+        }
+    }
+
+    private func say(_ words: String?) {
+        failureEnds?.cancel()
+        failureEnds = nil
+        watchFailure = words
+        guard let words else { return }
+        AccessibilityNotification.Announcement(words).post()
+        failureEnds = Task { [weak self] in
+            try? await Task.sleep(for: VisionDetailModel.failureStays)
+            guard !Task.isCancelled else { return }
+            self?.watchFailure = nil
+        }
+    }
+
+    // MARK: - Shuffle
+
+    /// True while a show's shuffle loads, so a second press starts nothing.
+    private(set) var isShuffling = false
+
+    /// Every episode of the show in random order, as a playlist queue; nil when it has none, or
+    /// while a shuffle is loading.
+    func shuffleQueue() async throws -> PlayQueue<PlaylistEntry>? {
+        guard !isShuffling, shown.kind == .show else { return nil }
+        isShuffling = true
+        defer { isShuffling = false }
+        return try await providerFor(shown.ref).shuffleQueue(forShow: shown.ref)?.playlistQueue
     }
 }

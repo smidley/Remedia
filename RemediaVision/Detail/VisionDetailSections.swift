@@ -15,8 +15,16 @@ struct VisionDetailSections: View {
                     .padding(.horizontal, VisionMetrics.pageMargin)
             }
             if model.detail != nil || model.shown.overview != nil { summary.padding(.horizontal, VisionMetrics.pageMargin) }
+            // The Apple TV's order (`RemediaDetailOrder`): episodes, trailers, extras, the cast, the
+            // information, and Related last.
             if model.isSeries { VisionEpisodesSection(model: model, width: width) }
-            if let detail = model.detail { VisionCastAndCrew(detail: detail, providerID: model.shown.ref.providerID) }
+            let rows = model.extraRows
+            if !rows.trailers.isEmpty { VisionExtrasRow(title: String(localized: "Trailers"), extras: rows.trailers, model: model, width: width) }
+            if !rows.extras.isEmpty { VisionExtrasRow(title: String(localized: "Extras"), extras: rows.extras, model: model, width: width) }
+            if let detail = model.detail {
+                VisionCastAndCrew(detail: detail, title: model.shown)
+                VisionInfoColumns(detail: detail)
+            }
             if !model.related.isEmpty { VisionRelatedRail(model: model) }
         }
     }
@@ -142,19 +150,34 @@ struct VisionEpisodeCard: View {
     }
 }
 
-/// Cast & Crew: the cast, a divider, then the crew; twelve people at most.
+/// Cast & Crew: the cast, a divider, then the crew; twelve people at most. At the heading's end,
+/// where the profile watching has seen the person under the pointer or in focus (`VisionCastSeenModel`).
 struct VisionCastAndCrew: View {
     let detail: MediaItemDetail
-    let providerID: String
+    let title: MediaItem
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.visionOpen) private var open
+    @StateObject private var seen = VisionCastSeenModel()
+    @FocusState private var focused: String?
+
+    private var providerID: String { title.ref.providerID }
 
     var body: some View {
         let credits = VisionDetailRules.credits(of: detail)
         if !(credits.cast + credits.crew).isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Cast & Crew").font(.title2.bold()).padding(.horizontal, VisionMetrics.pageMargin)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .bottom) {
+                    Text("Cast & Crew").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 24)
+                    VisionCastSeenLine(model: seen)
+                }
+                .frame(minHeight: 99, alignment: .bottom)
+                .padding(.horizontal, VisionMetrics.pageMargin)
+                .onAppear { seen.show(title: title) }
+                .onChange(of: title.ref) { seen.show(title: title) }
+                .onChange(of: focused) { _, id in
+                    if let id, let person = (credits.cast + credits.crew).first(where: { $0.id == id }) { seen.follow(person) }
+                }
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: VisionMetrics.tileGap) {
                         ForEach(credits.cast) { person($0, role: $0.role) }
@@ -187,7 +210,119 @@ struct VisionCastAndCrew: View {
         .buttonStyle(.plain)
         .contentShape(.hoverEffect, Circle())
         .hoverEffect()
+        .focused($focused, equals: person.id)
+        // A pointer that leaves a person leaves the line as it is, as focus leaving the row does.
+        .onHover { if $0 { seen.follow(person) } }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Information, Languages and Accessibility, in three columns at the foot of a title's page
+/// (`RemediaInfoColumns`), on a faint band as the Apple TV draws it.
+struct VisionInfoColumns: View {
+    let detail: MediaItemDetail
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 48) {
+            ForEach(RemediaInfoColumns.columns(of: detail), id: \.title) { column in
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(verbatim: column.title).font(.title3.bold()).foregroundStyle(.secondary)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(Array(column.rows.enumerated()), id: \.offset) { _, row in
+                        VStack(alignment: .leading, spacing: 1) {
+                            if !row.label.isEmpty { Text(verbatim: row.label).foregroundStyle(.tertiary) }
+                            Text(verbatim: row.value).foregroundStyle(.secondary)
+                        }
+                        .font(.callout.weight(.medium))
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+        }
+        .padding(.horizontal, VisionMetrics.pageMargin)
+        .padding(.vertical, 32)
+        .background(.black.opacity(0.2))
+    }
+}
+
+/// Trailers, or Extras: a row of 16:9 tiles, four across, each its title and length under it.
+/// Select plays the extra; a YouTube trailer asks first, then opens YouTube.
+struct VisionExtrasRow: View {
+    let title: String
+    let extras: [MediaItemDetail.Extra]
+    @ObservedObject var model: VisionDetailModel
+    let width: CGFloat
+    @EnvironmentObject private var browse: BrowseStore
+    @Environment(\.visionActions) private var actions
+    @Environment(\.openURL) private var openURL
+    @State private var youTubeID: String?
+    @State private var preparing: String?
+
+    private var cardWidth: CGFloat {
+        VisionDetailRules.cardWidth(across: VisionDetailRules.extrasAcross, pageWidth: width,
+                                    margin: VisionMetrics.pageMargin, gap: VisionMetrics.tileGap)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: title).font(.title2.bold()).padding(.horizontal, VisionMetrics.pageMargin)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: VisionMetrics.tileGap) {
+                    ForEach(extras) { tile($0) }
+                }
+                .padding(.vertical, 12)
+            }
+            .contentMargins(.horizontal, VisionMetrics.pageMargin, for: .scrollContent)
+            .scrollIndicators(.hidden)
+        }
+        .confirmationDialog(String(localized: "Open in YouTube"), isPresented: Binding(
+            get: { youTubeID != nil }, set: { if !$0 { youTubeID = nil } }), titleVisibility: .visible) {
+            Button(String(localized: "Open in YouTube")) { youTubeID.map(openYouTube) }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: {
+            Text("This trailer plays in the YouTube app.")
+        }
+    }
+
+    private func tile(_ extra: MediaItemDetail.Extra) -> some View {
+        Button { tapped(extra) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                VisionImage(url: browse.imageURL(extra.thumbnailURL, providerID: extra.providerID,
+                                                 width: Int(cardWidth * 2), height: Int(cardWidth * 2 * 9 / 16)))
+                    .frame(width: cardWidth, height: cardWidth * 9 / 16)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay { if preparing == extra.id { ProgressView() } }
+                Text(verbatim: extra.title).font(.callout.weight(.semibold)).lineLimit(1)
+                if let time = VisionDetailRules.extraTime(extra) {
+                    Label(time, systemImage: "play.fill").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: cardWidth, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .hoverEffect()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func tapped(_ extra: MediaItemDetail.Extra) {
+        if let id = VisionDetailRules.youTubeID(of: extra) { youTubeID = id; return }
+        guard preparing == nil else { return }
+        preparing = extra.id
+        Task {
+            defer { preparing = nil }
+            if let item = await model.playable(extra) { actions.play(item) }
+        }
+    }
+
+    /// The YouTube app, else the trailer on the web.
+    private func openYouTube(_ videoID: String) {
+        guard let app = YouTubeTrailer.appURL(videoID: videoID) else { return }
+        openURL(app) { opened in
+            if !opened, let web = YouTubeTrailer.webURL(videoID: videoID) { openURL(web) }
+        }
     }
 }
 

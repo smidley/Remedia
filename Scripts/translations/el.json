@@ -201,6 +201,10 @@
   "en": "%lld titles in your library",
   "el": "%lld τίτλοι στη βιβλιοθήκη σου"
  },
+ "%lldm %llds": {
+  "en": "%1$lldm %2$llds",
+  "el": "%1$lld λεπ. %2$lld δευτ."
+ },
  "1 More Episode": {
   "en": "1 More Episode",
   "el": "1 ακόμη επεισόδιο"
@@ -1756,6 +1760,10 @@
  "RemediaVision/InfoPlist.xcstrings#NSLocalNetworkUsageDescription": {
   "en": "Remedia connects to your Jellyfin servers and Live TV sources on your local network to play your media.",
   "el": "Το Remedia συνδέεται με τους διακομιστές Jellyfin και τις πηγές ζωντανής τηλεόρασης στο τοπικό σου δίκτυο για να αναπαράγει τα πολυμέσα σου."
+ },
+ "RemediaVision/Localizable.xcstrings#%lld of %lld episodes watched.": {
+  "en": "%1$lld of %2$lld episodes watched.",
+  "el": "Παρακολουθήθηκαν %1$lld από %2$lld επεισόδια."
  },
  "Remove %@ from This Device?": {
   "en": "Remove %@ from This Device?",

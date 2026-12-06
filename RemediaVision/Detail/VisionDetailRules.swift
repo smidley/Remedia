@@ -15,7 +15,7 @@ enum VisionDetailRules {
     /// The buttons under a title. Play and Watched stay on the row; the rest go behind More.
     enum Action: Hashable {
         case play, watched
-        case watchFromBeginning, favorite, versions, addToPlaylist, exploreRelated, requestMoreSeasons, goToShow, goToSeason
+        case shuffle, watchFromBeginning, favorite, versions, addToPlaylist, exploreRelated, requestMoreSeasons, goToShow, goToSeason
     }
 
     struct Actions: Equatable {
@@ -43,6 +43,8 @@ enum VisionDetailRules {
         if facts.isMetadataOnly { return result }
         if facts.canPlay, facts.kind != .collection { result.shown.append(.play) }
         if facts.kind == .movie || facts.kind == .episode || facts.kind == .show || facts.kind == .season { result.shown.append(.watched) }
+        // A show shuffles every episode, first of what goes behind More, as on the Apple TV.
+        if facts.canPlay, facts.kind == .show { result.more.append(.shuffle) }
         if facts.canPlay, facts.inProgress { result.more.append(.watchFromBeginning) }
         if facts.canPlay, facts.hasPlainVersions { result.more.append(.versions) }
         if facts.canFavorite { result.more.append(.favorite) }
@@ -58,7 +60,57 @@ enum VisionDetailRules {
     static let episodesAcross = 5
 
     static func episodeCardWidth(pageWidth: CGFloat, margin: CGFloat, gap: CGFloat) -> CGFloat {
-        max(180, (pageWidth - 2 * margin - gap * CGFloat(episodesAcross - 1)) / CGFloat(episodesAcross))
+        cardWidth(across: episodesAcross, pageWidth: pageWidth, margin: margin, gap: gap)
+    }
+
+    /// A card's width when `across` of them fill a page `pageWidth` wide.
+    static func cardWidth(across: Int, pageWidth: CGFloat, margin: CGFloat, gap: CGFloat) -> CGFloat {
+        max(180, (pageWidth - 2 * margin - gap * CGFloat(across - 1)) / CGFloat(across))
+    }
+
+    // MARK: - Trailers and extras
+
+    /// Trailers four across, as the Apple TV's rows of them.
+    static let extrasAcross = 4
+
+    /// What marks a trailer that opens YouTube instead of playing a file.
+    static let youTubePrefix = "youtube:"
+
+    /// The Trailers row and the Extras row, as the Apple TV's page splits a title's extras
+    /// (`BelowFoldContentLoader.extraTiles`): trailers in the server's order, then its YouTube
+    /// trailer where the title has no trailer of its own; the other extras in the server's order.
+    /// `more` (a show's chosen season's) joins the title's own; an extra with no picture takes
+    /// `fallbackArt`.
+    static func extraRows(of detail: MediaItemDetail?, adding more: [MediaItemDetail.Extra] = [], fallbackArt: URL?)
+        -> (trailers: [MediaItemDetail.Extra], extras: [MediaItemDetail.Extra]) {
+        guard let detail else { return ([], []) }
+        let all = detail.adding(extras: more).extras.map { extra in
+            extra.thumbnailURL != nil ? extra : MediaItemDetail.Extra(
+                id: extra.id, title: extra.title, thumbnailURL: fallbackArt, duration: extra.duration,
+                playbackKey: extra.playbackKey, providerID: extra.providerID, subtype: extra.subtype)
+        }
+        var trailers = all.filter(\.isTrailer)
+        if let youTube = detail.youTubeTrailerID {
+            trailers.append(MediaItemDetail.Extra(
+                id: youTubePrefix + youTube, title: ExtraSubtype.trailer.displayName, thumbnailURL: fallbackArt,
+                duration: nil, playbackKey: nil, providerID: detail.item.ref.providerID, subtype: .trailer))
+        }
+        return (trailers, all.filter { !$0.isTrailer })
+    }
+
+    /// The YouTube video a trailer opens, nil for one that plays a file.
+    static func youTubeID(of extra: MediaItemDetail.Extra) -> String? {
+        extra.id.hasPrefix(youTubePrefix) ? String(extra.id.dropFirst(youTubePrefix.count)) : nil
+    }
+
+    /// What an extra's tile says of its length: "1m", "2m 30s", "45s", or "YouTube".
+    static func extraTime(_ extra: MediaItemDetail.Extra) -> String? {
+        if youTubeID(of: extra) != nil { return "YouTube" }
+        guard let seconds = extra.duration else { return nil }
+        let total = Int(seconds.rounded())
+        let m = total / 60, s = total % 60
+        if m == 0 { return String(localized: "\(s)s") }
+        return s == 0 ? String(localized: "\(m)m") : String(localized: "\(m)m \(s)s")
     }
 
     /// The episode marked as next: the one in progress, else the first unwatched after the last

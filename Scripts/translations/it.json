@@ -4423,6 +4423,10 @@
   "en": "Remedia connects to your Jellyfin servers and Live TV sources on your local network to play your media.",
   "it": "Remedia si connette ai tuoi server Jellyfin e alle sorgenti TV in diretta sulla rete locale per riprodurre i tuoi contenuti."
  },
+ "RemediaVision/Localizable.xcstrings#%lld of %lld episodes watched.": {
+  "en": "%1$lld of %2$lld episodes watched.",
+  "it": "%1$lld episodi su %2$lld visti."
+ },
  "Remote": {
   "en": "Remote",
   "it": "Telecomando"

@@ -58,6 +58,8 @@ struct VisionDetailHeader: View {
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var playback: VisionPlaybackController
     @State private var requestingMore = false
+    @State private var askingShowWatched = false
+    @State private var shuffleFailure: String?
 
     private var item: MediaItem { model.shown }
     private var height: CGFloat { min(max(width * 0.42, 420), 640) }
@@ -156,10 +158,17 @@ struct VisionDetailHeader: View {
                 ForEach(row.shown, id: \.self) { button($0) }
                 if !row.more.isEmpty { moreMenu(row.more) }
                 if preview.showsSoundButton { VisionSoundButton(on: preview.sound) { preview.soundPressed() } }
+                // A refused mark says why, beside the row, for as long as it is said.
+                if let failure = model.watchFailure {
+                    Text(verbatim: failure).font(.subheadline.weight(.medium)).transition(.opacity)
+                }
             }
+            .animation(.easeInOut(duration: 0.2), value: model.watchFailure)
             .buttonStyle(.bordered)
             .controlSize(.large)
             .modifier(MoreSeasonsHost(model: model.more, choosing: $requestingMore))
+            .alert("Couldn't Play", isPresented: Binding(get: { shuffleFailure != nil }, set: { if !$0 { shuffleFailure = nil } }),
+                   actions: { Button("OK") {} }, message: { Text(verbatim: shuffleFailure ?? "") })
         }
     }
 
@@ -179,9 +188,19 @@ struct VisionDetailHeader: View {
             .buttonStyle(.borderedProminent)
             .disabled(model.playTarget == nil)
         case .watched:
-            let watched = item.countsAsWatched
-            Button { actions.setWatched(item, !watched) } label: {
+            // The label says what a press will do, and the mark changes at once (`setWatched`).
+            let watched = model.watched
+            Button { watchedPressed() } label: {
                 Label(watched ? String(localized: "Mark as Unwatched") : String(localized: "Mark as Watched"), systemImage: watched ? "checkmark.circle.fill" : "checkmark.circle")
+            }
+            .accessibilityValue(watched ? String(localized: "Watched") : String(localized: "Unwatched"))
+            .confirmationDialog(item.title, isPresented: $askingShowWatched, titleVisibility: .visible) {
+                ForEach(model.showWatchPrompt.choices, id: \.title) { choice in
+                    Button(choice.title) { mark(choice.markWatched) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                if let message = model.showWatchPrompt.message { Text(verbatim: message) }
             }
         default:
             EmptyView()
@@ -192,6 +211,8 @@ struct VisionDetailHeader: View {
         Menu {
             ForEach(more, id: \.self) { action in
                 switch action {
+                case .shuffle:
+                    Button("Shuffle", systemImage: "shuffle") { shuffle() }
                 case .watchFromBeginning:
                     Button("Watch from Beginning", systemImage: "arrow.counterclockwise") {
                         if let target = model.playTarget { fromBeginning(target) }
@@ -259,6 +280,31 @@ struct VisionDetailHeader: View {
                 .font(.subheadline.weight(.semibold))
         }
         .buttonStyle(.bordered)
+    }
+
+    // MARK: - Watched and Shuffle
+
+    /// A show's Watched changes every episode, so it asks first and says how many are watched.
+    private func watchedPressed() {
+        guard !model.isWritingWatched else { return }
+        if item.kind == .show { askingShowWatched = true } else { mark(!model.watched) }
+    }
+
+    private func mark(_ watched: Bool) {
+        let item = self.item
+        model.setWatched(watched, write: { try await browse.setWatched($0, for: item) },
+                         refreshAfterRefusal: { await browse.watchStateDidChange() })
+    }
+
+    private func shuffle() {
+        Task {
+            do {
+                if let queue = try await model.shuffleQueue() { actions.playQueue(queue) }
+            } catch let error where isCancellationError(error) {
+            } catch {
+                shuffleFailure = error.localizedDescription
+            }
+        }
     }
 
     // MARK: - Playing
