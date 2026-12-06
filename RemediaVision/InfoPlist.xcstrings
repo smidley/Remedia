@@ -4,7 +4,49 @@
     "CFBundleDisplayName" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia"
+          }
+        },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remedia"
@@ -15,10 +57,52 @@
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia verbindet sich mit deinen Jellyfin-Servern und Live-TV-Quellen in deinem lokalen Netzwerk, um deine Medien abzuspielen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Remedia συνδέεται με τους διακομιστές Jellyfin και τις πηγές ζωντανής τηλεόρασης στο τοπικό σου δίκτυο για να αναπαράγει τα πολυμέσα σου."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remedia connects to your Jellyfin servers and Live TV sources on your local network to play your media."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia se conecta a tus servidores Jellyfin y fuentes de TV en vivo de tu red local para reproducir tu contenido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia se connecte à vos serveurs Jellyfin et à vos sources TV en direct sur votre réseau local pour lire vos médias."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia si connette ai tuoi server Jellyfin e alle sorgenti TV in diretta sulla rete locale per riprodurre i tuoi contenuti."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remedia maakt verbinding met je Jellyfin-servers en live-tv-bronnen op je lokale netwerk om je media af te spelen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Remedia se conecta aos seus servidores Jellyfin e fontes de TV ao vivo na sua rede local para reproduzir sua mídia."
           }
         }
       }
