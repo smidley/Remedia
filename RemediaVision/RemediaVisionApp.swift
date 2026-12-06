@@ -77,9 +77,7 @@ struct RemediaVisionApp: App {
                     playback.app = app
                     playback.multiview = multiview
                     // No title's clip plays under a title, the cinema or a multiview grid.
-                    VisionClipPreview.playerIsOpen = { [weak playback, weak multiview] in
-                        playback?.session != nil || playback?.isPreparing == true || multiview?.tiles.isEmpty == false
-                    }
+                    VisionClipPreview.follow(playback, multiview)
                     followProfiles()
                     #if DEBUG
                     playback.playForWalk()

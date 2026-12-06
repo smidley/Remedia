@@ -84,7 +84,40 @@ final class VisionClipPreview: ObservableObject {
     private var clock: Task<Void, Never>?
     private var observers: [NSKeyValueObservation] = []
 
-    init(place: Place) { self.place = place }
+    /// Every preview alive, told at once when the player opens or closes.
+    private static let live = NSHashTable<VisionClipPreview>.weakObjects()
+
+    init(place: Place) {
+        self.place = place
+        Self.live.add(self)
+    }
+
+    /// What follows the app's player, kept for the app's life.
+    static var following: AnyCancellable?
+
+    /// The app's player and multiview grid: no clip plays while either is open.
+    static func follow(_ playback: VisionPlaybackController, _ multiview: VisionMultiview) {
+        playerIsOpen = { [weak playback, weak multiview] in
+            playback?.session != nil || playback?.isPreparing == true || multiview?.tiles.isEmpty == false
+        }
+        // A published value is sent before it is set: each hops to the main queue first, so the value
+        // is read once it has been set.
+        following = Publishers.Merge3(
+            playback.$isPreparing.receive(on: DispatchQueue.main).map { _ in () },
+            playback.$session.receive(on: DispatchQueue.main).map { _ in () },
+            multiview.$tiles.receive(on: DispatchQueue.main).map { _ in () })
+            .sink { _ in playerChanged() }
+    }
+
+    /// The player, the cinema or a grid has opened or closed: every preview asks again now, not at its
+    /// backdrop's next poll, and a clip that plays goes quiet at once rather than as its picture fades.
+    static func playerChanged() {
+        let open = playerIsOpen()
+        for preview in live.allObjects {
+            if open { preview.backdrop.layer.player?.isMuted = true }
+            preview.refresh()
+        }
+    }
 
     /// A title's own page: a season's or an episode's loops its theme video, any other plays its clips.
     static func place(for kind: MediaKind) -> Place {

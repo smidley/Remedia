@@ -19,6 +19,7 @@ final class VisionClipPreviewTests: XCTestCase {
             .filter { [RemediaTeasers.heroRotationKey, RemediaTeasers.backdropKey].contains($0.key) }
         let allows = HostPlatform.allowsVideoPreviews
         addTeardownBlock { @MainActor in
+            VisionClipPreview.following = nil
             (VisionClipPreview.rest, VisionClipPreview.clips, VisionClipPreview.address,
              VisionClipPreview.playerIsOpen, VisionClipPreview.shuffled) = was
             HostPlatform.allowsVideoPreviews = allows
@@ -124,6 +125,35 @@ final class VisionClipPreviewTests: XCTestCase {
         open = false
         preview.refresh()
         await until("the player closed, the title's clips are asked for") { asked == 1 }
+    }
+
+    func test_pressingPlay_quietsAPlayingClipAtOnce_withoutWaitingForTheBackdropsPoll() async throws {
+        try handing([clip("theme", .theme)])
+        let preview = VisionClipPreview(place: .topPicture)
+        try onScreen(preview)
+        preview.soundPressed()
+        preview.show(title, onScreen: true)
+        await until("a clip plays, with its sound") { preview.holds }
+        let player = try XCTUnwrap(preview.backdrop.layer.player)
+        XCTAssertFalse(player.isMuted, "premise: sound is on")
+        // A title that is still being made ready: preparing is enough for a clip to stop.
+        let playback = VisionPlaybackController(prepare: { _, _ in
+            try await Task.sleep(for: .seconds(30))
+            throw CancellationError()
+        }, makeSurface: { UIView() })
+        VisionClipPreview.follow(playback, VisionMultiview())
+        let item = MediaItem(
+            ref: MediaItemRef(providerID: "jellyfin:srv", itemID: "other"),
+            kind: .movie, title: "other", sortTitle: nil, overview: nil, year: nil, runtime: nil,
+            parentRef: nil, grandparentRef: nil, episodeNumber: nil, seasonNumber: nil, childProgress: nil,
+            userState: MediaUserState(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+            artwork: MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
+            parentArtwork: nil, grandparentArtwork: nil)
+        let task = playback.play(item)
+        addTeardownBlock { @MainActor in task?.cancel() }
+        // Well under the backdrop's 300 ms poll, and the poll alone never mutes: it fades.
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertTrue(player.isMuted, "the clip goes quiet the moment Play is pressed")
     }
 
     func test_aTopPictureOffScreen_asksForNoClips() async throws {
