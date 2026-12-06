@@ -200,20 +200,9 @@ final class RemediaCastSeenView: UIView {
 
     // MARK: - Asking the server
 
-    /// Asks the title's own Jellyfin server, as the profile watching, and gives the answer only while
-    /// that sign-in is still the app's: an answer for a profile that has left throws.
+    /// Asks the title's own Jellyfin server, as the profile watching (`RemediaCastSeen.answer`).
     static func answer(for person: MediaPerson, on title: MediaItem,
                        registry: MediaProviderRegistry = .shared) async throws -> RemediaCastSeen? {
-        guard let server = registry.provider(for: title.ref.providerID) as? JellyfinProvider else { return nil }
-        let show: String? = switch title.kind {
-        case .episode: title.grandparentRef?.itemID
-        case .season: title.parentRef?.itemID
-        default: nil
-        }
-        let seen = try await server.remediaCastSeen(person, on: title.ref, show: show)
-        guard RemediaLinks.isSameSignIn(server, registry.provider(for: title.ref.providerID)) else {
-            throw CancellationError()
-        }
-        return seen
+        try await RemediaCastSeen.answer(for: person, on: title, registry: registry)
     }
 }

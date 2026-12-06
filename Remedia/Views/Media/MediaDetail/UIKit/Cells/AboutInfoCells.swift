@@ -356,61 +356,12 @@ final class InfoColumnsView: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     func configure(detail: MediaItemDetail) {
-        // Information
-        var info: [(String, String)] = []
-        if let y = detail.item.year { info.append((String(localized: "Released"), "\(y)")) }
-        if let runtime = detail.item.runtime, runtime > 0 { info.append((String(localized: "Run Time"), Self.runtime(runtime))) }
-        if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
-        if !detail.genres.isEmpty { info.append((String(localized: "Genres"), detail.genres.prefix(4).joined(separator: ", "))) }
-        if !detail.studios.isEmpty { info.append((String(localized: "Studio"), detail.studios.prefix(2).joined(separator: ", "))) }
-        information.configure(title: String(localized: "Information"), rows: info, style: style)
-
-        // Languages — from the first media source's tracks.
-        let source = detail.primarySource
-        var langs: [(String, String)] = []
-        if let audio = source?.audioTracks, !audio.isEmpty {
-            let names = uniqueOrdered(audio.compactMap { Self.languageName($0.language) })
-            if !names.isEmpty { langs.append((String(localized: "Audio"), names.joined(separator: ", "))) }
+        for (column, said) in zip([information, languages, accessibility], RemediaInfoColumns.columns(of: detail)) {
+            column.configure(title: said.title, rows: said.rows.map { ($0.label, $0.value) }, style: style)
         }
-        if let subs = source?.subtitleTracks, !subs.isEmpty {
-            let names = uniqueOrdered(subs.compactMap { t -> String? in
-                guard let n = Self.languageName(t.language) else { return nil }
-                return t.isHearingImpaired ? "\(n) (SDH)" : n
-            })
-            if !names.isEmpty { langs.append((String(localized: "Subtitles"), names.joined(separator: ", "))) }
-        }
-        if langs.isEmpty { langs.append((String(localized: "Audio"), String(localized: "Unknown"))) }
-        languages.configure(title: String(localized: "Languages"), rows: langs, style: style)
-
-        // Accessibility — SDH / AD presence from the tracks.
-        var access: [(String, String)] = []
-        let hasSDH = source?.subtitleTracks.contains { $0.isHearingImpaired } ?? false
-        let hasAD = source?.audioTracks.contains {
-            ($0.title ?? $0.extendedTitle ?? "").localizedCaseInsensitiveContains("descri")
-        } ?? false
-        if hasSDH { access.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing are available."))) }
-        if hasAD { access.append(("AD", String(localized: "Audio descriptions are available."))) }
-        if access.isEmpty { access.append(("", String(localized: "No accessibility features detected."))) }
-        accessibility.configure(title: String(localized: "Accessibility"), rows: access, style: style)
     }
 
-    private func uniqueOrdered(_ values: [String]) -> [String] {
-        var seen = Set<String>(); var out: [String] = []
-        for v in values where !seen.contains(v) { seen.insert(v); out.append(v) }
-        return out
-    }
-
-    private static func runtime(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds.rounded()); let h = total / 3600, m = (total % 3600) / 60
-        if h > 0 { return m > 0 ? String(localized: "\(h)h \(m)m") : String(localized: "\(h)h") }
-        return String(localized: "\(m) min")
-    }
-
-    static func languageName(_ code: String?) -> String? {
-        guard let code, !code.isEmpty else { return nil }
-        if let name = Locale.current.localizedString(forLanguageCode: code) { return name.capitalized }
-        return code.uppercased()
-    }
+    static func languageName(_ code: String?) -> String? { RemediaInfoColumns.languageName(code) }
 }
 
 /// One labelled column (header + stacked label/value pairs). Reused by the
