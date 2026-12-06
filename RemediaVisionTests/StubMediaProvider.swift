@@ -25,6 +25,8 @@ final class StubMediaProvider: MediaProvider, @unchecked Sendable {
     var recentlyAddedItems: [MediaItem] = []
     /// Keyed by the parent's itemID (`children`) / the show's itemID (`allEpisodes`).
     var childrenByParent: [String: [MediaItem]] = [:]
+    /// The collections that hold a film, by the film's itemID (`RemediaCollectionLookup`).
+    var collectionsHolding: [String: [MediaItem]] = [:]
     var episodesByShow: [String: [MediaItem]] = [:]
 
     var libraryList: [MediaLibrary] = []
@@ -222,4 +224,14 @@ final class RecordingReporter: Remedia_Vision.ProgressReporter, @unchecked Senda
     func progress(position: TimeInterval) async { record("progress(\(position))") }
     func paused(at position: TimeInterval) async { record("paused(\(position))") }
     func stopped(at position: TimeInterval) async { record("stopped(\(position))") }
+}
+
+/// A film's collections for a test (`collectionsHolding`, by the film's id); a collection's films
+/// are its `childrenByParent`.
+extension StubMediaProvider: RemediaCollectionLookup {
+    func remediaCollections(holding ref: MediaItemRef) async -> [MediaItem] { collectionsHolding[ref.itemID] ?? [] }
+    func remediaMembers(of collection: MediaItemRef, limit: Int?) async -> [MediaItem]? {
+        guard let films = childrenByParent[collection.itemID] else { return nil }
+        return limit.map { Array(films.prefix($0)) } ?? films
+    }
 }

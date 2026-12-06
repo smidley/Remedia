@@ -121,6 +121,8 @@ final class VisionPlaybackController: ObservableObject {
     private let prepareOverride: Prepare?
     private let makeSessionOverride: ((PreparedPlayback) -> any VisionPlaybackSession)?
     private let makeSurface: @MainActor () -> UIView
+    /// Where a film's collections are asked: its own server. A test hands its stand-in.
+    var collectionProvider: (MediaItemRef) -> (any MediaProvider)? = { MediaProviderRegistry.shared.provider(for: $0.providerID) }
     /// The window's and the cinema's render surfaces, kept for the app's life.
     private var surfaces: [VisionWatchMode: UIView] = [:]
     private var boundSurface: UIView?
@@ -176,13 +178,21 @@ final class VisionPlaybackController: ObservableObject {
                     playTask = nil
                 }
             }
+            // A film of a collection starts with that collection's films as its list, found beside the
+            // stream and waited for a moment at most, as on the Apple TV.
+            let finding = collectionProvider(item.ref).map {
+                RemediaCollectionQueue.finding(startingAt: item, given: queue, provider: $0)
+            }
             do {
-                let prepared = try await prepare(item, fromBeginning, sourceID, startOffset, queue)
+                var prepared = try await prepare(item, fromBeginning, sourceID, startOffset, queue)
+                let list = if let finding { await RemediaCollectionQueue.settled(finding) } else { queue }
                 guard count == playCount, !Task.isCancelled else { return }
+                if queue == nil, let list { prepared = Self.prepared(prepared, playing: list) }
                 let made = makeSession(prepared)
-                if let title = made as? VisionPlayback, let queue {
-                    title.queueName = RemediaCollectionQueue.railName(of: queue)
-                    title.queueItems = queue.entries.map(\.item)
+                if let title = made as? VisionPlayback, let list {
+                    title.queueName = RemediaCollectionQueue.railName(of: list)
+                    title.queueItems = list.entries.map(\.item)
+                    title.upNextAsks = RemediaCollectionQueue.asks(list)
                 }
                 start(made)
             } catch is CancellationError {
@@ -314,6 +324,14 @@ final class VisionPlaybackController: ObservableObject {
         if let prepareOverride { return try await prepareOverride(item, fromBeginning) }
         return try await PlaybackStart.prepare(item, fromBeginning: fromBeginning, sourceID: sourceID, queue: queue, app: app,
                                            startOffset: startOffset)
+    }
+
+    /// `prepared` with `list` as its queue, as `PlaybackStart.prepare` makes one for a list it is handed.
+    private static func prepared(_ prepared: PreparedPlayback, playing list: PlayQueue<PlaylistEntry>) -> PreparedPlayback {
+        (prepared.backend as? ProviderBackend)?.register(list.entries.map(\.item))
+        return PreparedPlayback(request: prepared.request, backend: prepared.backend,
+                                queue: PlayQueue(entries: list.entries.map { ProviderPlaybackMetadata.listing(item: $0.item) },
+                                                 startingAt: list.index))
     }
 
     private func makeSession(_ prepared: PreparedPlayback) -> any VisionPlaybackSession {

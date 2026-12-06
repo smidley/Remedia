@@ -17,9 +17,7 @@ struct VisionQueueEntry: Identifiable, Equatable {
 extension VisionPlayback {
     // MARK: Info
 
-    /// From Beginning, for a title that started from its resume point.
-    var offersFromBeginning: Bool { (resumePoint ?? 0) > 0 }
-
+    /// From Beginning: seeks to the start and plays, as the Apple TV's Info card does for every title.
     func playFromBeginning() {
         Task {
             await player.seek(to: 0)
@@ -60,6 +58,28 @@ extension VisionPlayback {
         }
     }
 
+    // MARK: Season
+
+    /// The episodes panel, for an episode with no queue whose season could be read.
+    var showsSeason: Bool { !showsQueue && !seasonEpisodes.isEmpty }
+
+    /// The season's episodes, each marked as the Apple TV's Up Next pane marks it.
+    var seasonEntries: [VisionQueueEntry] {
+        let listings = seasonEpisodes.map(ProviderPlaybackMetadata.listing(item:))
+        return zip(seasonEpisodes, listings).enumerated().map { place, pair in
+            let (episode, listing) = pair
+            let state = UpNextRowState.state(for: listing, in: listings, currentRatingKey: request.item.ratingKey)
+            let eyebrow: String? = switch state {
+            case .nowPlaying: String(localized: "Watching")
+            case .upNext: String(localized: "Up Next")
+            case .watched: String(localized: "Watched")
+            case .future: episode.episodeNumber.map { String(localized: "Episode \($0)") }
+            }
+            return VisionQueueEntry(id: place, title: episode.title, eyebrow: eyebrow, isCurrent: state == .nowPlaying,
+                                    imageURL: episode.artwork.thumbnail ?? episode.artwork.backdrop)
+        }
+    }
+
     // MARK: Details
 
     /// The title's facts as the server gives them, how each part reaches the screen, and
@@ -85,7 +105,7 @@ struct VisionPlayerPaneButtons: View {
     @State private var open: Pane?
 
     enum Pane: Identifiable {
-        case info, queue, details
+        case info, queue, season, details
         var id: Self { self }
     }
 
@@ -94,6 +114,8 @@ struct VisionPlayerPaneButtons: View {
             button(.info, symbol: "info.circle", label: String(localized: "Info"))
             if session.showsQueue {
                 button(.queue, symbol: "list.number", label: session.queueTitle)
+            } else if session.showsSeason {
+                button(.season, symbol: "list.number", label: String(localized: "Up Next"))
             }
             button(.details, symbol: "chart.bar.doc.horizontal", label: String(localized: "Details"))
         }
@@ -104,6 +126,7 @@ struct VisionPlayerPaneButtons: View {
             let wanted: Pane? = switch ProcessInfo.processInfo.environment["REMEDIA_VISION_PANE"] {
             case "info": .info
             case "queue": .queue
+            case "season": .season
             case "details": .details
             default: nil
             }
@@ -121,7 +144,16 @@ struct VisionPlayerPaneButtons: View {
             .popover(isPresented: Binding(get: { open == pane }, set: { if !$0, open == pane { open = nil } })) {
                 switch pane {
                 case .info: VisionInfoPanel(session: session) { open = nil }
-                case .queue: VisionQueuePanel(session: session) { open = nil }
+                case .queue:
+                    VisionListPanel(title: session.queueTitle, entries: session.queueEntries) { entry in
+                        if !entry.isCurrent { session.playEntry(at: entry.id) }
+                        open = nil
+                    }
+                case .season:
+                    VisionListPanel(title: String(localized: "Up Next"), entries: session.seasonEntries) { entry in
+                        if !entry.isCurrent { session.playEpisode(session.seasonEpisodes[entry.id]) }
+                        open = nil
+                    }
                 case .details: VisionDetailsPanel(session: session)
                 }
             }
@@ -162,15 +194,13 @@ private struct VisionInfoPanel: View {
                             .overlay(RoundedRectangle(cornerRadius: 4).stroke(.secondary))
                     }
                 }
-                if session.offersFromBeginning {
-                    Button {
-                        session.playFromBeginning()
-                        close()
-                    } label: {
-                        Label("From Beginning", systemImage: "play.fill")
-                    }
-                    .padding(.top, 4)
+                Button {
+                    session.playFromBeginning()
+                    close()
+                } label: {
+                    Label("From Beginning", systemImage: "play.fill")
                 }
+                .padding(.top, 4)
             }
         }
         .padding(24)
@@ -180,30 +210,37 @@ private struct VisionInfoPanel: View {
 
 // MARK: - Queue
 
-private struct VisionQueuePanel: View {
-    @ObservedObject var session: VisionPlayback
-    let close: () -> Void
+/// A list to pick from: a playlist's or collection's titles, or the season's episodes.
+private struct VisionListPanel: View {
+    let title: String
+    let entries: [VisionQueueEntry]
+    let pick: (VisionQueueEntry) -> Void
 
     var body: some View {
-        let entries = session.queueEntries
         NavigationStack {
             ScrollViewReader { list in
                 List(entries) { entry in
-                    Button {
-                        if !entry.isCurrent { session.playEntry(at: entry.id) }
-                        close()
-                    } label: {
-                        VisionQueueRow(entry: entry)
-                    }
-                    .id(entry.id)
+                    Button { pick(entry) } label: { VisionQueueRow(entry: entry) }
+                        .id(entry.id)
                 }
                 .onAppear { if let current = entries.first(where: \.isCurrent) { list.scrollTo(current.id, anchor: .center) } }
             }
-            .navigationTitle(session.queueTitle)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
         }
-        .frame(width: 460, height: 520)
+        // As tall as its rows, up to a cap.
+        .frame(width: 460, height: min(VisionPaneSize.listCap, VisionPaneSize.listChrome + CGFloat(entries.count) * VisionPaneSize.row))
     }
+}
+
+/// What a panel's height is worked out from: a List sizes to the space it is given, not to its rows.
+enum VisionPaneSize {
+    static let row: CGFloat = 96
+    static let listChrome: CGFloat = 150
+    static let listCap: CGFloat = 560
+    static let factRow: CGFloat = 56
+    static let factSection: CGFloat = 70
+    static let factCap: CGFloat = 620
 }
 
 private struct VisionQueueRow: View {
@@ -243,6 +280,8 @@ private struct VisionDetailsPanel: View {
                 }
             }
         }
-        .frame(width: 520, height: 560)
+        .frame(width: 520, height: min(VisionPaneSize.factCap, sections.reduce(60) { height, section in
+            height + VisionPaneSize.factSection + CGFloat(section.rows.count) * VisionPaneSize.factRow
+        }))
     }
 }

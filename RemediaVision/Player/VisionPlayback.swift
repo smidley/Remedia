@@ -27,8 +27,13 @@ final class VisionPlayback: ObservableObject {
     var queueName: String?
     /// The queue's titles as the library lists them, for the queue list's kinds and pictures.
     var queueItems: [MediaItem] = []
-    /// Where this title started when it resumed: the Info panel offers From Beginning.
-    @Published private(set) var resumePoint: TimeInterval?
+    /// After a film of a list Remedia gave it (its collection's films), Up Next asks and waits for
+    /// a press (`RemediaCollectionQueue.asks`); set by the controller.
+    var upNextAsks = false
+    /// The playing episode's season, for the episodes panel; empty for anything else, with a queue,
+    /// or when the season cannot be read. A season finale ends with the next season's opener.
+    @Published private(set) var seasonEpisodes: [MediaItem] = []
+    private var seasonTask: Task<Void, Never>?
 
     /// The picture over the seek bar while it is dragged.
     private(set) lazy var scrubPicture = VisionScrubPicture { [weak self] seconds in
@@ -79,12 +84,12 @@ final class VisionPlayback: ObservableObject {
         self.request = request
         self.backend = backend
         self.queue = queue
-        resumePoint = request.startTime
         observePlayer()
     }
 
     func begin() async {
         lookUpNextEpisode()
+        loadSeason()
         await load(startsItem: true)
     }
 
@@ -134,6 +139,7 @@ final class VisionPlayback: ObservableObject {
         countdownTask?.cancel()
         endWaitTask?.cancel()
         nextLookupTask?.cancel()
+        seasonTask?.cancel()
         nextTask?.cancel()
         reloadTask?.cancel()
         longStallTask?.cancel()
@@ -584,7 +590,7 @@ final class VisionPlayback: ObservableObject {
         guard watchedAt?.id != request.id, !reportedStopped,
               let point = RemediaMarkers.creditsPoint(
                 markers: request.markers, chapters: request.item.Chapter ?? [], duration: runtime,
-                guessesAFilm: request.item.type == "movie" && queue == nil),
+                guessesAFilm: request.item.type == "movie" && (queue == nil || upNextAsks)),
               time >= point else { return }
         watchedAt = (request.id, point)
         let request = request
@@ -718,7 +724,9 @@ final class VisionPlayback: ObservableObject {
     private func startUpNextCountdown() {
         let seconds = AutoplayCountdown.current.rawValue
         guard nextEpisode != nil, !upNextDismissed, seconds > 0,
-              AutoplayLimit.current.allowsAutoplay(afterEpisodesInARow: episodesInARow) else { return }
+              AutoplayLimit.current.allowsAutoplay(afterEpisodesInARow: episodesInARow),
+              // After a film of its collection, Up Next asks and waits.
+              !upNextAsks else { return }
         countdownTask?.cancel()
         upNextCountdown = seconds
         countdownTask = Task { [weak self] in
@@ -797,6 +805,31 @@ final class VisionPlayback: ObservableObject {
         switchItem(to: next, queueIndex: queue.map { $0.index + 1 })
     }
 
+    /// The episodes panel's pick: another episode of the season (or the next season's opener).
+    func playEpisode(_ episode: MediaItem) {
+        guard queue == nil, episode.ref.itemID != request.item.ratingKey else { return }
+        switchItem(to: ProviderPlaybackMetadata.listing(item: episode), queueIndex: nil)
+    }
+
+    /// Reads the playing episode's season, as the Apple TV's Up Next pane does.
+    private func loadSeason() {
+        seasonTask?.cancel()
+        seasonEpisodes = []
+        guard queue == nil, request.item.type == "episode", let playback = request.providerPlayback else { return }
+        let current = playback.detail.item
+        let provider = playback.provider
+        let backend = backend
+        seasonTask = Task { [weak self] in
+            let upNext = await EpisodePicker.upNext(after: current, provider: provider)
+            guard !Task.isCancelled, let self else { return }
+            var episodes = upNext.season
+            // Season finale: the next season's opener is the up-next row.
+            if let next = upNext.next, next.parentRef != current.parentRef { episodes.append(next) }
+            (backend as? ProviderBackend)?.register(episodes)
+            self.seasonEpisodes = episodes
+        }
+    }
+
     /// The Playlist pane's pick, by position: a title can be in the list twice.
     func playEntry(at index: Int) {
         guard let queue, queue.entries.indices.contains(index), index != queue.index else { return }
@@ -831,7 +864,6 @@ final class VisionPlayback: ObservableObject {
                 await backend.stopTranscode(previous)
             }
             request = nextRequest
-            resumePoint = nextRequest.startTime
             scrubPicture.clear()
             if let queueIndex { queue?.jump(to: queueIndex) }
             chosenAudioID = nil
@@ -847,6 +879,7 @@ final class VisionPlayback: ObservableObject {
             reportedStopped = false
             serverStopReason = nil
             lookUpNextEpisode()
+            loadSeason()
             await load(startsItem: true)
         }
     }

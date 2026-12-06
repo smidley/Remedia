@@ -60,23 +60,17 @@ final class VisionPlayerPanesTests: XCTestCase {
 
     // MARK: - Info
 
-    func test_fromBeginning_isOfferedOnlyWhenTheTitleResumed_andPlaysFromZero() async {
-        let fresh = VisionPlayback(request: request(), backend: PanesBackend())
-        XCTAssertFalse(fresh.offersFromBeginning, "a title started at its start offers no From Beginning")
-        fresh.end()
-        let atZero = VisionPlayback(request: request(startTime: 0), backend: PanesBackend())
-        XCTAssertFalse(atZero.offersFromBeginning)
-        atZero.end()
-
-        let resumed = VisionPlayback(request: request(startTime: 1200), backend: PanesBackend())
-        XCTAssertTrue(resumed.offersFromBeginning)
-        // The engine has no file here and turns the seek down at once, so the target is read as it is set.
-        var targets: [TimeInterval?] = []
-        let watch = resumed.player.$pendingSeekTarget.sink { targets.append($0) }
-        resumed.playFromBeginning()
-        await waitUntil({ targets.contains(0) })
-        watch.cancel()
-        resumed.end()
+    func test_fromBeginning_playsATitleFromZero_resumedOrNot() async {
+        for start in [nil, 1200] as [TimeInterval?] {
+            let title = VisionPlayback(request: request(startTime: start), backend: PanesBackend())
+            // The engine has no file here and turns the seek down at once, so the target is read as it is set.
+            var targets: [TimeInterval?] = []
+            let watch = title.player.$pendingSeekTarget.sink { targets.append($0) }
+            title.playFromBeginning()
+            await waitUntil({ targets.contains(0) })
+            watch.cancel()
+            title.end()
+        }
     }
 
     // MARK: - Queue
@@ -121,6 +115,103 @@ final class VisionPlayerPanesTests: XCTestCase {
         title.playEntry(at: 2)
         await waitUntil({ backend.askedFor == ["f3"] })
         player.close()
+    }
+
+    // MARK: - A collection's films, for a film played from anywhere
+
+    private func countdownOn() {
+        let key = AutoplayCountdown.storageKey
+        let before = UserDefaults.standard.object(forKey: key)
+        UserDefaults.standard.set(AutoplayCountdown.tenSeconds.rawValue, forKey: key)
+        addTeardownBlock {
+            if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+    }
+
+    func test_aFilmOfACollection_playedFromATile_startsWithItsCollection_andUpNextAsks() async throws {
+        countdownOn()
+        let films = [film("f1"), film("f2"), film("f3")]
+        let provider = StubMediaProvider(id: "jellyfin:srv")
+        let set = film("set", kind: .collection)
+        provider.collectionsHolding["f1"] = [set]
+        provider.childrenByParent["set"] = films
+        let start = request()
+        let player = VisionPlaybackController(
+            prepare: { _, _ in PreparedPlayback(request: start, backend: PanesBackend(), queue: nil) },
+            makeSession: { VisionPlayback(request: $0.request, backend: $0.backend, queue: $0.queue) },
+            makeSurface: { UIView() })
+        player.collectionProvider = { _ in provider }
+        await player.play(films[0])?.value
+        let title = try XCTUnwrap(player.title)
+        XCTAssertEqual(title.queueTitle, "Collection")
+        XCTAssertTrue(title.showsQueue)
+        XCTAssertEqual(title.queueEntries.map(\.title), ["f1", "f2", "f3"])
+
+        title.lookUpNextEpisode()
+        try? await Task.sleep(for: .milliseconds(100))
+        title.stateChanged(.ended)
+        XCTAssertEqual(title.endCard, .upNext(title: "f2", countdown: nil), "Up Next asks and waits, with the countdown on")
+        player.close()
+    }
+
+    func test_aListTheViewerChose_countsDown_asItDid() async throws {
+        countdownOn()
+        let films = [film("f1"), film("f2")]
+        let player = controller(PanesBackend(), items: films)
+        await player.play(films[0], queue: try XCTUnwrap(PlayQueue(entries: films, startingAt: 0)).playlistQueue)?.value
+        let title = try XCTUnwrap(player.title)
+        title.lookUpNextEpisode()
+        try? await Task.sleep(for: .milliseconds(100))
+        title.stateChanged(.ended)
+        XCTAssertEqual(title.endCard, .upNext(title: "f2", countdown: 10))
+        player.close()
+    }
+
+    // MARK: - The season's episodes
+
+    func test_anEpisodesSeason_isListedWithItsStates_andAPickPlaysThatEpisode() async throws {
+        func episode(_ number: Int, played: Bool = false) -> MediaItem {
+            var item = film("e\(number)", kind: .episode, season: 1, episode: number)
+            item = MediaItem(ref: item.ref, kind: .episode, title: "Episode title \(number)", sortTitle: nil, overview: nil,
+                             year: nil, runtime: nil, parentRef: MediaItemRef(providerID: "jellyfin:srv", itemID: "s1"),
+                             grandparentRef: nil, episodeNumber: number, seasonNumber: 1, childProgress: nil,
+                             userState: MediaUserState(isPlayed: played, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+                             artwork: item.artwork, parentArtwork: nil, grandparentArtwork: nil)
+            return item
+        }
+        let season = [episode(1, played: true), episode(2), episode(3), episode(4)]
+        let provider = StubMediaProvider(id: "jellyfin:srv")
+        provider.childrenByParent["s1"] = season
+        let source = MediaSource(
+            id: "src", container: "mkv", duration: 1500, bitrate: nil, fileSize: nil, fileName: nil,
+            videoResolution: "1080", videoTracks: [], audioTracks: [], subtitleTracks: [],
+            streamKind: .directPlay, streamURL: URL(string: "http://127.0.0.1:9/e2.mkv"))
+        let detail = MediaItemDetail(
+            item: season[1], tagline: nil, genres: [], studios: [], cast: [], directors: [], writers: [],
+            chapters: [], mediaSources: [source], trailerURL: nil, contentRating: nil, nextEpisode: nil, collections: [])
+        var item = TitleMetadata(ratingKey: "e2", title: "Episode title 2")
+        item.type = "episode"
+        var playing = request(item)
+        playing.providerPlayback = ProviderPlayback(provider: provider, item: season[1], detail: detail,
+                                                    stream: StreamInfo(source: source, playSessionID: "ps", trackInfoAvailable: true),
+                                                    extras: PlaybackExtras())
+        let backend = PanesBackend()
+        let title = VisionPlayback(request: playing, backend: backend)
+        await title.begin()
+        await waitUntil({ title.showsSeason })
+        XCTAssertEqual(title.seasonEntries.map(\.eyebrow), ["Watched", "Watching", "Up Next", "Episode 4"])
+        XCTAssertEqual(title.seasonEntries.map(\.isCurrent), [false, true, false, false])
+
+        title.playEpisode(season[2])
+        await waitUntil({ backend.askedFor == ["e3"] })
+        title.end()
+    }
+
+    func test_aFilm_orAnEpisodeInAList_hasNoSeasonList() async {
+        let film = VisionPlayback(request: request(), backend: PanesBackend())
+        await film.begin()
+        XCTAssertFalse(film.showsSeason)
+        film.end()
     }
 
     func test_aTitleWithNoQueue_orAQueueOfOne_offersNoQueueList() {
