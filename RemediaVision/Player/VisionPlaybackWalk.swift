@@ -9,6 +9,8 @@ extension VisionPlaybackController {
     /// A walk in a simulator plays a file on disk with no server: `REMEDIA_VISION_PLAY=<path>` at
     /// launch, `REMEDIA_VISION_SUBTITLES=1` to turn its first subtitle track on, `REMEDIA_VISION_CINEMA=1`
     /// to go Away a few seconds later, and `REMEDIA_VISION_BACK=1` to come back to the room after that.
+    /// `REMEDIA_VISION_SCRUB=<seconds>` pauses and holds a drag of the seek bar at that time, as a
+    /// finger would, so the picture over the bar can be seen (a simulator cannot be made to drag).
     /// Debug builds only.
     func playForWalk() {
         let environment = ProcessInfo.processInfo.environment
@@ -25,6 +27,14 @@ extension VisionPlaybackController {
             Task {
                 try? await Task.sleep(for: .seconds(2))
                 title.selectSubtitle(title.subtitleTracks.first?.id)
+            }
+        }
+        if let seconds = environment["REMEDIA_VISION_SCRUB"].flatMap(TimeInterval.init) {
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                title.pause()
+                try? await Task.sleep(for: .seconds(3))
+                title.scrub(to: seconds)
             }
         }
         guard environment["REMEDIA_VISION_CINEMA"] == "1" else { return }

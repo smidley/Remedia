@@ -188,6 +188,9 @@ private struct VisionTitleOverlay: View {
     var body: some View {
         ZStack {
             VisionCaptionView(player: player)
+            // Over the picture and not in the controls: an ornament cuts off what reaches past it,
+            // and the bar must not move under a drag.
+            VisionScrubPictureView(scrub: session.scrubPicture, duration: duration)
             if let failure {
                 VisionFailureCard(message: failure, canRetry: session.serverStopReason == nil && player.canRetry,
                                   retry: session.retry)
@@ -209,6 +212,8 @@ private struct VisionTitleOverlay: View {
         }
         .onChange(of: player.state == .playing, initial: true) { _, playing in chrome.poke(playing: playing) }
     }
+
+    private var duration: Double { player.duration > 0 ? player.duration : session.request.item.durationSeconds }
 
     private var failure: String? {
         if let reason = session.serverStopReason { return reason }
@@ -330,10 +335,6 @@ private struct VisionTitleControls: View {
                         scrubValue = nil
                     }
                 }
-                // Over the bar, never in the stack: the bar must not move under a drag.
-                .overlay(alignment: .top) {
-                    VisionScrubPictureView(scrub: session.scrubPicture, fraction: min(position, duration) / duration)
-                }
                 HStack {
                     Text(VisionTime.format(position))
                     Spacer()
@@ -363,7 +364,7 @@ private struct VisionTitleControls: View {
                 VisionModeButton()
             }
         }
-        .frame(width: 720)
+        .frame(width: VisionTime.controlsWidth)
         .buttonStyle(.borderless)
     }
 
@@ -377,20 +378,22 @@ private struct VisionTitleControls: View {
     }
 }
 
-/// The picture of the time being dragged to, over that point of the seek bar. An overlay of the
-/// bar, drawn above it: it takes no room in the controls and no touch.
+/// The picture of the time being dragged to, at the foot of the player's picture, over where the
+/// dragged point stands on the seek bar centred under it. Takes no touch.
 private struct VisionScrubPictureView: View {
     @ObservedObject var scrub: VisionScrubPicture
-    let fraction: Double
-    private static let size = CGSize(width: 240, height: 135)
-    /// Between the picture's foot and the bar's top.
-    private static let gap: CGFloat = 12
+    let duration: Double
+    private static let size = CGSize(width: 320, height: 180)
+    /// Between the picture's foot and the foot of the player's picture.
+    private static let gap: CGFloat = 24
 
     var body: some View {
-        GeometryReader { bar in
-            if scrub.isShowing {
+        GeometryReader { area in
+            if scrub.isShowing, duration > 0 {
+                let fraction = min(max(scrub.time / duration, 0), 1)
                 let half = Self.size.width / 2
-                let centre = min(max(bar.size.width * fraction, half), max(bar.size.width - half, half))
+                let point = area.size.width / 2 + (fraction - 0.5) * VisionTime.controlsWidth
+                let centre = min(max(point, half), max(area.size.width - half, half))
                 Group {
                     if let picture = scrub.picture {
                         Image(decorative: picture, scale: 1).resizable().aspectRatio(contentMode: .fit)
@@ -400,7 +403,7 @@ private struct VisionScrubPictureView: View {
                 }
                 .frame(width: Self.size.width, height: Self.size.height)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-                .position(x: centre, y: -Self.gap - Self.size.height / 2)
+                .position(x: centre, y: area.size.height - Self.gap - Self.size.height / 2)
             }
         }
         .allowsHitTesting(false)
@@ -498,7 +501,7 @@ private struct VisionLiveControls: View {
                 VisionModeButton()
             }
         }
-        .frame(width: 720)
+        .frame(width: VisionTime.controlsWidth)
         .buttonStyle(.borderless)
     }
 
@@ -576,6 +579,9 @@ private struct VisionCloseButton: View {
 }
 
 enum VisionTime {
+    /// The width of the player's controls, and so of its seek bar.
+    static let controlsWidth: CGFloat = 720
+
     /// gobackward.N exists for these values; anything else gets the plain glyph.
     static func skipSymbol(_ base: String, _ seconds: Int) -> String {
         [5, 10, 15, 30, 45, 60, 75, 90].contains(seconds) ? "\(base).\(seconds)" : base

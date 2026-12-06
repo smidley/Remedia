@@ -174,6 +174,8 @@ final class VisionPlayerTimelineTests: XCTestCase {
         XCTAssertFalse(scrub.isShowing)
         scrub.want(10, for: nil, engine: true)
         XCTAssertTrue(scrub.isShowing)
+        scrub.want(25, for: nil, engine: true)
+        XCTAssertEqual(scrub.time, 25, "the picture stands over the time dragged to")
         scrub.stop()
         XCTAssertFalse(scrub.isShowing, "let go: gone at once, before the seek lands")
     }

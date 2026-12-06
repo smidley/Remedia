@@ -23,6 +23,8 @@ final class VisionScrubPicture: ObservableObject {
     @Published private(set) var picture: CGImage?
     /// Whether the picture's box shows: from a drag's first step until it is let go.
     @Published private(set) var isShowing = false
+    /// The time the drag stands at.
+    @Published private(set) var time: TimeInterval = 0
     private let pictures = RemediaScrubPictures()
     private let engineFrame: (TimeInterval) async -> CGImage?
     private var scrubbing = false
@@ -38,6 +40,7 @@ final class VisionScrubPicture: ObservableObject {
     /// has no frames of the engine's.
     func want(_ seconds: TimeInterval, for playback: ProviderPlayback?, engine: Bool) {
         scrubbing = true
+        time = seconds
         if !isShowing { isShowing = true }
         guard let playback else {
             if engine { fromEngine(seconds) }
