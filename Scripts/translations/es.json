@@ -2407,6 +2407,10 @@
   "en": "Exit",
   "es": "Salir"
  },
+ "Exit Multiview": {
+  "en": "Exit Multiview",
+  "es": "Salir de multivista"
+ },
  "Exit Time Machine": {
   "en": "Exit Time Machine",
   "es": "Salir de la máquina del tiempo"
@@ -6548,6 +6552,10 @@
  "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
   "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
   "es": "Al empezar los créditos, A continuación abre la tarjeta del siguiente episodio, Botón Saltar solo muestra Saltar créditos y Desactivado espera al final. Cuenta atrás decide si sigue solo."
+ },
+ "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.": {
+  "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
+  "es": "Cuando cierras la ventana de un canal en vivo, sigue reproduciéndose con su sonido en la esquina de la Guía. Selecciónalo para volver a su ventana."
  },
  "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide or What's On. Select it again to return to full screen.": {
   "en": "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide. Select it again to return to full screen.",

@@ -2407,6 +2407,10 @@
   "en": "Exit",
   "pt-BR": "Sair"
  },
+ "Exit Multiview": {
+  "en": "Exit Multiview",
+  "pt-BR": "Sair da multivisão"
+ },
  "Exit Time Machine": {
   "en": "Exit Time Machine",
   "pt-BR": "Sair da máquina do tempo"
@@ -6548,6 +6552,10 @@
  "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
   "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
   "pt-BR": "Nos créditos, A seguir abre o cartão do próximo episódio, Botão Pular mostra só Pular créditos e Desativado espera o fim. Contagem regressiva decide se o próximo começa sozinho."
+ },
+ "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.": {
+  "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
+  "pt-BR": "Quando você fecha a janela de um canal ao vivo, ele continua tocando com som no canto do Guia. Selecione para voltar à janela dele."
  },
  "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide or What's On. Select it again to return to full screen.": {
   "en": "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide. Select it again to return to full screen.",

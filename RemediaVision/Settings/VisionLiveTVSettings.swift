@@ -8,6 +8,8 @@ import SwiftUI
 struct VisionLiveTVSettingsView: View {
     @ObservedObject private var store = LiveTVDataStore.shared
     @AppStorage(LiveTVDataStore.suggestionsKey) private var suggestions = true
+    @AppStorage(VisionPlaybackController.keepPlayingInGuideKey) private var keepPlayingInGuide = true
+    @AppStorage(VisionMultiview.confirmExitKey) private var confirmExitMultiview = true
     @State private var showingAddSource = false
     @State private var showingFavorites = false
     @State private var detailSourceID: String?
@@ -43,6 +45,18 @@ struct VisionLiveTVSettingsView: View {
                         Button("Edit…") { showingFavorites = true }
                     }
                 }
+            }
+
+            Section {
+                Toggle("Keep Playing in Guide", isOn: $keepPlayingInGuide)
+            } footer: {
+                Text("When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.")
+            }
+
+            Section {
+                Toggle("Confirm Exit Multiview", isOn: $confirmExitMultiview)
+            } footer: {
+                Text("Asks before closing multiview, so one press can't end every stream.")
             }
 
             Section {
@@ -117,6 +131,7 @@ private struct VisionLiveSourceDetailSheet: View {
     }
 
     var body: some View {
+        NavigationStack {
         VStack(spacing: 0) {
             Form {
                 if let source {
@@ -151,6 +166,11 @@ private struct VisionLiveSourceDetailSheet: View {
                     // A server's own Live TV leaves with its sign-in.
                     if !source.sourceType.followsServer, !store.remediaIsWithheld(id: source.id) {
                         Section {
+                            // Read as the form opens: the source can have changed since this page drew it.
+                            if let edit = RemediaSourceSave(sourceID: source.id),
+                               let form = VisionLiveSourceEdit.form(for: edit.was.type) {
+                                NavigationLink("Edit Source") { VisionLiveSourceEdit.view(form, edit: edit) { dismiss() } }
+                            }
                             Button("Remove Source…", role: .destructive) { confirmingRemove = true }
                                 .confirmationDialog("Remove Source?", isPresented: $confirmingRemove, titleVisibility: .visible) {
                                     if synced {
@@ -175,6 +195,45 @@ private struct VisionLiveSourceDetailSheet: View {
                 Button("Done") { dismiss() }
             }
             .padding(12)
+        }
+        }
+    }
+}
+
+/// Edit Source: a saved source's own form, filled in with what it was saved with, whose button saves.
+/// Saving is adding, through the same check and add, run as that source's save (`RemediaSourceSave`):
+/// a source saved under another address takes the old one's place and its channels' places; a
+/// second save while one is out, a source that has gone and an address another source has are
+/// refused; and a saved password goes only to the scheme, host and port it was saved for.
+@MainActor
+enum VisionLiveSourceEdit {
+    enum Form: Equatable { case dispatcharr, xtream, tvheadend, playlist }
+
+    /// The form a kind of source is added with. A Threadfin server is saved as its playlist. A
+    /// server's own Live TV is changed on the server.
+    static func form(for type: String) -> Form? {
+        switch type {
+        case "m3u": .playlist
+        case "xtream": .xtream
+        case "dispatcharr": .dispatcharr
+        case "tvheadend": .tvheadend
+        default: nil
+        }
+    }
+
+    /// A save that fails says so: the source was being changed, not added.
+    static func failure(_ error: Error, editing: Bool) -> LiveTVConnectError {
+        let error = error as? LiveTVConnectError ?? .source(LiveTVSourceConnector.failureCopy(for: error))
+        return editing ? LiveTVConnectError(title: String(localized: "Couldn't Save Source"), message: error.message) : error
+    }
+
+    @ViewBuilder
+    static func view(_ form: Form, edit: RemediaSourceSave, saved: @escaping () -> Void) -> some View {
+        switch form {
+        case .dispatcharr: VisionLiveDispatcharrForm(edit: edit, onAdded: saved)
+        case .xtream: VisionLiveXtreamForm(edit: edit, onAdded: saved)
+        case .tvheadend: VisionLiveTvheadendForm(edit: edit, onAdded: saved)
+        case .playlist: VisionLivePlaylistForm(edit: edit, onAdded: saved)
         }
     }
 }
@@ -284,38 +343,57 @@ struct VisionLiveAddSourceSheet: View {
     }
 }
 
-/// Runs a source check with the busy and failure state every add form shares.
+/// Runs a source check with the busy and failure state every add form shares. Under Edit Source
+/// (`edit`) the check and add run as that source's save, and `password` is the form's field, which
+/// the save empties once the address has changed.
 @MainActor
 private func addSource(
-    isChecking: Binding<Bool>, failure: Binding<LiveTVConnectError?>, onAdded: @escaping () -> Void,
-    build: () throws -> () async throws -> Void
+    isChecking: Binding<Bool>, failure: Binding<LiveTVConnectError?>, edit: RemediaSourceSave? = nil,
+    password: Binding<String>? = nil, onAdded: @escaping () -> Void,
+    build: () throws -> (request: Any, connect: () async throws -> Void)
 ) {
     do {
-        let connect = try build()
+        let (request, connect) = try build()
         isChecking.wrappedValue = true
         Task {
             defer { isChecking.wrappedValue = false }
             do {
-                try await connect()
+                if let edit {
+                    try await edit.save(as: request, password: password?.wrappedValue ?? "",
+                                        emptyPassword: { password?.wrappedValue = "" }, add: connect)
+                } else {
+                    try await connect()
+                }
                 onAdded()
             } catch {
-                failure.wrappedValue = error as? LiveTVConnectError ?? .source(error.localizedDescription)
+                failure.wrappedValue = VisionLiveSourceEdit.failure(error, editing: edit != nil)
             }
         }
     } catch {
-        failure.wrappedValue = error as? LiveTVConnectError ?? .source(error.localizedDescription)
+        failure.wrappedValue = VisionLiveSourceEdit.failure(error, editing: edit != nil)
     }
 }
 
 private struct VisionLiveDispatcharrForm: View {
+    var edit: RemediaSourceSave?
     let onAdded: () -> Void
-    @State private var address = LiveTVSourceConnector.defaultAddress(for: .dispatcharr)
-    @State private var name = ""
-    @State private var username = ""
-    @State private var password = ""
-    @State private var profile = ""
+    @State private var address: String
+    @State private var name: String
+    @State private var username: String
+    @State private var password: String
+    @State private var profile: String
     @State private var isChecking = false
     @State private var failure: LiveTVConnectError?
+
+    init(edit: RemediaSourceSave? = nil, onAdded: @escaping () -> Void) {
+        self.edit = edit
+        self.onAdded = onAdded
+        _address = State(initialValue: edit?.was.baseURL ?? LiveTVSourceConnector.defaultAddress(for: .dispatcharr))
+        _name = State(initialValue: edit?.was.name ?? "")
+        _username = State(initialValue: edit?.was.username ?? "")
+        _password = State(initialValue: edit?.password ?? "")
+        _profile = State(initialValue: edit?.was.channelProfile ?? "")
+    }
 
     var body: some View {
         Form {
@@ -345,7 +423,7 @@ private struct VisionLiveDispatcharrForm: View {
                 Text("A channel profile shows only that profile's channels. The name is how this source appears in Live TV.")
             }
 
-            VisionLiveAddButton(isChecking: isChecking, action: add)
+            VisionLiveAddButton(isChecking: isChecking, saves: edit != nil, action: add)
         }
         .formStyle(.grouped)
         .navigationTitle("Dispatcharr")
@@ -354,23 +432,35 @@ private struct VisionLiveDispatcharrForm: View {
     }
 
     private func add() {
-        addSource(isChecking: $isChecking, failure: $failure, onAdded: onAdded) {
-            let request = try LiveTVSourceConnector().serverRequest(
+        addSource(isChecking: $isChecking, failure: $failure, edit: edit, password: $password, onAdded: onAdded) {
+            var request = try LiveTVSourceConnector().serverRequest(
                 address: address, username: username, password: password, channelProfile: profile)
+            // An edit hands a source over by its kind's id: an Xtream source saved from here would be left beside it.
+            request.remediaTriesXtream = edit == nil
             let name = name.trimmingCharacters(in: .whitespaces)
-            return { try await LiveTVSourceConnector().connect(request, name: name) }
+            return (request, { try await LiveTVSourceConnector().connect(request, name: name) })
         }
     }
 }
 
 private struct VisionLiveXtreamForm: View {
+    var edit: RemediaSourceSave?
     let onAdded: () -> Void
-    @State private var address = ""
-    @State private var username = ""
-    @State private var password = ""
-    @State private var name = ""
+    @State private var address: String
+    @State private var username: String
+    @State private var password: String
+    @State private var name: String
     @State private var isChecking = false
     @State private var failure: LiveTVConnectError?
+
+    init(edit: RemediaSourceSave? = nil, onAdded: @escaping () -> Void) {
+        self.edit = edit
+        self.onAdded = onAdded
+        _address = State(initialValue: edit?.was.baseURL ?? "")
+        _username = State(initialValue: edit?.was.username ?? "")
+        _password = State(initialValue: edit?.password ?? "")
+        _name = State(initialValue: edit?.was.name ?? "")
+    }
 
     var body: some View {
         Form {
@@ -390,7 +480,7 @@ private struct VisionLiveXtreamForm: View {
             } footer: {
                 Text("How this source appears in Live TV.")
             }
-            VisionLiveAddButton(isChecking: isChecking, action: add)
+            VisionLiveAddButton(isChecking: isChecking, saves: edit != nil, action: add)
         }
         .formStyle(.grouped)
         .navigationTitle("Xtream Codes")
@@ -409,22 +499,32 @@ private struct VisionLiveXtreamForm: View {
     }
 
     private func add() {
-        addSource(isChecking: $isChecking, failure: $failure, onAdded: onAdded) {
+        addSource(isChecking: $isChecking, failure: $failure, edit: edit, password: $password, onAdded: onAdded) {
             let request = try LiveTVSourceConnector().xtreamRequest(address: address, username: username, password: password)
             let name = name.trimmingCharacters(in: .whitespaces)
-            return { try await LiveTVSourceConnector().connect(request, name: name) }
+            return (request, { try await LiveTVSourceConnector().connect(request, name: name) })
         }
     }
 }
 
 private struct VisionLiveTvheadendForm: View {
+    var edit: RemediaSourceSave?
     let onAdded: () -> Void
-    @State private var address = LiveTVSourceConnector.defaultAddress(for: .tvheadend)
-    @State private var username = ""
-    @State private var password = ""
-    @State private var name = ""
+    @State private var address: String
+    @State private var username: String
+    @State private var password: String
+    @State private var name: String
     @State private var isChecking = false
     @State private var failure: LiveTVConnectError?
+
+    init(edit: RemediaSourceSave? = nil, onAdded: @escaping () -> Void) {
+        self.edit = edit
+        self.onAdded = onAdded
+        _address = State(initialValue: edit?.was.baseURL ?? LiveTVSourceConnector.defaultAddress(for: .tvheadend))
+        _username = State(initialValue: edit?.was.username ?? "")
+        _password = State(initialValue: edit?.password ?? "")
+        _name = State(initialValue: edit?.was.name ?? "")
+    }
 
     var body: some View {
         Form {
@@ -448,7 +548,7 @@ private struct VisionLiveTvheadendForm: View {
             } footer: {
                 Text("How this source appears in Live TV.")
             }
-            VisionLiveAddButton(isChecking: isChecking, action: add)
+            VisionLiveAddButton(isChecking: isChecking, saves: edit != nil, action: add)
         }
         .formStyle(.grouped)
         .navigationTitle("Tvheadend")
@@ -457,10 +557,10 @@ private struct VisionLiveTvheadendForm: View {
     }
 
     private func add() {
-        addSource(isChecking: $isChecking, failure: $failure, onAdded: onAdded) {
+        addSource(isChecking: $isChecking, failure: $failure, edit: edit, password: $password, onAdded: onAdded) {
             let request = try LiveTVSourceConnector().tvheadendRequest(address: address, username: username, password: password)
             let name = name.trimmingCharacters(in: .whitespaces)
-            return { try await LiveTVSourceConnector().connect(request, name: name) }
+            return (request, { try await LiveTVSourceConnector().connect(request, name: name) })
         }
     }
 }
@@ -498,19 +598,28 @@ private struct VisionLiveThreadfinForm: View {
         addSource(isChecking: $isChecking, failure: $failure, onAdded: onAdded) {
             let request = try LiveTVSourceConnector.threadfinRequest(address: address)
             let name = name.trimmingCharacters(in: .whitespaces)
-            return { try await LiveTVSourceConnector().connect(
-                request, name: name.isEmpty ? LiveTVSourceConnector.defaultThreadfinName : name) }
+            return (request, { try await LiveTVSourceConnector().connect(
+                request, name: name.isEmpty ? LiveTVSourceConnector.defaultThreadfinName : name) })
         }
     }
 }
 
 private struct VisionLivePlaylistForm: View {
+    var edit: RemediaSourceSave?
     let onAdded: () -> Void
-    @State private var m3u = ""
-    @State private var epg = ""
-    @State private var name = ""
+    @State private var m3u: String
+    @State private var epg: String
+    @State private var name: String
     @State private var isChecking = false
     @State private var failure: LiveTVConnectError?
+
+    init(edit: RemediaSourceSave? = nil, onAdded: @escaping () -> Void) {
+        self.edit = edit
+        self.onAdded = onAdded
+        _m3u = State(initialValue: edit?.was.m3uURL ?? "")
+        _epg = State(initialValue: edit?.was.epgURL ?? "")
+        _name = State(initialValue: edit?.was.name ?? "")
+    }
 
     var body: some View {
         Form {
@@ -529,7 +638,7 @@ private struct VisionLivePlaylistForm: View {
             } footer: {
                 Text("How this source appears in Live TV.")
             }
-            VisionLiveAddButton(isChecking: isChecking, action: add)
+            VisionLiveAddButton(isChecking: isChecking, saves: edit != nil, action: add)
         }
         .formStyle(.grouped)
         .navigationTitle("Playlist URL")
@@ -538,16 +647,18 @@ private struct VisionLivePlaylistForm: View {
     }
 
     private func add() {
-        addSource(isChecking: $isChecking, failure: $failure, onAdded: onAdded) {
+        addSource(isChecking: $isChecking, failure: $failure, edit: edit, onAdded: onAdded) {
             let request = try LiveTVSourceConnector.playlistRequest(m3uURL: m3u, epgURL: epg)
             let name = name.trimmingCharacters(in: .whitespaces)
-            return { try await LiveTVSourceConnector().connect(request, name: name) }
+            return (request, { try await LiveTVSourceConnector().connect(request, name: name) })
         }
     }
 }
 
 private struct VisionLiveAddButton: View {
     let isChecking: Bool
+    /// Under Edit Source the button saves.
+    var saves = false
     let action: () -> Void
 
     var body: some View {
@@ -558,6 +669,8 @@ private struct VisionLiveAddButton: View {
                     if isChecking {
                         ProgressView()
                         Text("Checking…")
+                    } else if saves {
+                        Text("Save")
                     } else {
                         Text("Add Source")
                     }

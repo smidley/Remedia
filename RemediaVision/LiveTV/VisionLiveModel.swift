@@ -144,6 +144,15 @@ final class VisionMultiview: ObservableObject {
     @Published private(set) var heardID: String?
     private var counted = false
 
+    /// Confirm Exit Multiview, on unless switched off, on the Apple TV's key.
+    static let confirmExitKey = "confirmExitMultiview"
+
+    /// Exit asks first, so one press can't end every stream: with two channels or more, while
+    /// Confirm Exit Multiview is on.
+    var asksBeforeExit: Bool {
+        tiles.count > 1 && (UserDefaults.standard.object(forKey: Self.confirmExitKey) as? Bool ?? true)
+    }
+
     /// Adds a channel; false when the grid is full or already has it. The first tile is heard.
     @discardableResult
     func add(_ channel: UnifiedChannel) -> Bool {

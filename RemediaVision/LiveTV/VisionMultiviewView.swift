@@ -8,10 +8,12 @@ extension VisionMultiview {
 }
 
 /// Up to four channels in a two-by-two grid. A tap on a tile makes it the one that is heard;
-/// long-press removes it. Closing the window stops every tile.
+/// long-press removes it. Exit closes the grid, asking first with two channels or more while Confirm
+/// Exit Multiview is on. The system's close button cannot be held back: it stops every tile.
 struct VisionMultiviewView: View {
     @EnvironmentObject private var multiview: VisionMultiview
     @Environment(\.dismissWindow) private var dismissWindow
+    @State private var askingToExit = false
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -32,6 +34,19 @@ struct VisionMultiviewView: View {
                 }
                 .padding(12)
             }
+        }
+        .toolbar {
+            if !multiview.tiles.isEmpty {
+                ToolbarItem(placement: .bottomOrnament) {
+                    Button("Exit Multiview", systemImage: "xmark") {
+                        if multiview.asksBeforeExit { askingToExit = true } else { multiview.closeAll() }
+                    }
+                }
+            }
+        }
+        .alert("Do you want to exit Multiview?", isPresented: $askingToExit) {
+            Button("Cancel", role: .cancel) {}
+            Button("Exit") { multiview.closeAll() }
         }
         .onDisappear { multiview.closeAll() }
         .onChange(of: multiview.tiles.isEmpty) { _, empty in

@@ -2407,6 +2407,10 @@
   "en": "Exit",
   "nl": "Sluit af"
  },
+ "Exit Multiview": {
+  "en": "Exit Multiview",
+  "nl": "Multiview verlaten"
+ },
  "Exit Time Machine": {
   "en": "Exit Time Machine",
   "nl": "Tijdmachine verlaten"
@@ -6548,6 +6552,10 @@
  "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
   "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
   "nl": "Bij de aftiteling opent ‘Volgende’ de kaart van de volgende aflevering, toont ‘Overslaknop’ alleen ‘Sla aftiteling over’ en wacht ‘Uit’ op het einde. ‘Aftelling’ bepaalt of die vanzelf start."
+ },
+ "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.": {
+  "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
+  "nl": "Als je het venster van een live zender sluit, blijft die met geluid spelen in de hoek van de gids. Selecteer hem om terug te gaan naar zijn venster."
  },
  "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide or What's On. Select it again to return to full screen.": {
   "en": "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide. Select it again to return to full screen.",

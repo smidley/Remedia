@@ -4679,6 +4679,52 @@
         }
       }
     },
+    "Another source already uses this address." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere Quelle verwendet diese Adresse bereits."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια άλλη πηγή χρησιμοποιεί ήδη αυτή τη διεύθυνση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra fuente ya usa esta dirección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre source utilise déjà cette adresse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’altra sorgente usa già questo indirizzo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een andere bron gebruikt dit adres al."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra fonte já usa este endereço."
+          }
+        }
+      }
+    },
     "Another three" : {
       "localizations" : {
         "de" : {
@@ -4859,6 +4905,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perguntar quem está assistindo"
+          }
+        }
+      }
+    },
+    "Asks before closing multiview, so one press can't end every stream." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach, bevor die Mehrfachansicht geschlossen wird, damit ein Tastendruck nicht alle Streams beendet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ρωτά πριν κλείσει την πολλαπλή προβολή, ώστε ένα πάτημα να μην τερματίζει όλες τις ροές."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta antes de cerrar multivista, para que una sola pulsación no termine todas las transmisiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande confirmation avant de fermer la multivue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiede conferma prima di chiudere Multiview, così una sola pressione non può terminare tutti gli stream."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraagt het voordat Multiview sluit, zodat één druk niet elke stream beëindigt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunta antes de fechar a multivisão, para que um toque não encerre todas as transmissões."
           }
         }
       }
@@ -7899,6 +7991,52 @@
         }
       }
     },
+    "Confirm Exit Multiview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückfrage bei Mehrfachansicht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιβεβαίωση εξόδου από την πολλαπλή προβολή"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar salida de multivista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmer la sortie de la multivue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conferma uscita da Multiview"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevestig verlaten Multiview"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar saída da multivisão"
+          }
+        }
+      }
+    },
     "Connect" : {
       "localizations" : {
         "de" : {
@@ -9321,6 +9459,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falha ao reproduzir"
+          }
+        }
+      }
+    },
+    "Couldn't Save Source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle konnte nicht gespeichert werden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η αποθήκευση πηγής"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la fuente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les modifications"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare la sorgente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kon bron niet bewaren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao salvar a fonte"
           }
         }
       }
@@ -11671,6 +11855,52 @@
         }
       }
     },
+    "Do you want to exit Multiview?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du die Mehrfachansicht beenden?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θέλετε να κλείσετε την πολλαπλή προβολή;"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres salir de Multivista?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voulez-vous quitter la multivue ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi uscire da Multiview?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wil je Multiview verlaten?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quer sair da multivisão?"
+          }
+        }
+      }
+    },
     "Documentaries" : {
       "localizations" : {
         "de" : {
@@ -12633,6 +12863,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De tirar o fôlego"
+          }
+        }
+      }
+    },
+    "Edit Source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle bearbeiten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επεξεργασία πηγής"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar fuente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la source"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica sorgente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig bron"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar fonte"
           }
         }
       }
@@ -14105,6 +14381,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos os usuários deste dispositivo saem da sessão."
+          }
+        }
+      }
+    },
+    "Exit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έξοδος"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit af"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair"
+          }
+        }
+      }
+    },
+    "Exit Multiview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrfachansicht beenden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έξοδος από την πολλαπλή προβολή"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir de multivista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter la multivue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci da Multiview"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiview verlaten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair da multivisão"
           }
         }
       }
@@ -18669,6 +19037,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manter"
+          }
+        }
+      }
+    },
+    "Keep Playing in Guide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Programm weiterlaufen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνέχιση αναπαραγωγής στον οδηγό"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir reproduciendo en la guía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer la lecture dans le guide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua a riprodurre nella Guida"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speel door in gids"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar reproduzindo no guia"
           }
         }
       }
@@ -30365,6 +30779,52 @@
         }
       }
     },
+    "Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθήκευση"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar"
+          }
+        }
+      }
+    },
     "Scene" : {
       "localizations" : {
         "de" : {
@@ -36437,6 +36897,52 @@
         }
       }
     },
+    "The address has changed. Enter the password again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Adresse hat sich geändert. Gib das Passwort noch einmal ein."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η διεύθυνση άλλαξε. Πληκτρολόγησε ξανά τον κωδικό πρόσβασης."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección ha cambiado. Escribe la contraseña de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’adresse a changé. Saisissez de nouveau le mot de passe."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’indirizzo è cambiato. Inserisci di nuovo la password."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het adres is gewijzigd. Voer het wachtwoord opnieuw in."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O endereço mudou. Digite a senha novamente."
+          }
+        }
+      }
+    },
     "The download is too large." : {
       "localizations" : {
         "de" : {
@@ -38745,6 +39251,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta fonte não pode gravar."
+          }
+        }
+      }
+    },
+    "This source has changed or is no longer here. Go back to Live TV Sources and start again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Quelle wurde geändert oder ist nicht mehr vorhanden. Geh zurück zu „Live-TV-Quellen“ und beginne von vorne."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η πηγή άλλαξε ή δεν υπάρχει πλέον. Επίστρεψε στις «Πηγές ζωντανής τηλεόρασης» και ξεκίνα ξανά."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta fuente ha cambiado o ya no está aquí. Vuelve a Fuentes de TV en vivo y empieza de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette source a changé ou n’est plus là. Revenez à Sources TV en direct et recommencez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa sorgente è cambiata o non c’è più. Torna a Sorgenti TV in diretta e ricomincia."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze bron is gewijzigd of is er niet meer. Ga terug naar Live-tv-bronnen en begin opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta fonte mudou ou não está mais aqui. Volte para Fontes de TV ao vivo e comece de novo."
+          }
+        }
+      }
+    },
+    "This source is still being saved. Try again in a moment." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Quelle wird noch gespeichert. Versuche es gleich noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η πηγή αποθηκεύεται ακόμη. Δοκίμασε ξανά σε λίγο."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta fuente aún se está guardando. Vuelve a intentarlo en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modifications de cette source sont encore en cours d’enregistrement. Réessayez dans un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa sorgente è ancora in fase di salvataggio. Riprova tra poco."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De wijzigingen aan deze bron worden nog bewaard. Probeer het zo opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta fonte ainda está sendo salva. Tente de novo em instantes."
           }
         }
       }
@@ -42747,6 +43345,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ao abrir o app"
+          }
+        }
+      }
+    },
+    "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du das Fenster eines Live-Senders schließt, läuft er mit Ton in der Ecke des Programms weiter. Wähle ihn aus, um zu seinem Fenster zurückzukehren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν κλείνεις το παράθυρο ενός ζωντανού καναλιού, συνεχίζει να παίζει με ήχο στη γωνία του Οδηγού. Επίλεξέ το για να επιστρέψεις στο παράθυρό του."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando cierras la ventana de un canal en vivo, sigue reproduciéndose con su sonido en la esquina de la Guía. Selecciónalo para volver a su ventana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fermant la fenêtre d’une chaîne en direct, elle continue avec le son dans un coin du guide. Sélectionnez-la pour revenir à sa fenêtre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando chiudi la finestra di un canale in diretta, continua a essere riprodotto con l’audio nell’angolo della Guida. Selezionalo per tornare alla sua finestra."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je het venster van een live zender sluit, blijft die met geluid spelen in de hoek van de gids. Selecteer hem om terug te gaan naar zijn venster."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando você fecha a janela de um canal ao vivo, ele continua tocando com som no canto do Guia. Selecione para voltar à janela dele."
           }
         }
       }

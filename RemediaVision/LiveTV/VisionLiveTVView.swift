@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 import SwiftUI
+import UIKit
 
 /// Live TV: the Guide over every source in use, as on the Apple TV (What's On is off there). The
 /// guide is refreshed only while a Live TV screen is up (`LiveTVDataStore.remediaLiveScreen`).
@@ -34,7 +35,15 @@ struct VisionLiveTVView: View {
             }
             .visionLiveRecorder(recorder)
             .onAppear { store.remediaLiveScreen(true) }
-            .onDisappear { store.remediaLiveScreen(false) }
+            .onDisappear {
+                store.remediaLiveScreen(false)
+                // Leaving the Guide ends the channel in its corner, as on the Apple TV.
+                playback.endCorner()
+            }
+            // So does leaving the app: the corner's tune would expire.
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                playback.endCorner()
+            }
             .task(id: store.hasConfiguredSources) {
                 guard store.hasConfiguredSources else { return }
                 await store.elevatePreloadPriority()
@@ -75,7 +84,15 @@ struct VisionLiveTVView: View {
             }
         case .guide:
             VStack(spacing: 0) {
-                note
+                HStack(alignment: .top, spacing: 16) {
+                    note
+                    Spacer(minLength: 0)
+                    if let channel = playback.corner?.liveChannel {
+                        VisionLiveCorner(surface: playback.cornerSurface, channel: channel) { play(channel) }
+                            .padding(.trailing, VisionMetrics.pageMargin)
+                            .padding(.vertical, 10)
+                    }
+                }
                 guide
             }
         }
@@ -97,7 +114,7 @@ struct VisionLiveTVView: View {
             epg: store.epg,
             loadedThrough: store.epgLoadedThrough,
             recordingIds: store.recordingProgramIds(in: store.epg),
-            playingRow: VisionLiveGuide.playingRow(in: channels, playing: playback.channel?.channel),
+            playingRow: VisionLiveGuide.playingRow(in: channels, playing: playback.playingChannel),
             jumpToken: jumpToken,
             actions: VisionLiveGuideView.Actions(
                 play: play,
@@ -203,9 +220,43 @@ struct VisionLiveTVView: View {
         play(channel)
     }
 
-    /// The grid takes the sound: a title or a channel in the player is closed first.
+    /// The grid takes the sound: a title or a channel in the player is closed first. The channel in
+    /// the Guide's corner joins as the first tile, as on the Apple TV (tuned again in its tile).
     private func addToMultiview(_ channel: UnifiedChannel) {
-        if playback.session != nil { playback.close() }
+        let corner = playback.corner?.liveChannel
+        playback.close()
+        if let corner { multiview.add(corner) }
         if multiview.add(channel) { openWindow(id: VisionMultiview.windowID) }
+    }
+}
+
+/// The channel that plays on in the Guide's corner after its player window was closed, with its
+/// sound. A tap brings it back to the player window as it is, with no new tune.
+private struct VisionLiveCorner: View {
+    let surface: UIView
+    let channel: UnifiedChannel
+    let select: () -> Void
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 14, style: .continuous) }
+
+    var body: some View {
+        Button(action: select) {
+            VisionPlayerSurface(surface: surface)
+                .frame(width: 288, height: 162)
+                .clipShape(shape)
+                .overlay(alignment: .bottomLeading) {
+                    Text(channel.numberAndName)
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .padding(8)
+                }
+        }
+        .buttonStyle(.plain)
+        .contentShape(.hoverEffect, shape)
+        .hoverEffect(.highlight)
+        .accessibilityLabel(channel.numberAndName)
     }
 }

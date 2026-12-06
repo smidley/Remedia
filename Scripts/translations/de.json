@@ -731,6 +731,10 @@
   "en": "Every user on this device is signed out.",
   "de": "Alle Benutzer auf diesem Gerät werden abgemeldet."
  },
+ "Exit Multiview": {
+  "en": "Exit Multiview",
+  "de": "Mehrfachansicht beenden"
+ },
  "Exit Time Machine": {
   "en": "Exit Time Machine",
   "de": "Zeitmaschine verlassen"
@@ -2252,6 +2256,10 @@
  "When the App Opens": {
   "en": "When the App Opens",
   "de": "Beim Öffnen der App"
+ },
+ "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.": {
+  "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
+  "de": "Wenn du das Fenster eines Live-Senders schließt, läuft er mit Ton in der Ecke des Programms weiter. Wähle ihn aus, um zu seinem Fenster zurückzukehren."
  },
  "Who's Watching": {
   "en": "Who's Watching",

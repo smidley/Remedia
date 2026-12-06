@@ -901,6 +901,10 @@
   "en": "Every user on this device is signed out.",
   "el": "Όλοι οι χρήστες σε αυτή τη συσκευή αποσυνδέονται."
  },
+ "Exit Multiview": {
+  "en": "Exit Multiview",
+  "el": "Έξοδος από την πολλαπλή προβολή"
+ },
  "Exit Time Machine": {
   "en": "Exit Time Machine",
   "el": "Έξοδος από τη μηχανή του χρόνου"
@@ -2818,6 +2822,10 @@
  "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
   "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
   "el": "Στους τίτλους τέλους, «Ακολουθούν» ανοίγει την κάρτα του επόμενου επεισοδίου, «Πλήκτρο παράλειψης» δείχνει μόνο την παράλειψη, «Ανενεργό» περιμένει το τέλος."
+ },
+ "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.": {
+  "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
+  "el": "Όταν κλείνεις το παράθυρο ενός ζωντανού καναλιού, συνεχίζει να παίζει με ήχο στη γωνία του Οδηγού. Επίλεξέ το για να επιστρέψεις στο παράθυρό του."
  },
  "Who's Watching": {
   "en": "Who's Watching",

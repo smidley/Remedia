@@ -2407,6 +2407,10 @@
   "en": "Exit",
   "it": "Esci"
  },
+ "Exit Multiview": {
+  "en": "Exit Multiview",
+  "it": "Esci da Multiview"
+ },
  "Exit Time Machine": {
   "en": "Exit Time Machine",
   "it": "Esci dalla macchina del tempo"
@@ -6548,6 +6552,10 @@
  "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.": {
   "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
   "it": "Ai titoli di coda, A seguire apre la scheda dell’episodio successivo, Pulsante Salta mostra solo Salta titoli di coda e No aspetta la fine. Conto alla rovescia decide se parte da solo."
+ },
+ "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.": {
+  "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
+  "it": "Quando chiudi la finestra di un canale in diretta, continua a essere riprodotto con l’audio nell’angolo della Guida. Selezionalo per tornare alla sua finestra."
  },
  "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide or What's On. Select it again to return to full screen.": {
   "en": "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide. Select it again to return to full screen.",

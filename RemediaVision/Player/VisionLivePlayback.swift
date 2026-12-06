@@ -46,6 +46,7 @@ final class VisionLivePlayback: ObservableObject, VisionPlaybackSession, VisionT
     var changes: AnyPublisher<Void, Never> { objectWillChange.map { _ in () }.eraseToAnyPublisher() }
 
     var programme: UnifiedProgram? { store.getCurrentProgram(for: channel) }
+    var liveChannel: UnifiedChannel? { channel }
 
     /// A channel plays the stream it is tuned to through the engine, and has no end.
     var route: VisionPlaybackRoute { .aether }

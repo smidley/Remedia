@@ -79,6 +79,8 @@ protocol VisionPlaybackSession: AnyObject {
     func seekPosition(to seconds: Double)
     /// Tunes the channel `offset` places along the lineup; a title has none.
     func zapChannel(by offset: Int)
+    /// The channel a Live TV session plays; nil for a title.
+    var liveChannel: UnifiedChannel? { get }
 }
 
 /// A session with nothing for the card does nothing for its commands.
@@ -90,6 +92,7 @@ extension VisionPlaybackSession {
     func skip(by seconds: Double) {}
     func seekPosition(to seconds: Double) {}
     func zapChannel(by offset: Int) {}
+    var liveChannel: UnifiedChannel? { nil }
 }
 
 extension VisionPlayback: VisionPlaybackSession {
@@ -104,6 +107,10 @@ extension VisionPlayback: VisionPlaybackSession {
 final class VisionPlaybackController: ObservableObject {
     @Published private(set) var mode: VisionWatchMode = .window
     @Published private(set) var session: (any VisionPlaybackSession)?
+    /// A channel whose player window was closed, still playing in the Guide's corner (Keep Playing in
+    /// Guide, the Apple TV's setting and key). It is the same session and engine: choosing it, or its
+    /// row in the Guide, brings it back to the player window with no new tune. Never beside `session`.
+    @Published private(set) var corner: (any VisionPlaybackSession)?
     /// True while a play is preparing; a second request in that window is ignored.
     @Published private(set) var isPreparing = false
     /// Shown in an alert when playback fails to start.
@@ -150,6 +157,13 @@ final class VisionPlaybackController: ObservableObject {
     var endCard: VisionEndCard? { session?.endCard }
     var title: VisionPlayback? { session as? VisionPlayback }
     var channel: VisionLivePlayback? { session as? VisionLivePlayback }
+    /// The channel that plays, in the player or in the Guide's corner: the one the Guide marks.
+    var playingChannel: UnifiedChannel? { (session ?? corner)?.liveChannel }
+
+    /// Keep Playing in Guide, on unless switched off, on the Apple TV's key.
+    static let keepPlayingInGuideKey = "liveTVKeepPlayingInGuide"
+    /// The view the corner player is drawn on, kept for the app's life.
+    private(set) lazy var cornerSurface: UIView = makeSurface()
 
     /// The view the window, or the cinema's screen, hosts.
     func surface(for mode: VisionWatchMode) -> UIView {
@@ -207,7 +221,7 @@ final class VisionPlaybackController: ObservableObject {
 
     /// A remote command for the session that plays; a channel takes no position.
     func handle(_ command: VisionRemoteCommand) {
-        guard let session else { return }
+        guard let session = session ?? corner else { return }
         switch command {
         case .play: session.play()
         case .pause: session.pause()
@@ -226,6 +240,14 @@ final class VisionPlaybackController: ObservableObject {
         playTask?.cancel()
         playTask = nil
         isPreparing = false
+        // The corner's channel comes back as it is, with no new tune. Any other channel replaces it.
+        if let corner, corner.liveChannel?.id == channel.id {
+            self.corner = nil
+            corner.unbind(surface: cornerSurface)
+            session = corner
+            rebind()
+            return
+        }
         start(VisionLivePlayback(channel: channel))
     }
 
@@ -242,8 +264,38 @@ final class VisionPlaybackController: ObservableObject {
         playTask?.cancel()
         playTask = nil
         isPreparing = false
+        endCorner()
         end()
         mode = .window
+    }
+
+    /// Ends the channel playing in the Guide's corner: leaving the Guide, or the app, ends it, as on
+    /// the Apple TV, where its tune would expire.
+    func endCorner() {
+        guard let corner else { return }
+        corner.unbind(surface: cornerSurface)
+        corner.end()
+        self.corner = nil
+        cancellables.removeAll()
+        nowPlaying.stop()
+    }
+
+    /// The player window of a channel closed: with Keep Playing in Guide on, the channel goes on in
+    /// the Guide's corner, with its sound, instead of ending. Only from the window: the cinema has no
+    /// Guide beside it.
+    private func keepPlayingInGuide() -> Bool {
+        guard mode == .window, let session, session.liveChannel != nil,
+              UserDefaults.standard.object(forKey: Self.keepPlayingInGuideKey) as? Bool ?? true else { return false }
+        playCount += 1
+        playTask?.cancel()
+        playTask = nil
+        isPreparing = false
+        if let boundSurface { session.unbind(surface: boundSurface) }
+        boundSurface = nil
+        session.bind(surface: cornerSurface)
+        self.session = nil
+        corner = session
+        return true
     }
 
     // MARK: - Scenes
@@ -293,7 +345,7 @@ final class VisionPlaybackController: ObservableObject {
         guard let session, wantedScenes.contains(scene) else { return false }
         switch scene {
         case .player:
-            close()
+            if !keepPlayingInGuide() { close() }
             return false
         case .cinema:
             session.pause()
@@ -342,6 +394,7 @@ final class VisionPlaybackController: ObservableObject {
     }
 
     func start(_ newSession: any VisionPlaybackSession) {
+        endCorner()
         end()
         multiview?.closeAll()
         session = newSession
@@ -372,7 +425,7 @@ final class VisionPlaybackController: ObservableObject {
     }
 
     private func publishNowPlaying() {
-        if let state = session?.nowPlaying { nowPlaying.update(state) }
+        if let state = (session ?? corner)?.nowPlaying { nowPlaying.update(state) }
     }
 
     /// Final reports and the player stopped.

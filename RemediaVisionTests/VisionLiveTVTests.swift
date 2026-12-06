@@ -20,6 +20,25 @@ private final class QuietSession: VisionPlaybackSession {
     func end() {}
 }
 
+/// A channel the player plays in place of a real one: it counts its tunes and where it is drawn.
+@MainActor
+private final class StandInChannel: VisionPlaybackSession {
+    let liveChannel: UnifiedChannel?
+    var route: VisionPlaybackRoute { .aether }
+    var endCard: VisionEndCard? { nil }
+    var onFinished: (() -> Void)?
+    var changes: AnyPublisher<Void, Never> { Empty().eraseToAnyPublisher() }
+    private(set) var tunes = 0
+    private(set) var ended = false
+    private(set) var bound: [UIView] = []
+    init(_ channel: UnifiedChannel?) { liveChannel = channel }
+    func bind(surface: UIView) { bound.append(surface) }
+    func unbind(surface: UIView) { bound.removeAll { $0 === surface } }
+    func begin() async { tunes += 1 }
+    func pause() {}
+    func end() { ended = true }
+}
+
 @MainActor
 final class VisionLiveTVTests: XCTestCase {
     private func channel(_ id: String, group: String? = nil) -> UnifiedChannel {
@@ -180,5 +199,116 @@ final class VisionLiveTVTests: XCTestCase {
         XCTAssertEqual(light, .charcoal)
         let badge = await VisionLiveGuide.tile(for: logo(ink: .systemBlue, filling: true))
         XCTAssertEqual(badge, .own, "a badge is its own ground")
+    }
+
+    // MARK: Keep Playing in Guide
+
+    /// A controller playing `session` in its window, with Keep Playing in Guide as `keep` (nil: never set).
+    private func playing(_ session: StandInChannel, keep: Bool?) async -> VisionPlaybackController {
+        let defaults = UserDefaults.standard
+        let key = VisionPlaybackController.keepPlayingInGuideKey
+        let before = defaults.object(forKey: key)
+        if let keep { defaults.set(keep, forKey: key) } else { defaults.removeObject(forKey: key) }
+        addTeardownBlock { @MainActor in
+            if let before { defaults.set(before, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+        let playback = VisionPlaybackController(makeSurface: { UIView() })
+        playback.start(session)
+        playback.sceneAppeared(.browse)
+        _ = playback.claimSceneSteps()
+        playback.sceneAppeared(.player)
+        await Task.yield()
+        return playback
+    }
+
+    func test_closingAChannelsWindow_keepsItPlayingInTheGuidesCorner() async {
+        let live = StandInChannel(channel("a"))
+        let playback = await playing(live, keep: nil)
+        XCTAssertFalse(playback.sceneDisappeared(.player))
+        XCTAssertNil(playback.session, "the player window has gone")
+        XCTAssertTrue(playback.corner === live, "the channel plays on in the Guide's corner")
+        XCTAssertFalse(live.ended)
+        XCTAssertTrue(live.bound.contains { $0 === playback.cornerSurface }, "drawn in the corner")
+        XCTAssertEqual(playback.wantedScenes, [.browse])
+        XCTAssertEqual(playback.playingChannel?.id, "a", "the Guide still marks it as playing")
+        playback.close()
+        XCTAssertTrue(live.ended, "closing ends the corner too")
+        XCTAssertNil(playback.corner)
+    }
+
+    func test_theCornersChannel_comesBackFull_withNoNewTune() async {
+        let live = StandInChannel(channel("a"))
+        let playback = await playing(live, keep: true)
+        playback.sceneDisappeared(.player)
+        let tunes = live.tunes
+        playback.playLive(channel("a"))
+        XCTAssertTrue(playback.session === live, "the corner's channel is the one that comes back")
+        XCTAssertNil(playback.corner)
+        XCTAssertEqual(live.tunes, tunes, "no new tune")
+        XCTAssertFalse(live.bound.contains { $0 === playback.cornerSurface })
+        XCTAssertTrue(live.bound.contains { $0 === playback.surface(for: .window) })
+        XCTAssertEqual(playback.wantedScenes, [.browse, .player])
+        playback.close()
+    }
+
+    func test_anotherChannel_orAnotherTitle_endsTheCorner() async {
+        let live = StandInChannel(channel("a"))
+        let playback = await playing(live, keep: true)
+        playback.sceneDisappeared(.player)
+        let other = StandInChannel(channel("b"))
+        playback.start(other)
+        XCTAssertTrue(live.ended, "one picture plays at a time")
+        XCTAssertNil(playback.corner)
+        XCTAssertTrue(playback.session === other)
+        playback.close()
+    }
+
+    func test_withKeepPlayingOff_orForATitle_closingTheWindowEndsIt() async {
+        let live = StandInChannel(channel("a"))
+        let off = await playing(live, keep: false)
+        off.sceneDisappeared(.player)
+        XCTAssertTrue(live.ended)
+        XCTAssertNil(off.corner)
+
+        let title = StandInChannel(nil)
+        let playback = await playing(title, keep: true)
+        playback.sceneDisappeared(.player)
+        XCTAssertTrue(title.ended, "a film or an episode is no channel to keep")
+        XCTAssertNil(playback.corner)
+    }
+
+    // MARK: Confirm Exit Multiview
+
+    func test_exitingMultiview_asksFirst_withTwoChannelsOrMore_unlessSwitchedOff() {
+        let defaults = UserDefaults.standard
+        let key = VisionMultiview.confirmExitKey
+        let before = defaults.object(forKey: key)
+        defer { if let before { defaults.set(before, forKey: key) } else { defaults.removeObject(forKey: key) } }
+        defaults.removeObject(forKey: key)
+        let multiview = VisionMultiview()
+        defer { multiview.closeAll() }
+        multiview.add(channel("a"))
+        XCTAssertFalse(multiview.asksBeforeExit, "one channel: nothing to lose")
+        multiview.add(channel("b"))
+        XCTAssertTrue(multiview.asksBeforeExit, "on unless switched off, as on the Apple TV")
+        defaults.set(false, forKey: key)
+        XCTAssertFalse(multiview.asksBeforeExit)
+    }
+
+    // MARK: Edit Source
+
+    func test_editSource_opensTheFormASourceWasAddedWith() {
+        XCTAssertEqual(VisionLiveSourceEdit.form(for: "m3u"), .playlist, "a Threadfin server is saved as its playlist")
+        XCTAssertEqual(VisionLiveSourceEdit.form(for: "xtream"), .xtream)
+        XCTAssertEqual(VisionLiveSourceEdit.form(for: "dispatcharr"), .dispatcharr)
+        XCTAssertEqual(VisionLiveSourceEdit.form(for: "tvheadend"), .tvheadend)
+        XCTAssertNil(VisionLiveSourceEdit.form(for: "jellyfin"), "a server's own Live TV is changed on the server")
+    }
+
+    func test_aSaveThatFails_saysCouldntSaveSource_andAnAddStillSaysCouldntAdd() {
+        let refused = LiveTVConnectError.source("Another source already uses this address.")
+        XCTAssertEqual(VisionLiveSourceEdit.failure(refused, editing: true).title, String(localized: "Couldn't Save Source"))
+        XCTAssertEqual(VisionLiveSourceEdit.failure(refused, editing: true).message, refused.message)
+        XCTAssertEqual(VisionLiveSourceEdit.failure(refused, editing: false), refused)
     }
 }
