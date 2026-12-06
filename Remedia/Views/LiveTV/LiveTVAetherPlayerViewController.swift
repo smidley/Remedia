@@ -104,7 +104,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
     /// channel switch so a switch picks up the incoming channel's own value.
     private var subtitleHeightUnits: Int = 0
 
-    private var subtitleMediaKey: String { "live:\(channel.id)" }
+    private var subtitleMediaKey: String { SubtitleDelay.key(forChannel: channel.id) }
 
     // MARK: Native HLS legible subtitles (remote WebVTT renditions)
     //

@@ -27,13 +27,7 @@ import UIKit
 final class RemediaProfileGate {
     static let shared = RemediaProfileGate()
 
-    enum Outcome: Equatable {
-        case entered
-        /// The user's sign-in is dead: its password signs it in again.
-        case dead
-        /// The server knows the user and is not letting it in right now.
-        case refused
-    }
+    typealias Outcome = RemediaProfileRules.Outcome
 
     enum Screen: Equatable {
         case none
@@ -45,7 +39,7 @@ final class RemediaProfileGate {
     }
 
     /// How long the app may be away before coming back asks who is watching.
-    static let away: TimeInterval = 30
+    static let away: TimeInterval = RemediaProfileRules.away
 
     private(set) var screen: Screen = .none
     /// Counts the changes to the saved users, so the sidebar's top row is drawn again.
@@ -149,10 +143,7 @@ final class RemediaProfileGate {
     }
 
     /// With two users or more, or one with a PIN: a lone user with no PIN opens straight in.
-    static var asksAtAStart: Bool {
-        let users = RemediaProfiles.all
-        return users.count > 1 || users.first.map { RemediaProfilePIN.has($0.id) } == true
-    }
+    static var asksAtAStart: Bool { RemediaProfileRules.asksAtAStart() }
 
     private func comeUp(closing: Bool) {
         guard Self.asksAtAStart else { return }
@@ -237,44 +228,11 @@ final class RemediaProfileGate {
     /// the user's own token. Where the user is not entered, the app stays as it was.
     @discardableResult
     func enter(_ userID: String) async -> Outcome {
-        let began = Date()
-        // The request is not cancelled when `patience` runs out: an answer that lands later
-        // still brings the user's limits up to date.
-        let asking = Task { await RemediaProfiles.ask(userID) }, patience = patience
-        let answer = await RemediaSeerrLists.first(asking, before: Task { try? await Task.sleep(for: .seconds(patience)) })
-        var said = ""
-        switch answer {
-        case .dead?:
-            note("Profile switch: not entered, the sign-in is dead")
-            return .dead
-        case .refused?:
-            note("Profile switch: not entered, the server refuses the user for now")
-            return .refused
-        // No answer is not a refusal: the user is entered with its limits as last read, and
-        // Home is what it is on any start with the server away.
-        case .unreachable?: said = ", the server gave no answer"
-        case nil: said = ", the server gave no answer in time"
-        case .fine?: break
-        }
-        guard userID != JellyfinSession.account?.userID else { return .entered }
-        closesWhatIsOpen()
-        // Nothing waits between the emptying and the new sign-in, so no load of the user
-        // before can put a row back in that moment.
-        Self.emptyWhatTheUserLeft()
-        do {
-            try await RemediaProfiles.enter(userID)
-        } catch {
-            // No token for that user: the app is still the user before, whose rows come back.
-            ServerDataStore.shared.reload()
-            note("Profile switch: not entered, no sign-in is kept for the user")
-            return .dead
-        }
-        // Live TV applies its rule for a user with limits when it is told the sign-in changed.
-        LiveTVDataStore.shared.profileRestrictionsChanged()
-        onEntered()
-        // What a switch costs on an Apple TV is not known, so the log is told: a time, and no name.
-        note("Profile switch: entered in " + String(format: "%.1f s", Date().timeIntervalSince(began)) + said)
-        return .entered
+        // `emptyWhatTheUserLeft` stops the kept copy of the rows itself.
+        let hooks = RemediaProfileHooks(reload: { ServerDataStore.shared.reload() }, forget: { Self.emptyWhatTheUserLeft() },
+                                        stopKeep: {})
+        return await RemediaProfileRules.enter(userID, patience: patience, hooks: hooks, closesWhatIsOpen: closesWhatIsOpen,
+                                               onEntered: onEntered, note: note)
     }
 
     /// Everything the app keeps by server and not by user.
@@ -285,25 +243,19 @@ final class RemediaProfileGate {
         ServerDataStore.shared.remediaKeep.stop()
         PersonalHomeRows.shared.remediaForget()
         PlaylistAvailability.shared.remediaForget()
-        // The server's Live TV holds the old user's token, and is only added when none is there.
-        JellyfinLiveTVProvider.sync(nil)
-        // What Remedia's own pages keep: the Networks row, the Genres row and the listing of the
-        // libraries it is made of, Home's holiday, the year, a network's page and a genre's, Discover, Collections.
+        // What Remedia's own pages keep: the Networks row, Home's holiday, the year, Discover, Collections.
         RemediaNetworkStore.shared.forget()
-        RemediaGenreStore.shared.forget()
         RemediaSeasonStore.shared.forget()
         RemediaYearStore.shared.forget()
-        RemediaLibraryListing.shared.forget()
-        RemediaNetworkTitles.shared.forgetAll()
         RemediaDiscover.kept.forgetAll()
         RemediaDiscover.outcome = nil
         RemediaCollectionsStore.shared.forget()
-        RemediaCollectionsLists.shared.forgetAll()
-        // The Seerr session, and what Seerr's lists and a title's page kept under it.
-        RemediaSeerr.putAway()
         // What the look for new titles remembered of the server: it is the user before's. The look
         // tells the cards in the corner, which drop what they knew and take any card off the screen.
         RemediaNewTitlesLook.shared.forget()
+        // The stores every app has: the server's Live TV, the Genres row and the listing of the
+        // libraries, a network's page, the Collections pages, the Seerr session.
+        RemediaProfileRules.forgetShared()
     }
 
     // MARK: - The screen's window

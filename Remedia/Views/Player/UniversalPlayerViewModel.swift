@@ -376,7 +376,7 @@ final class UniversalPlayerViewModel: ObservableObject {
 
     /// Persistence key for this item's sticky subtitle adjustments (delay and
     /// height). Shared by both, so a title carries one identity.
-    var subtitleMediaKey: String { "\(OldNames.subtitleDelayPrefix)\(metadata.ratingKey ?? "unknown")" }
+    var subtitleMediaKey: String { SubtitleDelay.key(forRatingKey: metadata.ratingKey) }
 
     /// The global subtitle height in stepper units. Published so the overlay
     /// re-renders on a step.
@@ -1175,78 +1175,16 @@ final class UniversalPlayerViewModel: ObservableObject {
         )
     }
 
-    /// Whether the server's conversion can pass the audio through, for the Info sheet.
-    /// DTS/TrueHD are converted. Multichannel AAC is converted when output is AirPlay stereo.
+    /// Whether the server's conversion can pass the audio through (`StreamingModeInfo.conversionPassesAudio`).
     private static func isAudioDirectStreamCapable(_ metadata: TitleMetadata) -> Bool {
-        // Try stream-level codec first, fall back to media-level
-        let audioCodec: String
-        let channelCount: Int
-        if let audioStream = metadata.Media?.first?.Part?.first?.Stream?.first(where: { $0.isAudio }),
-           let streamCodec = audioStream.codec?.lowercased() {
-            audioCodec = streamCodec
-            channelCount = audioStream.channels ?? 2
-        } else if let mediaCodec = metadata.Media?.first?.audioCodec?.lowercased() {
-            audioCodec = mediaCodec
-            channelCount = metadata.Media?.first?.audioChannels ?? 2
-        } else {
-            // Unknown codec - prefer safety and allow server to transcode
-            return false
-        }
-
-        // DTS/TrueHD must always be transcoded
-        guard ["aac", "ac3", "eac3"].contains(audioCodec) else {
-            return false
-        }
-
-        // AC3/EAC3 (Dolby Digital) can always be direct streamed - HomePod supports these
-        if audioCodec == "ac3" || audioCodec == "eac3" {
-            return true
-        }
-
-        // For AAC, check if it's multichannel AND output is AirPlay (HomePod)
-        // HomePod supports Dolby Digital surround but NOT multichannel AAC
-        if audioCodec == "aac" && channelCount > 2 {
-            if isAirPlayOutput() {
-                return false
-            }
-        }
-
-        return true
+        StreamingModeInfo.conversionPassesAudio(of: metadata, toAirPlay: isAirPlayOutput())
     }
 
     /// Per-category delivery mode for the Info sheet. Branches on the route, not
     /// on whether `aetherPlayer` exists, which is nil around startup and teardown.
-    /// On aether nothing is Transcode; TrueHD and DTS-HD MA are Direct Stream
-    /// because the engine re-encodes them to FLAC on device.
     var streamingModeInfo: StreamingModeInfo {
-        if case .aether = activeRoute {
-            let audioCodec = metadata.Media?.first?.Part?.first?
-                .Stream?.first(where: { $0.isAudio })?.codec
-                ?? metadata.Media?.first?.audioCodec
-            return StreamingModeInfo(
-                video: .directPlay,
-                audio: AetherAudioDelivery.isReencoded(codec: audioCodec) ? .directStream : .directPlay,
-                subtitles: .directPlay
-            )
-        }
-        return StreamingModeInfo(
-            video: Self.requiresVideoTranscode(metadata) ? .transcode : .directStream,
-            audio: Self.isAudioDirectStreamCapable(metadata) ? .directStream : .transcode,
-            subtitles: .directPlay
-        )
-    }
-
-    /// Codecs Apple TV has no hardware decoder for, which the server's conversion re-encodes.
-    private static let videoCodecsRequiringTranscode: Set<String> = [
-        "mpeg2", "mpeg2video", "mp2v", "vc1", "wmv3", "vp9", "av1", "mpeg4", "mp4v",
-        "msmpeg4v1", "msmpeg4v2", "msmpeg4v3",
-    ]
-
-    private static func requiresVideoTranscode(_ metadata: TitleMetadata) -> Bool {
-        guard let codec = metadata.Media?.first?.videoCodec
-                ?? metadata.Media?.first?.Part?.first?.Stream?.first(where: { $0.isVideo })?.codec else { return false }
-        let normalized = codec.lowercased().replacingOccurrences(of: "-", with: "").replacingOccurrences(of: "_", with: "")
-        return videoCodecsRequiringTranscode.contains(normalized)
+        if case .aether = activeRoute { return StreamingModeInfo(metadata: metadata, onEngine: true, toAirPlay: false) }
+        return StreamingModeInfo(metadata: metadata, onEngine: false, toAirPlay: Self.isAirPlayOutput())
     }
 
     /// Check if the current audio output is AirPlay.
@@ -5680,10 +5618,6 @@ extension Notification.Name {
     /// Posted when player requests navigation to a specific content item
     /// userInfo contains: "ratingKey" (String), "type" (String: "show", "season", "movie")
     static let navigateToContent = Notification.Name("navigateToContent")
-
-    /// Posted when the server's data needs to be refreshed (e.g., after playback ends).
-    /// Views showing the server's content should refresh their data when receiving this.
-    static let watchStateChanged = Notification.Name("watchStateChanged")
 
     /// Posted when video playback starts (pauses hub polling)
     static let playbackStarted = Notification.Name("playbackStarted")

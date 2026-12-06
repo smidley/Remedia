@@ -82,10 +82,10 @@ enum RemediaDetailOrder {
 
     /// How many people the rail lists: two screenfuls of six. Before, it listed everyone the server
     /// names.
-    static let people = 12
+    static let people = RemediaCastAndCrew.people
     /// How many of those places the crew keeps when the cast could fill them all. The crew is at
     /// the end of the rail, so twelve of the cast would push it off.
-    static let crewPlaces = 4
+    static let crewPlaces = RemediaCastAndCrew.crewPlaces
 
     /// The Cast & Crew rail: the cast, then the crew, with a divider between them when both have
     /// someone, and twelve people at most. Each group takes the places the other leaves. The page's
@@ -93,10 +93,9 @@ enum RemediaDetailOrder {
     /// their id. Everyone who is not cast is crew, in that order: directors, then writers.
     static func castAndCrew(_ listed: [(String, BelowFoldItem)]) -> [(String, BelowFoldItem)] {
         let everyCast = listed.filter { $0.0.hasPrefix("cast:") }
-        let crew = listed.filter { !$0.0.hasPrefix("cast:") }.prefix(max(crewPlaces, people - everyCast.count))
-        let cast = everyCast.prefix(people - crew.count)
-        guard !cast.isEmpty, !crew.isEmpty else { return Array(cast + crew) }
-        return Array(cast) + [("remedia:crew", .crewDivider)] + Array(crew)
+        let (cast, crew) = RemediaCastAndCrew.limit(cast: everyCast, crew: listed.filter { !$0.0.hasPrefix("cast:") })
+        guard !cast.isEmpty, !crew.isEmpty else { return cast + crew }
+        return cast + [("remedia:crew", .crewDivider)] + crew
     }
 
     /// The writers to list with the crew: the title's, less any who directed it. A director who

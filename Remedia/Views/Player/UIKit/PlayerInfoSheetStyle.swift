@@ -9,13 +9,13 @@
 //  surfaces: the Details pane (`PlayerDetailsPaneView`, media facts and live
 //  stats).
 //
-//  Builders touch UIKit and are `@MainActor`; formatters are pure and
-//  `nonisolated` so they are unit-testable off the main actor.
+//  Builders touch UIKit and are `@MainActor`; the formatters are pure and
+//  shared (`RemediaCore/Playback/PlayerMediaFacts.swift`).
 //
 
 import UIKit
 
-enum PlayerInfoSheetStyle {
+extension PlayerInfoSheetStyle {
 
     /// Sheets hug content at `.defaultHigh`, the same priority as a label's
     /// default compression resistance, and that tie clipped long text instead of
@@ -91,60 +91,5 @@ enum PlayerInfoSheetStyle {
             attributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: 20, weight: .regular), .foregroundColor: UIColor.white]
         ))
         return text
-    }
-
-    // MARK: - Formatting
-
-    /// Whole seconds, clamped to never print negative.
-    nonisolated static func bufferSeconds(_ seconds: TimeInterval) -> String {
-        let whole = max(0, Int(seconds.rounded()))
-        return "\(whole)s"
-    }
-
-    nonisolated static func bitrate(_ bitrate: Int) -> String {
-        if bitrate >= 1_000_000 {
-            return String(format: "%.1f Mbps", Double(bitrate) / 1_000_000.0)
-        } else if bitrate >= 1000 {
-            return String(format: "%.0f kbps", Double(bitrate) / 1000.0)
-        } else {
-            return "\(bitrate) bps"
-        }
-    }
-
-    nonisolated static func fileSize(_ bytes: Int64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.allowedUnits = [.useGB, .useMB, .useKB]
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: bytes)
-    }
-
-    nonisolated static func duration(_ milliseconds: Int) -> String {
-        let totalSeconds = milliseconds / 1000
-        let hours = totalSeconds / 3600
-        let minutes = (totalSeconds % 3600) / 60
-        let seconds = totalSeconds % 60
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-        } else {
-            return String(format: "%d:%02d", minutes, seconds)
-        }
-    }
-
-    // MARK: - Advanced-tab formatters
-
-    /// Megabits per second, one decimal, e.g. "12.3 Mbps".
-    nonisolated static func mbps(_ value: Double) -> String {
-        String(format: "%.1f Mbps", value)
-    }
-
-    /// Frames per second, whole number, e.g. "60 fps".
-    nonisolated static func fps(_ value: Double) -> String {
-        String(format: "%.0f fps", value)
-    }
-
-    /// Signed milliseconds, whole number, e.g. "+4 ms" / "-8 ms". A/V sync
-    /// gap is a signed offset, so the sign carries meaning (lead vs. lag).
-    nonisolated static func milliseconds(_ value: Double) -> String {
-        String(format: "%+.0f ms", value)
     }
 }

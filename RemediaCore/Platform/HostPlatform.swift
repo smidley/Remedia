@@ -10,6 +10,8 @@ enum HostPlatform {
     /// Posted when the app comes back to the front; stores refresh stale data on it.
     /// The default is UIKit's name, so tvOS and iOS work even before `install`.
     static var willEnterForeground = Notification.Name("UIApplicationWillEnterForegroundNotification")
+    /// Posted when the app has gone to the background. UIKit's name by default, as above.
+    static var didEnterBackground = Notification.Name("UIApplicationDidEnterBackgroundNotification")
     /// Posts that change `isForeground` or `allowsVideoPreviews`.
     static var appearanceChangeNotifications: [Notification.Name] = []
     static var isForeground: () -> Bool = { true }

@@ -56,7 +56,6 @@ enum RemediaLinks {
     /// is not opened for whoever is watching now. A provider that is a value has no self to
     /// compare, and counts as the same.
     static func isSameSignIn(_ asked: any MediaProvider, _ now: (any MediaProvider)?) -> Bool {
-        guard type(of: asked) is AnyClass else { return true }
-        return (asked as AnyObject) === now.map { $0 as AnyObject }
+        MediaProviderRegistry.isSameSignIn(asked, now)
     }
 }

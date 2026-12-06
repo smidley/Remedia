@@ -201,7 +201,12 @@ nonisolated struct RemediaCuts: Equatable, Sendable {
             guard cuts.chosen.resume != nil else { return asIs }
             version = cuts.chosen
         }
-        // By the rule the page says Resume by: a point too small or too late to resume starts the cut over.
+        return start(of: version, fromBeginning: fromBeginning)
+    }
+
+    /// What Play starts for a cut that is known: that version, from its own point. By the rule the
+    /// page says Resume by, a point too small or too late to resume starts the cut over.
+    static func start(of version: Version, fromBeginning: Bool) -> Start {
         guard !fromBeginning, let point = version.resume else { return Start(sourceID: version.id, fromBeginning: true, offset: nil) }
         return Start(sourceID: version.id, fromBeginning: false, offset: point)
     }

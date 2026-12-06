@@ -27,42 +27,30 @@ import UIKit
 @MainActor
 enum RemediaTypeCover {
     /// What a cover says, and the picture its colour is taken from.
-    struct Words: Equatable {
-        let title: String
-        let year: String?
-        let backdrop: URL?
-    }
+    typealias Words = RemediaTypeCoverRules.Words
 
-    /// The cover `item` wears should it have no poster: a film's or a show's. No other kind has
-    /// one (an episode's tile is its show's poster under the episode's name, and a collection, a
-    /// person and music keep the failure card), nor has a title with no name.
-    static func words(for item: MediaItem) -> Words? {
-        guard item.kind == .movie || item.kind == .show else { return nil }
-        let title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else { return nil }
-        return Words(title: title, year: item.year.flatMap { $0 > 0 ? String($0) : nil }, backdrop: item.artwork.backdrop)
-    }
+    /// The cover `item` wears should it have no poster (`RemediaTypeCoverRules.words`).
+    static func words(for item: MediaItem) -> Words? { RemediaTypeCoverRules.words(for: item) }
 
     // MARK: - The ground
 
     /// The ground of a cover with no backdrop to take a colour from.
-    static let neutral = UIColor(white: 0.17, alpha: 1)
+    static let neutral = UIColor(white: RemediaTypeCoverRules.neutralWhite, alpha: 1)
     /// The ground is muted: its backdrop's hue, never vivid.
-    static let saturationCap: CGFloat = 0.5
-    /// Light enough to stand off the dark page, and dark enough for white letters: on the lightest
-    /// ground the title's stand 7.8 to 1 and the year's 4.8 to 1.
-    static let brightness: ClosedRange<CGFloat> = 0.2...0.32
+    static let saturationCap = RemediaTypeCoverRules.saturationCap
+    /// Light enough to stand off the dark page, and dark enough for white letters.
+    static let brightness = RemediaTypeCoverRules.brightness
     /// The year's letters: white, a step back from the title's.
     static let yearInk = UIColor(white: 1, alpha: 0.7)
     /// The longer side, in pixels, of the copy of a backdrop that is asked for its colour.
-    static let sample = 64
+    static let sample = RemediaTypeCoverRules.sample
 
     /// The ground of a cover whose backdrop averages to these.
     static func ground(red: CGFloat, green: CGFloat, blue: CGFloat) -> UIColor {
         var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(red: red, green: green, blue: blue, alpha: 1).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
-        return UIColor(hue: h, saturation: min(s, saturationCap),
-                       brightness: min(max(b, brightness.lowerBound), brightness.upperBound), alpha: 1)
+        let muted = RemediaTypeCoverRules.muted(hue: h, saturation: s, brightness: b)
+        return UIColor(hue: muted.hue, saturation: muted.saturation, brightness: muted.brightness, alpha: 1)
     }
 
     /// The ground `picture` gives: its average colour, muted. Nil when it cannot be read.

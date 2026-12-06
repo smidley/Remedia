@@ -39,25 +39,7 @@ enum RemediaPosterGlow {
     /// A picture's average colour, each part from 0 to 1. Nil when it cannot be read. A cover set in
     /// type takes its ground from a backdrop's (`RemediaTypeCover`).
     static func average(of picture: UIImage) -> (red: CGFloat, green: CGFloat, blue: CGFloat)? {
-        guard let image = picture.cgImage, image.width > 0, image.height > 0 else { return nil }
-        // An 8 by 12 drawing of it, averaged: a hundred pixels, whatever the picture's size.
-        let width = 8, height = 12
-        var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
-            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
-                                          bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-            context.interpolationQuality = .medium
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
-        guard drawn else { return nil }
-        var sum = (r: 0.0, g: 0.0, b: 0.0)
-        for i in stride(from: 0, to: pixels.count, by: 4) {
-            sum.r += Double(pixels[i]); sum.g += Double(pixels[i + 1]); sum.b += Double(pixels[i + 2])
-        }
-        let count = Double(width * height) * 255
-        return (CGFloat(sum.r / count), CGFloat(sum.g / count), CGFloat(sum.b / count))
+        picture.cgImage.flatMap(RemediaTypeCoverRules.average(of:))
     }
 
     /// The oval of light. It sits under the poster, so only its lower half shows below the cover.

@@ -7,6 +7,14 @@
   "en": "%@",
   "es": "%@"
  },
+ "%@ %lld%%": {
+  "en": "%1$@ %2$lld%%",
+  "es": "%1$@ %2$lld %%"
+ },
+ "%@ Can't Watch Right Now": {
+  "en": "%@ Can't Watch Right Now",
+  "es": "%@ no puede ver ahora"
+ },
  "%@ Can’t Watch Right Now": {
   "en": "%@ Can’t Watch Right Now",
   "es": "%@ no puede ver ahora"
@@ -83,6 +91,10 @@
   "en": "%@ — coming soon",
   "es": "%@: próximamente"
  },
+ "%@%@": {
+  "en": "%1$@%2$@",
+  "es": "%1$@%2$@"
+ },
  "%@, Switch Profile": {
   "en": "%@, Switch Profile",
   "es": "%@, cambiar de perfil"
@@ -98,6 +110,10 @@
  "%@s": {
   "en": "%@s",
   "es": "Años %@"
+ },
+ "%lld": {
+  "en": "%lld",
+  "es": "%lld"
  },
  "%lld Episodes": {
   "en": {
@@ -301,6 +317,10 @@
   "en": "%lld ch",
   "es": "%lld canales"
  },
+ "%lld channels": {
+  "en": "%lld channels",
+  "es": "%lld canales"
+ },
  "%lld collections": {
   "en": {
    "variations": {
@@ -388,6 +408,10 @@
  "%lld films, %@ to %@": {
   "en": "%1$lld films, %2$@ to %3$@",
   "es": "%1$lld películas, de %2$@ a %3$@"
+ },
+ "%lld hours · %lld movies · %lld episodes": {
+  "en": "%1$lld hours · %2$lld movies · %3$lld episodes",
+  "es": "%1$lld horas · %2$lld películas · %3$lld episodios"
  },
  "%lld hr": {
   "en": "%lld hr",
@@ -815,9 +839,17 @@
   "en": "A Good Cry",
   "es": "Para llorar a gusto"
  },
+ "A PIN keeps others out of this profile on this device.": {
+  "en": "A PIN keeps others out of this profile on this device.",
+  "es": "Un PIN impide que otros entren en este perfil en este dispositivo."
+ },
  "A Tvheadend user. Needed if your server asks for a login, and to record. Leave it empty to watch without one.": {
   "en": "A Tvheadend user. Needed if your server asks for a login, and to record. Leave it empty to watch without one.",
   "es": "Un usuario de Tvheadend. Hace falta si tu servidor pide iniciar sesión, y para grabar. Déjalo vacío para ver sin usuario."
+ },
+ "A channel profile shows only that profile's channels. The name is how this source appears in Live TV.": {
+  "en": "A channel profile shows only that profile's channels. The name is how this source appears in Live TV.",
+  "es": "Un perfil de canales muestra solo los canales de ese perfil. El nombre es como aparece esta fuente en TV en vivo."
  },
  "A collection you pinned from its tile menu. Hold Select to reorder, or Select to unpin it.": {
   "en": "A collection you pinned from its tile menu. Hold Select to reorder, or Select to unpin it.",
@@ -831,6 +863,10 @@
   "en": "A folder or URL with per-title MCF or EDL files. A folder is searched by video file name, IMDb id, then Jellyfin rating key. A URL can use {file}, {imdb}, {tmdb}, {tvdb} or {id}.",
   "es": "Una carpeta o URL con archivos MCF o EDL por título. En una carpeta se busca por nombre del archivo de video, ID de IMDb y luego clave (rating key) de Jellyfin. Una URL puede usar {file}, {imdb}, {tmdb}, {tvdb} o {id}."
  },
+ "A journey takes a theme's best films in the order they were made.": {
+  "en": "A journey takes a theme's best films in the order they were made.",
+  "es": "Un viaje reúne las mejores películas de un tema en el orden en que se hicieron."
+ },
  "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.": {
   "en": "A movie library's collections, as a row under the library. Off: no row there. The library's own page lists its collections either way.",
   "es": "Las colecciones de una biblioteca de películas, como fila bajo la biblioteca. Desactivado: sin fila ahí. La página de la biblioteca muestra sus colecciones de todos modos."
@@ -842,6 +878,14 @@
  "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.": {
   "en": "A movie library's films by decade and by year, as a row under the library. Off: no row there, and the Time Machine is not offered.",
   "es": "Las películas de una biblioteca por década y por año, como fila bajo la biblioteca. Desactivado: sin fila ahí, y la Máquina del tiempo no se ofrece."
+ },
+ "A server on another network, or away from home, is added by its address.": {
+  "en": "A server on another network, or away from home, is added by its address.",
+  "es": "Un servidor en otra red, o fuera de casa, se añade por su dirección."
+ },
+ "A server, username and password from your provider": {
+  "en": "A server, username and password from your provider",
+  "es": "Un servidor, usuario y contraseña de tu proveedor"
  },
  "A source you added. Select to change or remove it.": {
   "en": "A source you added. Select to change or remove it.",
@@ -907,6 +951,10 @@
   "en": "Add Source",
   "es": "Añadir fuente"
  },
+ "Add Source…": {
+  "en": "Add Source…",
+  "es": "Añadir fuente…"
+ },
  "Add User": {
   "en": "Add User",
   "es": "Añadir usuario"
@@ -923,9 +971,21 @@
   "en": "Add another user of your Jellyfin server, with a code they enter in Jellyfin or with their name and password. Each has its own Home and the limits set for it in Jellyfin.",
   "es": "Añade otro usuario de tu servidor Jellyfin, con un código que escribe en Jellyfin o con su nombre y contraseña. Cada uno tiene su propio Inicio y los límites que se le fijaron en Jellyfin."
  },
+ "Add titles from their menu with Add to Playlist.": {
+  "en": "Add titles from their menu with Add to Playlist.",
+  "es": "Añade títulos desde su menú con «Añadir a la playlist»."
+ },
+ "Add titles to your server, then refresh.": {
+  "en": "Add titles to your server, then refresh.",
+  "es": "Añade títulos a tu servidor y luego actualiza."
+ },
  "Add to Favorites": {
   "en": "Add to Favorites",
   "es": "Añadir a favoritos"
+ },
+ "Add to Multiview": {
+  "en": "Add to Multiview",
+  "es": "Añadir a Multivista"
  },
  "Add to Playlist": {
   "en": "Add to Playlist",
@@ -935,6 +995,10 @@
   "en": "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.",
   "es": "Añade tus propias fuentes de TV en vivo: la TV en vivo de tu servidor Jellyfin o una playlist IPTV de tu proveedor. Remedia no ofrece canales propios."
  },
+ "Address": {
+  "en": "Address",
+  "es": "Dirección"
+ },
  "Adds a For You row to What's On, with channels picked from what you watch. It learns on this Apple TV only.": {
   "en": "Adds a For You row where Multiview offers channels to add, picked from what you watch. It learns on this Apple TV only.",
   "es": "Añade una fila Para ti donde Multivista ofrece canales para añadir, elegidos según lo que ves. Solo aprende en este Apple TV."
@@ -942,6 +1006,10 @@
  "Ads": {
   "en": "Ads",
   "es": "Anuncios"
+ },
+ "AetherEngine": {
+  "en": "AetherEngine",
+  "es": "AetherEngine"
  },
  "After the End": {
   "en": "After the End",
@@ -995,9 +1063,17 @@
   "en": "Always",
   "es": "Siempre"
  },
+ "An M3U link from your provider": {
+  "en": "An M3U link from your provider",
+  "es": "Un enlace M3U de tu proveedor"
+ },
  "An M3U playlist link from an IPTV provider you subscribe to, with an optional guide link. Remedia supplies no channels of its own.": {
   "en": "An M3U playlist link from an IPTV provider you subscribe to, with an optional guide link. Remedia supplies no channels of its own.",
   "es": "Un enlace a una playlist M3U de un proveedor de IPTV al que estés suscrito, con un enlace de guía opcional. Remedia no ofrece canales propios."
+ },
+ "An XMLTV link for what's on. Leave it empty if the playlist names its own guide.": {
+  "en": "An XMLTV link for what's on. Leave it empty if the playlist names its own guide.",
+  "es": "Un enlace XMLTV para la programación. Déjalo vacío si la playlist indica su propia guía."
  },
  "Animation": {
   "en": "Animation",
@@ -1035,6 +1111,10 @@
   "en": "Artists",
   "es": "Artistas"
  },
+ "Ask Who's Watching": {
+  "en": "Ask Who's Watching",
+  "es": "Preguntar quién está viendo"
+ },
  "Ask Who’s Watching": {
   "en": "Ask Who’s Watching",
   "es": "Preguntar quién está viendo"
@@ -1062,6 +1142,10 @@
  "Audio": {
   "en": "Audio",
   "es": "Audio"
+ },
+ "Audio %lld": {
+  "en": "Audio %lld",
+  "es": "Audio %lld"
  },
  "Audio & Subtitles": {
   "en": "Audio & Subtitles",
@@ -1098,6 +1182,10 @@
  "Audio Track": {
   "en": "Audio Track",
   "es": "Pista de audio"
+ },
+ "Audio and Subtitles": {
+  "en": "Audio and Subtitles",
+  "es": "Audio y subtítulos"
  },
  "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.": {
   "en": "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.",
@@ -1151,6 +1239,10 @@
   "en": "Away Streaming",
   "es": "Streaming fuera de casa"
  },
+ "Away covers a personal hotspot and connections outside your home network. Auto converts only when the file will not fit your connection.": {
+  "en": "Away covers a personal hotspot and connections outside your home network. Auto converts only when the file will not fit your connection.",
+  "es": "«Fuera de casa» abarca un punto de acceso personal y las conexiones fuera de tu red doméstica. «Auto» solo convierte cuando el archivo no cabe en tu conexión."
+ },
  "BUFFER / NETWORK": {
   "en": "BUFFER / NETWORK",
   "es": "BÚFER / RED"
@@ -1158,6 +1250,10 @@
  "Back": {
   "en": "Back",
   "es": "Atrás"
+ },
+ "Back %lld seconds": {
+  "en": "Back %lld seconds",
+  "es": "Retroceder %lld segundos"
  },
  "Back from the Dead": {
   "en": "Back from the Dead",
@@ -1210,6 +1306,10 @@
  "Buffer": {
   "en": "Buffer",
   "es": "Búfer"
+ },
+ "CFBundleDisplayName": {
+  "en": "Remedia",
+  "es": "Remedia"
  },
  "CHAPTER %lld · %@": {
   "en": "CHAPTER %1$lld · %2$@",
@@ -1299,6 +1399,10 @@
   "en": "Channels",
   "es": "Canales"
  },
+ "Channels and guide": {
+  "en": "Channels and guide",
+  "es": "Canales y guía"
+ },
  "Channels from an M3U playlist. Select to see details or remove it.": {
   "en": "Channels from an M3U playlist. Select to see details or remove it.",
   "es": "Canales de una playlist M3U. Selecciona para ver los detalles o quitarla."
@@ -1306,6 +1410,10 @@
  "Channels from your Dispatcharr server. Select to see details or remove it.": {
   "en": "Channels from your Dispatcharr server. Select to see details or remove it.",
   "es": "Canales de tu servidor Dispatcharr. Selecciona para ver los detalles o quitarlo."
+ },
+ "Channels, guide and recordings": {
+  "en": "Channels, guide and recordings",
+  "es": "Canales, guía y grabaciones"
  },
  "Chapter %lld": {
   "en": "Chapter %lld",
@@ -1403,6 +1511,10 @@
   "en": "Cloak and Dagger",
   "es": "Capa y espada"
  },
+ "Close": {
+  "en": "Close",
+  "es": "Cerrar"
+ },
  "Codec": {
   "en": "Codec",
   "es": "Códec"
@@ -1447,6 +1559,10 @@
   "en": "Commercial",
   "es": "Anuncio"
  },
+ "Commercials": {
+  "en": "Commercials",
+  "es": "Anuncios"
+ },
  "Confirm Exit Multiview": {
   "en": "Confirm Exit Multiview",
   "es": "Confirmar salida de multivista"
@@ -1458,6 +1574,10 @@
  "Connect This Apple TV?": {
   "en": "Connect This Apple TV?",
   "es": "¿Conectar este Apple TV?"
+ },
+ "Connect This Vision Pro?": {
+  "en": "Connect This Vision Pro?",
+  "es": "¿Conectar este Vision Pro?"
  },
  "Connect Your Jellyfin Server": {
   "en": "Connect Your Jellyfin Server",
@@ -1535,6 +1655,10 @@
   "en": "Continue Watching on %@",
   "es": "Seguir viendo en %@"
  },
+ "Continue where you left off?": {
+  "en": "Continue where you left off?",
+  "es": "¿Seguir donde lo dejaste?"
+ },
  "Continue with %@": {
   "en": "Continue with %@",
   "es": "Continuar con %@"
@@ -1542,6 +1666,10 @@
  "Continue with “%@”": {
   "en": "Continue with “%@”",
   "es": "Continuar con “%@”"
+ },
+ "Corresponding Source": {
+  "en": "Corresponding Source",
+  "es": "Código fuente correspondiente"
  },
  "Could not connect to EPG server": {
   "en": "Could not connect to EPG server",
@@ -1555,6 +1683,10 @@
   "en": "Couldn't Add Source",
   "es": "No se pudo añadir la fuente"
  },
+ "Couldn't Add to Playlist": {
+  "en": "Couldn't Add to Playlist",
+  "es": "No se pudo añadir a la playlist"
+ },
  "Couldn't Cancel": {
   "en": "Couldn't Cancel",
   "es": "No se pudo cancelar"
@@ -1562,6 +1694,10 @@
  "Couldn't Connect": {
   "en": "Couldn't Connect",
   "es": "No se pudo conectar"
+ },
+ "Couldn't Create Playlist": {
+  "en": "Couldn't Create Playlist",
+  "es": "No se pudo crear la playlist"
  },
  "Couldn't Delete": {
   "en": "Couldn't Delete",
@@ -1574,6 +1710,26 @@
  "Couldn't Load": {
   "en": "Couldn't Load",
   "es": "No se pudo cargar"
+ },
+ "Couldn't Load Collection": {
+  "en": "Couldn't Load Collection",
+  "es": "No se pudo cargar la colección"
+ },
+ "Couldn't Load Collections": {
+  "en": "Couldn't Load Collections",
+  "es": "No se pudieron cargar las colecciones"
+ },
+ "Couldn't Load Home": {
+  "en": "Couldn't Load Home",
+  "es": "No se pudo cargar Inicio"
+ },
+ "Couldn't Load Library": {
+  "en": "Couldn't Load Library",
+  "es": "No se pudo cargar la biblioteca"
+ },
+ "Couldn't Load Playlist": {
+  "en": "Couldn't Load Playlist",
+  "es": "No se pudo cargar la playlist"
  },
  "Couldn't Load This Title": {
   "en": "Couldn't Load This Title",
@@ -1603,13 +1759,33 @@
   "en": "Couldn't Send Log",
   "es": "No se pudo enviar el registro"
  },
+ "Couldn't Shuffle": {
+  "en": "Couldn't Shuffle",
+  "es": "No se pudo reproducir en aleatorio"
+ },
  "Couldn't Sign In": {
   "en": "Couldn't Sign In",
   "es": "No se pudo iniciar sesión"
  },
+ "Couldn't Update": {
+  "en": "Couldn't Update",
+  "es": "No se pudo actualizar"
+ },
+ "Couldn't Update Favorites": {
+  "en": "Couldn't Update Favorites",
+  "es": "No se pudieron actualizar los favoritos"
+ },
+ "Couldn't Update the Playlist": {
+  "en": "Couldn't Update the Playlist",
+  "es": "No se pudo actualizar la playlist"
+ },
  "Couldn't connect to the server. Please check your network connection.": {
   "en": "Couldn't connect to the server. Please check your network connection.",
   "es": "No se pudo conectar con el servidor. Revisa tu conexión de red."
+ },
+ "Couldn't load %@": {
+  "en": "Couldn't load %@",
+  "es": "No se pudo cargar %@"
  },
  "Couldn't load related titles.": {
   "en": "Couldn't load related titles.",
@@ -1647,6 +1823,10 @@
   "en": "Couldn't reach your Jellyfin server.",
   "es": "No se pudo conectar con tu servidor Jellyfin."
  },
+ "Couldn't search your network.": {
+  "en": "Couldn't search your network.",
+  "es": "No se pudo buscar en tu red."
+ },
  "Couldn't sign in to Dispatcharr. Try again.": {
   "en": "Couldn't sign in to Dispatcharr. Try again.",
   "es": "No se pudo iniciar sesión en Dispatcharr. Vuelve a intentarlo."
@@ -1654,6 +1834,10 @@
  "Couldn't switch streams.": {
   "en": "Couldn't switch streams.",
   "es": "No se pudo cambiar de transmisión."
+ },
+ "Couldn't tune this channel.": {
+  "en": "Couldn't tune this channel.",
+  "es": "No se pudo sintonizar este canal."
  },
  "Couldn't tune this channel. All tuners may be busy.": {
   "en": "Couldn't tune this channel. All tuners may be busy.",
@@ -1671,6 +1855,10 @@
   "en": "Couldn’t Add a User",
   "es": "No se pudo añadir un usuario"
  },
+ "Couldn’t Search": {
+  "en": "Couldn’t Search",
+  "es": "No se pudo buscar"
+ },
  "Couldn’t Sign In": {
   "en": "Couldn’t Sign In",
   "es": "No se pudo iniciar sesión"
@@ -1686,6 +1874,14 @@
  "Countdown": {
   "en": "Countdown",
   "es": "Cuenta atrás"
+ },
+ "Countdown is how long Up Next waits before the next episode starts. Limit stops autoplay after that many episodes in a row.": {
+  "en": "Countdown is how long Up Next waits before the next episode starts. Limit stops autoplay after that many episodes in a row.",
+  "es": "La cuenta atrás es cuánto espera «A continuación» antes de que empiece el siguiente episodio. El límite detiene la reproducción automática tras ese número de episodios seguidos."
+ },
+ "Create": {
+  "en": "Create",
+  "es": "Crear"
  },
  "Credits": {
   "en": "Credits",
@@ -1759,6 +1955,10 @@
   "en": "Delete",
   "es": "Eliminar"
  },
+ "Delete Playlist": {
+  "en": "Delete Playlist",
+  "es": "Eliminar playlist"
+ },
  "Delete Rule": {
   "en": "Delete Rule",
   "es": "Eliminar regla"
@@ -1778,6 +1978,10 @@
  "Details": {
   "en": "Details",
   "es": "Detalles"
+ },
+ "Details…": {
+  "en": "Details…",
+  "es": "Detalles…"
  },
  "Diagnostics Sent": {
   "en": "Diagnostics Sent",
@@ -1826,6 +2030,10 @@
  "Dispatcharr": {
   "en": "Dispatcharr",
   "es": "Dispatcharr"
+ },
+ "Dispatcharr Sign-In": {
+  "en": "Dispatcharr Sign-In",
+  "es": "Inicio de sesión de Dispatcharr"
  },
  "Dispatcharr didn't accept that username and password.": {
   "en": "Dispatcharr didn't accept that username and password.",
@@ -1971,6 +2179,18 @@
   "en": "Edit Source",
   "es": "Editar fuente"
  },
+ "Edit…": {
+  "en": "Edit…",
+  "es": "Editar…"
+ },
+ "Empty Collection": {
+  "en": "Empty Collection",
+  "es": "Colección vacía"
+ },
+ "Empty Playlist": {
+  "en": "Empty Playlist",
+  "es": "Playlist vacía"
+ },
  "End of Series": {
   "en": "End of Series",
   "es": "Fin de la serie"
@@ -1999,9 +2219,17 @@
   "en": "Enough time for the first episode.",
   "es": "Tiempo suficiente para el primer episodio."
  },
+ "Enter %@'s Jellyfin password. The PIN is taken off.": {
+  "en": "Enter %@'s Jellyfin password. The PIN is taken off.",
+  "es": "Introduce la contraseña de Jellyfin de %@. Se quita el PIN."
+ },
  "Enter Server Address Manually": {
   "en": "Enter Server Address Manually",
   "es": "Escribir la dirección del servidor manualmente"
+ },
+ "Enter a New PIN": {
+  "en": "Enter a New PIN",
+  "es": "Introduce un PIN nuevo"
  },
  "Enter both your username and password, or neither.": {
   "en": "Enter both your username and password, or neither.",
@@ -2011,6 +2239,10 @@
   "en": "Enter it again",
   "es": "Escríbelo otra vez"
  },
+ "Enter the Jellyfin password of this user.": {
+  "en": "Enter the Jellyfin password of this user.",
+  "es": "Introduce la contraseña de Jellyfin de este usuario."
+ },
  "Enter the Jellyfin password.": {
   "en": "Enter the Jellyfin password.",
   "es": "Introduce la contraseña de Jellyfin."
@@ -2018,6 +2250,14 @@
  "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.": {
   "en": "Enter the M3U playlist link from your provider, for example http://provider.example/playlist.m3u.",
   "es": "Escribe el enlace a la playlist M3U de tu proveedor, por ejemplo http://provider.example/playlist.m3u."
+ },
+ "Enter the PIN Again": {
+  "en": "Enter the PIN Again",
+  "es": "Vuelve a introducir el PIN"
+ },
+ "Enter the PIN for %@": {
+  "en": "Enter the PIN for %@",
+  "es": "Introduce el PIN de %@"
  },
  "Enter the current PIN": {
   "en": "Enter the current PIN",
@@ -2159,9 +2399,17 @@
   "en": "Every user is signed out on this Apple TV: %@.",
   "es": "Se cierra la sesión de todos los usuarios en este Apple TV: %@."
  },
+ "Every user on this device is signed out.": {
+  "en": "Every user on this device is signed out.",
+  "es": "Se cierra la sesión de todos los usuarios de este dispositivo."
+ },
  "Exit": {
   "en": "Exit",
   "es": "Salir"
+ },
+ "Exit Multiview": {
+  "en": "Exit Multiview",
+  "es": "Salir de multivista"
  },
  "Exit Time Machine": {
   "en": "Exit Time Machine",
@@ -2182,6 +2430,10 @@
  "Extras": {
   "en": "Extras",
   "es": "Extras"
+ },
+ "FFmpeg Build Scripts and Sources": {
+  "en": "FFmpeg Build Scripts and Sources",
+  "es": "Scripts de compilación y código fuente de FFmpeg"
  },
  "FILE": {
   "en": "FILE",
@@ -2243,9 +2495,17 @@
   "en": "Fill in your server, or send the page to whoever runs it.",
   "es": "Indica tu servidor o envía la página a quien lo administra."
  },
+ "Filter": {
+  "en": "Filter",
+  "es": "Filtrar"
+ },
  "Filter List URL": {
   "en": "Filter List URL",
   "es": "URL de la lista de filtros"
+ },
+ "Filtered": {
+  "en": "Filtered",
+  "es": "Filtrado"
  },
  "Filtering": {
   "en": "Filtering",
@@ -2255,9 +2515,17 @@
   "en": "Filtering On",
   "es": "Filtrado activado"
  },
+ "Find Media": {
+  "en": "Find Media",
+  "es": "Encontrar contenido"
+ },
  "Find Something to Watch": {
   "en": "Find Something to Watch",
   "es": "Encuentra algo para ver"
+ },
+ "Find movies, TV shows, episodes, people, collections, and genres.": {
+  "en": "Find movies, TV shows, episodes, people, collections, and genres.",
+  "es": "Busca películas, series, episodios, personas, colecciones y géneros."
  },
  "Find something to watch": {
   "en": "Find something to watch",
@@ -2283,6 +2551,10 @@
   "en": "For You",
   "es": "Para ti"
  },
+ "For You picks channels from what you watch. It learns on this Vision Pro only.": {
+  "en": "For You picks channels from what you watch. It learns on this Vision Pro only.",
+  "es": "Para ti elige canales según lo que ves. Solo aprende en este Vision Pro."
+ },
  "Force Refresh Libraries": {
   "en": "Force Refresh Libraries",
   "es": "Forzar actualización de bibliotecas"
@@ -2307,6 +2579,10 @@
   "en": "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything.",
   "es": "Audio extranjero muestra subtítulos solo cuando un título no está en tu idioma. Siempre los muestra en todo."
  },
+ "Foreign Audio shows subtitles when a title's audio is in another language, and only forced subtitles otherwise.": {
+  "en": "Foreign Audio shows subtitles when a title's audio is in another language, and only forced subtitles otherwise.",
+  "es": "«Audio extranjero» muestra subtítulos cuando el audio de un título está en otro idioma y, si no, solo los subtítulos forzados."
+ },
  "Forgot PIN": {
   "en": "Forgot PIN",
   "es": "Olvidé el PIN"
@@ -2318,6 +2594,10 @@
  "Format Not Supported": {
   "en": "Format Not Supported",
   "es": "Formato no compatible"
+ },
+ "Forward %lld seconds": {
+  "en": "Forward %lld seconds",
+  "es": "Avanzar %lld segundos"
  },
  "Found %lld results for \"%@\"": {
   "en": {
@@ -2409,6 +2689,10 @@
   "en": "Genres",
   "es": "Géneros"
  },
+ "Go": {
+  "en": "Go",
+  "es": "Ir"
+ },
  "Go to Album": {
   "en": "Go to Album",
   "es": "Ir al álbum"
@@ -2425,9 +2709,17 @@
   "en": "Go to Live",
   "es": "Ver en vivo"
  },
+ "Go to Season": {
+  "en": "Go to Season",
+  "es": "Ir a la temporada"
+ },
  "Go to Show": {
   "en": "Go to Show",
   "es": "Ir a la serie"
+ },
+ "Go to Year": {
+  "en": "Go to Year",
+  "es": "Ir a un año"
  },
  "Good until %@": {
   "en": "Good until %@",
@@ -2507,6 +2799,10 @@
   "en": "Halloween",
   "es": "Halloween"
  },
+ "Heard": {
+  "en": "Heard",
+  "es": "Con sonido"
+ },
  "Heavy Is the Crown": {
   "en": "Heavy Is the Crown",
   "es": "El peso de la corona"
@@ -2530,6 +2826,10 @@
  "Hidden from Home": {
   "en": "Hidden from Home",
   "es": "Oculto en Inicio"
+ },
+ "Hidden libraries stay on the server and are left out of the sidebar and Home.": {
+  "en": "Hidden libraries stay on the server and are left out of the sidebar and Home.",
+  "es": "Las bibliotecas ocultas siguen en el servidor y no aparecen en la barra lateral ni en Inicio."
  },
  "Hide from Sidebar": {
   "en": "Hide from Sidebar",
@@ -2611,6 +2911,10 @@
   "en": "How much time do you have?",
   "es": "¿Cuánto tiempo tienes?"
  },
+ "How this source appears in Live TV.": {
+  "en": "How this source appears in Live TV.",
+  "es": "Cómo aparece esta fuente en TV en vivo."
+ },
  "How this source appears in Live TV. Leave it empty to use “%@”.": {
   "en": "How this source appears in Live TV. Leave it empty to use “%@”.",
   "es": "Cómo aparece esta fuente en TV en vivo. Déjalo vacío para usar “%@”."
@@ -2630,6 +2934,14 @@
  "In This Collection": {
   "en": "In This Collection",
   "es": "En esta colección"
+ },
+ "In Your Room": {
+  "en": "In Your Room",
+  "es": "En tu espacio"
+ },
+ "In the order they were made": {
+  "en": "In the order they were made",
+  "es": "En el orden en que se hicieron"
  },
  "In your library": {
   "en": "In your library",
@@ -2675,6 +2987,10 @@
   "en": "Intro",
   "es": "Intro"
  },
+ "Intros": {
+  "en": "Intros",
+  "es": "Intros"
+ },
  "Invalid M3U format: %@": {
   "en": "Invalid M3U format: %@",
   "es": "Formato M3U no válido: %@"
@@ -2694,6 +3010,10 @@
  "Item %lld of %lld": {
   "en": "Item %1$lld of %2$lld",
   "es": "Elemento %1$lld de %2$lld"
+ },
+ "Its sign-in, PIN and picture are forgotten here.": {
+  "en": "Its sign-in, PIN and picture are forgotten here.",
+  "es": "Aquí se olvidan su sesión, su PIN y su imagen."
  },
  "Jacked In": {
   "en": "Jacked In",
@@ -2739,6 +3059,10 @@
   "en": "Journey",
   "es": "Viaje"
  },
+ "Journey Not Found": {
+  "en": "Journey Not Found",
+  "es": "Viaje no encontrado"
+ },
  "Journeys": {
   "en": "Journeys",
   "es": "Viajes"
@@ -2762,6 +3086,10 @@
  "Keep Playing in Guide": {
   "en": "Keep Playing in Guide",
   "es": "Seguir reproduciendo en la guía"
+ },
+ "Keeps your settings, Seerr and Live TV sources the same on your other devices. Sign-ins are stored encrypted in iCloud.": {
+  "en": "Keeps your settings, Seerr and Live TV sources the same on your other devices. Sign-ins are stored encrypted in iCloud.",
+  "es": "Mantiene iguales tus ajustes, Seerr y fuentes de TV en vivo en tus otros dispositivos. Los inicios de sesión se guardan cifrados en iCloud."
  },
  "Keeps your settings, servers and Live TV sources the same on every Apple TV, iPhone, iPad and Mac on your Apple Account. Sign-ins are encrypted in iCloud. Watch progress stays with your servers.": {
   "en": "Keeps your settings, Seerr and Live TV sources the same on your Apple TVs that have this on, and your Jellyfin sign-in encrypted in iCloud for a new Apple TV. Users you add stay where you add them.",
@@ -2795,9 +3123,21 @@
   "en": "Laugh Out Loud",
   "es": "Para reír a carcajadas"
  },
+ "Leave the password empty if the user has none.": {
+  "en": "Leave the password empty if the user has none.",
+  "es": "Deja la contraseña vacía si el usuario no tiene."
+ },
  "Leaving Earth": {
   "en": "Leaving Earth",
   "es": "Dejar la Tierra"
+ },
+ "Less": {
+  "en": "Less",
+  "es": "Menos"
+ },
+ "Letter": {
+  "en": "Letter",
+  "es": "Letra"
  },
  "Letterboxd members": {
   "en": "Letterboxd members",
@@ -2859,9 +3199,17 @@
   "en": "Long press to re-arrange items",
   "es": "Mantén pulsado para reordenar los elementos"
  },
+ "Long-press a channel in the Guide and choose Add to Multiview.": {
+  "en": "Long-press a channel in the Guide and choose Add to Multiview.",
+  "es": "Mantén pulsado un canal en la Guía y elige «Añadir a Multivista»."
+ },
  "Look Again": {
   "en": "Look Again",
   "es": "Buscar de nuevo"
+ },
+ "Looking for servers on your network…": {
+  "en": "Looking for servers on your network…",
+  "es": "Buscando servidores en tu red…"
  },
  "Lore": {
   "en": "Lore",
@@ -2894,6 +3242,10 @@
  "Manual": {
   "en": "Manual",
   "es": "Manual"
+ },
+ "Manual shows a skip button, Automatic skips on its own, and Off shows nothing.": {
+  "en": "Manual shows a skip button, Automatic skips on its own, and Off shows nothing.",
+  "es": "«Manual» muestra un botón Saltar, «Automático» salta solo y «Desactivado» no muestra nada."
  },
  "Map": {
   "en": "Map",
@@ -2987,6 +3339,14 @@
   "en": "Move",
   "es": "Mover"
  },
+ "Move Down": {
+  "en": "Move Down",
+  "es": "Bajar"
+ },
+ "Move Up": {
+  "en": "Move Up",
+  "es": "Subir"
+ },
  "Movie": {
   "en": "Movie",
   "es": "Película"
@@ -3015,9 +3375,17 @@
   "en": "Mute language and skip scenes during playback without changing the file. Language comes from English subtitles; skips from a filter list.",
   "es": "Silencia lenguaje y salta escenas durante la reproducción sin cambiar el archivo. El lenguaje sale de los subtítulos en inglés; los saltos, de una lista de filtros."
  },
+ "Muted": {
+  "en": "Muted",
+  "es": "Silenciado"
+ },
  "Mutes crude and sexual language in the dialogue.": {
   "en": "Mutes crude and sexual language in the dialogue.",
   "es": "Silencia el lenguaje vulgar y sexual en los diálogos."
+ },
+ "Mutes language and skips scenes on this device, without changing the file. Scene skips come from a filter list: a folder or address that holds a title's EDL list.": {
+  "en": "Mutes language and skips scenes on this device, without changing the file. Scene skips come from a filter list: a folder or address that holds a title's EDL list.",
+  "es": "Silencia lenguaje y salta escenas en este dispositivo, sin cambiar el archivo. Los saltos de escena vienen de una lista de filtros: una carpeta o dirección con la lista EDL de un título."
  },
  "Mutes racial, homophobic and other slurs in the dialogue.": {
   "en": "Mutes racial, homophobic and other slurs in the dialogue.",
@@ -3111,6 +3479,10 @@
   "en": "News",
   "es": "Noticias"
  },
+ "Next Channel": {
+  "en": "Next Channel",
+  "es": "Canal siguiente"
+ },
  "Next featured item": {
   "en": "Next featured item",
   "es": "Siguiente elemento destacado"
@@ -3122,6 +3494,14 @@
  "Next: %@ at %@": {
   "en": "Next: %1$@ at %2$@",
   "es": "Siguiente: %1$@, %2$@"
+ },
+ "No Channels": {
+  "en": "No Channels",
+  "es": "No hay canales"
+ },
+ "No Collections": {
+  "en": "No Collections",
+  "es": "No hay colecciones"
  },
  "No Content": {
   "en": "No Content",
@@ -3139,13 +3519,37 @@
   "en": "No Dispatcharr playlist at that address. Away from home, enter a user's XC username and password.",
   "es": "No hay ninguna lista de Dispatcharr en esa dirección. Fuera de casa, introduce el usuario y la contraseña XC de un usuario."
  },
+ "No Episodes": {
+  "en": "No Episodes",
+  "es": "No hay episodios"
+ },
+ "No Favorites": {
+  "en": "No Favorites",
+  "es": "No hay favoritos"
+ },
  "No Favorites Yet": {
   "en": "No Favorites Yet",
   "es": "Aún no hay favoritos"
  },
+ "No Items": {
+  "en": "No Items",
+  "es": "No hay elementos"
+ },
+ "No Journeys Yet": {
+  "en": "No Journeys Yet",
+  "es": "Aún no hay viajes"
+ },
+ "No Live TV Source": {
+  "en": "No Live TV Source",
+  "es": "No hay fuente de TV en vivo"
+ },
  "No Picture": {
   "en": "No Picture",
   "es": "Sin imagen"
+ },
+ "No Playlists": {
+  "en": "No Playlists",
+  "es": "No hay playlists"
  },
  "No Readable Subtitles": {
   "en": "No Readable Subtitles",
@@ -3251,6 +3655,14 @@
   "en": "No server answered at that address. Check the address, and that this Apple TV can reach it.",
   "es": "Ningún servidor respondió en esa dirección. Revisa la dirección y que este Apple TV pueda llegar a ella."
  },
+ "No server answered at that address. Check the address, and that this device can reach it.": {
+  "en": "No server answered at that address. Check the address, and that this device can reach it.",
+  "es": "Ningún servidor respondió en esa dirección. Revisa la dirección y que este dispositivo pueda llegar a ella."
+ },
+ "No server was found on your network.": {
+  "en": "No server was found on your network.",
+  "es": "No se encontró ningún servidor en tu red."
+ },
  "No stream URL available": {
   "en": "No stream URL available",
   "es": "No hay URL de transmisión disponible"
@@ -3287,17 +3699,37 @@
   "en": "Not in your library",
   "es": "No está en tu biblioteca"
  },
+ "Not on your servers": {
+  "en": "Not on your servers",
+  "es": "No está en tus servidores"
+ },
  "Not set": {
   "en": "Not set",
   "es": "Sin definir"
+ },
+ "Nothing Unwatched": {
+  "en": "Nothing Unwatched",
+  "es": "Nada sin ver"
+ },
+ "Nothing is scheduled. Long-press a programme in the Guide to record it.": {
+  "en": "Nothing is scheduled. Long-press a programme in the Guide to record it.",
+  "es": "No hay nada programado. Mantén pulsado un programa en la Guía para grabarlo."
  },
  "Nothing is scheduled. Long-press a programme in the guide to record it.": {
   "en": "Nothing is scheduled. Long-press a programme in the guide to record it.",
   "es": "No hay nada programado. Mantén pulsado un programa en la guía para grabarlo."
  },
+ "Nothing on Home Yet": {
+  "en": "Nothing on Home Yet",
+  "es": "Aún no hay nada en Inicio"
+ },
  "Nothing related yet.": {
   "en": "Nothing related yet.",
   "es": "Aún no hay nada relacionado."
+ },
+ "Nothing to Discover Yet": {
+  "en": "Nothing to Discover Yet",
+  "es": "Aún no hay nada que descubrir"
  },
  "Nothing to discover yet.": {
   "en": "Nothing to discover yet.",
@@ -3306,6 +3738,14 @@
  "Nothing to request yet": {
   "en": "Nothing to request yet",
   "es": "Aún no hay nada que solicitar"
+ },
+ "Nothing with %@ on your servers.": {
+  "en": "Nothing with %@ on your servers.",
+  "es": "No hay nada con %@ en tus servidores."
+ },
+ "Now": {
+  "en": "Now",
+  "es": "Ahora"
  },
  "Now Playing": {
   "en": "Now Playing",
@@ -3371,9 +3811,21 @@
   "en": "On This Day",
   "es": "Un día como hoy"
  },
+ "On Your Network": {
+  "en": "On Your Network",
+  "es": "En tu red"
+ },
  "On a device signed in to Jellyfin, open Settings, choose Quick Connect and enter this code.": {
   "en": "On a device signed in to Jellyfin, open Settings, choose Quick Connect and enter this code.",
   "es": "En un dispositivo con sesión iniciada en Jellyfin, abre Ajustes, elige Quick Connect y escribe este código."
+ },
+ "On a phone or computer signed in to Jellyfin as the user to add, open Settings, choose Quick Connect and enter this code.": {
+  "en": "On a phone or computer signed in to Jellyfin as the user to add, open Settings, choose Quick Connect and enter this code.",
+  "es": "En un teléfono u ordenador con sesión iniciada en Jellyfin como el usuario que vas a añadir, abre Ajustes, elige Quick Connect y escribe este código."
+ },
+ "On now": {
+  "en": "On now",
+  "es": "Ahora"
  },
  "On the High Seas": {
   "en": "On the High Seas",
@@ -3395,6 +3847,14 @@
   "en": "Only needed if your server asks for a login, and to record. Leave both empty to just watch.",
   "es": "Solo hace falta si tu servidor pide iniciar sesión, y para grabar. Deja ambos vacíos para solo ver."
  },
+ "Only needed to record. Leave both empty to just watch.": {
+  "en": "Only needed to record. Leave both empty to just watch.",
+  "es": "Solo hacen falta para grabar. Déjalos vacíos para solo ver."
+ },
+ "Open Source Software": {
+  "en": "Open Source Software",
+  "es": "Software de código abierto"
+ },
  "Open in YouTube": {
   "en": "Open in YouTube",
   "es": "Abrir en YouTube"
@@ -3410,6 +3870,10 @@
  "Optional. An XMLTV guide link from the same provider, so channels show what is on. Leave it empty if the playlist names its own guide.": {
   "en": "Optional. An XMLTV guide link from the same provider, so channels show what is on. Leave it empty if the playlist names its own guide.",
   "es": "Opcional. Un enlace de guía XMLTV del mismo proveedor, para que los canales muestren qué están emitiendo. Déjalo vacío si la playlist indica su propia guía."
+ },
+ "Options": {
+  "en": "Options",
+  "es": "Opciones"
  },
  "Order in the Court": {
   "en": "Order in the Court",
@@ -3459,6 +3923,10 @@
   "en": "Password",
   "es": "Contraseña"
  },
+ "Pause": {
+  "en": "Pause",
+  "es": "Pausa"
+ },
  "Pause for This Title": {
   "en": "Pause for This Title",
   "es": "Pausar para este título"
@@ -3490,6 +3958,14 @@
  "Photos in View": {
   "en": "Photos in View",
   "es": "Fotos mostradas"
+ },
+ "Picture": {
+  "en": "Picture",
+  "es": "Imagen"
+ },
+ "Picture for %@": {
+  "en": "Picture for %@",
+  "es": "Imagen de %@"
  },
  "Pixel": {
   "en": "Pixel",
@@ -3527,6 +4003,10 @@
   "en": "Play Next",
   "es": "Reproducir a continuación"
  },
+ "Play Next in %lld": {
+  "en": "Play Next in %lld",
+  "es": "Siguiente en %lld"
+ },
  "Play Now": {
   "en": "Play Now",
   "es": "Reproducir ahora"
@@ -3558,6 +4038,10 @@
  "Playback Error": {
   "en": "Playback Error",
   "es": "Error de reproducción"
+ },
+ "Playing": {
+  "en": "Playing",
+  "es": "Reproduciendo"
  },
  "Playing %@": {
   "en": "Playing %@",
@@ -3598,6 +4082,10 @@
  "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.": {
   "en": "Plays each video clip in full when a slideshow reaches it, then carries on with the next photo. When off, slideshows skip them.",
   "es": "Reproduce cada clip de video completo cuando la presentación llega a él y luego sigue con la siguiente foto. Si está desactivado, las presentaciones los saltan."
+ },
+ "Plays the channel": {
+  "en": "Plays the channel",
+  "es": "Reproduce el canal"
  },
  "Please sign in to Remedia first": {
   "en": "Please sign in to Remedia first",
@@ -3667,6 +4155,14 @@
   "en": "Press Up",
   "es": "Pulsa Arriba"
  },
+ "Press and hold a movie or show, then choose Add to Favorites.": {
+  "en": "Press and hold a movie or show, then choose Add to Favorites.",
+  "es": "Mantén pulsada una película o serie y elige «Añadir a favoritos»."
+ },
+ "Previous Channel": {
+  "en": "Previous Channel",
+  "es": "Canal anterior"
+ },
  "Producer Restarts": {
   "en": "Producer Restarts",
   "es": "Reinicios del productor"
@@ -3723,6 +4219,10 @@
   "en": "QR code. Point a phone's camera at it to set up this Apple TV.",
   "es": "Código QR. Apunta la cámara de un teléfono para configurar este Apple TV."
  },
+ "QR code. Point a phone's camera at it to set up this Vision Pro.": {
+  "en": "QR code. Point a phone's camera at it to set up this Vision Pro.",
+  "es": "Código QR. Apunta la cámara de un teléfono para configurar este Vision Pro."
+ },
  "Quality": {
   "en": "Quality",
   "es": "Calidad"
@@ -3751,6 +4251,10 @@
   "en": "Quick Connect is off on this server. Turn it on in the Jellyfin dashboard, under General.",
   "es": "Quick Connect está desactivado en este servidor. Actívalo en el panel de Jellyfin, en General."
  },
+ "REC": {
+  "en": "REC",
+  "es": "REC"
+ },
  "RECORDING": {
   "en": "RECORDING",
   "es": "GRABANDO"
@@ -3778,6 +4282,10 @@
  "Recap": {
   "en": "Recap",
   "es": "Resumen"
+ },
+ "Recaps": {
+  "en": "Recaps",
+  "es": "Resúmenes"
  },
  "Recent": {
   "en": "Recent",
@@ -3815,6 +4323,10 @@
   "en": "Record",
   "es": "Grabar"
  },
+ "Record %@": {
+  "en": "Record %@",
+  "es": "Grabar %@"
+ },
  "Record New Episodes": {
   "en": "Record New Episodes",
   "es": "Grabar nuevos episodios"
@@ -3830,6 +4342,10 @@
  "Recording Didn't Change": {
   "en": "Recording Didn't Change",
   "es": "La grabación no cambió"
+ },
+ "Recording now": {
+  "en": "Recording now",
+  "es": "Grabando ahora"
  },
  "Recordings": {
   "en": "Recordings",
@@ -3895,9 +4411,63 @@
   "en": "Reloads your libraries from all your servers. Cached images are kept.",
   "es": "Vuelve a cargar tus bibliotecas desde todos tus servidores. Las imágenes en caché se conservan."
  },
+ "Remedia": {
+  "en": "Remedia",
+  "es": "Remedia"
+ },
  "Remedia's license and the open-source software it uses, including FFmpeg (LGPL), libdovi, and Sentry.": {
   "en": "Remedia's license and the open-source software it uses, including FFmpeg (LGPL), libdovi, and Sentry.",
   "es": "La licencia de Remedia y el software de código abierto que usa, como FFmpeg (LGPL), libdovi y Sentry."
+ },
+ "RemediaVision/InfoPlist.xcstrings#NSLocalNetworkUsageDescription": {
+  "en": "Remedia connects to your Jellyfin servers and Live TV sources on your local network to play your media.",
+  "es": "Remedia se conecta a tus servidores Jellyfin y fuentes de TV en vivo de tu red local para reproducir tu contenido."
+ },
+ "RemediaVision/Localizable.xcstrings#%lld movies": {
+  "en": "%lld movies",
+  "es": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld película"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "%lld películas"
+      }
+     }
+    }
+   }
+  }
+ },
+ "RemediaVision/Localizable.xcstrings#%lld of %lld episodes watched.": {
+  "en": "%1$lld of %2$lld episodes watched.",
+  "es": "%1$lld de %2$lld episodios vistos."
+ },
+ "RemediaVision/Localizable.xcstrings#about %lld hours": {
+  "en": "about %lld hours",
+  "es": {
+   "variations": {
+    "plural": {
+     "one": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "cerca de %lld hora"
+      }
+     },
+     "other": {
+      "stringUnit": {
+       "state": "translated",
+       "value": "unas %lld horas"
+      }
+     }
+    }
+   }
+  }
  },
  "Remote": {
   "en": "Remote",
@@ -3914,6 +4484,10 @@
  "Remove \"%@\"?": {
   "en": "Remove \"%@\"?",
   "es": "¿Quitar “%@”?"
+ },
+ "Remove %@ from This Device?": {
+  "en": "Remove %@ from This Device?",
+  "es": "¿Quitar a %@ de este dispositivo?"
  },
  "Remove %@?": {
   "en": "Remove %@?",
@@ -3935,6 +4509,10 @@
   "en": "Remove Source?",
   "es": "¿Quitar fuente?"
  },
+ "Remove Source…": {
+  "en": "Remove Source…",
+  "es": "Quitar fuente…"
+ },
  "Remove from Continue Watching": {
   "en": "Remove from Continue Watching",
   "es": "Quitar de Seguir viendo"
@@ -3954,6 +4532,10 @@
  "Remove from This Apple TV": {
   "en": "Remove from This Apple TV",
   "es": "Quitar de este Apple TV"
+ },
+ "Remove from This Device": {
+  "en": "Remove from This Device",
+  "es": "Quitar de este dispositivo"
  },
  "Remove this Live TV source and all its channels.": {
   "en": "Remove this Live TV source and all its channels.",
@@ -3978,6 +4560,10 @@
  "Repeating Recording": {
   "en": "Repeating Recording",
   "es": "Grabación recurrente"
+ },
+ "Replace %@'s Picture on Jellyfin?": {
+  "en": "Replace %@'s Picture on Jellyfin?",
+  "es": "¿Reemplazar la imagen de %@ en Jellyfin?"
  },
  "Replace %@’s Picture on Jellyfin?": {
   "en": "Replace %@’s Picture on Jellyfin?",
@@ -4074,6 +4660,10 @@
  "Resume · %@ in": {
   "en": "Resume · %@ in",
   "es": "Reanudar · desde %@"
+ },
+ "Retry": {
+  "en": "Retry",
+  "es": "Reintentar"
  },
  "Romance": {
   "en": "Romance",
@@ -4178,6 +4768,10 @@
  "Scene": {
   "en": "Scene",
   "es": "Escena"
+ },
+ "Scheduled": {
+  "en": "Scheduled",
+  "es": "Programada"
  },
  "Sci-Fi & Fantasy": {
   "en": "Sci-Fi & Fantasy",
@@ -4286,6 +4880,10 @@
  "See how much Remedia has cached, and clear it.": {
   "en": "See how much Remedia has cached, and clear it.",
   "es": "Mira cuánto tiene Remedia en caché y bórralo."
+ },
+ "Seerr": {
+  "en": "Seerr",
+  "es": "Seerr"
  },
  "Seerr Wasn't Connected": {
   "en": "Seerr Wasn't Connected",
@@ -4439,6 +5037,10 @@
   "en": "Server Sent",
   "es": "Enviado por el servidor"
  },
+ "Server not available": {
+  "en": "Server not available",
+  "es": "Servidor no disponible"
+ },
  "Servers": {
   "en": "Servers",
   "es": "Servidores"
@@ -4487,6 +5089,10 @@
   "en": "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed.",
   "es": "Mejora la nitidez del video SD y 720p con el escalador de aprendizaje automático de Apple. Usa más energía y se detiene si el Apple TV no da abasto. HDR, Dolby Vision y TV en vivo no cambian."
  },
+ "Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if Apple Vision Pro can't keep up. HDR and Dolby Vision play as before.": {
+  "en": "Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if Apple Vision Pro can't keep up. HDR and Dolby Vision play as before.",
+  "es": "Mejora la nitidez del video más pequeño que tu pantalla con el escalador de aprendizaje automático de Apple. Usa más energía y se detiene solo si el Apple Vision Pro no da abasto. HDR y Dolby Vision se reproducen como antes."
+ },
  "Short": {
   "en": "Short",
   "es": "Cortometraje"
@@ -4527,9 +5133,17 @@
   "en": "Shows a small card in the corner when a movie is added, when a show you are watching gets a new episode, or when something you asked for arrives. It stays a few seconds and needs no press.",
   "es": "Muestra una tarjeta pequeña en la esquina cuando se añade una película, llega un episodio nuevo de una serie que estás viendo o algo que pediste. Dura unos segundos y no hay que pulsar nada."
  },
+ "Shows all": {
+  "en": "Shows all",
+  "es": "Muestra todo"
+ },
  "Shows all Live TV sources together under one sidebar entry.": {
   "en": "Shows all Live TV sources together under one sidebar entry.",
   "es": "Muestra todas las fuentes de TV en vivo juntas en una sola entrada de la barra lateral."
+ },
+ "Shows details": {
+  "en": "Shows details",
+  "es": "Muestra detalles"
  },
  "Shows every remote press on screen, how long it was held and which remote sent it.": {
   "en": "Shows every remote press on screen, how long it was held and which remote sent it.",
@@ -4543,6 +5157,10 @@
   "en": "Sidebar",
   "es": "Barra lateral"
  },
+ "Sidebar Libraries": {
+  "en": "Sidebar Libraries",
+  "es": "Bibliotecas de la barra lateral"
+ },
  "Sign In": {
   "en": "Sign In",
   "es": "Iniciar sesión"
@@ -4550,6 +5168,10 @@
  "Sign In as %@": {
   "en": "Sign In as %@",
   "es": "Iniciar sesión como %@"
+ },
+ "Sign In to Jellyfin": {
+  "en": "Sign In to Jellyfin",
+  "es": "Iniciar sesión en Jellyfin"
  },
  "Sign Out": {
   "en": "Sign Out",
@@ -4566,6 +5188,10 @@
  "Sign Out of Seerr?": {
   "en": "Sign Out of Seerr?",
   "es": "¿Cerrar sesión en Seerr?"
+ },
+ "Sign in to a Jellyfin server with Live TV, or add Dispatcharr or a playlist from your provider in Settings.": {
+  "en": "Sign in to a Jellyfin server with Live TV, or add Dispatcharr or a playlist from your provider in Settings.",
+  "es": "Inicia sesión en un servidor Jellyfin con TV en vivo, o añade Dispatcharr o una playlist de tu proveedor en Ajustes."
  },
  "Sign in to iCloud on this device": {
   "en": "Sign in to iCloud on this device",
@@ -4603,6 +5229,10 @@
   "en": "Signing in from iCloud turns on iCloud Sync for this Apple TV.",
   "es": "Iniciar sesión desde iCloud activa la sincronización con iCloud en este Apple TV."
  },
+ "Signing in from iCloud turns on iCloud Sync for this Vision Pro.": {
+  "en": "Signing in from iCloud turns on iCloud Sync for this Vision Pro.",
+  "es": "Iniciar sesión desde iCloud activa la sincronización con iCloud en este Vision Pro."
+ },
  "Signs every user of this Apple TV out of Seerr and forgets its address.": {
   "en": "Signs every user of this Apple TV out of Seerr and forgets its address.",
   "es": "Cierra la sesión de Seerr de todos los usuarios de este Apple TV y olvida su dirección."
@@ -4630,6 +5260,10 @@
  "Skip": {
   "en": "Skip",
   "es": "Saltar"
+ },
+ "Skip %@": {
+  "en": "Skip %@",
+  "es": "Saltar %@"
  },
  "Skip Ad": {
   "en": "Skip Ad",
@@ -4666,6 +5300,10 @@
  "Skip Intro": {
   "en": "Skip Intro",
   "es": "Saltar intro"
+ },
+ "Skip Markers": {
+  "en": "Skip Markers",
+  "es": "Marcas para saltar"
  },
  "Skip Preview": {
   "en": "Skip Preview",
@@ -4723,6 +5361,14 @@
   "en": "Songs",
   "es": "Canciones"
  },
+ "Sort": {
+  "en": "Sort",
+  "es": "Ordenar"
+ },
+ "Sort By": {
+  "en": "Sort By",
+  "es": "Ordenar por"
+ },
  "Sound": {
   "en": "Sound",
   "es": "Sonido"
@@ -4738,6 +5384,10 @@
  "Source is not connected": {
   "en": "Source is not connected",
   "es": "La fuente no está conectada"
+ },
+ "Sources": {
+  "en": "Sources",
+  "es": "Fuentes"
  },
  "Specials": {
   "en": "Specials",
@@ -4935,6 +5585,10 @@
   "en": "TV Show Libraries",
   "es": "Bibliotecas de series"
  },
+ "TV Shows": {
+  "en": "TV Shows",
+  "es": "Series"
+ },
  "Teasers": {
   "en": "Teasers",
   "es": "Teasers"
@@ -4975,6 +5629,14 @@
   "en": "That code expired. Try again.",
   "es": "Ese código expiró. Vuelve a intentarlo."
  },
+ "That code is no longer good.": {
+  "en": "That code is no longer good.",
+  "es": "Ese código ya no es válido."
+ },
+ "That name and password were not accepted.": {
+  "en": "That name and password were not accepted.",
+  "es": "No se aceptaron ese nombre y contraseña."
+ },
  "That name or password was not accepted.": {
   "en": "That name or password was not accepted.",
   "es": "No se aceptó ese nombre o contraseña."
@@ -4998,6 +5660,10 @@
  "That server's certificate isn't one this Apple TV trusts.": {
   "en": "That server's certificate isn't one this Apple TV trusts.",
   "es": "El certificado de ese servidor no es de confianza para este Apple TV."
+ },
+ "That server's certificate isn't one this device trusts.": {
+  "en": "That server's certificate isn't one this device trusts.",
+  "es": "El certificado de ese servidor no es de confianza para este dispositivo."
  },
  "That sign-in no longer works. Sign in to your Jellyfin server.": {
   "en": "That sign-in no longer works. Sign in to your Jellyfin server.",
@@ -5027,9 +5693,17 @@
   "en": "The Guide lists every channel against the time. What's On shows rows of what is on now, with multiview, like the Apple TV app.",
   "es": "La Guía muestra todos los canales por horario. Ahora en TV muestra filas de lo que hay ahora, con multivista, como la app Apple TV."
  },
+ "The M3U link from your provider.": {
+  "en": "The M3U link from your provider.",
+  "es": "El enlace M3U de tu proveedor."
+ },
  "The Open Road": {
   "en": "The Open Road",
   "es": "La carretera"
+ },
+ "The PINs didn't match. Try again.": {
+  "en": "The PINs didn't match. Try again.",
+  "es": "Los PIN no coinciden. Vuelve a intentarlo."
  },
  "The Way of the Warrior": {
   "en": "The Way of the Warrior",
@@ -5095,6 +5769,10 @@
   "en": "The password your provider gave you. Remedia keeps it in the Keychain.",
   "es": "La contraseña que te dio tu proveedor. Remedia la guarda en el llavero."
  },
+ "The picture there now was not chosen on this Vision Pro. The server keeps no copy of it.": {
+  "en": "The picture there now was not chosen on this Vision Pro. The server keeps no copy of it.",
+  "es": "La imagen que hay ahora allí no se eligió en este Vision Pro. El servidor no guarda una copia."
+ },
  "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.": {
   "en": "The playlist link your IPTV provider gave you, like http://provider.example/playlist.m3u.",
   "es": "El enlace a la playlist que te dio tu proveedor de IPTV, como http://provider.example/playlist.m3u."
@@ -5106,6 +5784,10 @@
  "The request did not go through": {
   "en": "The request did not go through",
   "es": "No se pudo enviar la solicitud"
+ },
+ "The server address from your provider, with its port. You can also paste a get.php link: Remedia fills in the username and password from it.": {
+  "en": "The server address from your provider, with its port. You can also paste a get.php link: Remedia fills in the username and password from it.",
+  "es": "La dirección del servidor de tu proveedor, con su puerto. También puedes pegar un enlace get.php: Remedia rellena con él el usuario y la contraseña."
  },
  "The server didn't accept that username and password.": {
   "en": "The server didn't accept that username and password.",
@@ -5135,6 +5817,10 @@
   "en": "The server is not letting this user in at the moment.",
   "es": "El servidor no deja entrar a este usuario por el momento."
  },
+ "The server is refusing new streams right now. Wait a moment and try again.": {
+  "en": "The server is refusing new streams right now. Wait a moment and try again.",
+  "es": "El servidor está rechazando nuevas transmisiones ahora mismo. Espera un momento y vuelve a intentarlo."
+ },
  "The server no longer has this item.": {
   "en": "The server no longer has this item.",
   "es": "El servidor ya no tiene este elemento."
@@ -5151,9 +5837,17 @@
   "en": "The server refused the download (HTTP %lld)",
   "es": "El servidor rechazó la descarga (HTTP %lld)"
  },
+ "The server refused this stream. It may have moved, or your access to it may have changed.": {
+  "en": "The server refused this stream. It may have moved, or your access to it may have changed.",
+  "es": "El servidor rechazó esta transmisión. Puede que se haya movido o que tu acceso a ella haya cambiado."
+ },
  "The server said: %@": {
   "en": "The server said: %@",
   "es": "El servidor dijo: %@"
+ },
+ "The server's security certificate was not accepted.": {
+  "en": "The server's security certificate was not accepted.",
+  "es": "No se aceptó el certificado de seguridad del servidor."
  },
  "The stream couldn't be loaded. Check that your server is running and reachable.": {
   "en": "The stream couldn't be loaded. Check that your server is running and reachable.",
@@ -5174,6 +5868,10 @@
  "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.": {
   "en": "These are your server's own channels. Off takes them out of Live TV. The server's libraries stay.",
   "es": "Estos son los canales propios de tu servidor. Desactivado los oculta en TV en vivo. Las bibliotecas del servidor siguen ahí."
+ },
+ "These set how far the skip buttons jump.": {
+  "en": "These set how far the skip buttons jump.",
+  "es": "Establecen cuánto saltan los botones de salto."
  },
  "Things That Go Bump": {
   "en": "Things That Go Bump",
@@ -5211,6 +5909,10 @@
   "en": "This Dolby Vision file has no fallback layer this Apple TV can decode.",
   "es": "Este archivo Dolby Vision no tiene una capa alternativa que este Apple TV pueda decodificar."
  },
+ "This Dolby Vision file has no fallback layer this device can decode.": {
+  "en": "This Dolby Vision file has no fallback layer this device can decode.",
+  "es": "Este archivo Dolby Vision no tiene una capa alternativa que este dispositivo pueda decodificar."
+ },
  "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.": {
   "en": "This Seerr server is linked to a different Jellyfin server than the one you are signed in to here.",
   "es": "Este servidor Seerr está vinculado a un servidor Jellyfin distinto de aquel en el que iniciaste sesión aquí."
@@ -5231,6 +5933,18 @@
   "en": "This Tvheadend user can't record.",
   "es": "Este usuario de Tvheadend no puede grabar."
  },
+ "This Vision Pro Only": {
+  "en": "This Vision Pro Only",
+  "es": "Solo este Vision Pro"
+ },
+ "This Vision Pro does the rest.": {
+  "en": "This Vision Pro does the rest.",
+  "es": "Este Vision Pro hace el resto."
+ },
+ "This Vision Pro is signed in to Jellyfin. Add the rest in Settings.": {
+  "en": "This Vision Pro is signed in to Jellyfin. Add the rest in Settings.",
+  "es": "Este Vision Pro ha iniciado sesión en Jellyfin. Añade el resto en Ajustes."
+ },
  "This account has expired. Contact your provider to renew it.": {
   "en": "This account has expired. Contact your provider to renew it.",
   "es": "Esta cuenta expiró. Ponte en contacto con tu proveedor para renovarla."
@@ -5243,6 +5957,14 @@
   "en": "This account isn't allowed to download from the server",
   "es": "Esta cuenta no tiene permiso para descargar del servidor"
  },
+ "This channel has no stream.": {
+  "en": "This channel has no stream.",
+  "es": "Este canal no tiene transmisión."
+ },
+ "This channel is not responding right now.": {
+  "en": "This channel is not responding right now.",
+  "es": "Este canal no responde ahora mismo."
+ },
  "This clears the metadata cache and reloads your libraries from all your servers.": {
   "en": "This clears the metadata cache and reloads your libraries from all your servers.",
   "es": "Esto borra la caché de metadatos y vuelve a cargar tus bibliotecas desde todos tus servidores."
@@ -5254,6 +5976,10 @@
  "This collection is empty.": {
   "en": "This collection is empty.",
   "es": "Esta colección está vacía."
+ },
+ "This device forgets the Seerr server. What you have requested stays in Seerr.": {
+  "en": "This device forgets the Seerr server. What you have requested stays in Seerr.",
+  "es": "Este dispositivo olvida el servidor Seerr. Lo que solicitaste sigue en Seerr."
  },
  "This folder is empty": {
   "en": "This folder is empty",
@@ -5327,6 +6053,10 @@
   "en": "This video couldn't be loaded. Please check your connection and try again.",
   "es": "No se pudo cargar este video. Revisa tu conexión y vuelve a intentarlo."
  },
+ "This video couldn't be played. Check your connection and try again.": {
+  "en": "This video couldn't be played. Check your connection and try again.",
+  "es": "No se pudo reproducir este video. Revisa tu conexión y vuelve a intentarlo."
+ },
  "This video couldn't be played. Please try again.": {
   "en": "This video couldn't be played. Please try again.",
   "es": "No se pudo reproducir este video. Vuelve a intentarlo."
@@ -5354,6 +6084,10 @@
  "Threadfin": {
   "en": "Threadfin",
   "es": "Threadfin"
+ },
+ "Three questions, then three picks.": {
+  "en": "Three questions, then three picks.",
+  "es": "Tres preguntas y luego tres propuestas."
  },
  "Thriller": {
   "en": "Thriller",
@@ -5387,6 +6121,10 @@
   "en": "Titles",
   "es": "Títulos"
  },
+ "Today": {
+  "en": "Today",
+  "es": "Hoy"
+ },
  "Tomatometer, critics": {
   "en": "Tomatometer, critics",
   "es": "Tomatometer, críticos"
@@ -5394,6 +6132,10 @@
  "Too many sign-in attempts. Wait a minute and try again.": {
   "en": "Too many sign-in attempts. Wait a minute and try again.",
   "es": "Demasiados intentos de inicio de sesión. Espera un minuto y vuelve a intentarlo."
+ },
+ "Too many tries. Try again in %lld seconds.": {
+  "en": "Too many tries. Try again in %lld seconds.",
+  "es": "Demasiados intentos. Vuelve a intentarlo en %lld segundos."
  },
  "Top 10": {
   "en": "Top 10",
@@ -5430,6 +6172,14 @@
  "Top Unwatched Shows": {
   "en": "Top Unwatched Shows",
   "es": "Mejores series sin ver"
+ },
+ "Top show: %@": {
+  "en": "Top show: %@",
+  "es": "Serie más vista: %@"
+ },
+ "Touch and hold a channel in Live TV to add it.": {
+  "en": "Touch and hold a channel in Live TV to add it.",
+  "es": "Mantén pulsado un canal en TV en vivo para añadirlo."
  },
  "Track %@": {
   "en": "Track %@",
@@ -5511,6 +6261,10 @@
   "en": "Tvheadend",
   "es": "Tvheadend"
  },
+ "Tvheadend Sign-In": {
+  "en": "Tvheadend Sign-In",
+  "es": "Inicio de sesión de Tvheadend"
+ },
  "Tvheadend didn't accept that username and password.": {
   "en": "Tvheadend didn't accept that username and password.",
   "es": "Tvheadend no aceptó ese nombre de usuario y contraseña."
@@ -5579,6 +6333,10 @@
   "en": "Up Next",
   "es": "A continuación"
  },
+ "Up Next opens the next episode card when the credits start. Skip Button shows only Skip Credits, then Up Next opens at the end. Off waits for the end. Countdown decides autoplay.": {
+  "en": "Up Next opens the next episode card when the credits start. Skip Button shows only Skip Credits, then Up Next opens at the end. Off waits for the end. Countdown decides autoplay.",
+  "es": "«A continuación» abre la tarjeta del siguiente episodio cuando empiezan los créditos. «Botón Saltar» solo muestra «Saltar créditos» y «A continuación» se abre al final. «Desactivado» espera al final. La cuenta atrás decide la reproducción automática."
+ },
  "Up to %lld minutes": {
   "en": "Up to %lld minutes",
   "es": "Hasta %lld minutos"
@@ -5614,6 +6372,10 @@
  "Use Password": {
   "en": "Use Password",
   "es": "Usar contraseña"
+ },
+ "Use Quick Connect": {
+  "en": "Use Quick Connect",
+  "es": "Usar Quick Connect"
  },
  "Used once, to fetch your Dispatcharr API key. Remedia keeps the key, not the password.": {
   "en": "Used once, to fetch your Dispatcharr API key. Remedia keeps the key, not the password.",
@@ -5659,6 +6421,10 @@
   "en": "Videos",
   "es": "Videos"
  },
+ "View": {
+  "en": "View",
+  "es": "Vista"
+ },
  "Violence & Gore": {
   "en": "Violence & Gore",
   "es": "Violencia y gore"
@@ -5687,6 +6453,10 @@
   "en": "Watch %@",
   "es": "Ver %@"
  },
+ "Watch %@ Live": {
+  "en": "Watch %@ Live",
+  "es": "Ver %@ en vivo"
+ },
  "Watch Now": {
   "en": "Watch Now",
   "es": "Ver ahora"
@@ -5702,6 +6472,10 @@
  "Watch with Scores": {
   "en": "Watch with Scores",
   "es": "Ver con resultados"
+ },
+ "Watch your Jellyfin libraries on Apple Vision Pro.": {
+  "en": "Watch your Jellyfin libraries on Apple Vision Pro.",
+  "es": "Mira tus bibliotecas de Jellyfin en el Apple Vision Pro."
  },
  "Watched": {
   "en": "Watched",
@@ -5783,9 +6557,25 @@
   "en": "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays.",
   "es": "Al empezar los créditos, A continuación abre la tarjeta del siguiente episodio, Botón Saltar solo muestra Saltar créditos y Desactivado espera al final. Cuenta atrás decide si sigue solo."
  },
+ "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.": {
+  "en": "When you close a live channel's window, it keeps playing with its sound in the corner of the Guide. Select it to return to its window.",
+  "es": "Cuando cierras la ventana de un canal en vivo, sigue reproduciéndose con su sonido en la esquina de la Guía. Selecciónalo para volver a su ventana."
+ },
  "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide or What's On. Select it again to return to full screen.": {
   "en": "When you go back from a live channel, it keeps playing with its sound in the corner of the Guide. Select it again to return to full screen.",
   "es": "Cuando vuelves atrás desde un canal en vivo, sigue reproduciéndose con su sonido en la esquina de la Guía. Selecciónalo de nuevo para volver a pantalla completa."
+ },
+ "Where You've Seen Them": {
+  "en": "Where You've Seen Them",
+  "es": "Dónde los has visto"
+ },
+ "Who's Watching": {
+  "en": "Who's Watching",
+  "es": "Quién está viendo"
+ },
+ "Who's Watching?": {
+  "en": "Who's Watching?",
+  "es": "¿Quién está viendo?"
  },
  "Whodunit": {
   "en": "Whodunit",
@@ -5835,6 +6625,10 @@
   "en": "You asked for it",
   "es": "Lo pediste"
  },
+ "You can sign back in at any time.": {
+  "en": "You can sign back in at any time.",
+  "es": "Puedes volver a iniciar sesión cuando quieras."
+ },
  "You watched %@ in %@": {
   "en": "You watched %1$@ in %2$@",
   "es": "Viste a %1$@ en %2$@"
@@ -5874,6 +6668,10 @@
  "Your Dispatcharr password. Only needed to record; leave it empty to just watch.": {
   "en": "Your Dispatcharr password. Only needed to record; leave it empty to just watch.",
   "es": "Tu contraseña de Dispatcharr. Solo hace falta para grabar; déjala vacía para solo ver."
+ },
+ "Your Dispatcharr server's address on your network, with its port.": {
+  "en": "Your Dispatcharr server's address on your network, with its port.",
+  "es": "La dirección de tu servidor Dispatcharr en tu red, con su puerto."
  },
  "Your Dispatcharr server's address on your network, with its port. Dispatcharr uses 9191 unless you changed it.": {
   "en": "Your Dispatcharr server's address on your network, with its port. Dispatcharr uses 9191 unless you changed it.",
@@ -5919,6 +6717,10 @@
   "en": "Your Jellyfin server no longer takes this Apple TV's sign-in. Sign in to it again, then connect here.",
   "es": "Tu servidor Jellyfin ya no acepta el inicio de sesión de este Apple TV. Vuelve a iniciar sesión en él y luego conéctate aquí."
  },
+ "Your Jellyfin server no longer takes this device's sign-in. Sign in to it again, then connect here.": {
+  "en": "Your Jellyfin server no longer takes this device's sign-in. Sign in to it again, then connect here.",
+  "es": "Tu servidor Jellyfin ya no acepta el inicio de sesión de este dispositivo. Vuelve a iniciar sesión en él y luego conéctate aquí."
+ },
  "Your Jellyfin server saved it as\n%@": {
   "en": "Your Jellyfin server saved it as\n%@",
   "es": "Tu servidor Jellyfin lo guardó como\n%@"
@@ -5926,6 +6728,10 @@
  "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.": {
   "en": "Your Jellyfin server's address with its port, like http://192.168.1.100:8096.",
   "es": "La dirección de tu servidor Jellyfin con su puerto, como http://192.168.1.100:8096."
+ },
+ "Your Jellyfin server's address, with its port.": {
+  "en": "Your Jellyfin server's address, with its port.",
+  "es": "La dirección de tu servidor Jellyfin, con su puerto."
  },
  "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?": {
   "en": "Your Jellyfin sign-in is shared through iCloud. Sign out of this device only, or of every device?",
@@ -5935,13 +6741,25 @@
   "en": "Your Jellyfin username.",
   "es": "Tu nombre de usuario de Jellyfin."
  },
+ "Your Live TV sources returned no channels.": {
+  "en": "Your Live TV sources returned no channels.",
+  "es": "Tus fuentes de TV en vivo no devolvieron canales."
+ },
  "Your Seerr server's address with its port, like http://192.168.1.100:5055.": {
   "en": "Your Seerr server's address with its port, like http://192.168.1.100:5055.",
   "es": "La dirección de tu servidor Seerr con su puerto, como http://192.168.1.100:5055."
  },
+ "Your Seerr server's address. Titles you don't have can then be requested.": {
+  "en": "Your Seerr server's address. Titles you don't have can then be requested.",
+  "es": "La dirección de tu servidor Seerr. Así se pueden solicitar los títulos que no tienes."
+ },
  "Your Server": {
   "en": "Your Server",
   "es": "Tu servidor"
+ },
+ "Your Threadfin server's address on your network, with its port.": {
+  "en": "Your Threadfin server's address on your network, with its port.",
+  "es": "La dirección de tu servidor Threadfin en tu red, con su puerto."
  },
  "Your Threadfin server's address on your network, with its port. Threadfin uses 34400 unless you changed it.": {
   "en": "Your Threadfin server's address on your network, with its port. Threadfin uses 34400 unless you changed it.",
@@ -5950,6 +6768,10 @@
  "Your Threadfin server. Remedia loads its playlist and guide from the address.": {
   "en": "Your Threadfin server. Remedia loads its playlist and guide from the address.",
   "es": "Tu servidor Threadfin. Remedia carga su playlist y su guía desde la dirección."
+ },
+ "Your Tvheadend server's address on your network, with its port.": {
+  "en": "Your Tvheadend server's address on your network, with its port.",
+  "es": "La dirección de tu servidor Tvheadend en tu red, con su puerto."
  },
  "Your Tvheadend server's address on your network, with its port. Tvheadend uses 9981 unless you changed it.": {
   "en": "Your Tvheadend server's address on your network, with its port. Tvheadend uses 9981 unless you changed it.",
@@ -6209,6 +7031,18 @@
   "en": "Trending",
   "es": "Tendencias"
  },
+ "http://provider.example/playlist.m3u": {
+  "en": "http://provider.example/playlist.m3u",
+  "es": "http://provider.example/playlist.m3u"
+ },
+ "http://provider.example:8080": {
+  "en": "http://provider.example:8080",
+  "es": "http://provider.example:8080"
+ },
+ "http://seerr.local:5055": {
+  "en": "http://seerr.local:5055",
+  "es": "http://seerr.local:5055"
+ },
  "iCloud Sync": {
   "en": "iCloud Sync",
   "es": "Sincronización con iCloud"
@@ -6244,6 +7078,10 @@
  "tmdb.nowPlaying": {
   "en": "Now Playing",
   "es": "En cartelera"
+ },
+ "vision.mode.away": {
+  "en": "Away",
+  "es": "Cine"
  },
  "▶ LIVE": {
   "en": "▶ LIVE",

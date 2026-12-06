@@ -21,6 +21,7 @@ public enum SentryStartup {
         case tvOS
         case iOS
         case macOS
+        case visionOS
     }
 
     // Remedia: the gate every app asks before it starts Sentry.

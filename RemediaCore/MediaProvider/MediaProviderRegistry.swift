@@ -56,3 +56,14 @@ final class MediaProviderRegistry {
         }
     }
 }
+
+extension MediaProviderRegistry {
+    /// Whether `now` is the sign-in an answer was `asked` of. Two users of one server have one
+    /// provider id, so the provider itself is compared: an answer for the user before is not shown
+    /// to whoever is watching now. A provider that is a value has no self to compare, and counts as
+    /// the same.
+    nonisolated static func isSameSignIn(_ asked: any MediaProvider, _ now: (any MediaProvider)?) -> Bool {
+        guard type(of: asked) is AnyClass else { return true }
+        return (asked as AnyObject) === now.map { $0 as AnyObject }
+    }
+}
