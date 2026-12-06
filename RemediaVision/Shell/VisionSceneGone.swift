@@ -73,3 +73,9 @@ enum VisionSceneGone {
         gone(scene)
     }
 }
+
+/// An identity for a scene with no window scene to name it (the cinema's immersive space): one
+/// for each time its content is made, kept alive with it, so a going is acted on once.
+final class VisionSceneToken {
+    var id: ObjectIdentifier { ObjectIdentifier(self) }
+}

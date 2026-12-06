@@ -359,6 +359,18 @@ final class VisionPlaybackController: ObservableObject {
         return sceneDisappeared(scene)
     }
 
+    /// The cinema's space went to the background without SwiftUI sending its content
+    /// `onDisappear`: the system took it away, the Digital Crown closed it, or the app was left.
+    /// Acted on as the cinema disappearing (the title pauses and comes back to the window), once
+    /// for `instance` with its `onDisappear`, and the space is asked to go too, in case it is
+    /// still up. Returns whether the director should apply.
+    @discardableResult
+    func cinemaWentToBackground(_ instance: ObjectIdentifier) -> Bool {
+        guard goneScenes.insert(instance).inserted, sceneDisappeared(.cinema) else { return false }
+        requestedScenes.insert(.cinema)
+        return true
+    }
+
     /// A scene went away. Closing the player window ends playback, which `wantedScenes` carries
     /// to the other scenes; closing the browse window changes nothing. The system dismissing the
     /// cinema (the Digital Crown) pauses the title and brings it back to the window; the cinema
