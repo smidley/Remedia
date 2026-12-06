@@ -32,7 +32,11 @@ struct VisionHomeView: View {
             guard HeroSources.isEnabled else { return }
             trending = await browse.trendingHeroItems()
         }
-        .task(id: browse.sessionGeneration) { await loadExtras() }
+        // Read at each session, emptied first at a switch of profile, and again once the libraries land.
+        .task(id: [String(browse.sessionGeneration)] + browse.sidebarLibraries.map(\.id)) {
+            extras.follow(session: browse.sessionGeneration)
+            await loadExtras()
+        }
         .task(id: browse.watchStateRevision) { await loadExtras(readsYear: false) }
     }
 

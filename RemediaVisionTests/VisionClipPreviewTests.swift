@@ -156,6 +156,45 @@ final class VisionClipPreviewTests: XCTestCase {
         XCTAssertTrue(player.isMuted, "the clip goes quiet the moment Play is pressed")
     }
 
+    /// Who's Watching, up as at a start (`asking(canClose: false)`), followed by the previews.
+    private func whosWatchingFollowed() -> VisionProfileGate {
+        let gate = VisionProfileGate(rules: { _, _, _, _ in .entered })
+        gate.asksAtAStart = { true }
+        gate.startUserID = { nil }
+        let playback = VisionPlaybackController(prepare: { _, _ in throw CancellationError() }, makeSurface: { UIView() })
+        VisionClipPreview.follow(playback, VisionMultiview(), gate)
+        return gate
+    }
+
+    func test_whosWatchingComingUp_quietsAPlayingClipAtOnce_andSwitchesItsSoundOff() async throws {
+        try handing([clip("theme", .theme)])
+        let preview = VisionClipPreview(place: .topPicture)
+        try onScreen(preview)
+        preview.soundPressed()
+        preview.show(title, onScreen: true)
+        await until("a clip plays, with its sound") { preview.holds }
+        let player = try XCTUnwrap(preview.backdrop.layer.player)
+        XCTAssertFalse(player.isMuted, "premise: sound is on")
+        let gate = whosWatchingFollowed()
+        gate.arm(testRun: false)
+        XCTAssertTrue(gate.isUp, "premise: Who's Watching is up")
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertTrue(player.isMuted, "the clip under Who's Watching goes quiet at once")
+        XCTAssertFalse(preview.sound, "Who's Watching is moving away: sound is off for the next clip too")
+    }
+
+    func test_whileWhosWatchingIsUp_noClipIsAskedOfTheServer() async throws {
+        try handing([clip("theme", .theme)])
+        let gate = whosWatchingFollowed()
+        gate.arm(testRun: false)
+        let preview = VisionClipPreview(place: .topPicture)
+        try onScreen(preview)
+        preview.show(title, onScreen: true)
+        await settle()
+        XCTAssertEqual(asked, 0, "the user before's clips are not asked for under Who's Watching")
+        XCTAssertNil(preview.backdrop.layer.player)
+    }
+
     func test_aTopPictureOffScreen_asksForNoClips() async throws {
         try handing([clip("theme", .theme)])
         let preview = VisionClipPreview(place: .topPicture)

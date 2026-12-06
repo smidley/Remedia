@@ -167,16 +167,37 @@ final class VisionDiscoverLoader: ObservableObject {
     @Published private(set) var error: String?
     /// The holiday's section and the year's, with the Search page's own switch rules.
     let extras = VisionHomeExtras()
+    /// The server's unwatched titles. A test hands in its own.
+    static var unplayed: @MainActor ([MediaLibrary], JellyfinProvider) async throws -> [RemediaNetworkTitle] = {
+        try await RemediaDiscoverCatalog.unplayed(in: $0, of: $1)
+    }
+    /// The window's session the page was read for.
+    private var session: Int?
 
-    func load(libraries all: [MediaLibrary]) async {
-        guard let server = VisionHomeExtras.server else {
+    /// A switch of profile (`session` is the browse store's generation): the page as read is the user
+    /// before's, and goes at once; a read of the user before that lands later is dropped.
+    func load(libraries all: [MediaLibrary], session generation: Int,
+              server: JellyfinProvider? = VisionHomeExtras.server) async {
+        if generation != session {
+            session = generation
+            clear()
+        }
+        extras.follow(session: generation)
+        guard let server else {
             isLoading = false
             return
         }
         let libraries = RemediaNetworkCatalog.libraries(all, of: server)
         async let extra: Void = extras.load(server: server, libraries: all, ignoringTheSwitch: true)
+        await read(server: server, libraries: libraries, session: generation)
+        _ = await extra
+    }
+
+    private func read(server: JellyfinProvider, libraries: [MediaLibrary], session generation: Int) async {
+        let stale = { [weak self] in self?.session != generation }
         do {
-            let found = try await RemediaDiscoverCatalog.unplayed(in: libraries, of: server)
+            let found = try await Self.unplayed(libraries, server)
+            guard !stale() else { return }
             let unwatched = RemediaDiscoverPage.unwatched(among: found)
             topRows = RemediaDiscoverPage.rows(of: unwatched)
             topPicture = RemediaDiscoverPage.topPicture(of: unwatched, day: RemediaDiscoverPage.day(Date()))
@@ -185,19 +206,32 @@ final class VisionDiscoverLoader: ObservableObject {
             if store.serverID != server.id || (store.tiles.isEmpty && store.moods.isEmpty && store.journeys.isEmpty) {
                 await store.bringUpToDate(of: server, in: libraries)
             }
-            if let listing = try? await RemediaLibraryListing.shared.titles(of: server, in: libraries) {
+            if let listing = try? await RemediaLibraryListing.shared.titles(of: server, in: libraries), !stale() {
                 let tiles = RemediaNetworks.tiles(from: listing)
                 networks = tiles.filter { $0.network.group == .service }
                 studios = tiles.filter { $0.network.group == .studio }
             }
+            guard !stale() else { return }
             isLoading = false
-            seerrRows = await Self.seerr(server: server, own: unwatched.map(\.item))
+            let rows = await Self.seerr(server: server, own: unwatched.map(\.item))
+            guard !stale() else { return }
+            seerrRows = rows
         } catch where isCancellationError(error) {
         } catch {
+            guard !stale() else { return }
             self.error = error.localizedDescription
             isLoading = false
         }
-        _ = await extra
+    }
+
+    private func clear() {
+        topPicture = []
+        topRows = []
+        seerrRows = []
+        networks = []
+        studios = []
+        error = nil
+        isLoading = true
     }
 
     private static func seerr(server: JellyfinProvider, own: [MediaItem]) async -> [RemediaNetworkPage.Row] {

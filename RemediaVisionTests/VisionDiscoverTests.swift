@@ -22,6 +22,50 @@ final class VisionDiscoverTests: XCTestCase {
         RemediaMoods.all.prefix(count).map { RemediaMoods.Tile(mood: $0.key, count: 9, picture: nil) }
     }
 
+    // MARK: - A switch of profile
+
+    private func jellyfin() -> JellyfinProvider {
+        JellyfinProvider(serverID: "srv", displayName: "NAS", userID: "u1",
+                         client: JellyfinClient(baseURL: URL(string: "https://jellyfin.invalid")!, token: "tok",
+                                                transport: { _ in throw URLError(.notConnectedToInternet) }))
+    }
+
+    func test_aSwitchOfProfile_emptiesTheDiscoverPageAtOnce_andAReadOfTheUserBeforeIsDropped() async {
+        let was = (VisionDiscoverLoader.unplayed, VisionHomeExtras.read)
+        defer { (VisionDiscoverLoader.unplayed, VisionHomeExtras.read) = was }
+        VisionHomeExtras.read = { _, _, _, _ in .init() }
+        let server = jellyfin()
+        let films = [MediaLibrary(id: "films", providerID: server.id, title: "Films", kind: .movies)]
+        let film = RemediaNetworkTitle(item: item("arrival"), studios: [], added: nil, rating: 8)
+        let loader = VisionDiscoverLoader()
+        VisionDiscoverLoader.unplayed = { _, _ in [film] }
+        await loader.load(libraries: films, session: 0, server: server)
+        XCTAssertFalse(loader.topRows.isEmpty, "premise: the user before's rows are read")
+
+        // The user before's read is still on its way when the switch comes.
+        let held = AsyncStream<Void>.makeStream()
+        VisionDiscoverLoader.unplayed = { _, _ in
+            for await _ in held.stream { break }
+            return [film]
+        }
+        let late = Task { await loader.load(libraries: films, session: 0, server: server) }
+        for _ in 0..<5 { await Task.yield() }
+        let heldNext = AsyncStream<Void>.makeStream()
+        VisionDiscoverLoader.unplayed = { _, _ in
+            for await _ in heldNext.stream { break }
+            return []
+        }
+        let next = Task { await loader.load(libraries: films, session: 1, server: server) }
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertTrue(loader.topRows.isEmpty, "the user before's rows are gone before the next user's read lands")
+        XCTAssertTrue(loader.isLoading)
+        held.continuation.yield()
+        await late.value
+        XCTAssertTrue(loader.topRows.isEmpty, "the user before's late read is not shown to the next user")
+        heldNext.continuation.yield()
+        await next.value
+    }
+
     func test_search_underTwoLetters_isDiscover() {
         XCTAssertTrue(VisionSearchModel.showsDiscover(""))
         XCTAssertTrue(VisionSearchModel.showsDiscover("a"))

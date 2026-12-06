@@ -87,8 +87,8 @@ struct RemediaVisionApp: App {
                 .onAppear {
                     playback.app = app
                     playback.multiview = multiview
-                    // No title's clip plays under a title, the cinema or a multiview grid.
-                    VisionClipPreview.follow(playback, multiview)
+                    // No title's clip plays under a title, the cinema, a multiview grid or Who's Watching.
+                    VisionClipPreview.follow(playback, multiview, profiles)
                     followProfiles()
                     #if DEBUG
                     playback.playForWalk()

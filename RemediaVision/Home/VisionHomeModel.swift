@@ -79,6 +79,38 @@ final class VisionHomeExtras: ObservableObject {
         networks = []
     }
 
+    /// What one read finds.
+    struct Read {
+        var holiday: Holiday?
+        var year: RemediaYearSummary?
+        var networks: [RemediaNetworks.Tile] = []
+    }
+
+    /// The read: the holiday's titles and the whole library's listing, side by side. A test hands in its own.
+    static var read: @MainActor (_ server: JellyfinProvider, _ libraries: [MediaLibrary], _ ignoringTheSwitch: Bool,
+                                 _ readsYear: Bool) async -> Read = { server, libraries, ignoringTheSwitch, readsYear in
+        let env = ProcessInfo.processInfo.environment
+        let region = Locale.current.region?.identifier
+        let now = Date.now
+        async let season = readHoliday(libraries: libraries, server: server, now: now, env: env, region: region, ignoringTheSwitch: ignoringTheSwitch)
+        async let listing = readListing(libraries: libraries, server: server, now: now, env: env, ignoringTheSwitch: ignoringTheSwitch,
+                                        readsYear: readsYear)
+        let (found, read) = await (season, listing)
+        return Read(holiday: found, year: read.year, networks: read.networks)
+    }
+
+    /// The window's session the sections were read for.
+    private var session: Int?
+
+    /// A switch of profile: what was read is the user before's, and goes at once, before the next
+    /// user's read lands (the Apple TV forgets its season and year stores at a switch). A read of the
+    /// user before that lands later is dropped.
+    func follow(session generation: Int) {
+        guard generation != session else { return }
+        session = generation
+        clear()
+    }
+
     /// `ignoringTheSwitch`: the Search page keeps the holiday's section and the year's when Home's switch is off.
     /// `readsYear`: false at a watch mark, which leaves the year as read: its reading is the whole
     /// library, and the Apple TV's year is not read again at one either.
@@ -86,17 +118,12 @@ final class VisionHomeExtras: ObservableObject {
               readsYear: Bool = true) async {
         let libraries = server.map { RemediaNetworkCatalog.libraries(libraries, of: $0) } ?? []
         guard let server, !libraries.isEmpty else { return clear() }
-        let env = ProcessInfo.processInfo.environment
-        let region = Locale.current.region?.identifier
-        let now = Date.now
-        async let season = Self.readHoliday(libraries: libraries, server: server, now: now, env: env, region: region, ignoringTheSwitch: ignoringTheSwitch)
-        async let listing = Self.readListing(libraries: libraries, server: server, now: now, env: env, ignoringTheSwitch: ignoringTheSwitch,
-                                       readsYear: readsYear)
-        let (found, read) = await (season, listing)
-        guard !Task.isCancelled else { return }
-        holiday = found
-        if readsYear { year = read.year }
-        networks = read.networks
+        let asked = session
+        let found = await Self.read(server, libraries, ignoringTheSwitch, readsYear)
+        guard !Task.isCancelled, asked == session else { return }
+        holiday = found.holiday
+        if readsYear { year = found.year }
+        networks = found.networks
     }
 
     private static func readHoliday(libraries: [MediaLibrary], server: JellyfinProvider, now: Date,

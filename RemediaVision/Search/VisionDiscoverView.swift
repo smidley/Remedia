@@ -34,12 +34,13 @@ struct VisionDiscoverView: View {
                 page
             }
         }
-        .task(id: browse.sessionGeneration) { await load() }
+        // Emptied first at a switch of profile, and read again once the libraries land.
+        .task(id: [String(browse.sessionGeneration)] + browse.sidebarLibraries.map(\.id)) { await load() }
         .task(id: browse.watchStateRevision) { await load() }
     }
 
     private func load() async {
-        await loader.load(libraries: browse.sidebarLibraries)
+        await loader.load(libraries: browse.sidebarLibraries, session: browse.sessionGeneration)
         store.refresh()
     }
 

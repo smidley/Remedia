@@ -17,6 +17,63 @@ final class VisionHomeTests: XCTestCase {
             parentArtwork: nil, grandparentArtwork: nil)
     }
 
+    // MARK: - A switch of profile
+
+    private func jellyfin() -> JellyfinProvider {
+        JellyfinProvider(serverID: "srv", displayName: "NAS", userID: "u1",
+                         client: JellyfinClient(baseURL: URL(string: "https://jellyfin.invalid")!, token: "tok",
+                                                transport: { _ in throw URLError(.notConnectedToInternet) }))
+    }
+
+    private func year(_ year: Int) -> RemediaYearSummary {
+        RemediaYearSummary(year: year, movies: 4, episodes: 10, hours: 12, kinds: [], picture: nil, mood: nil, show: nil)
+    }
+
+    func test_aSwitchOfProfile_emptiesHomesYearAtOnce_beforeTheNextUsersReadLands() async {
+        let was = VisionHomeExtras.read
+        defer { VisionHomeExtras.read = was }
+        let server = jellyfin()
+        let films = [MediaLibrary(id: "films", providerID: server.id, title: "Films", kind: .movies)]
+        let extras = VisionHomeExtras()
+        VisionHomeExtras.read = { _, _, _, _ in .init(year: self.year(2026)) }
+        extras.follow(session: 0)
+        await extras.load(server: server, libraries: films)
+        XCTAssertEqual(extras.year?.year, 2026, "premise: the user before's year is read")
+
+        let held = AsyncStream<Void>.makeStream()
+        VisionHomeExtras.read = { _, _, _, _ in
+            for await _ in held.stream { break }
+            return .init(year: self.year(2025))
+        }
+        extras.follow(session: 1)
+        let reading = Task { await extras.load(server: server, libraries: films) }
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertNil(extras.year, "what the user before watched most is gone before the next user's read lands")
+        held.continuation.yield()
+        await reading.value
+        XCTAssertEqual(extras.year?.year, 2025, "the next user's own year is read")
+    }
+
+    func test_aReadOfTheUserBefore_landingAfterASwitch_isDropped() async {
+        let was = VisionHomeExtras.read
+        defer { VisionHomeExtras.read = was }
+        let server = jellyfin()
+        let films = [MediaLibrary(id: "films", providerID: server.id, title: "Films", kind: .movies)]
+        let extras = VisionHomeExtras()
+        let held = AsyncStream<Void>.makeStream()
+        VisionHomeExtras.read = { _, _, _, _ in
+            for await _ in held.stream { break }
+            return .init(year: self.year(2026))
+        }
+        extras.follow(session: 0)
+        let reading = Task { await extras.load(server: server, libraries: films) }
+        for _ in 0..<5 { await Task.yield() }
+        extras.follow(session: 1)
+        held.continuation.yield()
+        await reading.value
+        XCTAssertNil(extras.year, "the user before's read is not shown to the next user")
+    }
+
     func test_home_continueWatching_listsTenAShowOnce() {
         // Twelve shows, and a second episode of show 0 watched most recently of all.
         var items = (0..<12).map { episode("e\($0)", show: "show\($0)", watched: TimeInterval(1000 + $0)) }
