@@ -166,6 +166,11 @@ final class VisionPlaybackController: ObservableObject {
     }
 
     func playLive(_ channel: UnifiedChannel) {
+        // A title still preparing is dropped: it would replace the channel when it lands.
+        playCount += 1
+        playTask?.cancel()
+        playTask = nil
+        isPreparing = false
         start(VisionLivePlayback(channel: channel))
     }
 

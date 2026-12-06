@@ -41,6 +41,8 @@ final class VisionPlayback: ObservableObject {
     /// Closes the player once a card that does not count down has waited `endWait` over the end.
     private var endWaitTask: Task<Void, Never>?
     private var nextLookupTask: Task<Void, Never>?
+    /// True while the server is asked for the next episode: a title that ends meanwhile waits for it.
+    private var lookingUpNext = false
     private var nextTask: Task<Void, Never>?
     private var reloadTask: Task<Void, Never>?
     private var longStallTask: Task<Void, Never>?
@@ -101,7 +103,7 @@ final class VisionPlayback: ObservableObject {
         pausedTimelineTask?.cancel()
         alsoLikeTask?.cancel()
         contentFilter.reset()
-        let finish = finishItem(at: player.currentTime)
+        let finish = finishItem(at: leftAt)
         let backend = backend
         let request = request
         // Repaint only after the stopped report and scrobble land.
@@ -475,10 +477,15 @@ final class VisionPlayback: ObservableObject {
             }
         case .ended:
             finishItem(at: max(player.duration, player.currentTime))
-            startUpNextCountdown()
-            // Nothing next: offer one title, else return to the page instead of the engine's cleared frame.
-            if nextEpisode == nil {
-                if Self.offersAlsoLike(hasQueue: queue != nil) { offerAlsoLike() } else { onFinished?() }
+            if lookingUpNext {
+                // The next episode is still being asked for: what the end offers waits for the answer.
+                Task { [weak self] in
+                    await self?.nextLookedUp()
+                    guard let self, !self.ended, self.isOver else { return }
+                    self.reachedTheEnd()
+                }
+            } else {
+                reachedTheEnd()
             }
             waitOverTheEnd()
         case .failed:
@@ -525,6 +532,11 @@ final class VisionPlayback: ObservableObject {
         player.stop()
         serverStopReason = reason
     }
+
+    /// Where the title was left: until it has played, the player's clock is not its own (it reads 0
+    /// while loading), so a title closed before its first frame is reported at its start offset and
+    /// keeps its resume point, as on the Apple TV.
+    private var leftAt: TimeInterval { hasPlayed ? player.currentTime : (request.startTime ?? 0) }
 
     /// Stopped, then a scrobble when the viewer got past the watched ceiling.
     @discardableResult
@@ -614,16 +626,37 @@ final class VisionPlayback: ObservableObject {
     func lookUpNextEpisode() {
         nextLookupTask?.cancel()
         if let queue {
+            lookingUpNext = false
             nextEpisode = queue.next
             return
         }
+        lookingUpNext = true
         let episode = request.item
         let request = request
         let backend = backend
         nextLookupTask = Task { [weak self] in
             let next = await backend.nextEpisode(after: episode, in: request)
-            guard !Task.isCancelled else { return }
-            self?.nextEpisode = next
+            guard !Task.isCancelled, let self else { return }
+            self.nextEpisode = next
+            self.lookingUpNext = false
+        }
+    }
+
+    /// Returns once the next episode has been asked for: through a lookup started again meanwhile,
+    /// and not past one that was dropped with nothing after it.
+    private func nextLookedUp() async {
+        while lookingUpNext, !ended, let task = nextLookupTask {
+            await task.value
+            if task == nextLookupTask, lookingUpNext { return }
+        }
+    }
+
+    /// The title is over and what follows is known: Up Next counts down, or with nothing next one
+    /// title is offered, or the player returns to the page instead of the engine's cleared frame.
+    private func reachedTheEnd() {
+        startUpNextCountdown()
+        if nextEpisode == nil {
+            if Self.offersAlsoLike(hasQueue: queue != nil) { offerAlsoLike() } else { onFinished?() }
         }
     }
 
@@ -721,7 +754,6 @@ final class VisionPlayback: ObservableObject {
         endWaitTask?.cancel()
         upNextCountdown = nil
         pausedTimelineTask?.cancel()
-        finishItem(at: player.currentTime)
         nextTask?.cancel()
         reloadTask?.cancel()
         longStallTask?.cancel()
@@ -735,10 +767,14 @@ final class VisionPlayback: ObservableObject {
             } catch {
                 return
             }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, !ended else { return }
+            // Only now is the title left: a next title that cannot be had leaves it playing, and reported.
+            let finish = finishItem(at: leftAt)
             let backend = backend
-            Task { await backend.stopTranscode(previous) }
-            guard !ended else { return }
+            Task {
+                await finish?.value
+                await backend.stopTranscode(previous)
+            }
             request = nextRequest
             if let queueIndex { queue?.jump(to: queueIndex) }
             chosenAudioID = nil

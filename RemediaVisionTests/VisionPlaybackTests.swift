@@ -32,6 +32,11 @@ private final class StandInSession: VisionPlaybackSession {
 @MainActor
 private final class StandInBackend: PlayerBackend {
     var reloaded: [StreamPlan?] = []
+    /// Every progress report, in order: where the title was and what it was doing.
+    var reports: [(time: TimeInterval, state: String)] = []
+    /// The next episode the server names, after `nextDelay`.
+    var next: TitleMetadata?
+    var nextDelay: Duration = .zero
     var reloadAnswer: (PlaybackRequest) -> PlaybackRequest = { $0 }
 
     func upNextPlayback(for item: TitleMetadata, quality: StreamingQuality?,
@@ -43,9 +48,15 @@ private final class StandInBackend: PlayerBackend {
     }
     func requestWithNewSubtitle(_ request: PlaybackRequest, known: Set<Int>,
                                 at time: TimeInterval) async throws -> (request: PlaybackRequest, trackID: Int)? { nil }
-    func reportProgress(for request: PlaybackRequest, time: TimeInterval, state: String) async -> String? { nil }
+    func reportProgress(for request: PlaybackRequest, time: TimeInterval, state: String) async -> String? {
+        reports.append((time, state))
+        return nil
+    }
     func markWatched(_ request: PlaybackRequest) async {}
-    func nextEpisode(after episode: TitleMetadata, in request: PlaybackRequest) async -> TitleMetadata? { nil }
+    func nextEpisode(after episode: TitleMetadata, in request: PlaybackRequest) async -> TitleMetadata? {
+        try? await Task.sleep(for: nextDelay)
+        return next
+    }
     func stopTranscode(_ request: PlaybackRequest) async {}
     func openPlaySession(_ request: PlaybackRequest) async {}
     func selectStream(_ picks: TrackPicks, in request: PlaybackRequest) async {}
@@ -425,5 +436,71 @@ final class VisionPlaybackTests: XCTestCase {
         XCTAssertEqual(closed, 0)
         await waitUntil({ closed == 1 }, timeout: 5)
         over.end()
+    }
+
+    func test_aTitleClosedBeforeItsFirstFrame_keepsItsResumePoint() async {
+        let backend = StandInBackend()
+        var resuming = request("http://127.0.0.1:9/film.mkv")
+        resuming.startTime = 1200
+        let session = VisionPlayback(request: resuming, backend: backend)
+        session.end()
+        await waitUntil({ backend.reports.contains { $0.state == "stopped" } }, timeout: 5)
+        XCTAssertEqual(backend.reports.first { $0.state == "stopped" }?.time, 1200,
+                       "a title that never played is left where it was to start, not at 0")
+    }
+
+    func test_aNextTitleThatCannotBeHad_leavesThisOnePlayingAndReported() async {
+        countdownOff()
+        let backend = StandInBackend()   // its Up Next answer throws
+        let queue = PlayQueue(entries: [TitleMetadata(ratingKey: "e1", title: "One"), TitleMetadata(ratingKey: "e2", title: "Two")],
+                              startingAt: 0)
+        let session = VisionPlayback(request: request("http://127.0.0.1:9/film.mkv"), backend: backend, queue: queue)
+        session.lookUpNextEpisode()
+        await playerStateHeard()
+        session.stateChanged(.playing)
+        session.playNext()
+        try? await Task.sleep(for: .milliseconds(300))
+        session.stateChanged(.paused)
+        await waitUntil({ backend.reports.last?.state == "paused" }, timeout: 5)
+        XCTAssertFalse(backend.reports.contains { $0.state == "stopped" },
+                       "the title still plays: it was not reported stopped")
+        session.end()
+    }
+
+    func test_aTitleThatEndsWhileItsNextEpisodeIsAskedFor_waitsForTheAnswer() async {
+        countdownOff()
+        let backend = StandInBackend()
+        backend.next = TitleMetadata(ratingKey: "e2", title: "Two")
+        backend.nextDelay = .milliseconds(400)
+        let session = VisionPlayback(request: request("http://127.0.0.1:9/film.mkv"), backend: backend)
+        var closed = 0
+        session.onFinished = { closed += 1 }
+        session.lookUpNextEpisode()
+        await playerStateHeard()
+        session.stateChanged(.ended)
+        XCTAssertEqual(closed, 0, "the player does not close while the next episode is asked for")
+        await waitUntil({ session.endCard == .upNext(title: "Two", countdown: nil) }, timeout: 5)
+        XCTAssertEqual(closed, 0)
+        session.end()
+    }
+
+    func test_aChannelStartedWhileATitlePrepares_isNotReplacedByIt() async {
+        let session = StandInSession()
+        let backend = StandInBackend()
+        let request = request("http://127.0.0.1:9/film.mkv")
+        let controller = VisionPlaybackController(
+            prepare: { _, _ in
+                try? await Task.sleep(for: .milliseconds(300))
+                return PreparedPlayback(request: request, backend: backend, queue: nil)
+            },
+            makeSession: { _ in session },
+            makeSurface: { UIView() })
+        let task = controller.play(item())
+        controller.playLive(UnifiedChannel(id: "c1", sourceType: .genericM3U, sourceId: "src", name: "c1"))
+        XCTAssertFalse(controller.isPreparing)
+        await task?.value
+        XCTAssertNotNil(controller.channel, "the channel stays on")
+        XCTAssertEqual(session.loads, 0, "the title that was preparing never starts")
+        controller.close()
     }
 }
