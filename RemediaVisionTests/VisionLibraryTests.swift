@@ -136,4 +136,23 @@ final class VisionLibraryTests: XCTestCase {
         let show = item("s", kind: .show)
         XCTAssertEqual(VisionShowCard.shown(show).ref, show.ref, "a show is itself")
     }
+
+    func test_seerrRowOfSeries_isCards_andTheMarkIsAPlusOrAClockByRequestState() {
+        func tmdb(_ id: String, kind: MediaKind, requested: Bool? = nil) -> MediaItem {
+            var m = item(id, kind: kind)
+            m = MediaItem(ref: MediaItemRef(providerID: TMDBMediaMapper.providerID, itemID: id), kind: kind, title: id, sortTitle: nil,
+                          overview: nil, year: nil, runtime: nil, parentRef: nil, grandparentRef: nil, episodeNumber: nil,
+                          seasonNumber: nil, childProgress: nil, userState: m.userState, artwork: m.artwork,
+                          parentArtwork: nil, grandparentArtwork: nil)
+            m.isRequested = requested
+            return m
+        }
+        let series = [tmdb("t1", kind: .show), tmdb("t2", kind: .show, requested: true)]
+        XCTAssertTrue(VisionShowCard.isRow(series, posters: false), "a series-only Seerr row is cards")
+        XCTAssertFalse(VisionShowCard.isRow(series + [tmdb("f", kind: .movie)], posters: false))
+        XCTAssertEqual(VisionRequestMark.state(for: series[0]), .plus)
+        XCTAssertEqual(VisionRequestMark.state(for: series[1]), .requested)
+        XCTAssertEqual(VisionRequestMark.state(for: series[0], asked: true), .requested, "asked from the app")
+        XCTAssertNil(VisionRequestMark.state(for: item("own", kind: .show)), "a title the library has has no mark")
+    }
 }

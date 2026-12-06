@@ -75,12 +75,8 @@ struct VisionDiscoverView: View {
             VisionWayRow(title: String(localized: "Genres"), cards: VisionDiscoverModel.genreCards(store.genres, day: day))
         case .journeys:
             VisionJourneyRow(cards: VisionDiscoverModel.journeyCards(store.journeys, day: day))
-        case .topRow(let row) where VisionShowCard.isRow(row.items, posters: RemediaLibrarySwitch.showsPosters.isOn()):
-            VisionShowRail(title: row.title, items: row.items)
         case .topRow(let row), .seerr(let row):
-            VisionRail(title: row.title, items: row.items) { item, width in
-                VisionTileButton(item: item) { VisionPosterCard(item: item, width: width) }
-            }
+            VisionTitleRail(title: row.title, items: row.items)
         case .networks:
             VisionNetworksRow(tiles: loader.networks)
         case .studios:

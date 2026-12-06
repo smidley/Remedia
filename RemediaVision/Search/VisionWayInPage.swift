@@ -30,9 +30,7 @@ struct VisionWayInPage: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 24) {
                             if let request {
-                                VisionRail(title: request.title, items: request.items) { item, width in
-                                    VisionTileButton(item: item) { VisionPosterCard(item: item, width: width) }
-                                }
+                                VisionTitleRail(title: request.title, items: request.items)
                             }
                             VisionPosterGrid(items: RemediaNetworkPage.listed(own, by: sort), loadMore: nil)
                         }

@@ -2,6 +2,22 @@
 
 import SwiftUI
 
+/// A titled row of Seerr's or a page's titles: wide cards when it is a row of shows, posters otherwise.
+struct VisionTitleRail: View {
+    let title: String
+    let items: [MediaItem]
+
+    var body: some View {
+        if VisionShowCard.isRow(items, posters: RemediaLibrarySwitch.showsPosters.isOn()) {
+            VisionShowRail(title: title, items: items)
+        } else {
+            VisionRail(title: title, items: items) { item, width in
+                VisionTileButton(item: item) { VisionPosterCard(item: item, width: width) }
+            }
+        }
+    }
+}
+
 /// A row of shows as wide cards, four across.
 struct VisionShowRail: View {
     let title: String
@@ -44,7 +60,9 @@ struct VisionShowCard: View {
                 .padding(14)
         }
         .frame(width: width, height: width * 9 / 16)
-        .overlay(alignment: .topTrailing) { badge.padding(10) }
+        .overlay(alignment: .topTrailing) {
+            VStack(alignment: .trailing, spacing: 6) { VisionRequestMark(item: item); badge }.padding(10)
+        }
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .ignore)

@@ -154,6 +154,34 @@ extension View {
     }
 }
 
+/// The mark on a title the library lacks: a plus, or a clock once it is asked for.
+struct VisionRequestMark: View {
+    enum State: Equatable { case plus, requested }
+
+    /// Nil for a title the library has.
+    static func state(for item: MediaItem, asked: Bool = false) -> State? {
+        guard item.isMetadataOnly else { return nil }
+        return item.isRequested == true || asked ? .requested : .plus
+    }
+
+    let item: MediaItem
+    @State private var asked = false
+
+    var body: some View {
+        if let state = Self.state(for: item, asked: asked || RemediaSeerrSource.shared.wasAsked(item.ref)) {
+            Image(systemName: state == .requested ? "clock" : "plus")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(.black.opacity(0.55), in: .circle)
+                .accessibilityLabel(state == .requested ? String(localized: "Requested") : String(localized: "Not in your library"))
+                .onReceive(NotificationCenter.default.publisher(for: RemediaSeerrSource.askedNotification)) { note in
+                    if note.object as? MediaItemRef == item.ref { asked = true }
+                }
+        }
+    }
+}
+
 // MARK: - Tiles
 
 /// Opens a title's detail on a tap, with the item menu on a long press. Rest the eyes on it and it lifts.
@@ -184,6 +212,7 @@ struct VisionPosterCard: View {
             VisionItemArtwork(item: item, kind: item.isMusicItem ? .thumb : .poster, width: width ?? 220, aspectRatio: ratio)
                 .aspectRatio(ratio, contentMode: .fit)
                 .visionWatchState(item)
+                .overlay(alignment: .topTrailing) { VisionRequestMark(item: item).padding(8) }
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             if showsCaption {
                 Text(item.kind == .episode ? item.showTitle : item.displayTitle)
