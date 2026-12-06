@@ -138,9 +138,5 @@ enum FolderRowDetail {
     }
 
     /// "11 min", "1 hr 32 min": rounded to the minute, never under one.
-    static func length(_ seconds: TimeInterval) -> String {
-        let minutes = max(1, Int((seconds / 60).rounded()))
-        guard minutes >= 60 else { return String(localized: "\(minutes) min") }
-        return minutes % 60 == 0 ? String(localized: "\(minutes / 60) hr") : String(localized: "\(minutes / 60) hr \(minutes % 60) min")
-    }
+    static func length(_ seconds: TimeInterval) -> String { PauseScreenText.length(seconds) }
 }

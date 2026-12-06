@@ -6,7 +6,7 @@
 //  Remedia
 //
 //  What the pause screen says, as pure functions.
-//  `PauseScreenView` draws it; `PlayerContainerViewController` feeds it.
+//  The Apple TV's `PauseScreenView` and the Vision Pro's player draw it.
 //
 
 import Foundation
@@ -14,7 +14,7 @@ import Foundation
 /// The pause screen's text, from the player's display metadata: the
 /// `TitleMetadata` that `ProviderPlaybackMetadata` makes of the item (type, title,
 /// show title, season and episode numbers, year, rating, summary).
-enum PauseScreenText {
+nonisolated enum PauseScreenText {
     /// The title the logo stands for: the show, for an episode.
     static func title(for metadata: TitleMetadata) -> String {
         if metadata.type == "episode", let show = nonEmpty(metadata.grandparentTitle) { return show }
@@ -85,7 +85,14 @@ enum PauseScreenText {
         guard duration > 0 else { return nil }
         let left = max(0, duration - max(0, position))
         let end = endTime(now.addingTimeInterval(left))
-        return String(localized: "\(FolderRowDetail.length(left)) left · Ends at \(end)")
+        return String(localized: "\(length(left)) left · Ends at \(end)")
+    }
+
+    /// "11 min", "1 hr 32 min": rounded to the minute, never under one.
+    static func length(_ seconds: TimeInterval) -> String {
+        let minutes = max(1, Int((seconds / 60).rounded()))
+        guard minutes >= 60 else { return String(localized: "\(minutes) min") }
+        return minutes % 60 == 0 ? String(localized: "\(minutes / 60) hr") : String(localized: "\(minutes / 60) hr \(minutes % 60) min")
     }
 
     /// How far in, 0 to 1, for the mini progress bar.
