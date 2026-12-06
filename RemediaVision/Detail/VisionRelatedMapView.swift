@@ -154,14 +154,14 @@ private struct VisionRelatedMapLinkView: View {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(lit ? Color(red: 0.04, green: 0.05, blue: 0.11) : .white.opacity(0.82))
                 .padding(.horizontal, 18)
-                .frame(height: 36)
+                .frame(height: 42)
                 .background(lit ? Color.white : Color(red: 0.12, green: 0.125, blue: 0.2).opacity(0.92), in: Capsule())
                 .overlay(Capsule().stroke(.white.opacity(lit ? 1 : 0.22), lineWidth: 1.5))
                 .frame(maxWidth: link.wordRoom)
                 .fixedSize(horizontal: false, vertical: true)
                 .position(link.wordCentre)
         }
-        .animation(.easeOut(duration: 0.2), value: lit)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: lit)
         .onChange(of: lit, initial: true) { _, on in
             // Only the line lit now finishes its light; one that goes out stops its own.
             var still = Transaction()

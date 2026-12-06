@@ -16,6 +16,20 @@ final class VisionPauseScreen: ObservableObject {
     /// The Apple TV's times; a `var` only so a test can shorten them.
     var schedule: [(delay: TimeInterval, tier: Tier)] = [(10, .info), (30, .art), (120, .dimmed)]
 
+    /// tvOS's Reduce Motion, unless a test says otherwise.
+    var reduceMotion: () -> Bool = { UIAccessibility.isReduceMotionEnabled }
+
+    /// How the screen moves to `tier`: in over 1.5 s, each later tier over 1.2 s, and away over
+    /// 0.5 s, as on the Apple TV. With Reduce Motion each change is simply made.
+    static func animation(to tier: Tier, reduced: Bool) -> Animation? {
+        guard !reduced else { return nil }
+        switch tier {
+        case .frame: return .easeOut(duration: 0.5)
+        case .info: return .easeInOut(duration: 1.5)
+        case .art, .dimmed: return .easeInOut(duration: 1.2)
+        }
+    }
+
     private var paused = false
     private var held = false
     private var steps: Task<Void, Never>?
@@ -38,7 +52,7 @@ final class VisionPauseScreen: ObservableObject {
     func stop() {
         steps?.cancel()
         steps = nil
-        if tier != .frame { tier = .frame }
+        if tier != .frame { withAnimation(Self.animation(to: .frame, reduced: reduceMotion())) { tier = .frame } }
     }
 
     private func restart() {
@@ -51,7 +65,7 @@ final class VisionPauseScreen: ObservableObject {
                 try? await Task.sleep(for: .seconds(step.delay - waited))
                 waited = step.delay
                 guard !Task.isCancelled, let self else { return }
-                withAnimation(.easeInOut(duration: step.tier == .info ? 1.5 : 1.2)) { self.tier = step.tier }
+                withAnimation(Self.animation(to: step.tier, reduced: self.reduceMotion())) { self.tier = step.tier }
             }
         }
     }
@@ -91,6 +105,7 @@ struct VisionPauseScreenView: View {
     @State private var logo: UIImage?
     @State private var art: UIImage?
     @State private var risen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var dimmed: Bool { tier == .dimmed }
 
@@ -127,12 +142,12 @@ struct VisionPauseScreenView: View {
         }
         .clipped()
         .allowsHitTesting(false)
-        .animation(.easeInOut(duration: 1.2), value: tier)
-        .animation(.easeInOut(duration: 1.2), value: art != nil)
+        .animation(VisionPauseScreen.animation(to: tier, reduced: reduceMotion), value: tier)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 1.2), value: art != nil)
         .accessibilityElement(children: .combine)
         .task(id: content.logo) { logo = await load(content.logo) }
         .task(id: content.art) { art = await load(content.art) }
-        .onAppear { withAnimation(.easeOut(duration: 0.6).delay(0.25)) { risen = true } }
+        .onAppear { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.6).delay(0.25)) { risen = true } }
     }
 
     @ViewBuilder

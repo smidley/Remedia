@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import SwiftUI
 import XCTest
 @testable import Remedia_Vision
 
@@ -77,6 +78,14 @@ final class VisionPauseScreenTests: XCTestCase {
         XCTAssertEqual(chrome.pause.tier, .info)
         chrome.poke(playing: false)
         XCTAssertEqual(chrome.pause.tier, .frame)
+    }
+
+    func test_itFadesAsTheAppleTVsDoes_andWithReduceMotionEveryChangeIsSimplyMade() {
+        for tier in [VisionPauseScreen.Tier.frame, .info, .art, .dimmed] {
+            XCTAssertNotNil(VisionPauseScreen.animation(to: tier, reduced: false))
+            XCTAssertNil(VisionPauseScreen.animation(to: tier, reduced: true))
+        }
+        XCTAssertEqual(VisionPauseScreen.animation(to: .frame, reduced: false), .easeOut(duration: 0.5))
     }
 
     func test_whatItSays_isTheAppleTVsText() {

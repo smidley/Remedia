@@ -239,7 +239,8 @@ private struct VisionTitlePauseScreen: View {
     @ObservedObject var pause: VisionPauseScreen
 
     var body: some View {
-        if pause.tier != .frame, session.endCard == nil, session.serverStopReason == nil, player.state == .paused {
+        // The tier follows the paused state, so playing takes it away in the tier's own fade.
+        if pause.tier != .frame, session.endCard == nil, session.serverStopReason == nil {
             VisionPauseScreenView(
                 content: VisionPauseContent(metadata: session.request.item, item: session.request.providerPlayback?.item),
                 tier: pause.tier, position: player.pendingSeekTarget ?? player.currentTime,

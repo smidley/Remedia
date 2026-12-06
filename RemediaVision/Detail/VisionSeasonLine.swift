@@ -18,8 +18,9 @@ struct VisionSeasonLine: Equatable {
     static let dotSize: CGFloat = 14
     /// The Apple TV's `RemediaMotion.flow`: its settle length, easing out, however far the front goes.
     static let flow = Animation.easeOut(duration: 0.35)
-    /// A card's tick and its title brighten in the Apple TV's `RemediaMotion.quick`.
-    static let mark = Animation.easeOut(duration: 0.2)
+    /// A card's tick and its title brighten in the Apple TV's `RemediaMotion.quick`; with Reduce
+    /// Motion the change is simply made.
+    static func mark(reduced: Bool) -> Animation? { reduced ? nil : .easeOut(duration: 0.2) }
 
     let ids: [MediaItemRef]
     let points: [RemediaSeasonProgress.Point]
@@ -122,6 +123,7 @@ struct VisionSeasonStretchView: View, Animatable {
     var front: CGFloat
     /// The card holds focus or is under the pointer: a tick runs down from the point toward the card.
     let marked: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var animatableData: CGFloat {
         get { front }
@@ -173,7 +175,7 @@ struct VisionSeasonStretchView: View, Animatable {
                 .scaleEffect(x: 1, y: marked ? 1 : 0.01, anchor: .top)
                 .opacity(marked ? 1 : 0)
                 .offset(x: dot.midX - 1.5, y: dot.maxY + 4)
-                .animation(VisionSeasonLine.mark, value: marked)
+                .animation(VisionSeasonLine.mark(reduced: reduceMotion), value: marked)
         }
         .frame(width: line.pitch, height: VisionSeasonLine.height, alignment: .topLeading)
         .allowsHitTesting(false)

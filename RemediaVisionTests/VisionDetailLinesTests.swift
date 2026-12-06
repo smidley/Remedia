@@ -38,13 +38,13 @@ final class VisionDetailLinesTests: XCTestCase {
         XCTAssertEqual(line.resting[2], 230, "not started: nothing")
     }
 
-    func test_theRailRests_withTheEpisodeUpNextJustPastTheMiddle_andOnlyTheCardsOnScreenDrawIn() {
+    func test_theRailRests_withTheEpisodeUpNextJustPastTheMiddle_andOnlyTheCardsOnScreenDrawIn() throws {
         let episodes = (1...12).map { episode($0, played: $0 <= 10) }
         let line = VisionSeasonLine(episodes: episodes, cardWidth: 100, gap: 20)
         XCTAssertEqual(line.nextIndex, 10)
         XCTAssertEqual(line.leadingIndex, 7, "never past the season's last screenful")
         XCTAssertEqual(line.arriving, 6...11)
-        let travel = try? XCTUnwrap(line.drawIn())
+        let travel: RemediaSeasonFlow.Travel? = try XCTUnwrap(line.drawIn())
         XCTAssertNil(travel?.spans[0], "a card off screen is simply there")
         XCTAssertNotNil(travel?.spans[6])
         XCTAssertEqual(travel?.from, line.stretches[6].start, "one front, from the first card that comes on screen")
@@ -85,6 +85,11 @@ final class VisionDetailLinesTests: XCTestCase {
         let other = VisionSeasonLine(episodes: [episode(3, played: true)], cardWidth: 100, gap: 20)
         flow.show(other, reduceMotion: true)
         XCTAssertNil(flow.travel, "with Reduce Motion each stretch is simply there")
+    }
+
+    func test_aCardsMark_movesInTheAppleTVsQuickLength_andWithReduceMotionIsSimplyMade() {
+        XCTAssertNotNil(VisionSeasonLine.mark(reduced: false))
+        XCTAssertNil(VisionSeasonLine.mark(reduced: true))
     }
 
     // MARK: - The related map's lines

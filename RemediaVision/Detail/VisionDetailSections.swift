@@ -156,6 +156,7 @@ struct VisionEpisodeCard: View {
     let width: CGFloat
     var marked = false
     @Environment(\.visionActions) private var actions
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var title: String { episode.episodeNumber.map { "\($0). \(episode.displayTitle)" } ?? episode.displayTitle }
     private var detail: String? { episode.timeLeftText ?? episode.runtimeText }
@@ -172,7 +173,7 @@ struct VisionEpisodeCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 Text(verbatim: title).font(.callout.weight(.semibold)).lineLimit(1)
                     .opacity(marked ? 1 : 0.75)
-                    .animation(VisionSeasonLine.mark, value: marked)
+                    .animation(VisionSeasonLine.mark(reduced: reduceMotion), value: marked)
                 if let detail { Text(verbatim: detail).font(.caption).foregroundStyle(.secondary) }
             }
             .frame(width: width, alignment: .leading)
