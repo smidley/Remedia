@@ -27,6 +27,9 @@ struct VisionPlayerWindow: View {
             }
         }
         .background(.black)
+        // In your room the surroundings dim while a title is up, paused too, as Apple's TV app does.
+        .preferredSurroundingsEffect(VisionCinemaRules.dimsRoom(hasSession: controller.session != nil,
+                                                                isOver: controller.title?.isOver == true) ? .systemDark : nil)
         .visionSceneDirector(.player)
         // With the browse window away (the cinema keeping this window in the dark), a title that
         // fails to start is said here.
