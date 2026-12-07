@@ -2646,5 +2646,21 @@
  "vision.mode.away": {
   "en": "Away",
   "fr": "Cinéma"
+ },
+ "vision.seat": {
+  "en": "Seat",
+  "fr": "Place"
+ },
+ "vision.seat.back": {
+  "en": "Back",
+  "fr": "Fond"
+ },
+ "vision.seat.front": {
+  "en": "Front",
+  "fr": "Devant"
+ },
+ "vision.seat.middle": {
+  "en": "Middle",
+  "fr": "Milieu"
  }
 }

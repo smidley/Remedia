@@ -7083,6 +7083,22 @@
   "en": "Away",
   "nl": "Bioscoop"
  },
+ "vision.seat": {
+  "en": "Seat",
+  "nl": "Stoel"
+ },
+ "vision.seat.back": {
+  "en": "Back",
+  "nl": "Achterin"
+ },
+ "vision.seat.front": {
+  "en": "Front",
+  "nl": "Voorin"
+ },
+ "vision.seat.middle": {
+  "en": "Middle",
+  "nl": "Midden"
+ },
  "▶ LIVE": {
   "en": "▶ LIVE",
   "nl": "▶ LIVE"
