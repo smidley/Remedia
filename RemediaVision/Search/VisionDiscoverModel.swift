@@ -206,8 +206,8 @@ final class VisionDiscoverLoader: ObservableObject {
             if store.serverID != server.id || (store.tiles.isEmpty && store.moods.isEmpty && store.journeys.isEmpty) {
                 await store.bringUpToDate(of: server, in: libraries)
             }
-            if let listing = try? await RemediaLibraryListing.shared.titles(of: server, in: libraries), !stale() {
-                let tiles = RemediaNetworks.tiles(from: listing)
+            let tiles = await VisionHomeExtras.networkTiles(of: server, in: libraries)
+            if !stale() {
                 networks = tiles.filter { $0.network.group == .service }
                 studios = tiles.filter { $0.network.group == .studio }
             }

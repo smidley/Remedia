@@ -73,7 +73,7 @@ struct VisionSeasonPage: View {
     }
 
     private func page(_ all: (titles: [RemediaNetworkTitle], episodes: [RemediaNetworkTitle])) -> some View {
-        let hero = showsHero ? VisionRowsPageModel.topPicture(of: all.titles) : []
+        let hero = showsHero ? VisionRowsPageModel.topPicture(ofHoliday: all.titles) : []
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
                 if hero.isEmpty {

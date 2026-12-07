@@ -64,10 +64,17 @@ enum VisionRowsPageModel {
 
     /// The top picture: the newest titles with a wide picture, ten at most. Whatever the rows hold, it
     /// shows titles the library has.
-    static func topPicture(of titles: [RemediaNetworkTitle]) -> [MediaItem] {
-        Array(RemediaNetworkPage.listed(titles, by: .addedAtDesc).filter { item in
+    static func topPicture(of titles: [RemediaNetworkTitle], by sort: SortOption = .addedAtDesc) -> [MediaItem] {
+        Array(RemediaNetworkPage.listed(titles, by: sort).filter { item in
             item.isMusic != true && (item.grandparentArtwork?.backdrop ?? item.artwork.backdrop) != nil
         }.prefix(10))
+    }
+
+    /// A holiday's top picture is its best rated films, as its section's large card is a film's
+    /// (the Apple TV's `RemediaNetworkProvider.hubs`). With no film, its other titles.
+    static func topPicture(ofHoliday titles: [RemediaNetworkTitle]) -> [MediaItem] {
+        let films = titles.filter { $0.item.kind == .movie }
+        return topPicture(of: films.isEmpty ? titles : films, by: .ratingDesc)
     }
 
     /// The badge's line: how many of its titles the library has, and with Seerr's lists how many the

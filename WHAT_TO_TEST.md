@@ -1,8 +1,32 @@
 # What to test
 
-What to try in each TestFlight build of the Apple TV app, and what should happen. Newest build first.
+What to try in each TestFlight build of the Apple TV app and the Apple Vision Pro app, and what should happen. Newest build first.
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
+
+## Next build
+
+The first build for Apple Vision Pro.
+
+Getting started
+- Sign in to your Jellyfin server with its address, or with the QR code from your phone. A sign-in from your Apple TV in iCloud is offered on the first screen.
+- With two users or more, Who's Watching comes up at a start: pick a face, and type the PIN where there is one.
+
+Browsing
+- Home, your libraries, Collections, the Time Machine, Journeys and Search are in the sidebar at the window's left edge, which opens when you look at it.
+- A title's page has its trailers and extras, cast, related titles, and Play, Watched and More.
+
+Watching
+- Play a title: it opens in a player window in your room. The player's buttons hold chapters, subtitles, audio, speed and the title's details.
+- Choose Away: the room goes dark and the title plays on a large screen, from where it was. Come back: it carries on in the window.
+- Press the Digital Crown while Away: the title should pause and come back to its window.
+- At the credits, Up Next offers the next episode, or a title you may also like.
+
+Live TV
+- Add a Live TV source in Settings, or use your server's. Open the Guide and play a channel; channel up and down step through the lineup.
+- Open Multiview and add up to four channels.
+
+Tell us where it differs from the Apple TV app, and anything that looks out of place in your room.
 
 ## Build 48 (2026-12-03)
 

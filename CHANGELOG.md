@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each build of the Apple TV app, newest first. What to test in a build is in
+What changed in each build of the Apple TV app and the Apple Vision Pro app, newest first. What to test in a build is in
 [WHAT_TO_TEST.md](WHAT_TO_TEST.md).
 
 The App Store shows a version, such as 1.0.0. The app shows its version and its build under Settings, About,
@@ -19,6 +19,10 @@ the App Store is one of those builds, and holds that build's entry and every ent
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48.
+
+## Next build
+
+- Remedia for Apple Vision Pro: the first TestFlight build, version 1.0. Browse your Jellyfin libraries in a window, watch in your room or in a dark full-immersion cinema, and watch Live TV, up to four channels at once.
 
 ## Build 48 (2026-12-03)
 
