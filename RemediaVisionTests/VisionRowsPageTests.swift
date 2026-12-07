@@ -65,6 +65,18 @@ final class VisionRowsPageTests: XCTestCase {
         XCTAssertEqual(top.first?.ref.itemID, "t12", "the newest first; a title with no wide picture is passed over")
     }
 
+    func test_aHolidaysTopPicture_isItsBestRatedFilms_asOnTheAppleTV() {
+        let titles = [title("newShow", kind: .show, added: "2026-12-01", rating: 9.5, backdrop: true),
+                      title("newFilm", added: "2026-11-30", rating: 6, backdrop: true),
+                      title("bestFilm", added: "2026-01-01", rating: 8.4, backdrop: true),
+                      title("goodFilm", added: "2026-02-01", rating: 7.9, backdrop: true)]
+        XCTAssertEqual(VisionRowsPageModel.topPicture(ofHoliday: titles).map(\.ref.itemID), ["bestFilm", "goodFilm", "newFilm"],
+                       "its films alone, the best rated first, as the section's large card is a film")
+        let showsOnly = [title("a", kind: .show, rating: 7, backdrop: true), title("b", kind: .show, rating: 9, backdrop: true)]
+        XCTAssertEqual(VisionRowsPageModel.topPicture(ofHoliday: showsOnly).map(\.ref.itemID), ["b", "a"],
+                       "a holiday with no film takes its series, still the best rated first")
+    }
+
     func test_theBadgesCount_saysTitlesInTheLibrary_andInAllWhenSeerrListsMore() {
         XCTAssertEqual(VisionRowsPageModel.countLine(own: 1, inAll: nil), "1 title in your library")
         XCTAssertEqual(VisionRowsPageModel.countLine(own: 38, inAll: nil), "38 titles in your library")
