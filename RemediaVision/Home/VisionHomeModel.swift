@@ -151,11 +151,18 @@ final class VisionHomeExtras: ObservableObject {
         return RemediaSeasons.holiday(ofMore: item).map { .season($0, providerID: providerID) }
     }
 
+    /// The Networks and Studios rows' tiles, read as the Apple TV reads them (`RemediaNetworkStore`):
+    /// the titles of each known studio, which name their studios. A plain listing names none.
+    static func networkTiles(of server: JellyfinProvider, in libraries: [MediaLibrary]) async -> [RemediaNetworks.Tile] {
+        RemediaNetworks.tiles(from: (try? await RemediaNetworkCatalog.titles(in: libraries, of: server,
+                                                                             from: RemediaNetworks.studioNames, lean: true)) ?? [])
+    }
+
     private static func readListing(libraries: [MediaLibrary], server: JellyfinProvider, now: Date,
                                     env: [String: String], ignoringTheSwitch: Bool,
                                     readsYear: Bool) async -> (year: RemediaYearSummary?, networks: [RemediaNetworks.Tile]) {
         guard let listing = try? await RemediaNetworkCatalog.listing(in: libraries, of: server) else { return (nil, []) }
-        let tiles = RemediaNetworks.tiles(from: listing).filter { $0.network.group == .service }
+        let tiles = await networkTiles(of: server, in: libraries).filter { $0.network.group == .service }
         var summary: RemediaYearSummary?
         if readsYear, seasonalIsOn || ignoringTheSwitch, let year = RemediaYear.showing(now: now, environment: env),
            let reading = try? await RemediaYearCatalog.plays(of: year, in: libraries, of: server) {

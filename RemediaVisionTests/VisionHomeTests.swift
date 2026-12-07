@@ -93,4 +93,37 @@ final class VisionHomeTests: XCTestCase {
         let off = VisionHomeModel.sections(rows: [cw, recent], showsHolidayOrYear: false, offersFunnel: false, showsNetworks: false)
         XCTAssertEqual(off, [.continueWatching(cw), .shelf(recent)])
     }
+    // MARK: - The Networks row's tiles
+
+    /// A server that answers as Jellyfin does: a title's studios only when a request asks for them.
+    private func serverWithStudios() -> JellyfinProvider {
+        JellyfinProvider(serverID: "studios", displayName: "NAS", userID: "u1",
+                         client: JellyfinClient(baseURL: URL(string: "https://jellyfin.invalid")!, token: "tok", transport: { request in
+                             let url = try XCTUnwrap(request.url)
+                             let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+                             let asksStudios = query.contains { $0.name == "studioIds" }
+                                 || query.contains { $0.name == "fields" && ($0.value ?? "").contains("Studios") }
+                             let studio = #"{"Name":"Netflix","Id":"0f1e2d3c"}"#
+                             let body: String
+                             if url.path.hasSuffix("/Studios") {
+                                 body = #"{"Items":["# + studio + "]}"
+                             } else {
+                                 let items = (1...3).map { n in
+                                     #"{"Id":"s\#(n)","Name":"Show \#(n)","Type":"Series","DateCreated":"2026-01-0\#(n)T00:00:00Z""#
+                                         + (asksStudios ? #","Studios":["# + studio + "]" : "") + "}"
+                                 }
+                                 body = #"{"Items":["# + items.joined(separator: ",") + "]}"
+                             }
+                             let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+                             return (Data(body.utf8), response)
+                         }))
+    }
+
+    func test_theNetworksTiles_areReadWithTheTitlesStudios_asOnTheAppleTV() async {
+        let server = serverWithStudios()
+        let shows = [MediaLibrary(id: "shows-\(UUID().uuidString)", providerID: server.id, title: "Shows", kind: .shows)]
+        let tiles = await VisionHomeExtras.networkTiles(of: server, in: shows)
+        XCTAssertEqual(tiles.map(\.network.key), ["netflix"], "three titles of Netflix make its tile, though a plain listing names no studio")
+        XCTAssertEqual(tiles.first?.count, 3)
+    }
 }
