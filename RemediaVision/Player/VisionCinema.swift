@@ -13,13 +13,17 @@ struct VisionCinema: View {
     @EnvironmentObject private var controller: VisionPlaybackController
     @StateObject private var chrome = VisionChromeTimer()
     @StateObject private var light = VisionCinemaLight()
-    @State private var room = VisionCinemaRoom()
+    @StateObject private var room = VisionCinemaRoom()
     @AppStorage(VisionCinemaSeat.key) private var seatValue = VisionCinemaSeat.middle.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let screenID = "screen"
 
-    private var seat: VisionCinemaSeat { VisionCinemaSeat(rawValue: seatValue) ?? .middle }
+    /// The saved seat on the cinema's own screen; with the window kept in the dark space the
+    /// viewer places the window, so the room stays at Middle and its back wall out of the way.
+    private var seat: VisionCinemaSeat {
+        controller.cinemaFallback == .attachment ? VisionCinemaSeat(rawValue: seatValue) ?? .middle : .middle
+    }
 
     var body: some View {
         RealityView { content, attachments in
@@ -49,7 +53,7 @@ struct VisionCinema: View {
                 }
             }
         }
-        .onChange(of: seatValue) { room.sit(seat, animated: !reduceMotion) }
+        .onChange(of: seat) { room.sit(seat, animated: !reduceMotion) }
         .onChange(of: controller.cinemaBackdrop, initial: true) { light.follow(controller.cinemaBackdrop) }
         .onChange(of: light.colour, initial: true) { room.light(light.colour, animated: !reduceMotion) }
         .visionSceneDirector(.cinema)

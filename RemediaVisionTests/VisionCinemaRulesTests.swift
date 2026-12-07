@@ -158,7 +158,11 @@ final class VisionCinemaLightTests: XCTestCase {
             return Self.picture(0, 0, 1)
         }
         light.follow(slow)
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertNotNil(light.colour)
         light.follow(URL(string: "https://example.invalid/blue")!)
+        // The title before's colour doesn't stay while the next one's backdrop loads.
+        XCTAssertNil(light.colour)
         try await Task.sleep(for: .milliseconds(600))
         let colour = try XCTUnwrap(light.colour)
         XCTAssertGreaterThan(colour.blue, colour.red)

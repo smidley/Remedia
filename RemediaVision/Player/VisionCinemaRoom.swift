@@ -10,7 +10,7 @@ import UIKit
 /// from the viewer and the back wall stays behind the screen. The walls and floor take the
 /// title's light, each by its own share, so the wall behind the screen reads brightest.
 @MainActor
-final class VisionCinemaRoom {
+final class VisionCinemaRoom: ObservableObject {
     let root = Entity()
     /// The screen and the room around it; it sits `seat.distance` ahead of the viewer.
     let stage = Entity()
@@ -64,13 +64,16 @@ final class VisionCinemaRoom {
 
     /// Takes the attachment as the screen, placed for `seat`.
     func hold(_ screen: Entity, seat: VisionCinemaSeat) {
-        if screen !== self.screen {
+        let isNew = screen !== self.screen
+        if isNew {
             self.screen?.removeFromParent()
             self.screen = screen
             stage.addChild(screen)
         }
         let scale = screen.scale.x == 0 ? 1 : screen.scale.x
         let width = screen.visualBounds(relativeTo: stage).extents.x / scale
+        // The same screen not laid out yet: wait, and leave a seat move under way alone.
+        guard width > 0 || isNew else { return }
         if width > 0 { screenBaseWidth = width }
         self.seat = seat
         screen.transform = screenTransform(for: seat)
@@ -173,8 +176,9 @@ final class VisionCinemaLight: ObservableObject {
         guard backdrop != following || backdrop == nil else { return }
         task?.cancel()
         following = backdrop
+        // The title before's colour goes at once: the room fades to dark, then to the new colour.
+        colour = nil
         guard let backdrop else {
-            colour = nil
             task = nil
             return
         }
