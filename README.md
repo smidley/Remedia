@@ -4,7 +4,7 @@
 
 # Remedia
 
-A native Apple TV app for Jellyfin.
+A native Apple TV app for Jellyfin, and an app for Apple Vision Pro.
 
 </div>
 
@@ -12,7 +12,7 @@ A native Apple TV app for Jellyfin.
 
 The principle behind every screen: fewer choices on screen, but better choices at every step. Large artwork, minimal navigation, prominent Continue Watching, and a strong visual hierarchy.
 
-**Status:** Remedia is on the App Store for Apple TV: [Download on the App Store](https://apps.apple.com/app/remedia/id6833260562). New builds go to TestFlight for testing first.
+**Status:** Remedia is on the App Store for Apple TV: [Download on the App Store](https://apps.apple.com/app/remedia/id6833260562). New builds go to TestFlight for testing first. The Apple Vision Pro app is not on the App Store yet: it goes to TestFlight first. It browses the same libraries in a window, plays a title in a window in your room or in a dark full-immersion cinema, and shows Live TV, up to four channels at once.
 
 ## What it does, and what it leaves out
 
@@ -24,7 +24,7 @@ The principle behind every screen: fewer choices on screen, but better choices a
 - **Profiles**: each person can be a user of the Jellyfin server, picked on Who's Watching, with a PIN if wanted, and held to the limits set for that user in Jellyfin.
 - **Live TV**: the Jellyfin server's own, or a source of your own added in Settings (an M3U playlist, Xtream Codes, Dispatcharr, Tvheadend), in a guide.
 - **Seerr** (Settings → Seerr): connects to your own Seerr server with the Jellyfin sign-in the app holds. With it, Search and the pages of a network, a genre and a mood also list titles you do not have, each with a plus, or a clock once it is asked for, and a page of its own with Request.
-- **Jellyfin only.** There is no Plex or Emby support in any of the three apps.
+- **Jellyfin only.** There is no Plex or Emby support in any of the apps.
 - **No music and no photo libraries.** Remedia is a video app: a server's music and photo libraries are not listed.
 - **No content backend of its own.** Extra review scores, trivia and live sports scores each need one, so they are off until Remedia has its own, and the settings that only a backend answers are hidden.
 - **Send Log** (Settings → About): sends the app's setup and recent log to your own Jellyfin server. `Scripts/fetch-log.sh` fetches it on the Mac, by the name the Apple TV shows once it is sent.
@@ -44,7 +44,7 @@ cp RemediaCore/Config/Secrets.swift.template RemediaCore/Config/Secrets.swift
 open Remedia.xcodeproj
 ```
 
-`Remedia` is the Apple TV scheme, `Remedia iOS` the iPhone and iPad scheme, `Remedia Mac` the Mac scheme. `CLAUDE.md` is the architecture guide.
+`Remedia` is the Apple TV scheme, `Remedia Vision` the Apple Vision Pro scheme, `Remedia iOS` the iPhone and iPad scheme, `Remedia Mac` the Mac scheme. `CLAUDE.md` is the architecture guide.
 
 From the command line, build for a named simulator. The generic simulator destination also links for Intel, which the subtitle library (libass) does not ship:
 
