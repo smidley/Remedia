@@ -48,8 +48,7 @@ enum VisionCinemaSeat: String, CaseIterable {
     }
 }
 
-/// The rules of the two ways to watch: when the room dims, the cinema's light, and when the seat
-/// control shows.
+/// The rules of the cinema: its light, and when the seat control shows.
 enum VisionCinemaRules {
     /// How long the cinema's light takes to come and go.
     static let lightFade: TimeInterval = 1.0
@@ -58,11 +57,6 @@ enum VisionCinemaRules {
     /// kept in the dark space, the viewer places the window themselves.
     static func showsSeat(mode: VisionWatchMode, fallback: VisionCinemaFallback) -> Bool {
         mode == .cinema && fallback == .attachment
-    }
-
-    /// In your room, the surroundings dim while a title is up and not over; paused still dims.
-    static func dimsRoom(hasSession: Bool, isOver: Bool) -> Bool {
-        hasSession && !isOver
     }
 
     /// The colour the cinema's walls and floor take from a title's backdrop: its hue, with the

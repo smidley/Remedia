@@ -42,12 +42,6 @@ final class VisionCinemaRulesTests: XCTestCase {
         XCTAssertEqual(VisionCinemaSeat.key, "remediaVisionCinemaSeat")
     }
 
-    func test_theRoomDims_onlyWhileATitleIsUp() {
-        XCTAssertFalse(VisionCinemaRules.dimsRoom(hasSession: false, isOver: false))
-        XCTAssertTrue(VisionCinemaRules.dimsRoom(hasSession: true, isOver: false))
-        XCTAssertFalse(VisionCinemaRules.dimsRoom(hasSession: true, isOver: true))
-    }
-
     func test_theSeatControl_isOnlyInTheCinemasScreen() {
         XCTAssertTrue(VisionCinemaRules.showsSeat(mode: .cinema, fallback: .attachment))
         XCTAssertFalse(VisionCinemaRules.showsSeat(mode: .cinema, fallback: .windowInDarkSpace))
