@@ -60,7 +60,7 @@ enum VisionCinemaRules {
 
     /// The colour the cinema's walls and floor take from a title's backdrop: its hue, with the
     /// saturation capped and the brightness held low, so the room never reads bright. Nil, no light.
-    static func roomLight(average: (red: CGFloat, green: CGFloat, blue: CGFloat)?) -> (red: Float, green: Float, blue: Float)? {
+    static func roomLight(average: (red: CGFloat, green: CGFloat, blue: CGFloat)?) -> VisionRoomLight? {
         guard let average else { return nil }
         var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
         UIColor(red: average.red, green: average.green, blue: average.blue, alpha: 1)
@@ -69,6 +69,13 @@ enum VisionCinemaRules {
                             brightness: min(max(brightness, 0.12), 0.22), alpha: 1)
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
         muted.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        return (Float(red), Float(green), Float(blue))
+        return VisionRoomLight(red: Float(red), green: Float(green), blue: Float(blue))
     }
+}
+
+/// The colour of the cinema's light, from the playing title's backdrop.
+struct VisionRoomLight: Equatable {
+    var red: Float
+    var green: Float
+    var blue: Float
 }

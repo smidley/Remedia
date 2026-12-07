@@ -6,6 +6,11 @@ import Foundation
 extension VisionPlaybackController {
     private static var walkStarted = false
 
+    /// `REMEDIA_VISION_BACKDROP=<path>`: a picture on disk the cinema takes its light from.
+    static var walkBackdrop: URL? {
+        ProcessInfo.processInfo.environment["REMEDIA_VISION_BACKDROP"].map(URL.init(fileURLWithPath:))
+    }
+
     /// A walk in a simulator plays a file on disk with no server: `REMEDIA_VISION_PLAY=<path>` at
     /// launch, `REMEDIA_VISION_SUBTITLES=1` to turn its first subtitle track on, `REMEDIA_VISION_CINEMA=1`
     /// to go Away a few seconds later, and `REMEDIA_VISION_BACK=1` to come back to the room after that.
@@ -49,6 +54,11 @@ extension VisionPlaybackController {
         Task {
             try? await Task.sleep(for: .seconds(4))
             switchMode()
+            // `REMEDIA_VISION_SEAT=front|middle|back`: change seat mid-play, as the Seat menu does.
+            if let seat = environment["REMEDIA_VISION_SEAT"].flatMap(VisionCinemaSeat.init(rawValue:)) {
+                try? await Task.sleep(for: .seconds(6))
+                seat.save()
+            }
             guard environment["REMEDIA_VISION_BACK"] == "1" else { return }
             try? await Task.sleep(for: .seconds(8))
             switchMode()
