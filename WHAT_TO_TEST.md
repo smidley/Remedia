@@ -19,6 +19,7 @@ Browsing
 Watching
 - Play a title: it opens in a player window in your room. The player's buttons hold chapters, subtitles, audio, speed and the title's details.
 - Choose Away: the room goes dark and the title plays on a large screen, from where it was. Come back: it carries on in the window.
+- While Away, turn the Digital Crown down and back up, and pick a seat with the chair button: the title keeps playing through each, and the room takes a soft light in the title's colour.
 - Press the Digital Crown while Away: the title should pause and come back to its window.
 - At the credits, Up Next offers the next episode, or a title you may also like.
 

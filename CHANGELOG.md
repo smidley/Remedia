@@ -23,6 +23,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 ## Next build
 
 - Remedia for Apple Vision Pro: the first TestFlight build, version 1.0. Browse your Jellyfin libraries in a window, watch in your room or in a dark full-immersion cinema, and watch Live TV, up to four channels at once.
+- Apple Vision Pro: in the cinema, the Digital Crown lets your room back in at the edges, the walls take a soft light in the title's colour, and Seat moves the screen to Front, Middle or Back.
 
 ## Build 48 (2026-12-03)
 
