@@ -14,7 +14,18 @@ struct RemediaVisionApp: App {
     /// The browse window's row and pages, kept while the window is closed for Away.
     @StateObject private var paths = VisionPaths()
     @Environment(\.scenePhase) private var scenePhase
-    @State private var cinemaStyle: any ImmersionStyle = .full
+    /// Away opens at full, and the Digital Crown dials it down to let the room back in at the
+    /// edges; the screen stays where it is.
+    @State private var cinemaStyle: any ImmersionStyle = Self.cinemaDial
+    private static var cinemaDial: ProgressiveImmersionStyle { .progressive(0.2...1.0, initialAmount: cinemaStart) }
+    #if DEBUG
+    /// A walk can open the cinema part way (`REMEDIA_VISION_IMMERSION=<0.2...1>`): a simulator has no Crown to turn.
+    private static var cinemaStart: Double {
+        ProcessInfo.processInfo.environment["REMEDIA_VISION_IMMERSION"].flatMap(Double.init) ?? 1.0
+    }
+    #else
+    private static let cinemaStart = 1.0
+    #endif
 
     init() {
         HostPlatform.installVision()
@@ -140,6 +151,6 @@ struct RemediaVisionApp: App {
             VisionCinema()
                 .environmentObject(playback)
         }
-        .immersionStyle(selection: $cinemaStyle, in: .full)
+        .immersionStyle(selection: $cinemaStyle, in: Self.cinemaDial)
     }
 }
