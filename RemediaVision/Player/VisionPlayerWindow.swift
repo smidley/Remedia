@@ -418,6 +418,7 @@ private struct VisionTitleControls: View {
                 }
                 VisionTrackButtons(session: session, chrome: chrome, speed: session)
                 VisionContentFilterButton(session: session, filter: session.contentFilter, chrome: chrome)
+                VisionSeatButton()
                 VisionModeButton()
             }
         }
@@ -556,6 +557,7 @@ private struct VisionLiveControls: View {
                 if !player.liveWindow.isAtLiveEdge { Button("Live", action: session.goLive) }
                 Spacer(minLength: 0)
                 VisionTrackButtons(session: session, chrome: chrome)
+                VisionSeatButton()
                 VisionModeButton()
             }
         }
@@ -590,6 +592,29 @@ private struct VisionModeButton: View {
             Image(systemName: controller.mode == .window ? "visionpro" : "rectangle.inset.filled")
         }
         .accessibilityLabel(controller.mode == .window ? String(localized: "vision.mode.away", defaultValue: "Away") : String(localized: "In Your Room"))
+    }
+}
+
+/// Where the viewer sits in the cinema: Front, Middle or Back. Only on the cinema's own screen.
+private struct VisionSeatButton: View {
+    @EnvironmentObject private var controller: VisionPlaybackController
+    @AppStorage(VisionCinemaSeat.key) private var seatValue = VisionCinemaSeat.middle.rawValue
+
+    var body: some View {
+        if VisionCinemaRules.showsSeat(mode: controller.mode, fallback: controller.cinemaFallback) {
+            Menu {
+                Picker(selection: $seatValue) {
+                    ForEach(VisionCinemaSeat.allCases, id: \.self) { seat in
+                        Text(seat.title).tag(seat.rawValue)
+                    }
+                } label: {
+                    Text(LocalizedStringResource("vision.seat", defaultValue: "Seat"))
+                }
+            } label: {
+                Image(systemName: "chair")
+            }
+            .accessibilityLabel(Text(LocalizedStringResource("vision.seat", defaultValue: "Seat")))
+        }
     }
 }
 

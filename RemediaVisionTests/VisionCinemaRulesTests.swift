@@ -48,6 +48,12 @@ final class VisionCinemaRulesTests: XCTestCase {
         XCTAssertFalse(VisionCinemaRules.dimsRoom(hasSession: true, isOver: true))
     }
 
+    func test_theSeatControl_isOnlyInTheCinemasScreen() {
+        XCTAssertTrue(VisionCinemaRules.showsSeat(mode: .cinema, fallback: .attachment))
+        XCTAssertFalse(VisionCinemaRules.showsSeat(mode: .cinema, fallback: .windowInDarkSpace))
+        XCTAssertFalse(VisionCinemaRules.showsSeat(mode: .window, fallback: .attachment))
+    }
+
     func test_noBackdrop_noLight() {
         XCTAssertNil(VisionCinemaRules.roomLight(average: nil))
     }

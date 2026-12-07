@@ -31,9 +31,10 @@ enum VisionCinemaSeat: String, CaseIterable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .front: "Front"
-        case .middle: "Middle"
-        case .back: "Back"
+        // Keys of their own: "Back" is already the word for going back.
+        case .front: LocalizedStringResource("vision.seat.front", defaultValue: "Front")
+        case .middle: LocalizedStringResource("vision.seat.middle", defaultValue: "Middle")
+        case .back: LocalizedStringResource("vision.seat.back", defaultValue: "Back")
         }
     }
 
@@ -52,6 +53,12 @@ enum VisionCinemaSeat: String, CaseIterable {
 enum VisionCinemaRules {
     /// How long the cinema's light takes to come and go.
     static let lightFade: TimeInterval = 1.0
+
+    /// The Seat control shows only on the cinema's own screen: in the window, or with the window
+    /// kept in the dark space, the viewer places the window themselves.
+    static func showsSeat(mode: VisionWatchMode, fallback: VisionCinemaFallback) -> Bool {
+        mode == .cinema && fallback == .attachment
+    }
 
     /// In your room, the surroundings dim while a title is up and not over; paused still dims.
     static func dimsRoom(hasSession: Bool, isOver: Bool) -> Bool {

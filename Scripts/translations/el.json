@@ -3236,5 +3236,21 @@
  "vision.mode.away": {
   "en": "Away",
   "el": "Σινεμά"
+ },
+ "vision.seat": {
+  "en": "Seat",
+  "el": "Θέση"
+ },
+ "vision.seat.back": {
+  "en": "Back",
+  "el": "Πίσω"
+ },
+ "vision.seat.front": {
+  "en": "Front",
+  "el": "Μπροστά"
+ },
+ "vision.seat.middle": {
+  "en": "Middle",
+  "el": "Μέση"
  }
 }

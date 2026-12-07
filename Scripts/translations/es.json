@@ -7083,6 +7083,22 @@
   "en": "Away",
   "es": "Cine"
  },
+ "vision.seat": {
+  "en": "Seat",
+  "es": "Asiento"
+ },
+ "vision.seat.back": {
+  "en": "Back",
+  "es": "Detrás"
+ },
+ "vision.seat.front": {
+  "en": "Front",
+  "es": "Delante"
+ },
+ "vision.seat.middle": {
+  "en": "Middle",
+  "es": "Centro"
+ },
  "▶ LIVE": {
   "en": "▶ LIVE",
   "es": "▶ EN VIVO"
