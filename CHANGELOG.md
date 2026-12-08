@@ -23,6 +23,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 ## Next build
 
 - The playback engine is AetherEngine 7.79.1, with FFmpeg 9.1. Live TV channels packaged as fragmented MP4 now play, a 7.1.4 or 9.1.6 PCM soundtrack plays at full width, and interlaced channels are deinterlaced faster on the GPU.
+- Subtitles are remembered for each TV show: a subtitle choice made in an episode applies to that show's other episodes, and leaves other shows and films alone. A show with no choice of its own follows the general subtitle setting.
 
 ## Build 49 (2026-12-08)
 

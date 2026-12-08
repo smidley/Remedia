@@ -348,7 +348,7 @@ final class UniversalPlayerViewModel: ObservableObject {
     /// What the menu's On turns on: the showing track, else the saved language's full track.
     var subtitleOnTrackId: Int? {
         if let currentSubtitleTrackId { return currentSubtitleTrackId }
-        let language = TrackIntentStore.effectiveSubtitleIntent.language ?? TrackLanguage.device
+        let language = showSubtitleIntent.language ?? TrackLanguage.device
         let full = SubtitleIntent.track(language: language, forced: false, hearingImpaired: false, codec: nil)
         return TrackIntentResolver.resolveSubtitle(intent: full, in: subtitleTracks)?.id
             ?? subtitleTracks.first { !$0.isForced }?.id
@@ -557,6 +557,13 @@ final class UniversalPlayerViewModel: ObservableObject {
     private var remadeSoundFor: String?
     private var soundKey: String { metadata.grandparentRatingKey ?? metadata.ratingKey ?? "" }
     private var remakesSound: Bool { remadeSoundFor == soundKey }
+    /// Remedia: the show an episode's subtitle choice is kept under; nil (the global intent) for anything else.
+    private var subtitleShow: String? {
+        guard case .provider(let playback) = source else { return nil }
+        return TrackIntentStore.subtitleShow(of: playback.detail.item)
+    }
+    /// Remedia: the subtitle intent this title resolves against: its show's, else the global one.
+    private var showSubtitleIntent: SubtitleIntent { TrackIntentStore.effectiveSubtitleIntent(forShow: subtitleShow) }
 
     // MARK: - Streaming Quality State
 
@@ -1000,7 +1007,7 @@ final class UniversalPlayerViewModel: ObservableObject {
     private func fallBackToGeneratedSubtitles() {
         guard SettingsStore.bool(Self.generatedSubtitlesFallbackKey, default: false),
               offersGeneratedSubtitles, currentSubtitleTrackId == nil, !subtitlesPickedOff,
-              case .track(_, false, _, _) = TrackIntentStore.effectiveSubtitleIntent,
+              case .track(_, false, _, _) = showSubtitleIntent,
               playingAudioLanguage.map({ TrackLanguage.normalize($0) == "eng" }) ?? true else { return }
         if case .off = initialSubtitleSelection { return }
         selectSubtitleTrackWithoutSaving(id: Self.generatedSubtitleId)
@@ -1953,7 +1960,7 @@ final class UniversalPlayerViewModel: ObservableObject {
             break
         }
 
-        switch TrackIntentStore.effectiveSubtitleIntent {
+        switch showSubtitleIntent {
         case let .track(language, _, _, _) where !language.isEmpty:
             languages.append(language)
         case .off:
@@ -1962,7 +1969,7 @@ final class UniversalPlayerViewModel: ObservableObject {
             let audio = TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent,
                                                          in: serverAudioTracksFromMetadata())
             if let track = TrackIntentResolver.resolveSubtitle(
-                intent: TrackIntentStore.effectiveSubtitleIntent, in: serverSubtitleTracksFromMetadata(),
+                intent: showSubtitleIntent, in: serverSubtitleTracksFromMetadata(),
                 audioLanguage: audio?.languageCode ?? audio?.language) {
                 languages.append(contentsOf: languageCandidates(for: track))
             }
@@ -3483,7 +3490,7 @@ final class UniversalPlayerViewModel: ObservableObject {
             if let id = captionsOnMute.activate(
                 current: subtitleTracks.first { $0.id == currentSubtitleTrackId },
                 tracks: subtitleTracks,
-                preferredLanguage: CaptionsOnMuteLogic.language(of: TrackIntentStore.subtitleIntent),
+                preferredLanguage: CaptionsOnMuteLogic.language(of: TrackIntentStore.subtitleIntent(forShow: subtitleShow)),
                 audioLanguage: audio?.languageCode ?? audio?.language
             ) {
                 selectSubtitleTrackWithoutSaving(id: id, reloadsTranscode: false)
@@ -3788,7 +3795,7 @@ final class UniversalPlayerViewModel: ObservableObject {
             TrackIntentStore.audioIntent = AudioIntent(from: track)
         }
         // Foreign Audio follows the new language, unless subtitles were turned off for this title.
-        if case .foreignAudio = TrackIntentStore.effectiveSubtitleIntent, !subtitlesPickedOff {
+        if case .foreignAudio = showSubtitleIntent, !subtitlesPickedOff {
             applyGlobalSubtitleIntent()
         }
     }
@@ -3823,9 +3830,9 @@ final class UniversalPlayerViewModel: ObservableObject {
             generatedSubtitlesPickedOn = metadata.ratingKey
             return
         }
-        TrackIntentStore.subtitleIntent = .afterPick(
+        TrackIntentStore.setSubtitleIntent(.afterPick(
             id.flatMap { id in subtitleTracks.first { $0.id == id } },
-            replacing: TrackIntentStore.effectiveSubtitleIntent, audioLanguage: playingAudioLanguage)
+            replacing: showSubtitleIntent, audioLanguage: playingAudioLanguage), forShow: subtitleShow)
     }
 
     // MARK: - Subtitle Search
@@ -3849,7 +3856,7 @@ final class UniversalPlayerViewModel: ObservableObject {
 
     func searchSubtitles() async throws -> [SubtitleSearchResult] {
         let language = SubtitleSearchLanguage.alpha2(
-            preferred: TrackIntentStore.effectiveSubtitleIntent.language, device: TrackLanguage.device)
+            preferred: showSubtitleIntent.language, device: TrackLanguage.device)
         return try await subtitleSearcher?.search(language: language) ?? []
     }
 
@@ -3872,8 +3879,8 @@ final class UniversalPlayerViewModel: ObservableObject {
             }
             guard generation == itemGeneration else { return }
             guard let arrived else { return showCompatibilityNotice(String(localized: "Subtitles Didn't Arrive")) }
-            TrackIntentStore.subtitleIntent = .afterPick(
-                arrived, replacing: TrackIntentStore.effectiveSubtitleIntent, audioLanguage: playingAudioLanguage)
+            TrackIntentStore.setSubtitleIntent(.afterPick(
+                arrived, replacing: showSubtitleIntent, audioLanguage: playingAudioLanguage), forShow: subtitleShow)
             tracks.subtitle = .track(arrived.id)
             hideCompatibilityNotice()
             enqueueStreamWork { vm in
@@ -4072,7 +4079,7 @@ final class UniversalPlayerViewModel: ObservableObject {
            let track = subtitleTrackMatchingServerStreamId(selectedId),
            !track.isDefault, !track.isForced,
            TrackIntentResolver.serverSelectedSubtitleMayOverride(
-               track, intent: TrackIntentStore.effectiveSubtitleIntent
+               track, intent: showSubtitleIntent
            ) {
             selectSubtitleTrackWithoutSaving(id: track.id)
             return
@@ -4090,7 +4097,7 @@ final class UniversalPlayerViewModel: ObservableObject {
     private func applyGlobalSubtitleIntent() {
         // 3. Global subtitle intent, read only: no match means off for this
         //    title, and the stored intent is kept. Only a user pick writes it.
-        if let match = TrackIntentResolver.resolveSubtitle(intent: TrackIntentStore.effectiveSubtitleIntent,
+        if let match = TrackIntentResolver.resolveSubtitle(intent: showSubtitleIntent,
                                                            in: subtitleTracks, audioLanguage: playingAudioLanguage) {
             selectSubtitleTrackWithoutSaving(id: match.id)
         } else {

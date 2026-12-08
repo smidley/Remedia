@@ -517,6 +517,50 @@ enum TrackIntentStore {
                       hearingImpaired: true, codec: nil)
     }
 
+    // MARK: Per show
+
+    // A subtitle pick in an episode is its show's alone, so a foreign show's choice reaches no other
+    // show and no film. A show with no pick of its own reads the global intent. Every show is in one
+    // `Data` value (a sent log's settings pass Data over; iCloud does not carry it), newest last.
+
+    private static let showSubtitleKey = "trackIntent.subtitleByShow"
+    /// Shows remembered; the one picked longest ago gives way.
+    static let showsKept = 200
+
+    private struct ShowSubtitle: Codable {
+        let show: String
+        let intent: SubtitleIntent
+    }
+
+    private static var showSubtitles: [ShowSubtitle] {
+        get { defaults.data(forKey: showSubtitleKey).flatMap { try? JSONDecoder().decode([ShowSubtitle].self, from: $0) } ?? [] }
+        set { if let data = try? JSONEncoder().encode(newValue) { defaults.set(data, forKey: showSubtitleKey) } }
+    }
+
+    /// The show an item's subtitle choice is kept under: an episode's series id, else nil (the global intent).
+    static func subtitleShow(of item: MediaItem) -> String? {
+        item.kind == .episode ? item.grandparentRef?.itemID : nil
+    }
+
+    /// The show's stored intent, else the global stored one.
+    static func subtitleIntent(forShow show: String?) -> SubtitleIntent? {
+        show.flatMap { show in showSubtitles.last { $0.show == show }?.intent } ?? subtitleIntent
+    }
+
+    static func effectiveSubtitleIntent(forShow show: String?) -> SubtitleIntent {
+        guard show != nil else { return effectiveSubtitleIntent }
+        return effectiveSubtitleIntent(stored: subtitleIntent(forShow: show),
+                                       captionsAlwaysOn: SystemMediaAccessibility.captionsAlwaysOn)
+    }
+
+    /// A user pick: the show's when there is one, else the global intent.
+    static func setSubtitleIntent(_ intent: SubtitleIntent, forShow show: String?) {
+        guard let show else { return subtitleIntent = intent }
+        var kept = showSubtitles.filter { $0.show != show }
+        kept.append(ShowSubtitle(show: show, intent: intent))
+        showSubtitles = Array(kept.suffix(showsKept))
+    }
+
     // MARK: Audio
 
     static var audioIntent: AudioIntent? {
@@ -622,7 +666,7 @@ enum TrackIntentStore {
     /// Test seam: wipe all current + legacy keys.
     static func resetAll() {
         for key in [
-            subtitleKey, audioKey, migratedKey,
+            subtitleKey, audioKey, migratedKey, showSubtitleKey,
             legacyAudioLanguageKey, legacyAudioJSONKey, legacyAudioMigratedKey,
             legacySubEnabledKey, legacySubLanguageKey, legacySubCodecKey,
             legacySubHIKey, legacySubJSONKey, legacySubMigratedKey

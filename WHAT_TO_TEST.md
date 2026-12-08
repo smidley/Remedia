@@ -10,6 +10,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 - A Live TV channel that would not play before (a source that packages channels as fragmented MP4) should now play.
 - An interlaced Live TV channel should play smoothly.
 - A title with a 7.1.4 PCM soundtrack should play with all its channels on a system that has them.
+- Turn subtitles on (or off) in an episode of a show, then play another episode of it: the same choice should come back. Play an episode of a different show and a film: they should follow the general subtitle setting, not that choice.
 
 ## Build 49 (2026-12-08)
 
