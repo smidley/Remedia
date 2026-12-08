@@ -20,6 +20,10 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48.
 
+## Next build
+
+- The playback engine is AetherEngine 7.79.1, with FFmpeg 9.1. Live TV channels packaged as fragmented MP4 now play, a 7.1.4 or 9.1.6 PCM soundtrack plays at full width, and interlaced channels are deinterlaced faster on the GPU.
+
 ## Build 49 (2026-12-08)
 
 - Remedia for Apple Vision Pro: the first TestFlight build, version 1.0. Browse your Jellyfin libraries in a window, watch in your room or in a dark full-immersion cinema, and watch Live TV, up to four channels at once.
