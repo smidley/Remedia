@@ -1462,7 +1462,7 @@
 			repositoryURL = "https://github.com/getsentry/sentry-cocoa";
 			requirement = {
 				kind = exactVersion;
-				version = 9.34.0;
+				version = 9.36.1;
 			};
 		};
 		B2000020AAAA000000000001 /* XCRemoteSwiftPackageReference "AetherEngine" */ = {
