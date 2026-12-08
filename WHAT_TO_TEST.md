@@ -4,7 +4,7 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 50 (2026-12-08)
 
 - The playback engine is updated to AetherEngine 7.79.1 with FFmpeg 9.1. Play a few titles of different kinds (HDR, Dolby Vision, AV1, a title with styled subtitles) and some Live TV channels: each should start, seek and sound as before.
 - A Live TV channel that would not play before (a source that packages channels as fragmented MP4) should now play.
