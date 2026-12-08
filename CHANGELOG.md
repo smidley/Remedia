@@ -10,6 +10,7 @@ the App Store is one of those builds, and holds that build's entry and every ent
 <!-- When a build is sent to the App Store, add its row here, newest first, and a GitHub release named for the version, tagged v<version> on the build's commit. -->
 | Version on the App Store | Is build | Sent to Apple | New since the version before |
 | --- | --- | --- | --- |
+| [1.0.4](https://github.com/smidley/Remedia/releases/tag/v1.0.4) | 50 | not yet | [Build 50](#build-50-2026-12-08) |
 | [1.0.3](https://github.com/smidley/Remedia/releases/tag/v1.0.3) | 48 | 2026-12-03 | [Builds 43 to 48](#build-48-2026-12-03) |
 | [1.0.2](https://github.com/smidley/Remedia/releases/tag/v1.0.2) | 42 | 2026-11-30 | [Build 42](#build-42-2026-11-30) |
 | [1.0.1](https://github.com/smidley/Remedia/releases/tag/v1.0.1) | 41 | 2026-11-29 | [Builds 40 and 41](#build-41-2026-11-29) |
@@ -23,6 +24,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 ## Build 50 (2026-12-08)
 
 - The playback engine is AetherEngine 7.79.1, with FFmpeg 9.1. Live TV channels packaged as fragmented MP4 now play, a 7.1.4 or 9.1.6 PCM soundtrack plays at full width, and interlaced channels are deinterlaced faster on the GPU.
+- Home and Search: the holiday section's large card shows another of the holiday's five best unwatched films each day.
 - Subtitles are remembered for each TV show: a subtitle choice made in an episode applies to that show's other episodes, and leaves other shows and films alone. A show with no choice of its own follows the general subtitle setting.
 
 ## Build 49 (2026-12-08)
