@@ -20,7 +20,7 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48.
 
-## Next build
+## Build 49 (2026-12-08)
 
 - Remedia for Apple Vision Pro: the first TestFlight build, version 1.0. Browse your Jellyfin libraries in a window, watch in your room or in a dark full-immersion cinema, and watch Live TV, up to four channels at once.
 - Apple Vision Pro: in the cinema, the Digital Crown lets your room back in at the edges, the walls take a soft light in the title's colour, and Seat moves the screen to Front, Middle or Back.
