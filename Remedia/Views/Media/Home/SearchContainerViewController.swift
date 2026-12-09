@@ -147,7 +147,7 @@ final class SearchContainerViewController: UIViewController {
         // Read-and-clear on EVERY arrow, so the flag never carries over from an
         // earlier press and makes the next one think a move happened.
         let engineMoved = results.consumeEngineMovedFocus()
-        if types.contains(.downArrow), !focusIsInResults {
+        if types.contains(.downArrow), !focusIsInResults, keysAreOverResults {   // Remedia: not beside them, where Down is the grid keyboard's own
             rescue(to: .results)
         } else if types.contains(.upArrow),
                   // Fall back to the last row focus was in: when the engine
@@ -231,6 +231,21 @@ final class SearchContainerViewController: UIViewController {
         // it from the focus system and void the request.
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
+    }
+
+    /// tvOS reports a keyboard as one focus item, so a move between the grid keyboard's rows
+    /// leaves the focused item as it was and reads as a Down the engine declined. Only keys over
+    /// the results (the linear layout) hand Down to them; keys beside them (the grid layout, from
+    /// Settings, General, Keyboard Layout) keep it, and Right reaches the results.
+    private var keysAreOverResults: Bool {
+        guard let keys = UIFocusSystem.focusSystem(for: view)?.focusedItem as? UIView,
+              let window = view.window, let resultsView = results.viewIfLoaded else { return true }
+        return Self.handsDownToResults(keys: keys.convert(keys.bounds, to: window),
+                                       results: resultsView.convert(resultsView.bounds, to: window))
+    }
+
+    static func handsDownToResults(keys: CGRect, results: CGRect) -> Bool {
+        keys.maxX > results.minX
     }
 
     private var focusIsInResults: Bool {
