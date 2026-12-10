@@ -4,6 +4,11 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+- The playback engine is updated to AetherEngine 7.80.0. Resume a title part way and skip forward and back a few times: the picture, the time on the seek bar and styled subtitles should stay in step.
+- Right after a title starts, press the remote's buttons: the controls should answer at once, with no stall.
+
 ## Build 50 (2026-12-08)
 
 - The playback engine is updated to AetherEngine 7.79.1 with FFmpeg 9.1. Play a few titles of different kinds (HDR, Dolby Vision, AV1, a title with styled subtitles) and some Live TV channels: each should start, seek and sound as before.
