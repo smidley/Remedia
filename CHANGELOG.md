@@ -10,7 +10,7 @@ the App Store is one of those builds, and holds that build's entry and every ent
 <!-- When a build is sent to the App Store, add its row here, newest first, and a GitHub release named for the version, tagged v<version> on the build's commit. -->
 | Version on the App Store | Is build | Sent to Apple | New since the version before |
 | --- | --- | --- | --- |
-| [1.0.4](https://github.com/smidley/Remedia/releases/tag/v1.0.4) | 50 | not yet | [Build 50](#build-50-2026-12-08) |
+| [1.0.4](https://github.com/smidley/Remedia/releases/tag/v1.0.4) | 50 | 2026-12-08 | [Build 50](#build-50-2026-12-08) |
 | [1.0.3](https://github.com/smidley/Remedia/releases/tag/v1.0.3) | 48 | 2026-12-03 | [Builds 43 to 48](#build-48-2026-12-03) |
 | [1.0.2](https://github.com/smidley/Remedia/releases/tag/v1.0.2) | 42 | 2026-11-30 | [Build 42](#build-42-2026-11-30) |
 | [1.0.1](https://github.com/smidley/Remedia/releases/tag/v1.0.1) | 41 | 2026-11-29 | [Builds 40 and 41](#build-41-2026-11-29) |
@@ -19,10 +19,11 @@ the App Store is one of those builds, and holds that build's entry and every ent
 
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
-is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4.
+is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5.
 
-## Next build
+## Build 51 (2026-12-09)
 
+- Fixed: on the Search tab with the Grid keyboard layout, Down now moves between the keyboard's rows instead of jumping to the results.
 - The playback engine is AetherEngine 7.80.0. After a seek or a resume, the clock and styled subtitles stay in step with the picture, and the remote no longer stalls for a moment after a title starts.
 
 ## Build 50 (2026-12-08)

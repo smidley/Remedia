@@ -4,8 +4,9 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 51 (2026-12-09)
 
+- With the Apple TV keyboard set to Grid (Settings, General, Keyboard Layout), open Search and press Down on the keys: focus should move to the next row of letters, and Right should reach the results. With the Linear keyboard, Down from the keys should still reach the results.
 - The playback engine is updated to AetherEngine 7.80.0. Resume a title part way and skip forward and back a few times: the picture, the time on the seek bar and styled subtitles should stay in step.
 - Right after a title starts, press the remote's buttons: the controls should answer at once, with no stall.
 
