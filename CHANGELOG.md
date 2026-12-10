@@ -10,6 +10,7 @@ the App Store is one of those builds, and holds that build's entry and every ent
 <!-- When a build is sent to the App Store, add its row here, newest first, and a GitHub release named for the version, tagged v<version> on the build's commit. -->
 | Version on the App Store | Is build | Sent to Apple | New since the version before |
 | --- | --- | --- | --- |
+| [1.0.5](https://github.com/smidley/Remedia/releases/tag/v1.0.5) | 51 | not yet | [Build 51](#build-51-2026-12-09) |
 | [1.0.4](https://github.com/smidley/Remedia/releases/tag/v1.0.4) | 50 | 2026-12-08 | [Build 50](#build-50-2026-12-08) |
 | [1.0.3](https://github.com/smidley/Remedia/releases/tag/v1.0.3) | 48 | 2026-12-03 | [Builds 43 to 48](#build-48-2026-12-03) |
 | [1.0.2](https://github.com/smidley/Remedia/releases/tag/v1.0.2) | 42 | 2026-11-30 | [Build 42](#build-42-2026-11-30) |
