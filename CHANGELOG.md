@@ -22,6 +22,10 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5.
 
+## Next build
+
+- The playback engine is AetherEngine 7.82.0. With Upscale SD and 720p on, 720p titles are scaled with a sharper filter. A title in an Atmos soundtrack that played silent now falls back to its 5.1 core. A short network dropout is less likely to end a title or a Live TV channel, and a Matroska file with FLAC sound loads its subtitle fonts sooner.
+
 ## Build 51 (2026-12-09)
 
 - Fixed: on the Search tab with the Grid keyboard layout, Down now moves between the keyboard's rows instead of jumping to the results.

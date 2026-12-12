@@ -4,6 +4,13 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+- The playback engine is updated to AetherEngine 7.82.0. Play a few titles of different kinds (HDR, Dolby Vision, AV1, a title with styled subtitles) and some Live TV channels: each should start, seek and sound as before.
+- With Upscale SD and 720p on (Settings, Playback), play a 720p title on a 4K TV: it should look at least as sharp as before.
+- Play a Dolby Digital Plus Atmos title: it should have sound, in Atmos or in plain 5.1, never silent.
+- Play a Matroska file with FLAC sound and styled subtitles: the subtitles should show in their own fonts within a second or so of the first frame.
+
 ## Build 51 (2026-12-09)
 
 - With the Apple TV keyboard set to Grid (Settings, General, Keyboard Layout), open Search and press Down on the keys: focus should move to the next row of letters, and Right should reach the results. With the Linear keyboard, Down from the keys should still reach the results.
