@@ -293,6 +293,11 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
     private let overviewLabel = UILabel()
     private var logoWidth: NSLayoutConstraint!
     private var logoHeight: NSLayoutConstraint!
+    // The large card's width, which is the page's: 1800 pt with its focus growth on a page as wide as the screen, less on one that is
+    // not (Search beside tvOS's Grid keyboard). The picture is 16:9 of it, cut to the card's height.
+    private var cardWidth: NSLayoutConstraint!
+    private var pictureHeight: NSLayoutConstraint!
+    private var pictureTop: NSLayoutConstraint!
     /// Moves on with every title the card is given, so a picture that arrives late for the title
     /// before is dropped.
     private var showing: UInt64 = 0
@@ -351,18 +356,20 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
         logoHeight = logo.heightAnchor.constraint(equalToConstant: 0)
         // The picture is as wide as the card and 16:9. That is taller than the large card, which
         // cuts it. A small card is a little taller than 16:9 of its width, and its picture fills it.
-        let pictureHeight = max(host.height, host.width * 9 / 16)
-        let cut = pictureHeight - host.height
+        cardWidth = card.widthAnchor.constraint(equalToConstant: host.width)
+        pictureHeight = picture.heightAnchor.constraint(equalToConstant: 0)
+        pictureTop = picture.topAnchor.constraint(equalTo: content.topAnchor)
+        fitPicture(toCardWidth: host.width)
         NSLayoutConstraint.activate([
             card.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
             card.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            card.widthAnchor.constraint(equalToConstant: host.width),
+            cardWidth,
             card.heightAnchor.constraint(equalToConstant: host.height),
 
             picture.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             picture.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            picture.topAnchor.constraint(equalTo: content.topAnchor, constant: -cut * Self.cutOffTheTop),
-            picture.heightAnchor.constraint(equalToConstant: pictureHeight),
+            pictureTop,
+            pictureHeight,
             foot.topAnchor.constraint(equalTo: content.topAnchor),
             foot.bottomAnchor.constraint(equalTo: content.bottomAnchor),
             foot.leadingAnchor.constraint(equalTo: content.leadingAnchor),
@@ -396,7 +403,29 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("RemediaFeaturedCardCell is not Storyboard-backed") }
 
+    /// The picture: as wide as the card and 16:9, which is taller than the large card, and cut. A small card is a little
+    /// taller than 16:9 of its width, and its picture fills it.
+    private func fitPicture(toCardWidth width: CGFloat) {
+        let host = Self.look.tile.hostSize
+        let height = max(host.height, width * 9 / 16)
+        pictureHeight.constant = height
+        pictureTop.constant = -(height - host.height) * Self.cutOffTheTop
+    }
+
+    /// How wide the large card is now: the cell's, which is the page's less its two margins and its focus growth.
+    /// nil for a card of the row under it, and while the cell has no width. `RemediaYearCardCell` lays its words by it.
+    var largeCardWidth: CGFloat? {
+        guard Self.look.isLarge, bounds.width > 0 else { return nil }
+        return bounds.width
+    }
+
     override func layoutSubviews() {
+        // Remedia: the large card is as wide as its cell, which is narrower than the screen's on Search beside the Grid keyboard
+        if let width = largeCardWidth, abs(width - cardWidth.constant) > 0.5 {
+            cardWidth.constant = width
+            card.contentSize = CGSize(width: width, height: Self.look.tile.hostSize.height)
+            fitPicture(toCardWidth: width)
+        }
         super.layoutSubviews()
         CATransaction.begin()
         CATransaction.setDisableActions(true)

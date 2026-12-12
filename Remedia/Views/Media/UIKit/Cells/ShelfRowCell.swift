@@ -53,6 +53,20 @@ final class ShelfRowCell: UICollectionViewCell {
             }
         }
         var pitch: CGFloat { tileWidth + gap }
+        // Remedia: the kind on a page that is `width` wide, where that is narrower than the screen (Search beside tvOS's
+        // Grid keyboard is 1330 pt of 1920). `nil` is the screen's own width, and every number above.
+        /// A one-across card runs from margin to margin of the page it is on.
+        func tileWidth(in width: CGFloat?) -> CGFloat {
+            guard let width, self == .featured else { return tileWidth }
+            return tileWidth + (width - 1920)
+        }
+        func pitch(in width: CGFloat?) -> CGFloat { tileWidth(in: width) + gap }
+        /// How many whole tiles fit between the margins of a page `width` wide, with the next one's sliver after them:
+        /// the equation on `MediaRowMetrics` solved for N. 1920 gives `fullCount`, which the page's own width never needs.
+        func fullCount(in width: CGFloat?) -> Int {
+            guard let width else { return fullCount }
+            return max(1, Int(((width - 2 * margin + MediaRowMetrics.tileGap) / (tileWidth + gap) + 0.000_001).rounded(.down)))
+        }
         /// Inset of the first cell frame: it rests the artwork on the margin.
         var leading: CGFloat { tile?.leading ?? MediaRowMetrics.liveLeading }
         /// The row's margin, where its header and its artwork rest.
@@ -115,6 +129,23 @@ final class ShelfRowCell: UICollectionViewCell {
     /// overshoot is simply added to the inner content insets so tiles, peeks
     /// and landings line up with the panel exactly like the home rows.
     private var panelOvershoot: (left: CGFloat, right: CGFloat) = (0, 0)
+
+    // Remedia: a page that is narrower than the screen. tvOS puts the results beside its Grid keyboard (1330 of 1920 pt), and
+    // a row counts its columns, rests a one-across card and decides where its tiles may be drawn from the width it really has.
+    // Home's page says that its rows are `adaptsToWidth`; a row anywhere else keeps the screen's numbers.
+    var adaptsToWidth = false { didSet { if adaptsToWidth != oldValue { setNeedsLayout() } } }
+    /// The width the row has to itself, when that is less than the window's; nil for a row as wide as the screen.
+    private(set) var narrowWidth: CGFloat? {
+        didSet {
+            guard narrowWidth != oldValue else { return }
+            applyMetrics(for: tileKind)
+            // The offset asked for before the width was known (a row put back where it was scrolled to) is clamped by the columns
+            // that fit now. A glide in flight is left to end: it was begun by focus, by the width the row has.
+            if offsetLink == nil { setOffset(clampedTo: wantedOffset) }
+        }
+    }
+    /// The offset the row was last asked for, before it was held to the columns that fit.
+    private var wantedOffset: CGFloat = 0
 
     /// Optional in-cell header title (the below-fold Related row draws its
     /// "Related" header here so it self-aligns with the tiles; the home rows
@@ -256,8 +287,21 @@ final class ShelfRowCell: UICollectionViewCell {
         ])
     }
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()   // Remedia: whether the page is narrower than the window is known once there is one
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        // Remedia: a row on a page that is narrower than the window knows its width
+        if adaptsToWidth, let window, bounds.width > 0 {
+            let visible = bounds.width - panelOvershoot.left - panelOvershoot.right
+            narrowWidth = visible < window.bounds.width - 1 ? visible : nil
+        } else {
+            narrowWidth = nil
+        }
+        if narrowWidth != nil || contentView.layer.mask != nil { fitClip() }
         // The inner collection spans the cell.
         let targetWidth = bounds.width
         if abs(rowWidthConstraint.constant - targetWidth) > 0.5 {
@@ -514,7 +558,7 @@ final class ShelfRowCell: UICollectionViewCell {
     }
 
     private func applyMetrics(for kind: TileKind) {
-        flow.itemSize = CGSize(width: kind.tileWidth, height: kind.tileHeight + remediaCaptionHeight)   // Remedia: a tile and its band
+        flow.itemSize = CGSize(width: kind.tileWidth(in: narrowWidth), height: kind.tileHeight + remediaCaptionHeight)   // Remedia: a tile and its band
         flow.minimumLineSpacing = kind.gap
         flow.minimumInteritemSpacing = kind.gap
         flow.sectionInset = UIEdgeInsets(
@@ -527,16 +571,35 @@ final class ShelfRowCell: UICollectionViewCell {
         headerLeadingConstraint?.constant = kind.margin + panelOvershoot.left
     }
 
+    /// Remedia: on a page narrower than the window, what the row has scrolled out past its left edge is cut there. The row
+    /// does not clip, for its tiles grow in focus; at the screen's own width its left edge is the screen's, and nothing
+    /// scrolled out of it shows. Beside the Grid keyboard it is the keyboard's, and a tile scrolled out of the row was drawn over it.
+    private func fitClip() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        guard narrowWidth != nil else { return contentView.layer.mask = nil }
+        let cut = contentView.layer.mask ?? {
+            let layer = CALayer()
+            layer.backgroundColor = UIColor.black.cgColor
+            return layer
+        }()
+        // Tall and wide enough that nothing but the left edge cuts: a tile in focus grows past the row's top and foot by
+        // tens of points, and the row's right is the screen's edge. No larger, for a mask is drawn off screen.
+        cut.frame = CGRect(x: 0, y: -400, width: bounds.width + 400, height: bounds.height + 800)
+        contentView.layer.mask = cut
+    }
+
     // MARK: Offset math
 
     /// First fully-visible column implied by an offset (offsets only ever
     /// hold pitch multiples; rounding guards float fuzz).
     private func column(for offset: CGFloat) -> Int {
-        Int((offset / tileKind.pitch).rounded())
+        Int((offset / tileKind.pitch(in: narrowWidth)).rounded())   // Remedia: by the page's width
     }
 
     private func maxColumn() -> Int {
-        max(0, displayCount - tileKind.fullCount)
+        max(0, displayCount - tileKind.fullCount(in: narrowWidth))   // Remedia: by the page's width
     }
 
     /// Smallest window shift that brings `itemIndex` fully into view. While a
@@ -546,15 +609,16 @@ final class ShelfRowCell: UICollectionViewCell {
     private func snappedOffset(toShow itemIndex: Int) -> CGFloat {
         let logicalX = offsetLink != nil ? animTargetX : rowCollectionView.contentOffset.x
         let fCur = column(for: logicalX)
-        var f = min(max(fCur, itemIndex - (tileKind.fullCount - 1)), itemIndex)
+        var f = min(max(fCur, itemIndex - (tileKind.fullCount(in: narrowWidth) - 1)), itemIndex)   // Remedia: by the page's width
         f = min(max(0, f), maxColumn())
-        return CGFloat(f) * tileKind.pitch
+        return CGFloat(f) * tileKind.pitch(in: narrowWidth)   // Remedia: by the page's width
     }
 
     private func setOffset(clampedTo x: CGFloat, animated: Bool = false) {
         offsetLink?.invalidate()
         offsetLink = nil
-        let maxOffset = CGFloat(maxColumn()) * tileKind.pitch
+        let maxOffset = CGFloat(maxColumn()) * tileKind.pitch(in: narrowWidth)   // Remedia: by the page's width
+        wantedOffset = x   // Remedia: kept, for a width that comes after it
         let clamped = min(max(0, x), maxOffset)
         rowCollectionView.setContentOffset(CGPoint(x: clamped, y: 0), animated: animated)
         onOffsetChanged?(clamped)
@@ -567,6 +631,7 @@ final class ShelfRowCell: UICollectionViewCell {
         offsetLink?.invalidate()
         animStartX = rowCollectionView.contentOffset.x
         animTargetX = x
+        wantedOffset = x   // Remedia: kept, for a width that comes after it
         animStartTime = CACurrentMediaTime()
         // Weak proxy: CADisplayLink retains its target; a cell deallocated
         // mid-flight would otherwise leak with a live link.

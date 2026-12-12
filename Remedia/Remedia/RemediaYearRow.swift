@@ -210,6 +210,16 @@ final class RemediaYearCardCell: RemediaFeaturedCardCell {
     private let thenLabel = UILabel()
     private let countsLabel = UILabel()
     private let rows = (0..<RemediaYear.bars).map { _ in RemediaYearBar() }
+    // The designed card is 1760 pt of art. On a page that is narrower (Search beside tvOS's Grid keyboard) the card is as
+    // wide as the page, and what stands across it keeps its place in proportion: the bars start, and the words end, at the
+    // same share of the card's width, their size the same. `layout` is the share the words and bars are laid out for.
+    private static let designed: CGFloat = 1760
+    private var layout: CGFloat = 1
+    private var barLeading: [NSLayoutConstraint] = []
+    private var barTrack: [NSLayoutConstraint] = []
+    private var wordWidths: [NSLayoutConstraint] = []
+    private var fractions: [CGFloat] = []
+    private var words: RemediaYearRow.Words?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -234,6 +244,8 @@ final class RemediaYearCardCell: RemediaFeaturedCardCell {
         thenLabel.numberOfLines = 2
         countsLabel.font = .systemFont(ofSize: 28, weight: .semibold)
         countsLabel.textColor = UIColor(white: 1, alpha: 0.74)
+        // One line where the card has its designed width. Narrower (Search beside tvOS's Grid keyboard), a language's longer counts take a second.
+        countsLabel.numberOfLines = 2
 
         let content = previewArtworkView   // the card's own content, which the picture fills
         var views: [UIView] = shades
@@ -264,12 +276,13 @@ final class RemediaYearCardCell: RemediaFeaturedCardCell {
         ]
         // A bar every 76 pt, from 96 pt down.
         for (place, row) in rows.enumerated() {
-            constraints += [
-                row.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 1100),
-                row.topAnchor.constraint(equalTo: content.topAnchor, constant: 96 + 76 * CGFloat(place)),
-                row.widthAnchor.constraint(equalToConstant: Self.barWidth),
-            ]
+            let leading = row.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 1100)
+            let track = row.widthAnchor.constraint(equalToConstant: Self.barWidth)
+            barLeading.append(leading)
+            barTrack.append(track)
+            constraints += [leading, row.topAnchor.constraint(equalTo: content.topAnchor, constant: 96 + 76 * CGFloat(place)), track]
         }
+        wordWidths = constraints.filter { $0.relation == .lessThanOrEqual && $0.constant == Self.wordsWidth && $0.firstAttribute == .width }
         NSLayoutConstraint.activate(constraints)
         empty()
     }
@@ -288,13 +301,35 @@ final class RemediaYearCardCell: RemediaFeaturedCardCell {
         show(RemediaYearRow.words(of: summary))
         // The top kind's bar is the whole track, and the others are as long as their share is of its share.
         let top = CGFloat(max(1, summary.kinds.first?.share ?? 1))
+        fractions = (0..<rows.count).map { place in summary.kinds[safe: place].map { min(1, CGFloat($0.share) / top) } ?? 0 }
         for (place, row) in rows.enumerated() {
             let kind = summary.kinds[safe: place]
             row.isHidden = kind == nil
             guard let kind else { continue }
             row.show(name: RemediaYearRow.name(of: kind), share: RemediaYearRow.share(of: kind),
-                     length: Self.barWidth * min(1, CGFloat(kind.share) / top))
+                     length: Self.barWidth * layout * fractions[place])
         }
+    }
+
+    /// The words and bars across a card that is narrower than the designed one. Only a change of width moves them: the width
+    /// is the page's, which a card is laid out in, and a bar's fill is told its length again as the first one is.
+    override func layoutSubviews() {
+        if let width = largeCardWidth {
+            let share = min(1, (width - 40) / Self.designed)
+            if abs(share - layout) > 0.001 { fit(to: share) }
+        }
+        super.layoutSubviews()
+    }
+
+    private func fit(to share: CGFloat) {
+        layout = share
+        for (place, row) in rows.enumerated() {
+            barLeading[place].constant = 1100 * share
+            barTrack[place].constant = Self.barWidth * share
+            if place < fractions.count { row.resize(to: Self.barWidth * share * fractions[place]) }
+        }
+        for width in wordWidths { width.constant = Self.wordsWidth * share }
+        if let words { show(words) }   // the name is set to the room it has now
     }
 
     /// How a kind's name is set: the size of its letters, and on how many lines. On one line at
@@ -302,19 +337,20 @@ final class RemediaYearCardCell: RemediaFeaturedCardCell {
     /// English's widest, "Action & Adventure", at 0.70, and Portuguese's "Ficção científica e
     /// fantasia" at 0.51 (measured). A name that half would still cut is set on two lines at
     /// 72 pt, which are no taller than the one: Greek's "Επιστημονική φαντασία και φαντασία".
-    static func setting(of name: String) -> (size: CGFloat, lines: Int) {
+    static func setting(of name: String, room: CGFloat = wordsWidth) -> (size: CGFloat, lines: Int) {
         let width = (name as NSString).size(withAttributes: [.font: nameFont]).width
-        return width * nameFloor <= wordsWidth ? (nameFont.pointSize, 1) : (72, 2)
+        return width * nameFloor <= room ? (nameFont.pointSize, 1) : (72, 2)
     }
 
     /// The card's words. Apart from the year's numbers, so that a language's widest can be drawn.
     func show(_ words: RemediaYearRow.Words) {
+        self.words = words
         accessibilityLabel = words.spoken
         // Capitals, with their letters spaced a fifth of their size.
         captionLabel.attributedText = NSAttributedString(string: words.caption, attributes: [
             .font: UIFont.systemFont(ofSize: 24, weight: .bold), .kern: 4.8, .foregroundColor: UIColor(white: 1, alpha: 0.7),
         ])
-        let setting = Self.setting(of: words.name)
+        let setting = Self.setting(of: words.name, room: Self.wordsWidth * layout)
         kindLabel.font = Self.nameFont.withSize(setting.size)
         kindLabel.numberOfLines = setting.lines
         kindLabel.text = words.name
@@ -390,6 +426,12 @@ private final class RemediaYearBar: UIView {
     func show(name: String, share: String, length value: CGFloat) {
         nameLabel.text = name
         shareLabel.text = share
+        RemediaMotion.fill(length, to: value, in: track)
+    }
+
+    /// The track is another length, so the fill is: the one place that is told its length, as `show` is, so that a fill
+    /// that is on its way ends at this length and not at the one it was begun for.
+    func resize(to value: CGFloat) {
         RemediaMotion.fill(length, to: value, in: track)
     }
 }

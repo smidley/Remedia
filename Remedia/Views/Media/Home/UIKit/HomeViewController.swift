@@ -2917,6 +2917,7 @@ final class HomeViewController: UIViewController {
     private func configureShelfRow(_ cell: ShelfRowCell, sectionID: HomeSectionID) {
         guard let section = shelfSection(id: sectionID) else { return }
         bindShelfCellProvider(cell, section: section)
+        cell.adaptsToWidth = true   // Remedia: this page can be narrower than the screen (Search beside tvOS's Grid keyboard); its rows count their columns by the width they have
         cell.remediaTitles = section.remediaTitles   // Remedia: a Continue Watching row is told its titles, so it keeps its place when they change under a card in focus
         // Remedia: a row of titles is told its tiles, so it changes only those whose titles changed. A row of tiles drawn
         // from more than its titles (networks, genres, moods, the holiday's and the year's, the funnel) is told none, and reloads.
