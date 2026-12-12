@@ -787,9 +787,10 @@ final class ExpandedDetailContainerView: UIView {
                 self.revealSeasonPill(i, animated: true)
                 // Only a change of season scrolls the rail; returning to the current one leaves it.
                 guard i != self.selectedSeasonIndex else { return }
+                let direction = i > self.selectedSeasonIndex ? 1 : -1   // Remedia: the way the rail slides
                 self.selectSeasonPill(i)   // highlight + current season follow focus
                 if i < self.seasonRefIDs.count {
-                    self.belowFoldCollection.scrollEpisodesToSeason(seasonRefID: self.seasonRefIDs[i])
+                    self.belowFoldCollection.scrollEpisodesToSeason(seasonRefID: self.seasonRefIDs[i], direction: direction)   // Remedia: direction
                 }
             }
             // Select opens the season's page; unwired, it re-affirms the season in the rail.

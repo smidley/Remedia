@@ -1116,6 +1116,26 @@ final class RemediaScopeTests: XCTestCase {
         XCTAssertFalse(startsMoving(lines(of: "b"), within: 0.6), "the season already showing: nothing plays")
     }
 
+    /// A season change by the pills puts the rail there at once and slides it in: the line of the cards
+    /// it brought on screen still draws in once, as one flow, and ends up filled.
+    func test_seasonLine_drawsIn_whenTheSeasonChangeSlidesTheRailIn() throws {
+        try XCTSkipIf(UIAccessibility.isReduceMotionEnabled, "with Reduce Motion nothing moves")
+        let rail = loadedRail((1...8).map { episode("a\($0)", season: "s1", watched: true) }
+            + (1...8).map { episode("b\($0)", season: "s2", watched: true) })
+        func lines(of season: String) -> [RemediaSeasonLineView] {
+            linesOnScreen(of: rail).filter { $0.episode.hasPrefix(season) && $0.episode.dropFirst() <= "5" }.map(\.line)
+        }
+        let settle = RemediaMotion.settle + 0.6
+        RunLoop.main.run(until: Date().addingTimeInterval(settle))
+        for (season, cards, direction) in [("s2", "b", 1), ("s1", "a", -1)] {
+            rail.scrollEpisodesToSeason(seasonRefID: season, direction: direction)
+            XCTAssertTrue(startsMoving(lines(of: cards), within: 1), "the line of \(season) draws in after the slide")
+            RunLoop.main.run(until: Date().addingTimeInterval(settle))
+            XCTAssertGreaterThanOrEqual(lines(of: cards).count, 5)
+            XCTAssertTrue(lines(of: cards).allSatisfy { filledWidths(of: $0) == halves(of: $0) }, "and ends up filled")
+        }
+    }
+
     /// The card: five across, the episode's number and name under the still, a tick in the still's
     /// upper right corner once it is watched, and a play mark on the one to watch next.
     func test_episodeCards_areFiveAcross_withNumberAndNameUnderTheStill_andMarksOnIt() throws {

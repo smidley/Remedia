@@ -951,7 +951,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     }
 
     /// Scrolls the rail to the season's first episode, as Apple's does on pill focus. Focus stays put.
-    func scrollEpisodesToSeason(seasonRefID: String) {
+    /// `direction` is +1 going to a later season and -1 to an earlier one (0: no slide, the rail glides).
+    func scrollEpisodesToSeason(seasonRefID: String, direction: Int = 0) {
         guard let epSection = sectionKinds.firstIndex(of: .episodes) else { return }
         guard let itemIdx = cachedEpisodes.firstIndex(where: {
             if case let .episode(id) = $0, let ep = episodesByID[id] {
@@ -959,7 +960,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
             }
             return false
         }) else { return }
-        scrollOrthogonalEpisodes(toItem: itemIdx, epSection: epSection, animated: true)
+        // Remedia: a season change puts the rail there at once and slides it in; it does not glide past every card between.
+        scrollOrthogonalEpisodes(toItem: itemIdx, epSection: epSection, animated: direction == 0, slide: direction)
     }
 
     /// Targets the item's own episode (a season's first), positioned in `layoutSubviews` before first render.
@@ -1007,7 +1009,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     /// Drive the orthogonal episode scroller's contentOffset.x to a given episode.
     /// Returns false if the scroller doesn't exist yet (caller may retry).
     @discardableResult
-    private func scrollOrthogonalEpisodes(toItem itemIdx: Int, epSection: Int, animated: Bool) -> Bool {
+    private func scrollOrthogonalEpisodes(toItem itemIdx: Int, epSection: Int, animated: Bool, slide: Int = 0) -> Bool {
         // Remember this as the Down-from-pills focus target.
         currentSeasonFirstEpisode = IndexPath(item: itemIdx, section: epSection)
         // Remedia: the timeline rests on the season's start where that shows the episode.
@@ -1040,6 +1042,9 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         let maxX = max(base, scroller.contentSize.width - scroller.bounds.width + scroller.contentInset.right)
         let clampedX = min(max(base, base + delta), maxX)
         scroller.setContentOffset(CGPoint(x: clampedX, y: scroller.contentOffset.y), animated: animated)
+        // Remedia: the rail slides in the direction of travel; the cards it brought on screen are made now, so their line waits for the flow.
+        if slide != 0 { collectionView.layoutIfNeeded() }
+        RemediaSeasonSlide.run(on: scroller, direction: slide)
         return true
     }
 
