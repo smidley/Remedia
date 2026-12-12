@@ -6,6 +6,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
+- With the Apple TV keyboard set to Grid, open Search. The big card (a holiday's or Your year) should fit between the keyboard and the right edge. Type two letters and press Right along a row of results: the selected poster should always be fully on screen, and nothing should be drawn over the keyboard. With the Linear keyboard nothing should look different.
 - The playback engine is updated to AetherEngine 7.82.0. Play a few titles of different kinds (HDR, Dolby Vision, AV1, a title with styled subtitles) and some Live TV channels: each should start, seek and sound as before.
 - With Upscale SD and 720p on (Settings, Playback), play a 720p title on a 4K TV: it should look at least as sharp as before.
 - Play a Dolby Digital Plus Atmos title: it should have sound, in Atmos or in plain 5.1, never silent.

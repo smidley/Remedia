@@ -24,6 +24,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 ## Next build
 
+- Fixed: on the Search tab with the Grid keyboard layout, the results now fit beside the keyboard. The holiday and year cards no longer run off the right edge, rows scroll to bring the selected poster fully into view, and a poster that scrolls away is cut at the keyboard instead of drawn over it.
 - The playback engine is AetherEngine 7.82.0. With Upscale SD and 720p on, 720p titles are scaled with a sharper filter. A title in an Atmos soundtrack that played silent now falls back to its 5.1 core. A short network dropout is less likely to end a title or a Live TV channel, and a Matroska file with FLAC sound loads its subtitle fonts sooner.
 
 ## Build 51 (2026-12-09)
