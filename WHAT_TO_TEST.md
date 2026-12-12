@@ -4,7 +4,7 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 52 (2026-12-12)
 
 - With the Apple TV keyboard set to Grid, open Search. The big card (a holiday's or Your year) should fit between the keyboard and the right edge. Type two letters and press Right along a row of results: the selected poster should always be fully on screen, and nothing should be drawn over the keyboard. With the Linear keyboard nothing should look different.
 - The playback engine is updated to AetherEngine 7.82.0. Play a few titles of different kinds (HDR, Dolby Vision, AV1, a title with styled subtitles) and some Live TV channels: each should start, seek and sound as before.
