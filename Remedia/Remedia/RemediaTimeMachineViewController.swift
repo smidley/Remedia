@@ -552,8 +552,8 @@ final class RemediaTimeMachineViewController: UIViewController, MenuBackHandling
     }
 
     private func showDecade(_ decade: Int) {
-        if let former = cabin.viewport.destination, former.decade != decade { cabin.reflectFlight() }
-        cabin.viewport.travel(to: decade)
+        // The dial, readout and shelf answer every click; the sky and the light on the metal wait for a rest.
+        cabin.viewport.settle(on: decade)
         cabin.decade = decade
         // No dissolve of the whole readout: only the segments that switch off fade, in the
         // colour they were lit in, so the number is set before the era's phosphor.

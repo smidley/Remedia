@@ -574,6 +574,67 @@ final class RemediaTimeMachineTests: XCTestCase {
         .init(id: "visible", providerID: server.id, title: "Video", kind: .mixed)
     }
 
+    // The dial answers every click at once; the sky follows only once the dial has rested, and only for the last decade.
+    func test_theSky_followsTheDialOnlyOnceItHasRested_andOnlyForTheLastDecade() async throws {
+        guard !UIAccessibility.isReduceMotionEnabled else { throw XCTSkip("With Reduce Motion the sky follows at once.") }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let previous = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        let host = UIViewController()
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        let rest = RemediaMotion.timeMachineSkySettle
+        RemediaMotion.timeMachineSkySettle = 0.3
+        defer { RemediaMotion.timeMachineSkySettle = rest; window.isHidden = true; window.rootViewController = nil; previous?.makeKey() }
+        let viewport = RemediaTimeViewport(frame: CGRect(x: 0, y: 0, width: 640, height: 164))
+        host.view.addSubview(viewport)
+        var arrivals: [Int] = []
+        viewport.onArrival = { arrivals.append($0) }
+        viewport.settle(on: 1990)
+        XCTAssertEqual(viewport.destination?.decade, 1990, "the first sky is there at once")
+        for decade in [1980, 2000, 2010, 2000] { viewport.settle(on: decade) }
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(viewport.destination?.decade, 1990, "no sky changes while the clicks keep coming")
+        try await wait { viewport.destination?.decade == 2000 }
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(arrivals, [2000], "only the decade the dial rested on is travelled to")
+        // A dial that comes back to the decade on show lets the change that waited go.
+        viewport.settle(on: 1970)
+        viewport.settle(on: 2000)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(viewport.destination?.decade, 2000)
+        XCTAssertEqual(arrivals, [2000])
+        // A screen that stops (a film's page opens over it) takes the sky change that waited at once, with no flight.
+        viewport.settle(on: 1960)
+        viewport.settleAtOnce()
+        XCTAssertEqual(viewport.destination?.decade, 1960)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(arrivals, [2000], "no flight and no light behind the page")
+    }
+
+    // The new sky is in the window first; its light reaches the metal round it a beat later.
+    func test_theRim_catchesTheNewSkysLight_aBeatAfterTheSky() throws {
+        guard !UIAccessibility.isReduceMotionEnabled, !MADimFlashingLightsEnabled() else { throw XCTSkip("No light moves here.") }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let previous = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        let host = UIViewController()
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil; previous?.makeKey() }
+        let cabin = RemediaTimeCabin(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        host.view.addSubview(cabin)
+        let spill = cabin.jumpSpill
+        XCTAssertNil(spill.animation(forKey: "flight"), "nothing lights the metal before a sky changes")
+        let before = spill.convertTime(CACurrentMediaTime(), from: nil)
+        cabin.reflectFlight(of: 2000)
+        let light = try XCTUnwrap(spill.animation(forKey: "flight") as? CAKeyframeAnimation)
+        XCTAssertEqual(light.beginTime - before, RemediaMotion.timeMachineRimLag, accuracy: 0.05)
+        let colour = try XCTUnwrap(spill.colors?.first)
+        XCTAssertEqual(UIColor(cgColor: colour as! CGColor).cgColor.components?.prefix(3).map { $0 },
+                       RemediaTimeCabin.phosphor(of: 2000).cgColor.components?.prefix(3).map { $0 }, "in the new decade's colour")
+    }
+
     private func wait(_ condition: () -> Bool) async throws {
         let end = ContinuousClock.now + .seconds(3)
         while !condition(), ContinuousClock.now < end { try await Task.sleep(for: .milliseconds(10)) }

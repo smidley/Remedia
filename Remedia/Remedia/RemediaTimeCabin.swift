@@ -8,10 +8,12 @@ final class RemediaTimeCabin: UIView {
     var decade = 1990
     private let hull = UIImageView(image: UIImage(named: "TimeMachineHull"))
     let viewport = RemediaTimeViewport()
-    private let jumpSpill = CAGradientLayer()
+    let jumpSpill = CAGradientLayer()
     private let lamps = [CAGradientLayer(), CAGradientLayer()]
 
-    var phosphor: UIColor {
+    var phosphor: UIColor { Self.phosphor(of: decade) }
+
+    static func phosphor(of decade: Int) -> UIColor {
         switch decade {
         case ..<1980: .init(red: 0.91, green: 0.67, blue: 0.38, alpha: 1)
         case 1980: .init(red: 0.55, green: 0.84, blue: 0.71, alpha: 1)
@@ -43,6 +45,7 @@ final class RemediaTimeCabin: UIView {
         jumpSpill.opacity = 0
         layer.addSublayer(jumpSpill)
         addSubview(viewport)
+        viewport.onArrival = { [weak self] in self?.reflectFlight(of: $0) }
     }
 
     @available(*, unavailable)
@@ -71,9 +74,16 @@ final class RemediaTimeCabin: UIView {
         }
     }
 
-    func reflectFlight() {
+    /// The light of the sky that has just begun to change to `decade`'s reaches the metal round the window a
+    /// beat after the sky does (`RemediaMotion.timeMachineRimLag`), in that decade's own colour.
+    func reflectFlight(of decade: Int) {
         guard window != nil, !UIAccessibility.isReduceMotionEnabled, !MADimFlashingLightsEnabled() else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        jumpSpill.colors = [Self.phosphor(of: decade).withAlphaComponent(0.72).cgColor, UIColor.clear.cgColor]
+        CATransaction.commit()
         let spill = CAKeyframeAnimation(keyPath: "opacity")
+        spill.beginTime = jumpSpill.convertTime(CACurrentMediaTime(), from: nil) + RemediaMotion.timeMachineRimLag
         spill.values = [0, 0.15, 0.63, 0.47, 0]
         spill.keyTimes = [0, 0.21, 0.49, 0.66, 1]
         spill.duration = RemediaMotion.timeMachineFlight
@@ -91,6 +101,7 @@ final class RemediaTimeCabin: UIView {
     }
 
     func stop() {
+        viewport.settleAtOnce()
         viewport.stop()
         jumpSpill.removeAnimation(forKey: "flight")
         for lamp in lamps { lamp.removeAnimation(forKey: "power") }

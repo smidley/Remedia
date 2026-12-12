@@ -28,6 +28,11 @@ enum RemediaMotion {
     static let timeMachineWarp = settle * 3
 
     static let timeMachineFlight = settle * 4
+    /// How long the dial rests after its last click before the sky in the window follows it. A `var` only
+    /// so that a test can shorten it.
+    static var timeMachineSkySettle = settle + quick
+    /// The beat between the new sky showing in the window and its light reaching the metal around it.
+    static let timeMachineRimLag = quick
     static let timeMachineTickerPause = settle * 4
     static let timeMachineTickerSpeed: CGFloat = 72  // TV points per second
     /// A case's lid opening or its tape sliding out, with the light that goes with them.

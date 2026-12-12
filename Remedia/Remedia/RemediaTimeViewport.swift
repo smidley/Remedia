@@ -23,6 +23,11 @@ final class RemediaTimeViewport: UIView, MTKViewDelegate {
     private var began = -Double.infinity
     private var from: Float = 0
     private var target: Float = 0
+    private var settling: Task<Void, Never>?
+    private var pending: Int?
+    /// Told, with the decade, each time the sky has begun to change to another one: the cabin's metal catches
+    /// the new sky's light a beat later.
+    var onArrival: ((Int) -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -103,6 +108,43 @@ final class RemediaTimeViewport: UIView, MTKViewDelegate {
         target = 0
         sky.layer.removeAllAnimations()
         sky.transform = .identity
+    }
+
+    /// The dial is on `decade`. The first sky, a still one with Reduce Motion and one in no window follow at once;
+    /// otherwise the sky changes only once the dial has rested there for `RemediaMotion.timeMachineSkySettle`,
+    /// so turning through several decades shows only the last one's sky. A dial that comes back to the decade
+    /// on show lets the change that waited go.
+    func settle(on decade: Int) {
+        settling?.cancel()
+        settling = nil
+        pending = nil
+        guard let shown = destination?.decade else { return travel(to: decade) }
+        guard shown != decade else { return }
+        guard window != nil, !UIAccessibility.isReduceMotionEnabled else { return travel(to: decade) }
+        pending = decade
+        settling = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(RemediaMotion.timeMachineSkySettle))
+            guard !Task.isCancelled, let self else { return }
+            settling = nil
+            pending = nil
+            let former = destination?.decade
+            travel(to: decade)
+            if let former, former != decade { onArrival?(decade) }
+        }
+    }
+
+    /// The screen stops (a film's page opens over it, the app goes inactive): a change that waited for the dial
+    /// to rest is made now with no flight and no light, so nothing is let off behind the page and the sky
+    /// still agrees with the dial.
+    func settleAtOnce() {
+        settling?.cancel()
+        settling = nil
+        guard let decade = pending else { return }
+        pending = nil
+        let next = RemediaTimeSky(decade: decade)
+        destination = next
+        origin = next
+        sky.image = next.still
     }
 
     func travel(to decade: Int) {
