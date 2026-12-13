@@ -57,7 +57,8 @@ final class JellyfinBrowseSurfaceTests: XCTestCase {
                        [["Watch from Beginning", "More Info", "Go to Episode", "Go to Show"],
                         ["Mark as Unwatched"], ["Refresh Metadata"]])
         XCTAssertEqual(menu(JellyfinFixtures.mediaItem("m1")).map { $0.map(\.title) },
-                       [["Watch from Beginning", "More Info"], ["Mark as Watched"], ["Refresh Metadata"]])
+                       // Remedia: a film or a show can be set aside on the Shortlist.
+                       [["Watch from Beginning", "More Info", "Add to Shortlist"], ["Mark as Watched"], ["Refresh Metadata"]])
     }
 
     func test_providerTileMenu_continueWatching_removeOnlyWhereJellyfinCanDoIt() {

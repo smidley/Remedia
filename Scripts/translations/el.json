@@ -317,6 +317,10 @@
   "en": "Add to Multiview",
   "el": "Προσθήκη στην πολλαπλή προβολή"
  },
+ "Add to Shortlist": {
+  "en": "Add to Shortlist",
+  "el": "Προσθήκη στη λίστα επιλογών"
+ },
  "Address": {
   "en": "Address",
   "el": "Διεύθυνση"
@@ -1084,6 +1088,9 @@
  "Hide Episode": {
   "en": "Hide Episode",
   "el": "Απόκρυψη επεισοδίου"
+ "Hold Select on a title to remove it or see more.": {
+  "en": "Hold Select on a title to remove it or see more.",
+  "el": "Κράτησε πατημένο το Επιλογή σε έναν τίτλο για να τον αφαιρέσεις ή να δεις περισσότερα."
  },
  "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.": {
   "en": "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.",
@@ -1843,6 +1850,10 @@
   "en": "Remove Source…",
   "el": "Αφαίρεση πηγής…"
  },
+ "Remove from Shortlist": {
+  "en": "Remove from Shortlist",
+  "el": "Αφαίρεση από τη λίστα επιλογών"
+ },
  "Remove from This Apple TV": {
   "en": "Remove from This Apple TV",
   "el": "Αφαίρεση από αυτό το Apple TV"
@@ -2170,6 +2181,10 @@
  "Short & Sweet": {
   "en": "Short & Sweet",
   "el": "Σύντομα και ωραία"
+ },
+ "Shortlist": {
+  "en": "Shortlist",
+  "el": "Λίστα επιλογών"
  },
  "Show": {
   "el": "Σειρά",

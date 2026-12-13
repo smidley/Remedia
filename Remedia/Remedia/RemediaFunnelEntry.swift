@@ -25,37 +25,59 @@ enum RemediaFunnelEntry {
         }
     }
 
+    /// The Shortlist's bar, beside this one: Home has it only while the shortlist holds a title.
+    static let shortlistID = HomeSectionID(raw: "remedia.shortlist")
+
+    /// Either of Home's two bars.
+    static func isEntry(_ section: HomeSectionData) -> Bool { section.id == sectionID || section.id == shortlistID }
+
     static func inserted(into sections: [HomeSectionData], available: Bool) -> [HomeSectionData] {
-        guard available, isOn, !sections.contains(where: { $0.id == sectionID }) else { return sections }
+        guard available else { return sections }
         var sections = sections
-        // Keep Continue Watching prominent and the holiday directly beneath it. The action
-        // follows that block; without either it follows the hero, before the library rows.
-        let anchor = sections.lastIndex { $0.kind == .continueWatching || RemediaSeasonRow.isRow($0) }
-            ?? sections.lastIndex { $0.kind == .hero }
+        // Keep Continue Watching prominent and the holiday directly beneath it. The bars follow
+        // that block; without either they follow the hero, before the library rows. Find something to
+        // watch first, and the Shortlist under it.
+        var place = (sections.lastIndex { $0.kind == .continueWatching || RemediaSeasonRow.isRow($0) }
+            ?? sections.lastIndex { $0.kind == .hero }).map { $0 + 1 } ?? 0
+        if isOn, !sections.contains(where: { $0.id == sectionID }) {
+            sections.insert(bar(sectionID, ref: "open", title: String(localized: "Find something to watch")), at: place)
+            place += 1
+        }
+        // The count is in the item's id, so a bar whose count changed is a bar drawn again.
+        let count = RemediaShortlist.titles().count
+        if count > 0, !sections.contains(where: { $0.id == shortlistID }) {
+            sections.insert(bar(shortlistID, ref: "open-\(count)", title: String(localized: "Shortlist")), at: place)
+        }
+        return sections
+    }
+
+    private static func bar(_ id: HomeSectionID, ref: String, title: String) -> HomeSectionData {
         let item = MediaItem(
-            ref: .init(providerID: "remedia-funnel", itemID: "open"), kind: .unknown,
-            title: String(localized: "Find something to watch"), sortTitle: nil, overview: nil, year: nil, runtime: nil,
+            ref: .init(providerID: id == sectionID ? "remedia-funnel" : "remedia-shortlist", itemID: ref), kind: .unknown,
+            title: title, sortTitle: nil, overview: nil, year: nil, runtime: nil,
             parentRef: nil, grandparentRef: nil, episodeNumber: nil, seasonNumber: nil, childProgress: nil,
             userState: .init(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
             artwork: .init(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
             parentArtwork: nil, grandparentArtwork: nil)
-        let row = HomeSectionData(id: sectionID, kind: .recentlyAdded, title: nil,
-                                  headerStyle: .swiftUIInfiniteRow, totalSize: nil, items: [item],
-                                  hubKey: nil, hubIdentifier: nil)
-        sections.insert(row, at: anchor.map { $0 + 1 } ?? 0)
-        return sections
+        return HomeSectionData(id: id, kind: .recentlyAdded, title: nil,
+                               headerStyle: .swiftUIInfiniteRow, totalSize: nil, items: [item],
+                               hubKey: nil, hubIdentifier: nil)
     }
 
     static func cell(in list: UICollectionView, at path: IndexPath, section: HomeSectionData) -> UICollectionViewCell? {
-        guard section.id == sectionID else { return nil }
+        guard isEntry(section) else { return nil }
         list.register(RemediaFunnelEntryCell.self, forCellWithReuseIdentifier: RemediaFunnelEntryCell.reuseID)
-        return list.dequeueReusableCell(withReuseIdentifier: RemediaFunnelEntryCell.reuseID, for: path)
+        let cell = list.dequeueReusableCell(withReuseIdentifier: RemediaFunnelEntryCell.reuseID, for: path)
+        // One cell class for both bars: a cell handed on is dressed again as the bar it is for.
+        (cell as? RemediaFunnelEntryCell)?.dress(shortlist: section.id == shortlistID ? RemediaShortlist.titles().count : nil)
+        return cell
     }
 
     static func open(_ section: HomeSectionData, from presenter: UIViewController) -> Bool {
-        guard section.id == sectionID else { return false }
+        guard isEntry(section) else { return false }
         guard let server = RemediaNetworkStore.signedIn, presenter.presentedViewController == nil else { return true }
-        presenter.present(RemediaFunnelViewController(server: server), animated: false)
+        presenter.present(section.id == shortlistID ? RemediaShortlistViewController(server: server)
+                          : RemediaFunnelViewController(server: server), animated: false)
         return true
     }
 }
@@ -63,6 +85,10 @@ enum RemediaFunnelEntry {
 final class RemediaFunnelEntryCell: UICollectionViewCell {
     static let reuseID = "RemediaFunnelEntryCell"
     private let card = TVCardView()
+    private let icon = UIImageView(image: UIImage(systemName: "sparkles"))
+    private let title = UILabel()
+    /// How many titles the Shortlist holds: the Shortlist's bar only.
+    private let count = UILabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -76,10 +102,8 @@ final class RemediaFunnelEntryCell: UICollectionViewCell {
         card.contentSize = RemediaFunnelEntry.tile.hostSize
         contentView.addSubview(card)
         card.contentView.backgroundColor = UIColor(white: 0.12, alpha: 1)
-        let icon = UIImageView(image: UIImage(systemName: "sparkles"))
         icon.tintColor = .white
         icon.contentMode = .scaleAspectFit
-        let title = UILabel()
         title.text = String(localized: "Find something to watch")
         title.font = .systemFont(ofSize: 32, weight: .semibold)
         title.textColor = .white
@@ -87,7 +111,11 @@ final class RemediaFunnelEntryCell: UICollectionViewCell {
         let arrow = UIImageView(image: UIImage(systemName: "chevron.right"))
         arrow.tintColor = .white
         arrow.contentMode = .scaleAspectFit
-        for view in [icon, title, arrow] as [UIView] {
+        count.font = .systemFont(ofSize: 30, weight: .semibold)
+        count.textColor = UIColor(white: 0.7, alpha: 1)
+        count.setContentHuggingPriority(.required, for: .horizontal)
+        count.setContentCompressionResistancePriority(.required, for: .horizontal)
+        for view in [icon, title, count, arrow] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             card.contentView.addSubview(view)
         }
@@ -101,7 +129,9 @@ final class RemediaFunnelEntryCell: UICollectionViewCell {
             icon.widthAnchor.constraint(equalToConstant: 36), icon.heightAnchor.constraint(equalToConstant: 36),
             title.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 24),
             title.centerYAnchor.constraint(equalTo: card.contentView.centerYAnchor),
-            title.trailingAnchor.constraint(lessThanOrEqualTo: arrow.leadingAnchor, constant: -28),
+            title.trailingAnchor.constraint(lessThanOrEqualTo: count.leadingAnchor, constant: -20),
+            count.trailingAnchor.constraint(equalTo: arrow.leadingAnchor, constant: -20),
+            count.centerYAnchor.constraint(equalTo: card.contentView.centerYAnchor),
             arrow.trailingAnchor.constraint(equalTo: card.contentView.trailingAnchor, constant: -28),
             arrow.centerYAnchor.constraint(equalTo: card.contentView.centerYAnchor),
             arrow.widthAnchor.constraint(equalToConstant: 22), arrow.heightAnchor.constraint(equalToConstant: 28)
@@ -110,6 +140,17 @@ final class RemediaFunnelEntryCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("Not Storyboard-backed") }
+
+    /// The bar for Find something to watch (`shortlist` nil), or for the Shortlist, with how many titles it holds.
+    func dress(shortlist: Int?) {
+        let shortlisted = shortlist != nil
+        icon.image = UIImage(systemName: shortlisted ? "bookmark" : "sparkles")
+        title.text = shortlisted ? String(localized: "Shortlist") : String(localized: "Find something to watch")
+        count.text = shortlist.map { $0.formatted() }
+        accessibilityIdentifier = shortlisted ? "remedia.shortlist.open" : "remedia.funnel.open"
+        accessibilityLabel = title.text
+        accessibilityValue = count.text
+    }
 
     /// A dark bar on a dark page: TVUIKit's lift alone barely showed that the bar had focus. The line is
     /// the bar's own border, so it grows with the lift, and it changes at once with focus: nothing is timed.

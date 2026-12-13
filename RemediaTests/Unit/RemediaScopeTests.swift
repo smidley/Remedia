@@ -1623,7 +1623,7 @@ final class RemediaScopeTests: XCTestCase {
         page.item = show
         let row = try buttonRow(in: page)
         XCTAssertEqual(glyphs(on: row), ["play.fill", "checkmark", "ellipsis"])
-        XCTAssertEqual(RemediaDetailRow.more(in: row).map(\.title), ["Shuffle", "Add to Favorites", "Details", "Explore Related"])
+        XCTAssertEqual(RemediaDetailRow.more(in: row).map(\.title), ["Shuffle", "Add to Favorites", "Details", "Add to Shortlist", "Explore Related"])
     }
 
     /// The carousel shows one title after another on the same page.
@@ -1635,7 +1635,7 @@ final class RemediaScopeTests: XCTestCase {
         page.item = movie
         let row = try buttonRow(in: page)
         XCTAssertEqual(glyphs(on: row), ["play.fill", "checkmark", "ellipsis"])
-        XCTAssertEqual(RemediaDetailRow.more(in: row).map(\.title), ["Add to Favorites", "Details", "Explore Related"])
+        XCTAssertEqual(RemediaDetailRow.more(in: row).map(\.title), ["Add to Favorites", "Details", "Add to Shortlist", "Explore Related"])
     }
 
     /// A title's files are known only once the server has answered, so Play Version joins the list then.
@@ -1649,7 +1649,7 @@ final class RemediaScopeTests: XCTestCase {
         await eventually { page.isContentReady }
         XCTAssertEqual(glyphs(on: row), ["play.fill", "checkmark", "ellipsis"])
         XCTAssertEqual(RemediaDetailRow.more(in: row).map(\.title),
-                       ["Remove from Favorites", "Details", "Play Version", "Explore Related"])
+                       ["Remove from Favorites", "Details", "Play Version", "Add to Shortlist", "Explore Related"])
     }
 
     /// The page names none of the cast beside the buttons, where it named three: the Cast & Crew

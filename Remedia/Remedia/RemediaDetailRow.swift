@@ -22,6 +22,9 @@ enum RemediaDetailRow {
         ("heart", "Add to Favorites", "heart"),
         ("heart.fill", "Remove from Favorites", "heart.slash"),
         ("text.page", "Details", "info.circle"),
+        // A film or a show set aside to choose between (`RemediaShortlistMenu`): what a press does, by the glyph it shows.
+        ("bookmark", "Add to Shortlist", "bookmark"),
+        ("bookmark.fill", "Remove from Shortlist", "bookmark.slash"),
         ("square.stack", "Play Version", "square.stack"),
         ("tv", "Go to Show", "tv"),
         // The related map (`RemediaRelatedMapViewController`), on a film's or a show's page.

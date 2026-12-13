@@ -40,6 +40,8 @@ enum RemediaLinks {
         }
         // Each user's Seerr session is its own, and Seerr's titles are held to the user's limits as last read.
         RemediaSeerr.jellyfinChanged()
+        // The shortlist follows the rows: a title watched since it was set aside leaves it.
+        RemediaShortlist.followTheServer()
         // The rows are being read: the look for a title added while the app is open follows them.
         (look ?? .shared).follow(signedIn: signedIn)
         // With Content Filtering or Generated Subtitles on, the speech model is fetched now if it is

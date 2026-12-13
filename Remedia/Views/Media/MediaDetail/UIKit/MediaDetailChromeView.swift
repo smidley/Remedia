@@ -740,6 +740,8 @@ final class MediaDetailChromeView: UIView {
             actionButtonsStack.addArrangedSubview(goToShow)
         }
         playButton = play
+        // Remedia: a film or a show can be set aside on the Shortlist, from More's list.
+        RemediaShortlistMenu.addButton(to: actionButtonsStack, for: item, make: makeCircleButton)
         // Remedia: a film's or a show's page leads to its related map, from More's list.
         RemediaRelatedMapViewController.addButton(to: actionButtonsStack, for: item, make: makeCircleButton) { [weak self] in self?.hostViewController }
         // Remedia: a show Seerr still takes a request for a season of offers those seasons, from More's list.

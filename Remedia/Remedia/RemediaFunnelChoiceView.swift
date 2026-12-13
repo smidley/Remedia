@@ -6,6 +6,8 @@ import UIKit
 /// on the whole card, so reaching one of three results never requires navigating nested buttons.
 final class RemediaFunnelChoiceView: UIView {
     private let selected: () -> Void
+    /// Hold Select: the shortlist's cards offer More Info and Remove. Handed the card, for where its menu opens from.
+    private let held: ((UIView) -> Void)?
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let playLabel = UILabel()
@@ -26,8 +28,9 @@ final class RemediaFunnelChoiceView: UIView {
     private static let pressedScale: CGFloat = 0.84
 
     init(title: String, subtitle: String? = nil, symbol: String? = nil, picture: URL? = nil, chosen: Bool = false,
-         action: String = String(localized: "Play"), selected: @escaping () -> Void) {
+         action: String = String(localized: "Play"), held: ((UIView) -> Void)? = nil, selected: @escaping () -> Void) {
         self.selected = selected
+        self.held = held
         super.init(frame: .zero)
         backgroundColor = Self.face
         layer.borderColor = UIColor.white.cgColor
@@ -108,11 +111,29 @@ final class RemediaFunnelChoiceView: UIView {
                 tick.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24)
             ])
         }
+        if held != nil {
+            // Select fires on release, and never once the hold has claimed the press. Play/Pause is its own press.
+            let hold = TileLongPress.makeRecognizer(target: self, action: #selector(holding(_:)))
+            addGestureRecognizer(hold)
+            addGestureRecognizer(TileLongPress.makeSelectTap(target: self, action: #selector(pressed), yieldingTo: hold))
+            let playPause = UITapGestureRecognizer(target: self, action: #selector(pressed))
+            playPause.allowedPressTypes = [NSNumber(value: UIPress.PressType.playPause.rawValue)]
+            addGestureRecognizer(playPause)
+            return
+        }
         let tap = UITapGestureRecognizer(target: self, action: #selector(pressed))
         tap.allowedPressTypes = [NSNumber(value: UIPress.PressType.select.rawValue)]
             + (symbol == nil ? [NSNumber(value: UIPress.PressType.playPause.rawValue)] : [])
         addGestureRecognizer(tap)
     }
+
+    @objc private func holding(_ hold: UILongPressGestureRecognizer) {
+        guard hold.state == .began else { return }
+        held?(self)
+    }
+
+    /// The line under the title, drawn again: the shortlist's finish times move on with the clock.
+    func setSubtitle(_ text: String?) { subtitleLabel.text = text }
 
     deinit { imageTask?.cancel() }
 

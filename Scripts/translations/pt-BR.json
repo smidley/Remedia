@@ -991,6 +991,10 @@
   "en": "Add to Playlist",
   "pt-BR": "Adicionar à playlist"
  },
+ "Add to Shortlist": {
+  "en": "Add to Shortlist",
+  "pt-BR": "Adicionar à pré-seleção"
+ },
  "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.": {
   "en": "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.",
   "pt-BR": "Adicione suas próprias fontes de TV ao vivo: a TV ao vivo do seu servidor Jellyfin ou uma playlist IPTV do seu provedor. O Remedia não oferece canais próprios."
@@ -2871,6 +2875,10 @@
   "en": "Hold Select on a channel in the guide and choose Add to Favorites. Favorites from every source share one list.",
   "pt-BR": "Segure Selecionar em um canal do guia e escolha Adicionar aos favoritos. Os favoritos de todas as fontes ficam em uma só lista."
  },
+ "Hold Select on a title to remove it or see more.": {
+  "en": "Hold Select on a title to remove it or see more.",
+  "pt-BR": "Segure Selecionar em um título para removê-lo ou ver mais."
+ },
  "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.": {
   "en": "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.",
   "pt-BR": "Segure Selecionar para mover a TV ao vivo para cima ou para baixo. Ela sai da barra lateral quando as fontes são removidas."
@@ -4545,6 +4553,10 @@
   "en": "Remove from Recently Searched",
   "pt-BR": "Remover das buscas recentes"
  },
+ "Remove from Shortlist": {
+  "en": "Remove from Shortlist",
+  "pt-BR": "Remover da pré-seleção"
+ },
  "Remove from This Apple TV": {
   "en": "Remove from This Apple TV",
   "pt-BR": "Remover desta Apple TV"
@@ -5120,6 +5132,10 @@
  "Short & Sweet": {
   "en": "Short & Sweet",
   "pt-BR": "Curtinhos"
+ },
+ "Shortlist": {
+  "en": "Shortlist",
+  "pt-BR": "Pré-seleção"
  },
  "Show": {
   "en": "Show",

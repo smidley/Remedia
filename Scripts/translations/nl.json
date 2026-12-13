@@ -991,6 +991,10 @@
   "en": "Add to Playlist",
   "nl": "Zet in afspeellijst"
  },
+ "Add to Shortlist": {
+  "en": "Add to Shortlist",
+  "nl": "Zet op de voorselectie"
+ },
  "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.": {
   "en": "Add your own Live TV sources: your Jellyfin server's Live TV or an IPTV playlist from your provider. Remedia provides no channels of its own.",
   "nl": "Voeg je eigen live-tv-bronnen toe: de live-tv van je Jellyfin-server of een IPTV-afspeellijst van je provider. Remedia levert zelf geen zenders."
@@ -2871,6 +2875,10 @@
   "en": "Hold Select on a channel in the guide and choose Add to Favorites. Favorites from every source share one list.",
   "nl": "Houd de selectieknop ingedrukt op een zender in de gids en kies ‘Zet in favorieten’. Favorieten uit alle bronnen delen één lijst."
  },
+ "Hold Select on a title to remove it or see more.": {
+  "en": "Hold Select on a title to remove it or see more.",
+  "nl": "Houd de selectieknop ingedrukt op een titel om hem te verwijderen of meer te zien."
+ },
  "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.": {
   "en": "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.",
   "nl": "Houd de selectieknop ingedrukt om Live-tv omhoog of omlaag te verplaatsen. Het verdwijnt uit de zijbalk als de bronnen zijn verwijderd."
@@ -4545,6 +4553,10 @@
   "en": "Remove from Recently Searched",
   "nl": "Verwijder uit Recent gezocht"
  },
+ "Remove from Shortlist": {
+  "en": "Remove from Shortlist",
+  "nl": "Haal van de voorselectie"
+ },
  "Remove from This Apple TV": {
   "en": "Remove from This Apple TV",
   "nl": "Verwijder van deze Apple TV"
@@ -5120,6 +5132,10 @@
  "Short & Sweet": {
   "en": "Short & Sweet",
   "nl": "Kort en krachtig"
+ },
+ "Shortlist": {
+  "en": "Shortlist",
+  "nl": "Voorselectie"
  },
  "Show": {
   "en": "Show",

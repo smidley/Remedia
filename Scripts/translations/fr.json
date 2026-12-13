@@ -235,6 +235,10 @@
   "en": "Add to Multiview",
   "fr": "Ajouter à la multivue"
  },
+ "Add to Shortlist": {
+  "en": "Add to Shortlist",
+  "fr": "Ajouter à la présélection"
+ },
  "Address": {
   "en": "Address",
   "fr": "Adresse"
@@ -886,6 +890,9 @@
  "Hide Episode": {
   "en": "Hide Episode",
   "fr": "Masquer l’épisode"
+ "Hold Select on a title to remove it or see more.": {
+  "en": "Hold Select on a title to remove it or see more.",
+  "fr": "Maintenez Sélectionner sur un titre pour le retirer ou en voir plus."
  },
  "Horror": {
   "en": "Horror",
@@ -1505,6 +1512,10 @@
   "en": "Remove Source…",
   "fr": "Supprimer la source…"
  },
+ "Remove from Shortlist": {
+  "en": "Remove from Shortlist",
+  "fr": "Retirer de la présélection"
+ },
  "Remove from This Apple TV": {
   "en": "Remove from This Apple TV",
   "fr": "Retirer de cette Apple TV"
@@ -1756,6 +1767,10 @@
  "Short & Sweet": {
   "en": "Short & Sweet",
   "fr": "Court et bon"
+ },
+ "Shortlist": {
+  "en": "Shortlist",
+  "fr": "Présélection"
  },
  "Show": {
   "en": "Show",

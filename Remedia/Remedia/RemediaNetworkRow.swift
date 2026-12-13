@@ -37,14 +37,14 @@ enum RemediaNetworkRow {
     /// their own (`RemediaSeasonRow`): the page hands them their cells and sizes through the same lines.
     /// And the row of episodes on a holiday's page, which is drawn with the holiday's small cards.
     static func isRow(_ section: HomeSectionData) -> Bool {
-        section.id == sectionID || section.id == studiosID || section.id == RemediaFunnelEntry.sectionID
+        section.id == sectionID || section.id == studiosID || RemediaFunnelEntry.isEntry(section)
             || RemediaGenreRow.isRow(section) || RemediaSeasonRow.isRow(section) || RemediaSeasonRow.isEpisodes(section)
     }
 
     /// The shelf's kind of tile for one of the rows: the holiday's large card, or this row's
     /// tile, which the row under the large card has too.
     static func kind(of section: HomeSectionData) -> ShelfRowCell.TileKind {
-        if section.id == RemediaFunnelEntry.sectionID { return .funnel }
+        if RemediaFunnelEntry.isEntry(section) { return .funnel }
         return section.id == RemediaSeasonRow.sectionID ? .featured : .network
     }
 
@@ -59,7 +59,7 @@ enum RemediaNetworkRow {
     /// this row, which stands over the Studios row, and the Moods and Genres rows (`RemediaGenreRow.comesLate`).
     /// Above a row in focus they would push it down, so the page moves by as much
     /// (`applySnapshotKeepingFocusedRowStill`). The Studios row is last wherever it is, and is over nothing.
-    static func comesLate(_ id: HomeSectionID) -> Bool { id == sectionID || RemediaGenreRow.comesLate(id) }
+    static func comesLate(_ id: HomeSectionID) -> Bool { id == sectionID || id == RemediaFunnelEntry.shortlistID || RemediaGenreRow.comesLate(id) }
 
     /// Where the list itself pulled a page back to while its rows were applied, or nil when it pulled nothing back.
     /// A page grown too short for where it stood (`stood`, read before the apply) the list moves up to its own end,
@@ -111,7 +111,7 @@ enum RemediaNetworkRow {
 
     /// The row's tile size, for Home's layout: a row of shows is laid out at its cards' size. nil for any other row.
     static func tile(for section: HomeSectionData) -> MediaRowMetrics.Tile? {
-        if section.id == RemediaFunnelEntry.sectionID { return RemediaFunnelEntry.tile }
+        if RemediaFunnelEntry.isEntry(section) { return RemediaFunnelEntry.tile }
         if RemediaShowCard.isRow(section) { return RemediaShowCard.tile }
         return section.id == RemediaSeasonRow.sectionID ? RemediaSeasonRow.tile : isRow(section) ? tile : nil
     }
