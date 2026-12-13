@@ -74,3 +74,14 @@ build 22. Since then its screens have changed in these ways:
 
 One thing the text above leaves unsaid: a pick plays as Select or Play/Pause is let go, so with two or more
 users saved a held Play/Pause opens Who's Watching and plays nothing.
+
+- **Finish by** is a fourth choice of the time question, for a movie and for a show. It offers the next four
+  whole hours that are at least an hour away. At 8:40 p.m.: 10:00, 11:00, midnight and 1:00 a.m. Every estimate
+  counts from the moment of the answer: `now` plus what is left. A movie left part way counts too: with a
+  resume point (`WatchProgressPolicy`) its remaining time is the runtime less the saved position, its card
+  says Resume, and Play starts at exactly that position (`explicitStartOffset`). A saved position that is no
+  resume point starts from the beginning and is timed from the full runtime. A show is still one never started,
+  timed by its first regular episode. A runtime that is unknown never qualifies, and nothing is promised for it.
+  Each pick shows the pause screen's line, "1 hr 15 min left · Ends at 9:55 PM" (`PauseScreenText.timeLine`).
+  The deadline is a date, so a time after midnight needs no special case. The rules are
+  `RemediaDecisionFunnel.landing`, `deadlines`, `fits` and `start`.

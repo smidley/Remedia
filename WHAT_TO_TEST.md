@@ -8,6 +8,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 - Open a show with several seasons and move between the season buttons: the episode list should slide in a short way from the side the season lies on, and fade in. The artwork, heading and season buttons should not move. With Reduce Motion on there should be no slide.
 - In the Time Machine, turn the dial one decade at a time and then quickly through several: the year and the dial answer every click at once, the sky in the window changes only after you stop, and the rim of the window catches its light a moment later. A fast spin should show only the last decade's sky.
+- In Find something to watch (the bar on Home), choose Movie and then Finish by. Four clock times are offered, the first at least an hour away. Pick one and a mood: each of the up to three picks should show how long it has left and when it ends (for example "1 hr 15 min left · Ends at 9:55 PM"), and none should end after the time you chose. A film you have left part way should show Resume and count only what is left of it; Resume should start from that saved place. Try a time late enough to be after midnight, and a time so close that nothing fits: the page should say there are no more matches. Show works the same way, timed by its first episode..
 
 ## Build 52 (2026-12-12)
 

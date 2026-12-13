@@ -27,6 +27,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 - Switching seasons on a show's page now slides the episode list in from the side the season lies on, while the artwork, heading and season buttons stay still.
 - Time Machine: the sky in the window changes once the dial has rested on a decade, instead of on every click, and the light reaches the metal rim a moment after the sky.
+- Find something to watch: the time question has a new choice, Finish by. Pick a clock time and each pick shows when it would end if you start now. A film you left part way counts by what is left of it and offers Resume from that place.
 
 ## Build 52 (2026-12-12)
 
