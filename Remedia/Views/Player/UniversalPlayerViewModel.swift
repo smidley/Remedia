@@ -564,6 +564,8 @@ final class UniversalPlayerViewModel: ObservableObject {
     }
     /// Remedia: the subtitle intent this title resolves against: its show's, else the global one.
     private var showSubtitleIntent: SubtitleIntent { TrackIntentStore.effectiveSubtitleIntent(forShow: subtitleShow) }
+    /// Remedia: the audio intent this title resolves against: its show's, else the global one.
+    private var showAudioIntent: AudioIntent { TrackIntentStore.effectiveAudioIntent(forShow: subtitleShow) }
 
     // MARK: - Streaming Quality State
 
@@ -1932,7 +1934,7 @@ final class UniversalPlayerViewModel: ObservableObject {
             languages.append(contentsOf: languageCandidates(for: track))
         }
 
-        let audioIntent = TrackIntentStore.effectiveAudioIntent
+        let audioIntent = showAudioIntent
         if audioIntent.language != TrackLanguage.original {
             languages.append(audioIntent.language)
         } else if let main = TrackIntentResolver.resolveAudio(intent: audioIntent, in: serverAudioTracksFromMetadata()) {
@@ -1966,7 +1968,7 @@ final class UniversalPlayerViewModel: ObservableObject {
         case .off:
             break
         case .foreignAudio:
-            let audio = TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent,
+            let audio = TrackIntentResolver.resolveAudio(intent: showAudioIntent,
                                                          in: serverAudioTracksFromMetadata())
             if let track = TrackIntentResolver.resolveSubtitle(
                 intent: showSubtitleIntent, in: serverSubtitleTracksFromMetadata(),
@@ -3790,9 +3792,8 @@ final class UniversalPlayerViewModel: ObservableObject {
         selectAudioTrackWithoutSaving(id: id)
 
         // Picking what the intent already chooses (Original's main track) leaves it alone.
-        if let track = audioTracks.first(where: { $0.id == id }),
-           TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent, in: audioTracks)?.id != id {
-            TrackIntentStore.audioIntent = AudioIntent(from: track)
+        if let track = audioTracks.first(where: { $0.id == id }) {
+            TrackIntentStore.recordAudioPick(track, in: audioTracks, forShow: subtitleShow)
         }
         // Foreign Audio follows the new language, unless subtitles were turned off for this title.
         if case .foreignAudio = showSubtitleIntent, !subtitlesPickedOff {
@@ -4006,7 +4007,7 @@ final class UniversalPlayerViewModel: ObservableObject {
     /// language set in the app, the server's pick from the account's language.
     private var serverChosenAudioStreamId: Int? {
         TrackIntentResolver.serverChosenAudioStreamID(in: metadata.Media?.first?.Part?.first?.Stream ?? [],
-                                                    hasAudioIntent: TrackIntentStore.audioIntent != nil)
+                                                    hasAudioIntent: TrackIntentStore.audioIntent(forShow: subtitleShow) != nil)
     }
 
     /// Apply saved audio preference, in the numbered priority below. Every tier
@@ -4033,7 +4034,7 @@ final class UniversalPlayerViewModel: ObservableObject {
         //    Excludes commentary / audio-description tracks from every
         //    automatic tier — see TrackIntentResolver.resolveAudio.
         if let match = TrackIntentResolver.resolveAudio(
-            intent: TrackIntentStore.effectiveAudioIntent,
+            intent: showAudioIntent,
             in: audioTracks
         ) {
             selectAudioTrackWithoutSaving(id: match.id)

@@ -519,7 +519,7 @@ enum TrackIntentStore {
 
     // MARK: Per show
 
-    // A subtitle pick in an episode is its show's alone, so a foreign show's choice reaches no other
+    // An audio or subtitle pick in an episode is its show's alone, so a foreign show's choice reaches no other
     // show and no film. A show with no pick of its own reads the global intent. Every show is in one
     // `Data` value (a sent log's settings pass Data over; iCloud does not carry it), newest last.
 
@@ -562,6 +562,42 @@ enum TrackIntentStore {
     }
 
     // MARK: Audio
+
+    private static let showAudioKey = "trackIntent.audioByShow"
+
+    private struct ShowAudio: Codable {
+        let show: String
+        let intent: AudioIntent
+    }
+
+    private static var showAudios: [ShowAudio] {
+        get { defaults.data(forKey: showAudioKey).flatMap { try? JSONDecoder().decode([ShowAudio].self, from: $0) } ?? [] }
+        set { if let data = try? JSONEncoder().encode(newValue) { defaults.set(data, forKey: showAudioKey) } }
+    }
+
+    /// The show's stored audio intent, else the global stored one.
+    static func audioIntent(forShow show: String?) -> AudioIntent? {
+        show.flatMap { show in showAudios.last { $0.show == show }?.intent } ?? audioIntent
+    }
+
+    static func effectiveAudioIntent(forShow show: String?) -> AudioIntent {
+        audioIntent(forShow: show) ?? AudioIntent(language: TrackLanguage.english)
+    }
+
+    /// A user pick: the show's when there is one, else the global intent.
+    static func setAudioIntent(_ intent: AudioIntent, forShow show: String?) {
+        guard let show else { return audioIntent = intent }
+        var kept = showAudios.filter { $0.show != show }
+        kept.append(ShowAudio(show: show, intent: intent))
+        showAudios = Array(kept.suffix(showsKept))
+    }
+
+    /// Remembers an audio track the user picked, unless the intent already chooses it
+    /// (Original's main track, say).
+    static func recordAudioPick(_ track: MediaTrack, in tracks: [MediaTrack], forShow show: String?) {
+        guard TrackIntentResolver.resolveAudio(intent: effectiveAudioIntent(forShow: show), in: tracks)?.id != track.id else { return }
+        setAudioIntent(AudioIntent(from: track), forShow: show)
+    }
 
     static var audioIntent: AudioIntent? {
         get { storedData(audioKey).flatMap { try? JSONDecoder().decode(AudioIntent.self, from: $0) } }
@@ -666,7 +702,7 @@ enum TrackIntentStore {
     /// Test seam: wipe all current + legacy keys.
     static func resetAll() {
         for key in [
-            subtitleKey, audioKey, migratedKey, showSubtitleKey,
+            subtitleKey, audioKey, migratedKey, showSubtitleKey, showAudioKey,
             legacyAudioLanguageKey, legacyAudioJSONKey, legacyAudioMigratedKey,
             legacySubEnabledKey, legacySubLanguageKey, legacySubCodecKey,
             legacySubHIKey, legacySubJSONKey, legacySubMigratedKey
