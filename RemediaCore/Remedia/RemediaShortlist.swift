@@ -40,6 +40,11 @@ nonisolated enum RemediaShortlist {
         (item.kind == .movie || item.kind == .show) && !item.isMetadataOnly
     }
 
+    /// A title the server calls watched already would leave at the next read: it is not set aside until it is
+    /// watched no more. One that is on the list is still offered (to take off).
+    @MainActor
+    static func canAdd(_ item: MediaItem) -> Bool { offers(item) && !item.isWatched }
+
     /// What a title is known by in every library it sits in: its kind with each TMDB, IMDb or TVDB id.
     private static func marks(_ item: MediaItem) -> Set<String> {
         Set(["tmdb", "imdb", "tvdb"].compactMap { source in
@@ -136,15 +141,25 @@ extension RemediaShortlist {
     static func refresh(stillTheSameSignIn: () -> Bool, fetch: ([String]) async throws -> [MediaItem]) async {
         let key = keptKey
         let asked = titles(in: defaults, key: key)
-        guard !asked.isEmpty, let answer = try? await fetch(asked.map(\.ref.itemID)),
-              stillTheSameSignIn(), !Task.isCancelled else { return }
+        guard !asked.isEmpty else { return }
+        let answer: [MediaItem]
+        do { answer = try await fetch(asked.map(\.ref.itemID)) } catch {
+            if !Task.isCancelled { note("Shortlist: the server's answer was not read (\(DiagLog.describe(error))), the list of \(asked.count) stays") }
+            return
+        }
+        guard stillTheSameSignIn(), !Task.isCancelled else { return }
         // Read again: a title may have been set aside while the server was answering.
         let now = titles(in: defaults, key: key)
         let kept = reconciled(now.filter { entry in asked.contains { $0.ref == entry.ref } }, with: answer)
             + now.filter { entry in !asked.contains { $0.ref == entry.ref } }
         guard kept != now else { return }
+        let watched = answer.filter(\.isWatched).count
+        note("Shortlist: the server's answer left \(kept.count) of \(now.count) titles (it listed \(answer.count) of \(asked.count) asked, \(watched) of them watched)")
         save(kept, key: key)
     }
+
+    /// Counts only, never a title: Send Log carries it.
+    static var note: (String) -> Void = { DiagLog.notice(.home, $0) }
 }
 
 @MainActor

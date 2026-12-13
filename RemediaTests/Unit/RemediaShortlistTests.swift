@@ -63,6 +63,19 @@ final class RemediaShortlistTests: XCTestCase {
         XCTAssertTrue(RemediaShortlist.offers(seerr), "a flag of Seerr's is no reason to leave a film out")
     }
 
+    /// A title the server already calls watched would leave at the page's first read: it is not set aside, but one
+    /// that is on the list already can still be taken off.
+    func test_aTitleAlreadyWatched_isNotOffered_toAdd() {
+        XCTAssertFalse(RemediaShortlist.canAdd(media("w", kind: .movie, played: true)))
+        XCTAssertFalse(RemediaShortlist.canAdd(media("w", kind: .show, played: true)))
+        XCTAssertTrue(RemediaShortlist.canAdd(media("p", kind: .movie, offset: 1_800)), "started, not watched")
+        XCTAssertTrue(RemediaShortlist.canAdd(media("u", kind: .movie)))
+        XCTAssertNil(RemediaShortlistMenu.action(for: media("w", kind: .movie, played: true)), "no row to add a watched title")
+        RemediaShortlist.save([media("w", kind: .movie)])
+        XCTAssertEqual(RemediaShortlistMenu.action(for: media("w", kind: .movie, played: true))?.title, "Remove from Shortlist",
+                       "on the list already: still offered, to take off")
+    }
+
     func test_aWatchedTitleLeavesByItself_theOthersStay_inTheirOrder() {
         let list = [media("a"), media("b"), media("c")]
         let answer = [media("c"), media("b", played: true), media("a")]

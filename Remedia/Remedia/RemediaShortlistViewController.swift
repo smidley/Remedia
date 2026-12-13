@@ -21,7 +21,7 @@ import UIKit
 
 @MainActor
 final class RemediaShortlistViewController: UIViewController, MenuBackHandling {
-    private let server: JellyfinProvider
+    private var server: JellyfinProvider
     private var titles: [MediaItem] = []
     private var cards: [(item: MediaItem, view: RemediaFunnelChoiceView)] = []
     private var refreshing: Task<Void, Never>?
@@ -114,7 +114,7 @@ final class RemediaShortlistViewController: UIViewController, MenuBackHandling {
         }
         // The list may have changed while this page was not listening (behind the player): draw what it is now.
         reload()
-        guard !titles.isEmpty else { return close() }
+        guard !titles.isEmpty else { return close("the list is empty as the page appears") }
         refresh()
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
@@ -150,24 +150,33 @@ final class RemediaShortlistViewController: UIViewController, MenuBackHandling {
         guard presentedViewController == nil, viewIfLoaded?.window?.isKeyWindow == true,
               let focused = UIFocusSystem.focusSystem(for: view)?.focusedItem as? UIView,
               focused.isDescendant(of: view) else { return false }
-        close()
+        close("Menu")
         return true
     }
 
     /// Closes this page, and anything presented over it with it: asked of the page itself, a dismissal
-    /// would close only what is over it.
-    private func close() {
+    /// would close only what is over it. The log says why, in words and counts.
+    private func close(_ why: String) {
+        RemediaShortlist.note("Shortlist page: closed, \(why) (\(titles.count) titles on the page)")
         refreshing?.cancel()
         (presentingViewController ?? self).dismiss(animated: false)
     }
 
-    /// Each sign-in is a provider of its own, so two users of one server are told apart by the provider itself.
+    /// Whether the page is still for whoever is watching. The registry is brought in line again at a read or a
+    /// return to the app, and the same user's sign-in is then a new provider object: that is still this user's
+    /// page, and it goes on with the new one. Another user, or no sign-in, is not.
     @discardableResult
     private func checkUser() -> Bool {
-        guard RemediaNetworkStore.signedIn === server else {
-            close()
+        guard let now = RemediaNetworkStore.signedIn else {
+            close("nobody is signed in")
             return false
         }
+        if now === server { return true }
+        guard now.id == server.id, now.userID == server.userID else {
+            close("another user is watching")
+            return false
+        }
+        server = now
         return true
     }
 
@@ -188,7 +197,7 @@ final class RemediaShortlistViewController: UIViewController, MenuBackHandling {
         guard list != titles else { return }
         let placeInFocus = cards.firstIndex { $0.view.isFocused } ?? 0
         titles = list
-        guard !list.isEmpty else { return close() }
+        guard !list.isEmpty else { return close("the list is empty after a read") }
         build(focusing: min(placeInFocus, list.count - 1))
     }
 
@@ -265,6 +274,7 @@ enum RemediaShortlistMenu {
     static func action(for item: MediaItem) -> TileMenuAction? {
         guard RemediaShortlist.offers(item) else { return nil }
         let on = RemediaShortlist.contains(item)
+        guard on || RemediaShortlist.canAdd(item) else { return nil }
         return TileMenuAction(title: on ? "Remove from Shortlist" : "Add to Shortlist",
                               systemImage: on ? "bookmark.slash" : "bookmark") {
             RemediaShortlist.toggle(item)
@@ -274,7 +284,7 @@ enum RemediaShortlistMenu {
     /// A title's page gains a round button, which `RemediaDetailRow` lists behind More as Add to Shortlist or Remove
     /// from Shortlist by the glyph it shows. `make` is the page's own maker of a round button.
     static func addButton(to row: UIStackView, for item: MediaItem, make: (String) -> FocusableActionButton) {
-        guard RemediaShortlist.offers(item) else { return }
+        guard RemediaShortlist.offers(item), RemediaShortlist.contains(item) || RemediaShortlist.canAdd(item) else { return }
         let button = make(glyph(on: RemediaShortlist.contains(item)))
         button.accessibilityLabel = label(on: RemediaShortlist.contains(item))
         button.onPrimaryAction = { [weak button] in

@@ -145,6 +145,78 @@ final class RemediaShortlistPageTests: XCTestCase {
         XCTAssertNil(host.presentedViewController, "the empty page went")
     }
 
+    /// Brings the page up over a host, as Home does, and tears it down with the test.
+    private func present(_ page: RemediaShortlistViewController) throws -> UIViewController {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let appWindow = scene.keyWindow
+        let host = UIViewController()
+        let window = UIWindow(windowScene: scene)
+        window.frame = screen
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in
+            window.isHidden = true
+            window.rootViewController = nil
+            appWindow?.makeKey()
+        }
+        host.present(page, animated: false)
+        return host
+    }
+
+    /// The registry is brought in line again (a read, a return to the app): the same user's sign-in is a new
+    /// provider object. The page is still that user's and stays.
+    func test_theSameUsersSignIn_builtAnew_whileThePageIsOpen_keepsThePage() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items", status: 500)
+        let server = stage(fake)
+        for id in ["a", "b"] { RemediaShortlist.toggle(item(id, in: server)) }
+        let page = RemediaShortlistViewController(server: server)
+        let host = try present(page)
+        await eventually { self.titles(on: page).count == 2 }
+
+        let rebuilt = JellyfinProvider(serverID: "shortlist-page", displayName: "NAS", userID: "viewer",
+                                       client: JellyfinClient(baseURL: JellyfinFixtures.baseURL, token: "renewed", transport: fake.transport))
+        MediaProviderRegistry.shared.register(rebuilt)
+        XCTAssertFalse(RemediaNetworkStore.signedIn === server, "premise: the sign-in is another object now")
+        RemediaShortlist.toggle(item("c", in: rebuilt))   // anything that tells the page the list changed
+        await eventually { self.titles(on: page).count == 3 }
+        XCTAssertEqual(titles(on: page).count, 3, "the page drew the list again")
+        XCTAssertTrue(host.presentedViewController === page, "and stayed")
+    }
+
+    /// Another user is another sign-in: the page goes.
+    func test_anotherUsersSignIn_whileThePageIsOpen_closesThePage() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items", status: 500)
+        let server = stage(fake)
+        RemediaShortlist.toggle(item("a", in: server))
+        let page = RemediaShortlistViewController(server: server)
+        let host = try present(page)
+        await eventually { self.titles(on: page).count == 1 }
+
+        let other = JellyfinProvider(serverID: "shortlist-page", displayName: "NAS", userID: "someone-else",
+                                     client: JellyfinClient(baseURL: JellyfinFixtures.baseURL, token: "other", transport: fake.transport))
+        MediaProviderRegistry.shared.register(other)
+        RemediaShortlist.toggle(item("b", in: other))
+        await eventually { host.presentedViewController == nil }
+        XCTAssertNil(host.presentedViewController)
+    }
+
+    /// A server that does not answer (or answers an error) changes nothing: the page keeps its list.
+    func test_aReadThatFails_keepsThePageAndItsList() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items", status: 500)
+        let server = stage(fake)
+        for id in ["a", "b"] { RemediaShortlist.toggle(item(id, in: server)) }
+        let page = RemediaShortlistViewController(server: server)
+        let host = try present(page)
+        await eventually { !fake.requests.filter { $0.url?.path.hasSuffix("Items") == true }.isEmpty }
+        try? await Task.sleep(for: .milliseconds(300))
+        XCTAssertTrue(host.presentedViewController === page)
+        XCTAssertEqual(titles(on: page).count, 2)
+        XCTAssertEqual(RemediaShortlist.titles().count, 2)
+    }
+
     func test_theBarOnHome_isThereOnlyWhileTheShortlistHoldsATitle_andItsCountIsInItsIdentity() {
         let fake = FakeJellyfinServer()
         let server = stage(fake)
