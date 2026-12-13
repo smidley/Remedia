@@ -277,6 +277,7 @@ final class MediaItemHeroOverlayView: UIView {
     func applyShowcase(_ p: CGFloat) {
         let lift = CGAffineTransform(translationX: 0, y: -(1 - p) * HeroOverlayView.showcaseTextLift)
         slideView.transform = lift
+        slideView.remediaLogo.lift(lift)   // Remedia
         buttonRow.transform = lift
         pagingDotsBackground.transform = lift
     }
@@ -322,6 +323,7 @@ final class MediaItemHeroOverlayView: UIView {
         prefetchNextBackdrop()
         onPaged?()
 
+        slideView.remediaLogo.retire()   // Remedia: the shade goes before the old title is snapshotted and slid out
         HeroPageMotion.slideOut(slideView, in: self, direction: direction)
         let remediaPage = remediaSynopsis.hold(slideView.remediaDetails)   // Remedia: the title comes first
         buttonRow.setPagingVisible(false)
@@ -448,6 +450,9 @@ private final class MediaItemSlideView: UIView {
 
     private var currentLogoURL: URL?
     private var logoLoadTask: Task<Void, Never>?
+    /// Remedia: sizes the logo by its visible lettering and shades the backdrop behind pale lettering (`RemediaHeroLogo`).
+    let remediaLogo = RemediaHeroLogo()
+    private var remediaBackdrop: URL?
     /// Remedia: the facts line and the synopsis, which wait while titles are paged through (`RemediaHeroSynopsis`).
     var remediaDetails: [UIView] { [metadataRow, taglineLabel] }
 
@@ -510,17 +515,26 @@ private final class MediaItemSlideView: UIView {
             stack.topAnchor.constraint(equalTo: topAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
 
-            logoImageView.heightAnchor.constraint(lessThanOrEqualToConstant: 180),
-            logoImageView.widthAnchor.constraint(lessThanOrEqualToConstant: 520),
+            // Remedia: the frame a logo is sized into (`RemediaLogoLayout.hero`): wider than before, for wide wordmarks.
+            logoImageView.heightAnchor.constraint(lessThanOrEqualToConstant: RemediaLogoLayout.hero.maxHeight),
+            logoImageView.widthAnchor.constraint(lessThanOrEqualToConstant: RemediaLogoLayout.hero.maxWidth),
 
             taglineLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 720)
         ])
+        remediaLogo.install(behind: logoImageView, in: self)   // Remedia
+    }
+
+    // Remedia: the shade behind the logo follows where the logo lies.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        remediaLogo.layout()
     }
 
     func configure(item: MediaItem?, badge: String? = nil, onReady: (() -> Void)? = nil) {
         sourceBadge.text = badge
         guard let item else {
             logoImageView.image = nil
+            remediaLogo.show(nil, backdrop: nil)   // Remedia
             logoImageView.isHidden = true
             fallbackTitleLabel.text = nil
             fallbackTitleLabel.isHidden = true
@@ -547,6 +561,8 @@ private final class MediaItemSlideView: UIView {
         // An episode's slide is its show's: the show's logo and name.
         let title = item.kind == .episode ? (item.seriesTitle ?? item.title) : item.title
         let logo = item.grandparentArtwork?.logo ?? item.artwork.logo
+        let request = item.heroBackdropRequest()   // Remedia: the backdrop the hero shows behind this logo
+        remediaBackdrop = request.backdropURL ?? request.thumbnailURL
 
         // Logo / fallback title. TMDB-mapped items carry no logo URL in
         // their artwork (the list endpoints don't include images) — resolve
@@ -591,6 +607,7 @@ private final class MediaItemSlideView: UIView {
             fallbackTitleLabel.text = fallbackTitle
             fallbackTitleLabel.isHidden = true
             logoImageView.isHidden = false
+            remediaLogo.reuse(backdrop: remediaBackdrop)   // Remedia: its shade went with the page before
             onReady?()
             return
         }
@@ -598,6 +615,7 @@ private final class MediaItemSlideView: UIView {
 
         guard let url else {
             logoImageView.image = nil
+            remediaLogo.show(nil, backdrop: nil)   // Remedia
             logoImageView.isHidden = true
             fallbackTitleLabel.text = fallbackTitle
             fallbackTitleLabel.isHidden = false
@@ -606,18 +624,23 @@ private final class MediaItemSlideView: UIView {
         }
 
         logoImageView.image = nil
+        remediaLogo.show(nil, backdrop: nil)   // Remedia
         logoImageView.isHidden = true
         fallbackTitleLabel.text = fallbackTitle
         fallbackTitleLabel.isHidden = false
 
         logoLoadTask = Task { [weak self] in
             let image = await ImageCacheManager.shared.image(for: url)
+            // Remedia: measured and cut before it shows, so the logo never changes size on screen.
+            var fit: RemediaHeroLogo.Fit?
+            if let image { fit = await RemediaHeroLogo.fit(image, key: url) }
             guard !Task.isCancelled, let self else { return }
             await MainActor.run {
                 guard self.currentLogoURL == url else { return }
                 defer { onReady?() }
                 if let image {
-                    self.logoImageView.image = image
+                    self.logoImageView.image = fit?.image ?? image
+                    self.remediaLogo.show(fit, backdrop: self.remediaBackdrop)   // Remedia
                     self.logoImageView.isHidden = false
                     self.fallbackTitleLabel.isHidden = true
                     self.logoImageView.alpha = 0

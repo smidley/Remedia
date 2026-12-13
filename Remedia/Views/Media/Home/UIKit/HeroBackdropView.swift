@@ -91,16 +91,11 @@ final class HeroBackdropView: UIView {
         self.themeVideo = themeVideo ?? ThemeVideoBackdropView()
         // Apple's home hero scrim (`MediaShowcasingGradientLayout`, stage):
         // constant black, no per-image darkening.
-        let standardScrims = [
-            Self.gradient(.axial, from: CGPoint(x: 0, y: 0.6), to: CGPoint(x: 0.41, y: 0.5),
-                          alphas: [0.14, 0], locations: nil),
-            Self.gradient(.axial, from: CGPoint(x: 0.5, y: 0), to: CGPoint(x: 0.5, y: 1),
-                          alphas: [0, 0, 0.02, 0.07, 0.14, 0.21, 0.28, 0.34],
-                          locations: [0, 0.64, 0.71, 0.78, 0.84, 0.91, 0.95, 1.0]),
-            Self.gradient(.radial, from: CGPoint(x: 0.6671875, y: 0), to: CGPoint(x: 1.7270833, y: 1.8842593),
-                          alphas: [0, 0.04, 0.15, 0.30, 0.33, 0.49, 0.67, 0.85, 1.0],
-                          locations: [0, 0.19, 0.36, 0.51, 0.53, 0.65, 0.77, 0.89, 1.0])
-        ]
+        // Remedia: the three layers are `RemediaHeroScrim.layers`, so the logo's contrast rule reads the same black.
+        let standardScrims = RemediaHeroScrim.layers.map { layer in
+            Self.gradient(layer.radial ? .radial : .axial, from: layer.start, to: layer.end,
+                          alphas: layer.alphas.map { CGFloat($0) }, locations: layer.locations?.map { NSNumber(value: $0) })
+        }
         scrimLayers = standardScrims
         super.init(frame: frame)
         setUp()
