@@ -26,7 +26,7 @@ final class RemediaFunnelChoiceView: UIView {
     private static let pressedScale: CGFloat = 0.84
 
     init(title: String, subtitle: String? = nil, symbol: String? = nil, picture: URL? = nil, chosen: Bool = false,
-         selected: @escaping () -> Void) {
+         action: String = String(localized: "Play"), selected: @escaping () -> Void) {
         self.selected = selected
         super.init(frame: .zero)
         backgroundColor = Self.face
@@ -35,7 +35,7 @@ final class RemediaFunnelChoiceView: UIView {
         layer.cornerCurve = .continuous
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityLabel = [title, subtitle, symbol == nil ? String(localized: "Play") : nil].compactMap { $0 }.joined(separator: ", ")
+        accessibilityLabel = [title, subtitle, symbol == nil ? action : nil].compactMap { $0 }.joined(separator: ", ")
 
         let stack = UIStackView()
         stack.axis = .vertical
@@ -90,7 +90,7 @@ final class RemediaFunnelChoiceView: UIView {
         subtitleLabel.textColor = .lightGray
         if subtitle != nil { stack.addArrangedSubview(subtitleLabel) }
         if symbol == nil {
-            playLabel.text = String(localized: "Play")
+            playLabel.text = action
             playLabel.font = .systemFont(ofSize: 25, weight: .semibold)
             playLabel.textAlignment = .center
             playLabel.textColor = .white

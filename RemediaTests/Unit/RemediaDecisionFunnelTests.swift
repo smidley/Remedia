@@ -165,6 +165,124 @@ final class RemediaDecisionFunnelTests: XCTestCase {
         XCTAssertEqual(twice[2].items.map(\.ref.providerID), ["remedia-funnel"])
     }
 
+    // MARK: - Finish by
+
+    private var utc: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+    private func at(_ day: Int, _ hour: Int, _ minute: Int, month: Int = 12) -> Date {
+        utc.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute))!
+    }
+    /// 8:40 p.m., finish by 10 p.m.: eighty minutes.
+    private var tonight: RemediaDecisionFunnel.Deadline { .init(now: at(5, 20, 40), by: at(5, 22, 0)) }
+
+    func testA75MinuteFilmFinishesByTenFromTwentyToNine() throws {
+        let landing = try XCTUnwrap(RemediaDecisionFunnel.landing(of: media("film", runtime: 4_500), for: tonight))
+        XCTAssertEqual(landing.at, at(5, 21, 55))
+        XCTAssertNil(landing.resumeAt)
+        XCTAssertNil(RemediaDecisionFunnel.landing(of: media("long", runtime: 5_700), for: tonight), "95 minutes from the start ends at 10:15")
+    }
+
+    func testA95MinuteFilmWithTwentyMinutesSavedQualifiesAndResumesFromThere() throws {
+        let landing = try XCTUnwrap(RemediaDecisionFunnel.landing(of: media("film", runtime: 5_700, offset: 1_200), for: tonight))
+        XCTAssertEqual(landing.at, at(5, 21, 55))
+        XCTAssertEqual(landing.resumeAt, 1_200)
+    }
+
+    func testASavedPositionThatIsNoResumePointStartsFromTheBeginningAndIsTimedFromThere() throws {
+        // 1% in is below the resume floor, and 95% in is past the ceiling: Play starts both at 0.
+        XCTAssertNil(RemediaDecisionFunnel.landing(of: media("tiny", runtime: 5_700, offset: 57), for: tonight))
+        let tiny = try XCTUnwrap(RemediaDecisionFunnel.landing(of: media("tiny", runtime: 4_500, offset: 45), for: tonight))
+        XCTAssertNil(tiny.resumeAt)
+        XCTAssertEqual(tiny.at, at(5, 21, 55))
+        XCTAssertNil(RemediaDecisionFunnel.landing(of: media("end", runtime: 5_700, offset: 5_400), for: tonight))
+    }
+
+    func testNoFinishTimeIsPromisedWithoutAKnownRemainingDuration() {
+        for runtime: TimeInterval? in [nil, 0, -5, .infinity, .nan] {
+            XCTAssertNil(RemediaDecisionFunnel.landing(of: media("x", runtime: runtime), for: tonight))
+        }
+        XCTAssertNil(RemediaDecisionFunnel.landing(of: media("played", runtime: 600, played: true), for: tonight))
+    }
+
+    func testADeadlineAfterMidnightIsCheckedAsADate() throws {
+        let late = RemediaDecisionFunnel.Deadline(now: at(5, 23, 30), by: at(6, 1, 0))
+        let ok = try XCTUnwrap(RemediaDecisionFunnel.landing(of: media("ok", runtime: 4_500), for: late))
+        XCTAssertEqual(ok.at, at(6, 0, 45))
+        XCTAssertNil(RemediaDecisionFunnel.landing(of: media("over", runtime: 6_000), for: late))
+        let newYear = RemediaDecisionFunnel.Deadline(now: at(31, 23, 50), by: utc.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 1))!)
+        XCTAssertNotNil(RemediaDecisionFunnel.landing(of: media("ok", runtime: 4_200), for: newYear))
+    }
+
+    func testTheTimesOfferedAreTheNextFourWholeHoursAtLeastAnHourAway() {
+        XCTAssertEqual(RemediaDecisionFunnel.deadlines(from: at(5, 20, 40), calendar: utc),
+                       [at(5, 22, 0), at(5, 23, 0), at(6, 0, 0), at(6, 1, 0)])
+        XCTAssertEqual(RemediaDecisionFunnel.deadlines(from: at(5, 20, 0), calendar: utc).first, at(5, 21, 0))
+        XCTAssertEqual(RemediaDecisionFunnel.deadlines(from: at(5, 20, 0), calendar: utc).count, 4)
+        XCTAssertEqual(RemediaDecisionFunnel.deadlines(from: at(5, 23, 20), calendar: utc).first, at(6, 1, 0))
+    }
+
+    func testUnderADeadlineAFilmLeftPartWayIsACandidateAndAPlayedOneIsNot() {
+        let titles = [title("part", runtime: 5_700, offset: 1_200), title("fresh", runtime: 4_500),
+                      title("long", runtime: 5_700), title("played", runtime: 3_000, played: true)]
+        let choices = RemediaDecisionFunnel.Choices(kind: .movie, deadline: tonight)
+        let found = RemediaDecisionFunnel.candidates(titles, for: choices, seed: 1)
+        XCTAssertEqual(Set(found.map(\.item.ref.itemID)), ["part", "fresh"])
+        // Without a deadline a film left part way is still Continue Watching's.
+        let plain = RemediaDecisionFunnel.candidates(titles, for: .init(kind: .movie, minutes: 120), seed: 1)
+        XCTAssertFalse(plain.map(\.item.ref.itemID).contains("part"))
+    }
+
+    func testPicksUnderADeadlineCarryWhereTheyEndAndWhereTheyStart() async throws {
+        let choices = RemediaDecisionFunnel.Choices(kind: .movie, deadline: tonight)
+        let search = RemediaFunnelSearch(titles: [title("part", runtime: 5_700, offset: 1_200), title("fresh", runtime: 4_500)],
+                                       choices: choices, seed: 1) { _ in [] }
+        let picks = try await search.next().picks
+        let part = try XCTUnwrap(picks.first { $0.playable.ref.itemID == "part" })
+        XCTAssertEqual(part.landing?.resumeAt, 1_200)
+        XCTAssertEqual(part.landing?.at, at(5, 21, 55))
+        XCTAssertNil(try XCTUnwrap(picks.first { $0.playable.ref.itemID == "fresh" }).landing?.resumeAt)
+    }
+
+    func testAShowUnderADeadlineIsTimedByItsPlayableEpisodeAndNothingFittingIsEmpty() async throws {
+        let pilot = [media("pilot", kind: .episode, runtime: 2_700, episode: 1), media("two", kind: .episode, runtime: 600, episode: 2)]
+        let fits = RemediaFunnelSearch(titles: [title("show", kind: .show)],
+                                     choices: .init(kind: .show, deadline: tonight), seed: 1) { _ in pilot }
+        let batch = try await fits.next()
+        XCTAssertEqual(batch.picks.first?.landing?.at, at(5, 21, 25))
+        let tight = RemediaDecisionFunnel.Deadline(now: at(5, 20, 40), by: at(5, 21, 0))
+        let none = RemediaFunnelSearch(titles: [title("show", kind: .show)],
+                                     choices: .init(kind: .show, deadline: tight), seed: 1) { _ in pilot }
+        let empty = try await none.next()
+        XCTAssertTrue(empty.picks.isEmpty)
+        XCTAssertFalse(empty.hasMore)
+        let unknown = RemediaFunnelSearch(titles: [title("show", kind: .show)],
+                                        choices: .init(kind: .show, deadline: tonight), seed: 1) { _ in [self.media("p", kind: .episode, runtime: nil)] }
+        let nothing = try await unknown.next()
+        XCTAssertTrue(nothing.picks.isEmpty)
+    }
+
+    func testPlayStartsWhereTheEstimateCountedFrom() {
+        let part = media("part", runtime: 5_700, offset: 1_200), fresh = media("fresh", runtime: 4_500)
+        func pick(_ item: MediaItem) -> RemediaDecisionFunnel.Pick {
+            .init(title: title(item.ref.itemID), playable: item, landing: RemediaDecisionFunnel.landing(of: item, for: tonight))
+        }
+        XCTAssertEqual(RemediaDecisionFunnel.start(of: pick(part)).offset, 1_200)
+        XCTAssertFalse(RemediaDecisionFunnel.start(of: pick(part)).fromBeginning)
+        XCTAssertTrue(RemediaDecisionFunnel.start(of: pick(fresh)).fromBeginning)
+        XCTAssertNil(RemediaDecisionFunnel.start(of: pick(fresh)).offset)
+        // No deadline: the pick is played as before.
+        let plain = RemediaDecisionFunnel.start(of: .init(title: title("x"), playable: fresh))
+        XCTAssertFalse(plain.fromBeginning)
+        XCTAssertNil(plain.offset)
+    }
+
+    func testTheFinishLineIsThePauseScreensOwnLineCountedFromTheResumePoint() throws {
+        let part = media("part", runtime: 5_700, offset: 1_200)
+        let pick = RemediaDecisionFunnel.Pick(title: title("part", runtime: 5_700, offset: 1_200), playable: part,
+                                              landing: RemediaDecisionFunnel.landing(of: part, for: tonight))
+        XCTAssertEqual(RemediaDecisionFunnel.finishLine(for: pick, deadline: tonight),
+                       PauseScreenText.timeLine(position: 1_200, duration: 5_700, now: tonight.now))
+    }
+
     @MainActor private final class Connection { var offline = true }
 
     private func title(_ id: String, kind: MediaKind = .movie, runtime: TimeInterval? = 5_000,

@@ -639,6 +639,10 @@
   "en": "Don't Connect",
   "de": "Nicht verbinden"
  },
+ "Done by %@ if you start now.": {
+  "en": "Done by %@ if you start now.",
+  "de": "Fertig um %@, wenn du jetzt startest."
+ },
  "Drama": {
   "en": "Drama",
   "de": "Drama"
@@ -806,6 +810,10 @@
  "Finding your picks…": {
   "de": "Tipps werden gesucht …",
   "en": "Finding your picks…"
+ },
+ "Finish by": {
+  "en": "Finish by",
+  "de": "Fertig bis"
  },
  "For You picks channels from what you watch. It learns on this Vision Pro only.": {
   "en": "For You picks channels from what you watch. It learns on this Vision Pro only.",
@@ -2260,6 +2268,10 @@
  "When Nature Strikes": {
   "en": "When Nature Strikes",
   "de": "Wenn die Natur zuschlägt"
+ },
+ "When do you want to be done?": {
+  "en": "When do you want to be done?",
+  "de": "Bis wann möchtest du fertig sein?"
  },
  "When the App Opens": {
   "en": "When the App Opens",

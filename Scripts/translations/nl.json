@@ -2095,6 +2095,10 @@
   "en": "Done",
   "nl": "Gereed"
  },
+ "Done by %@ if you start now.": {
+  "en": "Done by %@ if you start now.",
+  "nl": "Klaar om %@ als je nu begint."
+ },
  "Download failed, select to retry": {
   "en": "Download failed, select to retry",
   "nl": "Download mislukt, selecteer om opnieuw te proberen"
@@ -2538,6 +2542,10 @@
  "Finding your picks…": {
   "en": "Finding your picks…",
   "nl": "Kijktips zoeken…"
+ },
+ "Finish by": {
+  "en": "Finish by",
+  "nl": "Klaar voor"
  },
  "Focus Layout": {
   "en": "Focus Layout",
@@ -6548,6 +6556,10 @@
  "When Nature Strikes": {
   "en": "When Nature Strikes",
   "nl": "Als de natuur toeslaat"
+ },
+ "When do you want to be done?": {
+  "en": "When do you want to be done?",
+  "nl": "Hoe laat wil je klaar zijn?"
  },
  "When the App Opens": {
   "en": "When the App Opens",

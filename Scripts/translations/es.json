@@ -2095,6 +2095,10 @@
   "en": "Done",
   "es": "Listo"
  },
+ "Done by %@ if you start now.": {
+  "en": "Done by %@ if you start now.",
+  "es": "Terminas a las %@ si empiezas ahora."
+ },
  "Download failed, select to retry": {
   "en": "Download failed, select to retry",
   "es": "Falló la descarga, selecciona para reintentar"
@@ -2538,6 +2542,10 @@
  "Finding your picks…": {
   "en": "Finding your picks…",
   "es": "Buscando tus recomendaciones…"
+ },
+ "Finish by": {
+  "en": "Finish by",
+  "es": "Terminar antes de"
  },
  "Focus Layout": {
   "en": "Focus Layout",
@@ -6548,6 +6556,10 @@
  "When Nature Strikes": {
   "en": "When Nature Strikes",
   "es": "Cuando la naturaleza golpea"
+ },
+ "When do you want to be done?": {
+  "en": "When do you want to be done?",
+  "es": "¿A qué hora quieres haber terminado?"
  },
  "When the App Opens": {
   "en": "When the App Opens",

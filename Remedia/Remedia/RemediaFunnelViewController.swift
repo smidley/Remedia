@@ -6,7 +6,7 @@ import UIKit
 /// loaded alongside the questions; it is the same user-scoped listing the Moods row reads.
 @MainActor
 final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
-    private enum Step { case kind, time, mood, results }
+    private enum Step { case kind, time, finish, mood, results }
     private let server: JellyfinProvider
     private var step: Step = .kind
     private var choices = RemediaDecisionFunnel.Choices()
@@ -14,6 +14,8 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
     /// question that comes back shows the answer it was given: in focus, and with a tick.
     private var answered = 0
     private let seed = UInt64.random(in: .min ... .max)
+    /// The clock times the Finish by question offers. Kept while its answer stands, so Back finds the tick.
+    private var offered: [Date] = []
     private var catalog: Task<[RemediaNetworkTitle], Error>?
     private var request: Task<Void, Never>?
     private var search: RemediaFunnelSearch?
@@ -132,7 +134,8 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
         switch step {
         case .kind: close(); return
         case .time: step = .kind
-        case .mood: step = .time
+        case .finish: step = .time
+        case .mood: step = choices.deadline == nil ? .time : .finish
         case .results: step = .mood; picks = []; hasMore = false
         }
         render()
@@ -235,10 +238,20 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
                 explanation.text = choices.kind == .show ? String(localized: "Enough time for the first episode.") : nil
                 let limits = choices.kind == .movie ? [90, 120] : [30, 60]
                 let given = answered > 1   // no minutes is an answer too: Any length
+                let byClock = given && choices.deadline != nil
                 for minutes in limits {
-                    option(String(localized: "Up to \(minutes) minutes"), symbol: "clock", chosen: given && choices.minutes == minutes) { [weak self] in self?.chooseTime(minutes) }
+                    option(String(localized: "Up to \(minutes) minutes"), symbol: "clock", chosen: given && !byClock && choices.minutes == minutes) { [weak self] in self?.chooseTime(minutes) }
                 }
-                option(String(localized: "Any length"), symbol: "infinity", chosen: given && choices.minutes == nil) { [weak self] in self?.chooseTime(nil) }
+                option(String(localized: "Finish by"), symbol: "clock.badge.checkmark", chosen: byClock) { [weak self] in self?.openFinish() }
+                option(String(localized: "Any length"), symbol: "infinity", chosen: given && !byClock && choices.minutes == nil) { [weak self] in self?.chooseTime(nil) }
+            case .finish:
+                heading.text = String(localized: "When do you want to be done?")
+                explanation.text = nil
+                for time in offered {
+                    // The pause screen's own clock format.
+                    option(time.formatted(date: .omitted, time: .shortened), symbol: "clock",
+                           chosen: answered > 1 && choices.deadline?.by == time) { [weak self] in self?.chooseFinish(time) }
+                }
             case .mood:
                 heading.text = String(localized: "What are you in the mood for?")
                 explanation.text = nil
@@ -270,10 +283,27 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
     }
 
     private func chooseTime(_ minutes: Int?) {
-        if answered < 2 || choices.minutes != minutes {
+        if answered < 2 || choices.minutes != minutes || choices.deadline != nil {
             choices.minutes = minutes
+            choices.deadline = nil
             answered = 2
         }
+        step = .mood
+        render()
+    }
+
+    /// The clock times come from now, and are offered again only while no answer stands for them.
+    private func openFinish() {
+        if choices.deadline == nil || offered.isEmpty { offered = RemediaDecisionFunnel.deadlines(from: Date()) }
+        step = .finish
+        render()
+    }
+
+    /// Every estimate counts from the moment of the answer. The same time again keeps the mood that followed it.
+    private func chooseFinish(_ time: Date) {
+        if answered < 2 || choices.deadline?.by != time { answered = 2 }
+        choices.minutes = nil
+        choices.deadline = .init(now: Date(), by: time)
         step = .mood
         render()
     }
@@ -295,14 +325,19 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
             explanation.text = String(localized: "Couldn't load your picks. Try again.")
         } else if picks.isEmpty {
             explanation.text = String(localized: "No more matches. Try a different mood or a longer time.")
+        } else if let by = choices.deadline?.by {
+            explanation.text = String(localized: "Done by \(by.formatted(date: .omitted, time: .shortened)) if you start now.")
         } else {
             explanation.text = String(localized: "Unwatched and ready to play.")
         }
         for pick in picks {
+            let resumes = pick.landing?.resumeAt != nil
             let card = RemediaFunnelChoiceView(title: pick.title.item.title, subtitle: reason(for: pick),
-                                             picture: pick.title.item.artwork.backdrop ?? pick.title.item.artwork.poster) { [weak self] in
+                                             picture: pick.title.item.artwork.backdrop ?? pick.title.item.artwork.poster,
+                                             action: resumes ? String(localized: "Resume") : String(localized: "Play")) { [weak self] in
                 guard let self, self.checkUser(), self.presentedViewController == nil else { return }
-                ProviderPlayer.play(pick.playable, fromBeginning: false, from: self, onDismiss: { [weak self] in
+                let from = RemediaDecisionFunnel.start(of: pick)
+                ProviderPlayer.play(pick.playable, fromBeginning: from.fromBeginning, explicitStartOffset: from.offset, from: self, onDismiss: { [weak self] in
                     // Watch marks may have changed; a new search reads them again.
                     self?.search = nil
                     self?.catalog = nil
@@ -329,7 +364,9 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
 
     private func reason(for pick: RemediaDecisionFunnel.Pick) -> String {
         var parts: [String] = []
-        if let runtime = pick.playable.runtime, runtime.isFinite, runtime > 0 {
+        if let deadline = choices.deadline, let line = RemediaDecisionFunnel.finishLine(for: pick, deadline: deadline) {
+            parts.append(line)
+        } else if let runtime = pick.playable.runtime, runtime.isFinite, runtime > 0 {
             let formatter = DateComponentsFormatter()
             formatter.allowedUnits = [.hour, .minute]
             formatter.unitsStyle = .short
@@ -341,7 +378,7 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
         switch choices.mood {
         case .feelGood: parts.append(String(localized: "Feel-Good"))
         case .suspense: parts.append(String(localized: "Edge of Your Seat"))
-        case .any: parts.append(String(localized: "Unwatched"))
+        case .any: if pick.landing?.resumeAt == nil { parts.append(String(localized: "Unwatched")) }
         }
         return parts.joined(separator: " · ")
     }

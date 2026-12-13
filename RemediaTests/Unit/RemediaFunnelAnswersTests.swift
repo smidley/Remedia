@@ -220,6 +220,51 @@ final class RemediaFunnelAnswersTests: XCTestCase {
         }
     }
 
+    // MARK: - Finish by
+
+    func test_theTimeQuestion_offersFinishBy_afterTheLimits_andItOpensAQuestionOfClockTimes() async throws {
+        let (page, _, window) = try await opened()
+        try choose("Movie", in: page)
+        XCTAssertEqual(names(cards(in: page)), ["Up to 90 minutes", "Up to 120 minutes", "Finish by", "Any length"])
+        try choose("Finish by", in: page)
+        XCTAssertEqual(heading(of: page), "When do you want to be done?")
+        let times = names(cards(in: page))
+        XCTAssertEqual(times.count, 4)
+        XCTAssertEqual(Set(times).count, 4, "four different times")
+        XCTAssertEqual(marked(in: page), [], "nothing is ticked before an answer")
+        XCTAssertEqual(buttons(in: page), ["Back", "Home"])
+        try press("Back", in: page)
+        XCTAssertEqual(heading(of: page), timeQuestion, "Back from the clock times is the time question")
+        XCTAssertEqual(marked(in: page), [], "no time was given")
+        _ = window
+    }
+
+    func test_aClockTime_isAnAnswer_thatBackFindsTicked_andAnotherTimeAnswerReplaces() async throws {
+        let (page, _, window) = try await opened()
+        try choose("Movie", in: page)
+        try choose("Finish by", in: page)
+        let time = try XCTUnwrap(names(cards(in: page)).dropFirst().first)
+        try choose(time, in: page)
+        XCTAssertEqual(heading(of: page), moodQuestion)
+
+        XCTAssertTrue(page.handleMenuBack())
+        XCTAssertEqual(heading(of: page), "When do you want to be done?", "Back from the mood is the clock times, not the limits")
+        XCTAssertEqual(marked(in: page), [time])
+        XCTAssertTrue(page.preferredFocusEnvironments.first === (try card(time, in: page)))
+
+        XCTAssertTrue(page.handleMenuBack())
+        XCTAssertEqual(heading(of: page), timeQuestion)
+        XCTAssertEqual(marked(in: page), ["Finish by"], "the time question marks the way it was answered")
+
+        try choose("Any length", in: page)
+        XCTAssertTrue(page.handleMenuBack())
+        XCTAssertEqual(marked(in: page), ["Any length"], "a limit replaces the clock time")
+        try choose("Up to 90 minutes", in: page)
+        XCTAssertTrue(page.handleMenuBack())
+        XCTAssertEqual(marked(in: page), ["Up to 90 minutes"])
+        _ = window
+    }
+
     // MARK: - An earlier answer that changes
 
     /// Show changed to Movie clears the time that was given for a show. The rule: an answer that is not
@@ -233,7 +278,7 @@ final class RemediaFunnelAnswersTests: XCTestCase {
 
         try choose("Movie", in: page)
 
-        XCTAssertEqual(names(cards(in: page)), ["Up to 90 minutes", "Up to 120 minutes", "Any length"], "premise: a film's times")
+        XCTAssertEqual(names(cards(in: page)), ["Up to 90 minutes", "Up to 120 minutes", "Finish by", "Any length"], "premise: a film's times")
         XCTAssertEqual(marked(in: page), [], "the time given for a show is forgotten, and no time is marked")
         XCTAssertTrue(page.preferredFocusEnvironments.first === cards(in: page).first, "the question starts on its first answer")
         try choose("Any length", in: page)
@@ -297,7 +342,7 @@ final class RemediaFunnelAnswersTests: XCTestCase {
         try choose("Movie", in: page)
         page.view.layoutIfNeeded()
         let unmarked = cards(in: page).map(\.frame)
-        XCTAssertEqual(unmarked.count, 3)
+        XCTAssertEqual(unmarked.count, 4)
         XCTAssertTrue(unmarked.allSatisfy { $0.width > 100 && $0.height > 100 }, "premise: the answers are laid out: \(unmarked)")
         XCTAssertEqual(marked(in: page), [], "premise: no answer yet, and no tick")
 

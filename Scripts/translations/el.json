@@ -801,6 +801,10 @@
   "en": "Don't Connect",
   "el": "Να μη γίνει σύνδεση"
  },
+ "Done by %@ if you start now.": {
+  "en": "Done by %@ if you start now.",
+  "el": "Τέλος έως τις %@, αν ξεκινήσεις τώρα."
+ },
  "Drama": {
   "en": "Drama",
   "el": "Δράμα"
@@ -984,6 +988,10 @@
  "Finding your picks…": {
   "el": "Αναζήτηση προτάσεων…",
   "en": "Finding your picks…"
+ },
+ "Finish by": {
+  "en": "Finish by",
+  "el": "Τέλος έως"
  },
  "For You picks channels from what you watch. It learns on this Vision Pro only.": {
   "en": "For You picks channels from what you watch. It learns on this Vision Pro only.",
@@ -2822,6 +2830,10 @@
  "When Nature Strikes": {
   "en": "When Nature Strikes",
   "el": "Όταν χτυπά η φύση"
+ },
+ "When do you want to be done?": {
+  "en": "When do you want to be done?",
+  "el": "Μέχρι τι ώρα θέλεις να τελειώσεις;"
  },
  "When the App Opens": {
   "en": "When the App Opens",

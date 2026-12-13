@@ -80,8 +80,9 @@ final class RemediaFunnelSearch {
             } else {
                 playable = nil
             }
-            if let playable, RemediaDecisionFunnel.fitsTime(playable, minutes: choices.minutes) {
-                picks.append(.init(title: title, playable: playable))
+            if let playable, RemediaDecisionFunnel.fits(playable, choices) {
+                picks.append(.init(title: title, playable: playable,
+                                   landing: choices.deadline.flatMap { RemediaDecisionFunnel.landing(of: playable, for: $0) }))
             }
             next += 1
         }
