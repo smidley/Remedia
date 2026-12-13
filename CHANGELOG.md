@@ -23,6 +23,11 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5, and version 1.0.5 is build 51. Build 52 is numbered 1.0.6.
 
+## Next build
+
+- Switching seasons on a show's page now slides the episode list in from the side the season lies on, while the artwork, heading and season buttons stay still.
+- Time Machine: the sky in the window changes once the dial has rested on a decade, instead of on every click, and the light reaches the metal rim a moment after the sky.
+
 ## Build 52 (2026-12-12)
 
 - Fixed: on the Search tab with the Grid keyboard layout, the results now fit beside the keyboard. The holiday and year cards no longer run off the right edge, rows scroll to bring the selected poster fully into view, and a poster that scrolls away is cut at the keyboard instead of drawn over it.

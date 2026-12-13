@@ -4,6 +4,11 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+- Open a show with several seasons and move between the season buttons: the episode list should slide in a short way from the side the season lies on, and fade in. The artwork, heading and season buttons should not move. With Reduce Motion on there should be no slide.
+- In the Time Machine, turn the dial one decade at a time and then quickly through several: the year and the dial answer every click at once, the sky in the window changes only after you stop, and the rim of the window catches its light a moment later. A fast spin should show only the last decade's sky.
+
 ## Build 52 (2026-12-12)
 
 - With the Apple TV keyboard set to Grid, open Search. The big card (a holiday's or Your year) should fit between the keyboard and the right edge. Type two letters and press Right along a row of results: the selected poster should always be fully on screen, and nothing should be drawn over the keyboard. With the Linear keyboard nothing should look different.
