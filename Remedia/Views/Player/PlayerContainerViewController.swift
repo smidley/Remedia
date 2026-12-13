@@ -1834,7 +1834,10 @@ class PlayerContainerViewController: UIViewController {
                 return PlayerCardRowView.Card(
                     imageURL: vm.providerThumbnailURL(for: episode),
                     eyebrow: eyebrow,
-                    title: episode.title ?? String(localized: "Episode"),
+                    // Remedia: an episode nobody has watched is named by its number alone while spoiler-safe episodes are on.
+                    title: RemediaSpoilerSafe.isOn() && episode.type == "episode" && (episode.viewCount ?? 0) == 0 && !isCurrent
+                        ? (episode.index.map { String(localized: "Episode \($0)") } ?? String(localized: "Episode"))
+                        : (episode.title ?? String(localized: "Episode")),
                     isCurrent: isCurrent,
                     onSelect: { [weak self, weak vm] in
                         self?.activeRailPanel?.dismissPanel()
@@ -1887,7 +1890,10 @@ class PlayerContainerViewController: UIViewController {
             return PlayerCardRowView.Card(
                 imageURL: UniversalPlayerViewModel.queueThumbnailURL(for: item),
                 eyebrow: eyebrow,
-                title: item.title,
+                // Remedia: an episode nobody has watched is named by its number alone while spoiler-safe episodes are on.
+                title: RemediaSpoilerSafe.conceals(item, revealed: []) && !isCurrent
+                    ? (item.episodeNumber.map { String(localized: "Episode \($0)") } ?? String(localized: "Episode"))
+                    : item.title,
                 isCurrent: isCurrent,
                 onSelect: { [weak self, weak vm] in
                     self?.activeRailPanel?.dismissPanel()

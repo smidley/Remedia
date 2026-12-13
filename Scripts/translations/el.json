@@ -357,6 +357,10 @@
   "en": "An XMLTV link for what's on. Leave it empty if the playlist names its own guide.",
   "el": "Ένας σύνδεσμος XMLTV για το πρόγραμμα. Άφησέ τον κενό αν η λίστα ορίζει δικό της οδηγό."
  },
+ "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.": {
+  "en": "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.",
+  "el": "Ένα επεισόδιο που δεν έχεις δει δείχνει την εικόνα της σεζόν και τον αριθμό του, όχι τη δική του εικόνα, τον τίτλο ή την υπόθεση, μέχρι να κρατήσεις πατημένο το Επιλογή και να επιλέξεις «Εμφάνιση επεισοδίου». Κάθε προφίλ έχει τη δική του ρύθμιση."
+ },
  "Animation": {
   "en": "Animation",
   "el": "Κινούμενα σχέδια"
@@ -1911,6 +1915,10 @@
   "en": "Retry",
   "el": "Δοκίμασε ξανά"
  },
+ "Reveal Episode": {
+  "en": "Reveal Episode",
+  "el": "Εμφάνιση επεισοδίου"
+ },
  "Romance": {
   "en": "Romance",
   "el": "Ρομαντικά"
@@ -2314,6 +2322,10 @@
  "Speed": {
   "en": "Speed",
   "el": "Ταχύτητα"
+ },
+ "Spoiler-Safe Episodes": {
+  "en": "Spoiler-Safe Episodes",
+  "el": "Επεισόδια χωρίς σπόιλερ"
  },
  "St. Patrick's Day": {
   "en": "St. Patrick's Day",

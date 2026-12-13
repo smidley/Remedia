@@ -285,7 +285,10 @@ final class PreviewCarouselViewController: UIViewController {
                                 play: { [weak self] sourceID, fromBeginning in
                                     self?.playMediaItem(episode, sourceID: sourceID, fromBeginning: fromBeginning)
                                 },
-                                moreInfo: { [weak self] in self?.presentEpisodePage(episode) })
+                                moreInfo: { [weak self] in self?.presentEpisodePage(episode) },
+                                // Remedia: an episode held back is shown instead of opened (`RemediaSpoilerSafe`).
+                                concealed: self.expandedDetail.remediaConceals(episode),
+                                reveal: { [weak self] in self?.expandedDetail.remediaReveal(episode) })
         }
 
         // Related poster Select → the item's full standalone detail, not the episode page.

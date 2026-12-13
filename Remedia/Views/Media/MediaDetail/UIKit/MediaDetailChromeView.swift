@@ -596,6 +596,8 @@ final class MediaDetailChromeView: UIView {
         var overview = episode.overview
         if overview?.isEmpty != false { overview = episodeDetail?.item.overview }
         episodeDescription = EpisodePicker.episodeDescription(for: episode, overview: overview, on: page)
+        // Remedia: an episode held back has its title and plot kept out of the page's synopsis: the show's own shows (`RemediaSpoilerSafe`).
+        if RemediaSpoilerSafe.conceals(episode, revealed: []) { episodeDescription = nil }
         if let item, let detail { renderDescription(item: item, detail: detail) }
     }
 

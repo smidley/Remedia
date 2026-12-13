@@ -169,6 +169,9 @@ final class ExpandedDetailContainerView: UIView {
         get { belowFoldCollection.onEpisodeMenu }
         set { belowFoldCollection.onEpisodeMenu = newValue }
     }
+    // Remedia: spoiler-safe episodes, held on the rail.
+    func remediaConceals(_ episode: MediaItem) -> Bool { belowFoldCollection.remediaConceals(episode) }
+    func remediaReveal(_ episode: MediaItem) { belowFoldCollection.remediaReveal(episode) }
     var onSelectPerson: ((MediaPerson) -> Void)? {
         get { belowFoldCollection.onSelectPerson }
         set { belowFoldCollection.onSelectPerson = newValue }

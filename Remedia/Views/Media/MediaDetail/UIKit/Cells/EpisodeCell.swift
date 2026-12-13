@@ -132,6 +132,9 @@ final class EpisodeCell: UIView {
     private let dateLabel = UILabel()
     private let ratingBadge = PaddingLabel()
 
+    // Remedia: which episode the card shows, and whether it holds its spoilers back (`configure(episode:)`).
+    private var shownEpisodeID: String?
+    private var shownConcealed = false
     private var imageToken: UInt64 = 0
     // Remedia: the load of the picture this card shows, kept so that a card handed on to another
     // title can stop it (`resetFocusVisual`). It ran to its end for a card nobody saw.
@@ -402,7 +405,13 @@ final class EpisodeCell: UIView {
 
     // MARK: - Configure
 
-    func configure(episode: MediaItem, showSeasonPrefix: Bool = false) {
+    // Remedia: `concealed` holds an episode's spoilers back (`RemediaSpoilerSafe`): the season's artwork in place of
+    // its still, and no title and no plot. Its number, date and rating stay.
+    func configure(episode: MediaItem, showSeasonPrefix: Bool = false, concealed: Bool = false) {
+        // Remedia: the same episode shown the other way round dissolves, as on the show page's card.
+        let dissolving = shownEpisodeID == episode.ref.itemID && shownConcealed != concealed
+        shownEpisodeID = episode.ref.itemID
+        shownConcealed = concealed
         // The description starts unfocusable; see applyReachability.
         setTrailerLayout(false)
         subtypeIcon.isHidden = true
@@ -410,9 +419,9 @@ final class EpisodeCell: UIView {
         descriptionBlock.isFocusEligible = false
         episodeLabel.text = Self.episodeLabel(for: episode, showSeasonPrefix: showSeasonPrefix).uppercased()
         titleLabel.font = Self.titleFont   // Remedia: a search title's emphasis left the label another font
-        titleLabel.text = episode.title.isEmpty ? String(localized: "Episode") : episode.title
-        summaryLabel.text = episode.overview
-        summaryLabel.isHidden = (episode.overview ?? "").isEmpty
+        titleLabel.text = concealed ? nil : (episode.title.isEmpty ? String(localized: "Episode") : episode.title)
+        summaryLabel.text = concealed ? nil : episode.overview
+        summaryLabel.isHidden = concealed || (episode.overview ?? "").isEmpty
         dateLabel.text = Self.displayDate(for: episode)
         dateLabel.isHidden = dateLabel.text == nil
         ratingBadge.text = episode.contentRating
@@ -450,7 +459,8 @@ final class EpisodeCell: UIView {
             }
         }
 
-        loadThumbnail(episode.artwork.thumbnail ?? episode.artwork.poster)
+        loadThumbnail(concealed ? RemediaSpoilerSafe.art(of: episode) : (episode.artwork.thumbnail ?? episode.artwork.poster),
+                      dissolving: dissolving)
     }
 
     /// Search's tile: the rail's card as one focus stop, its label naming the season and the
@@ -492,21 +502,30 @@ final class EpisodeCell: UIView {
     var artworkView: UIView { thumbnailCard.contentView }
     var artworkLoaded: Bool { thumbnailImageView.image != nil }
 
-    private func loadThumbnail(_ url: URL?) {
+    // Remedia: `dissolving` is for the same episode shown the other way round: the picture it had stays until the
+    // new one is in hand, and then changes by a dissolve.
+    private func loadThumbnail(_ url: URL?, dissolving: Bool = false) {
         imageToken &+= 1
         let token = imageToken
         // A memory hit paints in this pass (no pop after the rail's fade).
-        thumbnailImageView.image = url.flatMap { ImageCacheManager.shared.cachedImage(for: $0) }
-        if let url, thumbnailImageView.image == nil {
+        let cached = url.flatMap { ImageCacheManager.shared.cachedImage(for: $0) }
+        place(cached, dissolving: dissolving)
+        if let url, cached == nil {
             imageTask?.cancel()   // Remedia: a card given another title in place stops the load of the picture it showed before
             imageTask = Task { [weak self] in   // Remedia: kept, to be stopped when the card is handed on
                 let image = await ImageCacheManager.shared.image(for: url)
                 await MainActor.run {
                     guard let self, self.imageToken == token else { return }
-                    self.thumbnailImageView.image = image
+                    self.place(image, dissolving: dissolving)
                 }
             }
         }
+    }
+
+    // Remedia: the picture, or its dissolve into the one it had.
+    private func place(_ image: UIImage?, dissolving: Bool) {
+        guard dissolving else { return thumbnailImageView.image = image }
+        if image != nil { RemediaMotion.swap(in: thumbnailImageView) { [thumbnailImageView] in thumbnailImageView.image = image } }
     }
 
     /// The same card with only thumbnail, title and duration, so both rows read as one design.
@@ -627,6 +646,8 @@ final class EpisodeCell: UIView {
         // Remedia: this is what each cell that shows this card calls as it is handed on to another
         // title (`prepareForReuse`): the card stops loading the picture it showed.
         imageTask?.cancel()
+        shownEpisodeID = nil   // Remedia: the next episode is not the same one shown the other way round
+        shownConcealed = false
         RemediaMotion.recycle(progressFillWidth)   // Remedia: the next episode's bar is simply there.
         glassLeading.constant = 0
         glassTrailing.constant = 0

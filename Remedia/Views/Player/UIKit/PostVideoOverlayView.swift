@@ -334,7 +334,9 @@ final class NextEpisodeCardView: UIView {
             ? String(format: "S%02dE%02d", episode.parentIndex ?? 0, episode.index ?? 0)
             : episode.year.map(String.init)
         numberLabel.isHidden = numberLabel.text == nil
-        titleLabel.text = episode.title ?? String(localized: "Episode")
+        // Remedia: an episode nobody has watched is held back like any other (`RemediaSpoilerSafe`): its number, and no title.
+        let held = RemediaSpoilerSafe.isOn() && episode.type == "episode" && (episode.viewCount ?? 0) == 0
+        titleLabel.text = held ? nil : (episode.title ?? String(localized: "Episode"))
         summaryLabel.text = episode.summary
         summaryLabel.isHidden = (episode.summary ?? "").isEmpty
         // Remedia: no summary on the card, and a name too long for one line has a second.

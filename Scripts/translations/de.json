@@ -267,6 +267,10 @@
   "en": "An XMLTV link for what's on. Leave it empty if the playlist names its own guide.",
   "de": "Ein XMLTV-Link für das Programm. Leer lassen, wenn die Playlist ihr eigenes Programm nennt."
  },
+ "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.": {
+  "en": "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.",
+  "de": "Eine ungesehene Folge zeigt statt Bild, Titel und Handlung das Bild ihrer Staffel und ihre Nummer, bis du die Auswahltaste gedrückt hältst und „Folge anzeigen“ wählst. Jedes Profil hat seine eigene Einstellung."
+ },
  "Animation": {
   "en": "Animation",
   "de": "Animation"
@@ -1561,6 +1565,10 @@
   "en": "Retry",
   "de": "Erneut versuchen"
  },
+ "Reveal Episode": {
+  "en": "Reveal Episode",
+  "de": "Folge anzeigen"
+ },
  "Romance": {
   "en": "Romance",
   "de": "Romantik"
@@ -1844,6 +1852,10 @@
  "Sources": {
   "en": "Sources",
   "de": "Quellen"
+ },
+ "Spoiler-Safe Episodes": {
+  "en": "Spoiler-Safe Episodes",
+  "de": "Spoilerfreie Folgen"
  },
  "St. Patrick's Day": {
   "en": "St. Patrick's Day",

@@ -138,6 +138,24 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     /// title has not been placed yet, when every card draws in.
     var remediaLineDrawsIn: Set<String>?
 
+    /// Remedia: the episodes the viewer has asked to see with their spoilers (`RemediaSpoilerSafe`), kept
+    /// while this page is. A reveal changes nothing of an episode's watch state.
+    private var remediaRevealed: Set<String> = []
+
+    func remediaConceals(_ episode: MediaItem) -> Bool {
+        RemediaSpoilerSafe.conceals(episode, revealed: remediaRevealed)
+    }
+
+    /// Shows an episode with its still, its title and its plot: its card dissolves from the season's artwork.
+    func remediaReveal(_ episode: MediaItem) {
+        let id = episode.ref.itemID
+        remediaRevealed.insert(id)
+        var snapshot = dataSource.snapshot()
+        guard snapshot.itemIdentifiers.contains(.episode(id)) else { return }
+        snapshot.reconfigureItems([.episode(id)])
+        dataSource.apply(snapshot, animatingDifferences: false)
+    }
+
     // MARK: - Init
 
     override init(frame: CGRect) {
@@ -438,7 +456,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                 if let ep = self.episodesByID[id] {
                     cell.configure(episode: ep, point: RemediaSeasonProgress.point(
                         of: id, in: self.cachedEpisodes, episodes: self.episodesByID),
-                                   drawingIn: self.remediaLineDrawsIn == nil)
+                                   drawingIn: self.remediaLineDrawsIn == nil,
+                                   concealed: self.remediaConceals(ep))   // Remedia: spoiler-safe episodes
                     // Per-cell focus drives season-pill tracking (fires on every
                     // horizontal move; the collection's didUpdateFocus does not).
                     cell.onFocused = { [weak self] focused in

@@ -1075,6 +1075,10 @@
   "en": "An XMLTV link for what's on. Leave it empty if the playlist names its own guide.",
   "nl": "Een XMLTV-link voor wat er op tv is. Laat leeg als de afspeellijst een eigen gids noemt."
  },
+ "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.": {
+  "en": "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.",
+  "nl": "Een niet-bekeken aflevering toont de afbeelding van het seizoen en het nummer, niet de eigen afbeelding, titel of verhaallijn, tot je de selectieknop ingedrukt houdt en ‘Aflevering tonen’ kiest. Elk profiel heeft zijn eigen instelling."
+ },
  "Animation": {
   "en": "Animation",
   "nl": "Animatie"
@@ -4673,6 +4677,10 @@
   "en": "Retry",
   "nl": "Probeer opnieuw"
  },
+ "Reveal Episode": {
+  "en": "Reveal Episode",
+  "nl": "Aflevering tonen"
+ },
  "Romance": {
   "en": "Romance",
   "nl": "Romantiek"
@@ -5408,6 +5416,10 @@
  "Speed": {
   "en": "Speed",
   "nl": "Snelheid"
+ },
+ "Spoiler-Safe Episodes": {
+  "en": "Spoiler-Safe Episodes",
+  "nl": "Afleveringen zonder spoilers"
  },
  "Sports": {
   "en": "Sports",

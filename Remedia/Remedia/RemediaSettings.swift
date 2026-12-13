@@ -22,7 +22,7 @@ extension SettingsContent {
         // Before the lines below, so a row one of them adds only beside a row this takes away is not added either.
         rows = heldFromLiveTVSources(rows, on: page)
         if page == .homeRows { rows = withHomeSwitches(rows) }
-        if page == .appearance { rows = withLibrarySwitches(withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(withStartupVideoSwitch(rows))))) }
+        if page == .appearance { rows = withSpoilerSafeSwitch(withLibrarySwitches(withTeaserSwitches(withSidebarSwitches(withNewTitleCardsSwitch(withStartupVideoSwitch(rows)))))) }
         if page == .jellyfin { rows = withProfiles(rows) }
         // A Live TV source of the user's own can be changed: a row on its page, and its form's last row.
         // A server's own cannot, and its page ends by saying where it is.
@@ -190,6 +190,23 @@ extension SettingsContent {
         return rows
     }
 
+    /// Spoiler-safe episodes, under Details: off as the app comes, and each profile's own. The episodes are a
+    /// Jellyfin server's, so with none signed in there is no row. Its reader is where an episode's card is
+    /// configured (`RemediaSpoilerSafe.conceals`).
+    private static func withSpoilerSafeSwitch(_ rows: [SettingsRowItem]) -> [SettingsRowItem] {
+        guard JellyfinSession.account != nil else { return rows }
+        var rows = rows
+        let row = SettingsRowItem(id: "spoilerSafe", title: "Spoiler-Safe Episodes", kind: .toggle(
+            get: { RemediaSpoilerSafe.isOn() }, set: { RemediaSpoilerSafe.set($0) }))
+        // The Details group has no other row while Remedia's backend is off, and its caption goes with its last row.
+        if let details = rows.firstIndex(where: { $0.id == "hdr_Details" }) {
+            rows.insert(row, at: details + 1)
+        } else {
+            rows.insert(contentsOf: [.header("Details"), row], at: rows.firstIndex { $0.id == "hdr_Extras" } ?? rows.count)
+        }
+        return rows
+    }
+
     /// A title's clips can be switched off in each of the two places they play by themselves,
     /// each by a switch of its own here in Appearance, on unless switched off.
     /// A group of its own, Teasers, after the page's first group and before Home's. The clips
@@ -324,6 +341,10 @@ extension SettingsDescriptorStore {
         "journeysInSidebar": SettingDescriptor(
             icon: "point.topleft.down.to.point.bottomright.curvepath",
             description: "Your best films of a theme, in the order they were made. On: a row under Movies. Off: a row on the Search page."
+        ),
+        "spoilerSafe": SettingDescriptor(
+            icon: "eye.slash",
+            description: "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own."
         ),
         "seerr": SettingDescriptor(
             icon: "plus.circle",

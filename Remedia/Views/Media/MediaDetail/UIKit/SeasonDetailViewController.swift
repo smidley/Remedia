@@ -39,6 +39,8 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
     private var loadToken: UInt64 = 0
     /// Go to Episode's episode: focused once its row exists, then forgotten.
     private var pendingFocusEpisodeID: String?
+    /// Remedia: the episodes the viewer has asked to see with their spoilers (`RemediaSpoilerSafe`), kept while this page is.
+    private var remediaRevealed: Set<String> = []
 
     private static let headerID = "header"
     private static let extrasID = "extras"
@@ -290,17 +292,34 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
     }
 
     private func configure(_ cell: SeasonEpisodeCell, with episode: MediaItem) {
-        cell.episodeView.configure(episode: episode)
+        // Remedia: an episode held back shows the season's artwork and its number, and its text is shown, not opened,
+        // on Select: the episode's own page says everything the card does not.
+        let concealed = RemediaSpoilerSafe.conceals(episode, revealed: remediaRevealed)
+        cell.episodeView.configure(episode: episode, concealed: concealed)
         cell.episodeView.onPlay = { [weak self] in self?.play(episode, fromBeginning: false) }
-        cell.episodeView.onShowDetails = { [weak self] in self?.presentEpisodePage(episode) }
+        cell.episodeView.onShowDetails = { [weak self] in
+            if concealed { self?.remediaReveal(episode) } else { self?.presentEpisodePage(episode) }
+        }
         cell.episodeView.onLongPress = { [weak self] frame in
             guard let self else { return }
             EpisodeMenu.present(for: episode, from: self, sourceFrame: frame,
                                 play: { [weak self] sourceID, fromBeginning in
                                     self?.play(episode, sourceID: sourceID, fromBeginning: fromBeginning)
                                 },
-                                moreInfo: { [weak self] in self?.presentEpisodePage(episode) })
+                                moreInfo: { [weak self] in self?.presentEpisodePage(episode) },
+                                concealed: concealed,
+                                reveal: { [weak self] in self?.remediaReveal(episode) })
         }
+    }
+
+    /// Remedia: shows an episode with its still, its title and its plot. Its card dissolves; its watch state is as it was.
+    private func remediaReveal(_ episode: MediaItem) {
+        let id = episode.ref.itemID
+        remediaRevealed.insert(id)
+        var snapshot = dataSource.snapshot()
+        guard snapshot.itemIdentifiers.contains(id) else { return }
+        snapshot.reconfigureItems([id])
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     /// The cells are not focus stops; the header's buttons and each card's thumb and text are.
@@ -561,7 +580,8 @@ private final class HostCell: UICollectionViewCell {
 enum EpisodeMenu {
     static func present(for episode: MediaItem, from host: UIViewController, sourceFrame: CGRect,
                         play: @escaping (_ sourceID: String?, _ fromBeginning: Bool) -> Void,
-                        moreInfo: @escaping () -> Void) {
+                        moreInfo: @escaping () -> Void,
+                        concealed: Bool = false, reveal: @escaping () -> Void = {}) {   // Remedia: spoiler-safe episodes
         guard host.presentedViewController == nil,
               let provider = MediaProviderRegistry.shared.provider(for: episode.ref.providerID) else { return }
         Task { @MainActor [weak host] in
@@ -588,8 +608,10 @@ enum EpisodeMenu {
             guard host.presentedViewController == nil else { return }
             // animated: false; the popup runs its own entrance from the thumb.
             // Remedia: what to do with the episode, no upkeep (RemediaTileMenu).
-            host.present(TileMenuPopupViewController(sections: RemediaTileMenu.shown(sections), sourceFrame: sourceFrame),
-                         animated: false)
+            // An episode held back has Reveal Episode where More Info was (`RemediaSpoilerSafe`).
+            host.present(TileMenuPopupViewController(
+                sections: RemediaSpoilerSafe.menu(RemediaTileMenu.shown(sections), concealed: concealed, reveal: reveal),
+                sourceFrame: sourceFrame), animated: false)
         }
     }
 }

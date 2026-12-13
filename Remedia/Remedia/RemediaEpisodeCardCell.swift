@@ -141,16 +141,29 @@ final class RemediaEpisodeCardCell: UICollectionViewCell {
 
     /// The episode the card shows.
     private(set) var episodeID: String?
+    /// Whether the card holds the episode's spoilers back (`RemediaSpoilerSafe`): the season's artwork and the
+    /// episode's number, and nothing of its title.
+    private(set) var isConcealed = false
 
     /// The rail brought this card on screen in a jump: its stretch of the line draws itself in.
     func drawLineIn() { line.show(line.point, drawingIn: true) }
 
     /// `drawingIn` is for a rail that has only just been filled: the line starts empty and fills.
-    func configure(episode: MediaItem, point: RemediaSeasonProgress.Point, drawingIn: Bool = false) {
+    /// `concealed` holds the episode's spoilers back: its still gives way to the season's artwork, its name to
+    /// its number said in full, which is also all VoiceOver reads of it. The point is shown as it is, so an
+    /// episode in progress keeps its line and its play mark. The same episode given the other way round dissolves.
+    func configure(episode: MediaItem, point: RemediaSeasonProgress.Point, drawingIn: Bool = false, concealed: Bool = false) {
+        let dissolving = episodeID == episode.ref.itemID && isConcealed != concealed
+        isConcealed = concealed
         episodeID = episode.ref.itemID
         line.show(point, drawingIn: drawingIn)
-        numberLabel.text = episode.episodeNumber.map { String(localized: "E\($0)") }
-        titleLabel.text = episode.title.isEmpty ? String(localized: "Episode") : episode.title
+        if concealed {
+            numberLabel.text = episode.episodeNumber.map { String(localized: "Episode \($0)") } ?? String(localized: "Episode")
+            titleLabel.text = nil
+        } else {
+            numberLabel.text = episode.episodeNumber.map { String(localized: "E\($0)") }
+            titleLabel.text = episode.title.isEmpty ? String(localized: "Episode") : episode.title
+        }
         tick.isHidden = !point.isWatched
         play.isHidden = !point.isNext
         card.accessibilityLabel = [numberLabel.text, titleLabel.text].compactMap { $0 }.joined(separator: ", ")
@@ -159,23 +172,30 @@ final class RemediaEpisodeCardCell: UICollectionViewCell {
         imageTask?.cancel()
         imageToken &+= 1
         let token = imageToken
-        let url = episode.artwork.thumbnail ?? episode.artwork.poster
+        let url = concealed ? RemediaSpoilerSafe.art(of: episode) : (episode.artwork.thumbnail ?? episode.artwork.poster)
         // A memory hit paints in this pass, with no pop after the rail's fade.
-        show(url.flatMap { ImageCacheManager.shared.cachedImage(for: $0) })
-        guard let url, still.image == nil else { return }
+        let cached = url.flatMap { ImageCacheManager.shared.cachedImage(for: $0) }
+        show(cached, dissolving: dissolving)
+        guard let url, cached == nil else { return }
         imageTask = Task { [weak self] in
             let image = await ImageCacheManager.shared.image(for: url)
             await MainActor.run {
                 guard let self, self.imageToken == token else { return }
-                self.show(image)
+                self.show(image, dissolving: dissolving)
             }
         }
     }
 
     /// A 16:9 still fills the card; a still of another shape is fitted, so it shows whole.
-    private func show(_ image: UIImage?) {
-        still.contentMode = RemediaSeasonTimeline.fills(image?.size ?? .zero) ? .scaleAspectFill : .scaleAspectFit
-        still.image = image
+    /// `dissolving` is for the same episode shown the other way round: the picture changes by a dissolve.
+    private func show(_ image: UIImage?, dissolving: Bool = false) {
+        let apply = { [still] in
+            still.contentMode = RemediaSeasonTimeline.fills(image?.size ?? .zero) ? .scaleAspectFill : .scaleAspectFit
+            still.image = image
+        }
+        guard dissolving else { return apply() }
+        // The picture it had stays until the new one is in hand.
+        if image != nil { RemediaMotion.swap(in: still, apply) }
     }
 
     /// Focus asked of the cell lands on its card.
@@ -192,6 +212,7 @@ final class RemediaEpisodeCardCell: UICollectionViewCell {
         super.prepareForReuse()
         imageTask?.cancel()
         episodeID = nil
+        isConcealed = false
         line.recycle()
         titleLabel.layer.removeAllAnimations()
         titleLabel.alpha = Self.titleAtRest
