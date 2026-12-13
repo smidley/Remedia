@@ -2843,6 +2843,10 @@
   "en": "Hidden libraries stay on the server and are left out of the sidebar and Home.",
   "it": "Le librerie nascoste restano sul server e non compaiono nella barra laterale né nella Home."
  },
+ "Hide Episode": {
+  "en": "Hide Episode",
+  "it": "Nascondi episodio"
+ },
  "Hide from Sidebar": {
   "en": "Hide from Sidebar",
   "it": "Nascondi dalla barra laterale"

@@ -77,9 +77,31 @@ final class RemediaSpoilerSafeTests: XCTestCase {
 
     // MARK: - The artwork
 
-    func test_theCardShowsTheSeasonsArtwork_thenTheShows_neverTheEpisodesStill() {
-        XCTAssertEqual(RemediaSpoilerSafe.art(of: episode()), seasonPoster)
-        XCTAssertEqual(RemediaSpoilerSafe.art(of: episode(seasonArt: false)), showBackdrop)
+    /// One rule for every place that stands in for the still: the series' wide picture, else the season's own wide
+    /// or thumbnail picture, else the season's poster, else the show's poster. Never the episode's still.
+    func test_theStandIn_isTheSeriesWidePicture_thenTheSeasonsOwn_thenPosters() {
+        let seasonBackdrop = URL(string: "http://127.0.0.1:1/season-backdrop.png")!
+        let seasonThumb = URL(string: "http://127.0.0.1:1/season-thumb.png")!
+        let showPoster = URL(string: "http://127.0.0.1:1/show-poster.png")!
+        func make(show: MediaArtwork?, season: MediaArtwork?) -> MediaItem {
+            let base = episode()
+            return MediaItem(ref: base.ref, kind: .episode, title: base.title, sortTitle: nil, overview: nil, year: nil, runtime: 2400,
+                             parentRef: base.parentRef, grandparentRef: base.grandparentRef, episodeNumber: 7, seasonNumber: 1,
+                             childProgress: nil, userState: base.userState, artwork: base.artwork,
+                             parentArtwork: season, grandparentArtwork: show)
+        }
+        let all = MediaArtwork(poster: showPoster, backdrop: showBackdrop, thumbnail: nil, logo: nil)
+        let seasonAll = MediaArtwork(poster: seasonPoster, backdrop: seasonBackdrop, thumbnail: seasonThumb, logo: nil)
+        XCTAssertEqual(RemediaSpoilerSafe.art(of: make(show: all, season: seasonAll)), showBackdrop, "the series' wide picture first")
+        XCTAssertEqual(RemediaSpoilerSafe.art(of: episode()), showBackdrop, "not the season's poster")
+        let noShowWide = MediaArtwork(poster: showPoster, backdrop: nil, thumbnail: nil, logo: nil)
+        XCTAssertEqual(RemediaSpoilerSafe.art(of: make(show: noShowWide, season: seasonAll)), seasonBackdrop)
+        let seasonThumbOnly = MediaArtwork(poster: seasonPoster, backdrop: nil, thumbnail: seasonThumb, logo: nil)
+        XCTAssertEqual(RemediaSpoilerSafe.art(of: make(show: noShowWide, season: seasonThumbOnly)), seasonThumb)
+        let seasonPosterOnly = MediaArtwork(poster: seasonPoster, backdrop: nil, thumbnail: nil, logo: nil)
+        XCTAssertEqual(RemediaSpoilerSafe.art(of: make(show: noShowWide, season: seasonPosterOnly)), seasonPoster)
+        XCTAssertEqual(RemediaSpoilerSafe.art(of: make(show: noShowWide, season: nil)), showPoster)
+        XCTAssertNil(RemediaSpoilerSafe.art(of: make(show: nil, season: nil)), "never the episode's own still")
     }
 
     // MARK: - The preference is each profile's own
@@ -105,13 +127,25 @@ final class RemediaSpoilerSafeTests: XCTestCase {
         var revealed = 0
         let sections = [[TileMenuAction(title: "Watch from Beginning", systemImage: "x") {},
                          TileMenuAction(title: "More Info", systemImage: "info.circle") {}]]
-        let held = RemediaSpoilerSafe.menu(sections, concealed: true) { revealed += 1 }
+        let held = RemediaSpoilerSafe.menu(sections, concealed: true, reveal: { revealed += 1 }, hide: { XCTFail("not shown yet") })
         XCTAssertEqual(held[0].map(\.title), [String(localized: "Watch from Beginning"), String(localized: "Reveal Episode")])
         held[0][1].handler()
         XCTAssertEqual(revealed, 1)
 
-        let open = RemediaSpoilerSafe.menu(sections, concealed: false) { revealed += 1 }
+        let open = RemediaSpoilerSafe.menu(sections, concealed: false, reveal: { revealed += 1 }, hide: nil)
         XCTAssertEqual(open[0].map(\.title), [String(localized: "Watch from Beginning"), String(localized: "More Info")])
+    }
+
+    func test_theMenu_ofARevealedEpisode_offersHide_afterMoreInfo() {
+        var hidden = 0
+        let sections = [[TileMenuAction(title: "Watch from Beginning", systemImage: "x") {},
+                         TileMenuAction(title: "More Info", systemImage: "info.circle") {}],
+                        [TileMenuAction(title: "Mark as Watched", systemImage: "eye") {}]]
+        let shown = RemediaSpoilerSafe.menu(sections, concealed: false, reveal: {}, hide: { hidden += 1 })
+        XCTAssertEqual(shown[0].map(\.title), [String(localized: "Watch from Beginning"), String(localized: "More Info"), String(localized: "Hide Episode")])
+        XCTAssertEqual(shown[1].count, 1, "the other group is as it was")
+        shown[0][2].handler()
+        XCTAssertEqual(hidden, 1)
     }
 
     // MARK: - The card on the season line
@@ -224,6 +258,16 @@ final class RemediaSpoilerSafeTests: XCTestCase {
         XCTAssertEqual(episodes.map(\.userState.isPlayed), [true, false, false], "and no watch state is changed by it")
         XCTAssertTrue(view.remediaConceals(episodes[1]))
         XCTAssertFalse(view.remediaConceals(episodes[2]))
+
+        XCTAssertTrue(view.remediaProtects(episodes[2]), "a revealed episode is still one the rule protects")
+        XCTAssertFalse(view.remediaProtects(episodes[0]), "a watched episode is not protected, so it cannot be hidden")
+        view.remediaHide(episodes[2])
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertEqual(standing(), ["e1": false, "e2": true, "e3": true], "hidden again, that one alone")
+        XCTAssertEqual(episodes.map(\.userState.isPlayed), [true, false, false], "and no watch state is changed by it")
+        view.remediaHide(episodes[0])
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        XCTAssertEqual(standing()["e1"], false, "a watched episode is never hidden")
     }
 
     /// The Up Next card names an episode nobody has watched by its number alone.

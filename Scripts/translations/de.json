@@ -883,6 +883,10 @@
   "en": "Hidden libraries stay on the server and are left out of the sidebar and Home.",
   "de": "Ausgeblendete Mediatheken bleiben auf dem Server und fehlen in der Seitenleiste und auf der Startseite."
  },
+ "Hide Episode": {
+  "en": "Hide Episode",
+  "de": "Folge ausblenden"
+ },
  "Horror": {
   "en": "Horror",
   "de": "Horror"

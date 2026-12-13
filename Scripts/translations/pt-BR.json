@@ -2843,6 +2843,10 @@
   "en": "Hidden libraries stay on the server and are left out of the sidebar and Home.",
   "pt-BR": "As bibliotecas ocultas continuam no servidor e ficam fora da barra lateral e do Início."
  },
+ "Hide Episode": {
+  "en": "Hide Episode",
+  "pt-BR": "Ocultar episódio"
+ },
  "Hide from Sidebar": {
   "en": "Hide from Sidebar",
   "pt-BR": "Ocultar da barra lateral"

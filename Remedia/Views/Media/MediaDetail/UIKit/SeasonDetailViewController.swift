@@ -308,14 +308,20 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
                                 },
                                 moreInfo: { [weak self] in self?.presentEpisodePage(episode) },
                                 concealed: concealed,
-                                reveal: { [weak self] in self?.remediaReveal(episode) })
+                                reveal: { [weak self] in self?.remediaReveal(episode) },
+                                hide: RemediaSpoilerSafe.protects(episode) ? { [weak self] in self?.remediaHide(episode) } : nil)
         }
     }
 
     /// Remedia: shows an episode with its still, its title and its plot. Its card dissolves; its watch state is as it was.
-    private func remediaReveal(_ episode: MediaItem) {
+    private func remediaReveal(_ episode: MediaItem) { remediaSet(episode, revealed: true) }
+
+    /// Remedia: holds a revealed episode back again. Its card dissolves the other way; its watch state is as it was.
+    private func remediaHide(_ episode: MediaItem) { remediaSet(episode, revealed: false) }
+
+    private func remediaSet(_ episode: MediaItem, revealed: Bool) {
         let id = episode.ref.itemID
-        remediaRevealed.insert(id)
+        if revealed { remediaRevealed.insert(id) } else { remediaRevealed.remove(id) }
         var snapshot = dataSource.snapshot()
         guard snapshot.itemIdentifiers.contains(id) else { return }
         snapshot.reconfigureItems([id])
@@ -581,7 +587,8 @@ enum EpisodeMenu {
     static func present(for episode: MediaItem, from host: UIViewController, sourceFrame: CGRect,
                         play: @escaping (_ sourceID: String?, _ fromBeginning: Bool) -> Void,
                         moreInfo: @escaping () -> Void,
-                        concealed: Bool = false, reveal: @escaping () -> Void = {}) {   // Remedia: spoiler-safe episodes
+                        concealed: Bool = false, reveal: @escaping () -> Void = {},
+                        hide: (() -> Void)? = nil) {   // Remedia: spoiler-safe episodes
         guard host.presentedViewController == nil,
               let provider = MediaProviderRegistry.shared.provider(for: episode.ref.providerID) else { return }
         Task { @MainActor [weak host] in
@@ -610,7 +617,7 @@ enum EpisodeMenu {
             // Remedia: what to do with the episode, no upkeep (RemediaTileMenu).
             // An episode held back has Reveal Episode where More Info was (`RemediaSpoilerSafe`).
             host.present(TileMenuPopupViewController(
-                sections: RemediaSpoilerSafe.menu(RemediaTileMenu.shown(sections), concealed: concealed, reveal: reveal),
+                sections: RemediaSpoilerSafe.menu(RemediaTileMenu.shown(sections), concealed: concealed, reveal: reveal, hide: hide),
                 sourceFrame: sourceFrame), animated: false)
         }
     }

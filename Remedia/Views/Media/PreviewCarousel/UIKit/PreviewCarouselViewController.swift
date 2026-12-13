@@ -288,7 +288,8 @@ final class PreviewCarouselViewController: UIViewController {
                                 moreInfo: { [weak self] in self?.presentEpisodePage(episode) },
                                 // Remedia: an episode held back is shown instead of opened (`RemediaSpoilerSafe`).
                                 concealed: self.expandedDetail.remediaConceals(episode),
-                                reveal: { [weak self] in self?.expandedDetail.remediaReveal(episode) })
+                                reveal: { [weak self] in self?.expandedDetail.remediaReveal(episode) },
+                                hide: self.expandedDetail.remediaProtects(episode) ? { [weak self] in self?.expandedDetail.remediaHide(episode) } : nil)
         }
 
         // Related poster Select → the item's full standalone detail, not the episode page.

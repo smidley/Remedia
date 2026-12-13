@@ -2843,6 +2843,10 @@
   "en": "Hidden libraries stay on the server and are left out of the sidebar and Home.",
   "nl": "Verborgen bibliotheken blijven op de server en staan niet in de zijbalk of op Home."
  },
+ "Hide Episode": {
+  "en": "Hide Episode",
+  "nl": "Aflevering verbergen"
+ },
  "Hide from Sidebar": {
   "en": "Hide from Sidebar",
   "nl": "Verberg in zijbalk"

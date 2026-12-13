@@ -883,6 +883,10 @@
   "en": "Hidden libraries stay on the server and are left out of the sidebar and Home.",
   "fr": "Les bibliothèques masquées restent sur le serveur et n’apparaissent ni dans la barre latérale ni dans l’accueil."
  },
+ "Hide Episode": {
+  "en": "Hide Episode",
+  "fr": "Masquer l’épisode"
+ },
  "Horror": {
   "en": "Horror",
   "fr": "Horreur"

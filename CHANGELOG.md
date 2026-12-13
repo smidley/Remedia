@@ -25,7 +25,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 ## Next build
 
-- Spoiler-safe episodes: a new switch under Settings, Appearance, Details. With it on, an episode you have not watched, or have only started, shows its season's artwork and its number instead of its picture, title and plot, on a show's page, a season's page and the Up Next card. Hold Select on an episode and choose Reveal Episode to see it. Watched episodes show as before, and each profile has its own choice.
+- Spoiler-safe episodes: a new switch under Settings, Appearance, Details. With it on, an episode you have not watched, or have only started, shows the series' wide picture and its number instead of its own picture, title and plot, on a show's page, a season's page and the Up Next card. Hold Select on an episode and choose Reveal Episode to see it, and Hide Episode to hide it again. Watched episodes show as before, and each profile has its own choice.
 - Switching seasons on a show's page now slides the episode list in from the side the season lies on, while the artwork, heading and season buttons stay still.
 - Time Machine: the sky in the window changes once the dial has rested on a decade, instead of on every click, and the light reaches the metal rim a moment after the sky.
 - Find something to watch: the time question has a new choice, Finish by. Pick a clock time and each pick shows when it would end if you start now. A film you left part way counts by what is left of it and offers Resume from that place.

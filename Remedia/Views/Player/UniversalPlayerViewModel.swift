@@ -5108,12 +5108,12 @@ final class UniversalPlayerViewModel: ObservableObject {
         // A playlist entry is a listing shell: its art is the item's.
         if let key = episode.ratingKey,
            let item = playQueue?.entries.first(where: { $0.item.ref.itemID == key })?.item {
-            // Remedia: an episode held back shows its season's artwork (`RemediaSpoilerSafe`).
-            if RemediaSpoilerSafe.conceals(item, revealed: []) { return RemediaSpoilerSafe.art(of: item, wide: true) }
+            // Remedia: an episode held back shows the series' wide picture (`RemediaSpoilerSafe`).
+            if RemediaSpoilerSafe.conceals(item, revealed: []) { return RemediaSpoilerSafe.art(of: item) }
             return Self.queueThumbnailURL(for: item)
         }
         guard let key = episode.ratingKey, let item = providerEpisodeItems[key] else { return nil }
-        if RemediaSpoilerSafe.conceals(item, revealed: []) { return RemediaSpoilerSafe.art(of: item, wide: true) }   // Remedia: as above
+        if RemediaSpoilerSafe.conceals(item, revealed: []) { return RemediaSpoilerSafe.art(of: item) }   // Remedia: as above
         // Remedia: a film he may also like shows its wide picture, as a list's film does.
         if remediaAlsoLike?.plays.ref == item.ref { return Self.queueThumbnailURL(for: item) }
         return item.artwork.thumbnail ?? item.artwork.backdrop

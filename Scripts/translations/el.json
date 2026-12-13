@@ -1081,6 +1081,10 @@
   "en": "Hidden libraries stay on the server and are left out of the sidebar and Home.",
   "el": "Οι κρυφές βιβλιοθήκες μένουν στον διακομιστή και λείπουν από την πλαϊνή στήλη και την Αρχική."
  },
+ "Hide Episode": {
+  "en": "Hide Episode",
+  "el": "Απόκρυψη επεισοδίου"
+ },
  "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.": {
   "en": "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed.",
   "el": "Κράτησε πατημένο το Επιλογή για μετακίνηση της ζωντανής τηλεόρασης πάνω ή κάτω. Φεύγει από την πλαϊνή στήλη όταν αφαιρεθούν οι πηγές της."

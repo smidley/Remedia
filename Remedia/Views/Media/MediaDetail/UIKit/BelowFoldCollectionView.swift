@@ -146,10 +146,18 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         RemediaSpoilerSafe.conceals(episode, revealed: remediaRevealed)
     }
 
-    /// Shows an episode with its still, its title and its plot: its card dissolves from the season's artwork.
-    func remediaReveal(_ episode: MediaItem) {
+    /// Whether the rule protects an episode: only such an episode can be revealed, and hidden again.
+    func remediaProtects(_ episode: MediaItem) -> Bool { RemediaSpoilerSafe.protects(episode) }
+
+    /// Shows an episode with its still, its title and its plot: its card dissolves from the series' wide picture.
+    func remediaReveal(_ episode: MediaItem) { remediaSet(episode, revealed: true) }
+
+    /// Holds a revealed episode back again, its card dissolving the other way. Its watch state is as it was.
+    func remediaHide(_ episode: MediaItem) { remediaSet(episode, revealed: false) }
+
+    private func remediaSet(_ episode: MediaItem, revealed: Bool) {
         let id = episode.ref.itemID
-        remediaRevealed.insert(id)
+        if revealed { remediaRevealed.insert(id) } else { remediaRevealed.remove(id) }
         var snapshot = dataSource.snapshot()
         guard snapshot.itemIdentifiers.contains(.episode(id)) else { return }
         snapshot.reconfigureItems([.episode(id)])
