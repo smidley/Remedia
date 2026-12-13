@@ -1081,7 +1081,7 @@
  },
  "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.": {
   "en": "An unwatched episode shows its season's artwork and number, not its picture, title or plot, until you hold Select and choose Reveal Episode. Each profile has its own.",
-  "it": "Un episodio non visto mostra l’immagine della sua stagione e il numero, non la sua immagine, il titolo o la trama, finché non tieni premuto Seleziona e scegli «Mostra episodio». Ogni profilo ha la sua."
+  "it": "Un episodio non visto mostra solo l’immagine della stagione e il numero, finché non tieni premuto Seleziona e scegli «Mostra episodio». Ogni profilo ha la sua."
  },
  "Animation": {
   "en": "Animation",

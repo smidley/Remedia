@@ -7378,43 +7378,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine ungesehene Folge zeigt statt Bild, Titel und Handlung das Bild ihrer Staffel und ihre Nummer, bis du die Auswahltaste gedrückt hältst und „Folge anzeigen“ wählst. Jedes Profil hat seine eigene Einstellung."
+            "value" : "Ungesehene Folgen zeigen nur das Staffelbild und die Nummer, bis du die Auswahltaste hältst und „Folge anzeigen“ wählst. Jedes Profil hat seine eigene Einstellung."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ένα επεισόδιο που δεν έχεις δει δείχνει την εικόνα της σεζόν και τον αριθμό του, όχι τη δική του εικόνα, τον τίτλο ή την υπόθεση, μέχρι να κρατήσεις πατημένο το Επιλογή και να επιλέξεις «Εμφάνιση επεισοδίου». Κάθε προφίλ έχει τη δική του ρύθμιση."
+            "value" : "Τα επεισόδια που δεν έχεις δει δείχνουν μόνο την εικόνα της σεζόν και τον αριθμό, μέχρι να κρατήσεις πατημένο το Επιλογή και να επιλέξεις «Εμφάνιση επεισοδίου»."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un episodio sin ver muestra la imagen de su temporada y su número, no su imagen, título ni argumento, hasta que mantengas pulsado Seleccionar y elijas «Mostrar episodio». Cada perfil tiene el suyo."
+            "value" : "Un episodio sin ver muestra solo la imagen de su temporada y su número, hasta que mantengas pulsado Seleccionar y elijas «Mostrar episodio». Cada perfil tiene el suyo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un épisode non vu affiche l’image de sa saison et son numéro, sans son image, son titre ni son résumé, jusqu’à ce que vous mainteniez Sélectionner et choisissiez « Afficher l’épisode ». Chaque profil a son réglage."
+            "value" : "Un épisode non vu n’affiche que l’image de sa saison et son numéro, jusqu’à ce que vous mainteniez Sélectionner et choisissiez « Afficher l’épisode ». Chaque profil a son réglage."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un episodio non visto mostra l’immagine della sua stagione e il numero, non la sua immagine, il titolo o la trama, finché non tieni premuto Seleziona e scegli «Mostra episodio». Ogni profilo ha la sua."
+            "value" : "Un episodio non visto mostra solo l’immagine della stagione e il numero, finché non tieni premuto Seleziona e scegli «Mostra episodio». Ogni profilo ha la sua."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een niet-bekeken aflevering toont de afbeelding van het seizoen en het nummer, niet de eigen afbeelding, titel of verhaallijn, tot je de selectieknop ingedrukt houdt en ‘Aflevering tonen’ kiest. Elk profiel heeft zijn eigen instelling."
+            "value" : "Een niet-bekeken aflevering toont alleen de afbeelding van het seizoen en het nummer, tot je de selectieknop ingedrukt houdt en ‘Aflevering tonen’ kiest. Elk profiel heeft een eigen instelling."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um episódio não assistido mostra a imagem da temporada e o número, não a imagem, o título ou a sinopse, até você segurar Selecionar e escolher “Mostrar episódio”. Cada perfil tem a sua."
+            "value" : "Um episódio não assistido mostra só a imagem da temporada e o número, até você segurar Selecionar e escolher “Mostrar episódio”. Cada perfil tem a sua."
           }
         }
       }
