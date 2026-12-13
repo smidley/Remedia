@@ -16,6 +16,8 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
     private let seed = UInt64.random(in: .min ... .max)
     /// The clock times the Finish by question offers. Kept while its answer stands, so Back finds the tick.
     private var offered: [Date] = []
+    /// Titles already offered in this visit. A later batch under a deadline is searched again from a fresh clock, without these.
+    private var shown = Set<MediaItemRef>()
     private var catalog: Task<[RemediaNetworkTitle], Error>?
     private var request: Task<Void, Never>?
     private var search: RemediaFunnelSearch?
@@ -195,7 +197,8 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
                     try Task.checkCancellation()
                     guard asked == self.generation, self.checkUser() else { return }
                     let server = self.server
-                    self.search = RemediaFunnelSearch(titles: titles, choices: self.choices, seed: self.seed) { ref in
+                    self.search = RemediaFunnelSearch(titles: titles.filter { !self.shown.contains($0.item.ref) },
+                                                      choices: self.choices, seed: self.seed) { ref in
                         guard RemediaNetworkStore.signedIn === server else { throw CancellationError() }
                         return try await server.allEpisodes(of: ref)
                     }
@@ -204,6 +207,7 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
                 try Task.checkCancellation()
                 guard asked == self.generation, self.checkUser() else { return }
                 self.picks = batch.picks
+                self.shown.formUnion(batch.picks.map(\.title.item.ref))
                 self.hasMore = batch.hasMore
                 self.loading = false
                 self.render()
@@ -292,9 +296,10 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
         render()
     }
 
-    /// The clock times come from now, and are offered again only while no answer stands for them.
+    /// The clock times come from now, each time the question is opened: one that was offered a while ago may be
+    /// too close or past. Back from the mood question keeps the list its answer came from.
     private func openFinish() {
-        if choices.deadline == nil || offered.isEmpty { offered = RemediaDecisionFunnel.deadlines(from: Date()) }
+        offered = RemediaDecisionFunnel.deadlines(from: Date())
         step = .finish
         render()
     }
@@ -313,6 +318,9 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
         answered = 3
         picks = []
         search = nil
+        shown = []
+        // The estimates count from the moment the picks are asked for, not from the time answer.
+        if let by = choices.deadline?.by { choices.deadline = .init(now: Date(), by: by) }
         findPicks()
     }
 
@@ -352,7 +360,7 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
         }
         if !loading {
             if failed { action(String(localized: "Try Again")) { [weak self] in self?.findPicks() } }
-            else if hasMore { action(String(localized: "Another three")) { [weak self] in self?.findPicks() } }
+            else if hasMore { action(String(localized: "Another three")) { [weak self] in self?.anotherThree() } }
             action(String(localized: "Change choices")) { [weak self] in
                 self?.search = nil
                 self?.picks = []
@@ -360,6 +368,16 @@ final class RemediaFunnelViewController: UIViewController, MenuBackHandling {
                 self?.render()
             }
         }
+    }
+
+    /// Under a deadline a promised end time is only true if the viewer starts now, so a later batch is searched
+    /// again from a fresh clock (without what was shown), where the others go on from the same search.
+    private func anotherThree() {
+        if let by = choices.deadline?.by {
+            choices.deadline = .init(now: Date(), by: by)
+            search = nil
+        }
+        findPicks()
     }
 
     private func reason(for pick: RemediaDecisionFunnel.Pick) -> String {
