@@ -49,6 +49,14 @@ final class CaptionOverlayView: UIView {
     /// changes this inside its own chrome animation block, so the lift rides
     /// the same clock as the rail's fade.
     var controlsVisible: Bool {
+        willSet {
+            // Remedia: a cue the controls lifted, still on screen as they go, keeps that baseline until
+            // it ends. A layout still waiting (the controls came and went in one turn) is settled
+            // first, since the lifted cues are read from the layout.
+            guard !newValue, controlsVisible, !isHidden else { return }
+            layoutIfNeeded()
+            holdDisplayedCues()
+        }
         didSet {
             guard controlsVisible != oldValue else { return }
             setNeedsLayout()
@@ -195,7 +203,21 @@ final class CaptionOverlayView: UIView {
     /// libass layer for ASS/SSA tracks, below every text and bitmap cue.
     private let assView: ASSOverlayView
 
-    private var textCues: [(view: CaptionBoxView, placement: AetherSubtitleCue.TextPlacement?)] = []
+    // Remedia: `key` names the cue a box draws, for the hold below.
+    private var textCues: [(view: CaptionBoxView, placement: AetherSubtitleCue.TextPlacement?,
+                            key: AetherSubtitleCue.ContentKey)] = []
+
+    // Remedia: the cues the controls had lifted, as the layout last saw them with the controls up.
+    // Only a cue the clearance decided is in it: a sign already clear of the controls, or a
+    // positioned libass event, never is, so a long one cannot pin the baseline.
+    private var liftedByControls = Set<AetherSubtitleCue.ContentKey>()
+
+    // Remedia: the lifted cues that were on screen when the controls went, still on screen. They keep
+    // the raised baseline until they end, so a line being read does not drop under the reader. A cue
+    // that starts later rests at the normal place, also while a held cue is still up (the default
+    // band shares one baseline, so the two stack clear of each other until the held one ends). A
+    // seek to another cue ends the hold, as the cue changes.
+    private var heldCues = Set<AetherSubtitleCue.ContentKey>()
 
     private var displayIsHDR: Bool {
         (window?.windowScene?.screen.currentEDRHeadroom ?? 1) > 1.001
@@ -265,7 +287,35 @@ final class CaptionOverlayView: UIView {
         build(model.activeCues)
     }
 
+    // Remedia: the keys of the cues the hold applies to: text and ASS lines, never bitmaps.
+    private func liftable(_ cues: [AetherSubtitleCue]) -> [AetherSubtitleCue.ContentKey] {
+        cues.compactMap { cue in
+            if case .image = cue.body { return nil }
+            return cue.contentKey
+        }
+    }
+
+    // Remedia: called as the controls go: the cues they lifted, still on screen, are held.
+    private func holdDisplayedCues() {
+        heldCues = liftedByControls.intersection(liftable(model.activeCues))
+    }
+
+    // Remedia: the libass cues whose dialogue the line position lifts: those with a line that sets
+    // no `\pos` (libass leaves positioned events where the typesetter put them).
+    private func assLiftedCues() -> [AetherSubtitleCue.ContentKey] {
+        let playRes = ASSEventLine.playRes(fromHeader: assTrack?.header)
+        return model.activeCues.compactMap { cue in
+            guard case .assEvents(let lines) = cue.body else { return nil }
+            let lifts = ASSEventLine.lines(in: lines).contains {
+                !$0.isDrawing && $0.placement(playRes: playRes)?.position == nil
+            }
+            return lifts ? cue.contentKey : nil
+        }
+    }
+
     private func build(_ cues: [AetherSubtitleCue]) {
+        // Remedia: a held cue that has ended lets go of the hold.
+        if !heldCues.isEmpty { heldCues.formIntersection(liftable(cues)) }
         textCues.forEach { $0.view.removeFromSuperview() }
         bitmapCues.forEach { $0.view.removeFromSuperview() }
         textCues.removeAll()
@@ -291,7 +341,7 @@ final class CaptionOverlayView: UIView {
                     let box = CaptionBoxView(body: .text(text), style: style,
                                              alignment: Self.lineAlignment(for: placement), isHDR: displayIsHDR)
                     addSubview(box)
-                    textCues.append((box, placement))
+                    textCues.append((box, placement, cue.contentKey))
                 }
             case .text, .styledText:
                 let box = CaptionBoxView(body: cue.body,
@@ -299,7 +349,7 @@ final class CaptionOverlayView: UIView {
                                          alignment: Self.lineAlignment(for: cue.placement),
                                          isHDR: displayIsHDR)
                 addSubview(box)
-                textCues.append((box, cue.placement))
+                textCues.append((box, cue.placement, cue.contentKey))
             }
         }
         setNeedsLayout()
@@ -324,11 +374,12 @@ final class CaptionOverlayView: UIView {
     /// The lowest any cue may sit, placed or not, as a distance from the container
     /// bottom: the larger of the picture margin (clears a letterbox bar) and the
     /// rail's clearance when the rail is up. A floor only.
-    private func placementFloor(in size: CGSize) -> CGFloat {
+    private func placementFloor(in size: CGSize, held: Bool = false) -> CGFloat {
         let rect = videoRect(in: size)
         let letterbox = max(0, size.height - rect.maxY)
         var base = letterbox + rect.height * SubtitleAdjustments.bottomMarginFraction
-        if controlsVisible || paneOpen {
+        // Remedia: `held` keeps the controls' clearance for a cue that was lifted by them.
+        if controlsVisible || paneOpen || held {
             base = max(base, SubtitleAdjustments.controlsFloor
                 + (paneOpen ? SubtitleAdjustments.paneLift : 0))
         }
@@ -337,16 +388,23 @@ final class CaptionOverlayView: UIView {
 
     /// Distance from the bottom of the CONTAINER to an UNPLACED cue: AVPlayer's
     /// position plus the Height setting, on screen and clear of the rail.
-    private func bottomPadding(in size: CGSize) -> CGFloat {
+    private func bottomPadding(in size: CGSize, held: Bool = false) -> CGFloat {
+        // The Height stepper lives in the open pane, so every step has to show there.
+        if paneOpen {
+            let highest = size.height * Metrics.highestBandFraction
+            return min(max(0, placementFloor(in: size) + SubtitleAdjustments.heightOffset(forUnits: heightUnits)), highest)
+        }
+        let onScreen = restingPadding(in: size)
+        return controlsVisible || held ? max(onScreen, placementFloor(in: size, held: held)) : onScreen
+    }
+
+    /// Where the default band rests with the controls away: AVPlayer's position plus the Height setting.
+    private func restingPadding(in size: CGSize) -> CGFloat {
         let rect = videoRect(in: size)
         let resting = max(0, size.height - rect.maxY) + rect.height * SubtitleAdjustments.bottomMarginFraction
         let offset = SubtitleAdjustments.heightOffset(forUnits: heightUnits)
         // The cap leaves room for a few lines above the box's bottom edge.
-        let highest = size.height * Metrics.highestBandFraction
-        // The Height stepper lives in the open pane, so every step has to show there.
-        if paneOpen { return min(max(0, placementFloor(in: size) + offset), highest) }
-        let onScreen = min(max(0, resting + offset), highest)
-        return controlsVisible ? max(onScreen, placementFloor(in: size)) : onScreen
+        return min(max(0, resting + offset), size.height * Metrics.highestBandFraction)
     }
 
     /// Caption point size for this presentation, before per-cue styling.
@@ -367,7 +425,11 @@ final class CaptionOverlayView: UIView {
 
         // libass draws over the picture only, like the bitmap cues below.
         assView.storageSize = videoSize
-        assView.linePosition = assLinePosition(in: size, rect: rect)
+        // Remedia: libass lifts dialogue for the whole track, so it holds while a held line is on screen.
+        let assLifted = assLiftedCues()
+        let assHeld = assLifted.contains { heldCues.contains($0) }
+        let assPosition = assLinePosition(in: size, rect: rect, held: assHeld)
+        assView.linePosition = assPosition
         assView.frame = rect
 
         // `SubtitleImage.position` is normalized to the source video frame, so
@@ -384,19 +446,32 @@ final class CaptionOverlayView: UIView {
         let unplaced = textCues.filter { $0.placement == nil }
         let placed = textCues.filter { $0.placement != nil }
 
-        layoutDefaultBand(unplaced.map(\.view), in: size, pointSize: pointSize)
+        layoutDefaultBand(unplaced.map(\.view), in: size, pointSize: pointSize,
+                          held: unplaced.contains { heldCues.contains($0.key) })
+        var lifted = Set<AetherSubtitleCue.ContentKey>()
+        // Remedia: the cues the controls lift: the default band when its clearance is above where it
+        // rests, a placed cue the clearance pushed up, libass dialogue while the line position lifts it.
+        if placementFloor(in: size, held: true) > restingPadding(in: size) {
+            lifted.formUnion(unplaced.map(\.key))
+        }
         for entry in placed {
             guard let placement = entry.placement else { continue }
-            layoutPlaced(entry.view, placement: placement, in: size, rect: rect, pointSize: pointSize)
+            let raised = layoutPlaced(entry.view, placement: placement, in: size, rect: rect,
+                                      pointSize: pointSize, held: heldCues.contains(entry.key))
+            if raised { lifted.insert(entry.key) }
         }
+        if assPosition > 0 { lifted.formUnion(assLifted) }
+        // Only a layout with the controls up knows what they lift; and a hidden overlay shows nothing.
+        if controlsVisible && !paneOpen && !isHidden { liftedByControls = lifted }
     }
 
     /// The default bottom band: cues stacked upward from the floor, centred on
     /// the container, as AVPlayer does for an unplaced cue.
-    private func layoutDefaultBand(_ boxes: [CaptionBoxView], in size: CGSize, pointSize: CGFloat) {
+    private func layoutDefaultBand(_ boxes: [CaptionBoxView], in size: CGSize, pointSize: CGFloat,
+                                   held: Bool) {
         guard !boxes.isEmpty else { return }
         let maxWidth = max(0, size.width - Metrics.defaultBandSideInset * 2)
-        var bottom = size.height - bottomPadding(in: size)
+        var bottom = size.height - bottomPadding(in: size, held: held)
         for box in boxes.reversed() {
             box.apply(pointSize: pointSize)
             let fitted = box.fittingSize(maxTextWidth: maxWidth)
@@ -453,11 +528,13 @@ final class CaptionOverlayView: UIView {
     /// A fine position (WebVTT `line:`, ASS `\pos`) names the box's top edge, since
     /// WebVTT's default `line-align` is `start`. Without one (teletext) the cue
     /// takes its numpad band's resting place.
+    @discardableResult
     private func layoutPlaced(_ box: CaptionBoxView,
                               placement: AetherSubtitleCue.TextPlacement,
                               in size: CGSize,
                               rect: CGRect,
-                              pointSize: CGFloat) {
+                              pointSize: CGFloat,
+                              held: Bool) -> Bool {
         // Numpad: rows 7-9 top, 4-6 middle, 1-3 bottom; columns 1/4/7 left,
         // 2/5/8 centre, 3/6/9 right. 2 (bottom-centre) is the ASS default.
         let an = placement.alignment ?? 2
@@ -469,7 +546,7 @@ final class CaptionOverlayView: UIView {
         let ay = placement.position.map { min(max($0.y, 0), 1) }
 
         let letterbox = max(0, size.height - rect.maxY)
-        let floor = placementFloor(in: size)
+        let floor = placementFloor(in: size, held: held)
 
         // Horizontal first: the width limit decides the wrap, which decides the
         // height. A column with no fine position borrows the proxy's anchor.
@@ -508,10 +585,13 @@ final class CaptionOverlayView: UIView {
 
         // Vertical. A fine position wins; the band is the fallback.
         let centreY: CGFloat
+        // Remedia: whether the floor, not the cue's own place, decided where it sits.
+        var raised = false
         if let ay {
             let halfBox = fitted.height / 2
             let lowestCentre = max(0, floor - letterbox) + halfBox
             let requestedCentre = (1 - ay) * rect.height - halfBox
+            raised = lowestCentre > requestedCentre
             centreY = rect.maxY - max(requestedCentre, lowestCentre)
         } else if row == 2 {
             centreY = rect.minY + rect.height * Metrics.bandEdgeFraction + fitted.height / 2
@@ -521,6 +601,7 @@ final class CaptionOverlayView: UIView {
             // The band's resting place; `floor` can still push it higher.
             let band = rect.height * Metrics.bandEdgeFraction
             let lowest = max(0, floor - letterbox)
+            raised = lowest > band
             centreY = rect.maxY - max(band, lowest) - fitted.height / 2
         }
 
@@ -528,6 +609,7 @@ final class CaptionOverlayView: UIView {
                            y: (centreY - fitted.height / 2).rounded(),
                            width: fitted.width,
                            height: fitted.height)
+        return raised
     }
 
     /// How far libass lifts unpositioned dialogue, as its line position
@@ -537,10 +619,10 @@ final class CaptionOverlayView: UIView {
     /// signs stay where the typesetter put them.
     ///
     /// ponytail: the lift jumps on the next rendered frame instead of riding the rail's 0.25 s fade; interpolate linePosition in the display link if it reads as a snap on device.
-    private func assLinePosition(in size: CGSize, rect: CGRect) -> Double {
+    private func assLinePosition(in size: CGSize, rect: CGRect, held: Bool) -> Double {
         guard rect.height > 0 else { return 0 }
         let resting = max(0, size.height - rect.maxY) + rect.height * SubtitleAdjustments.bottomMarginFraction
-        let lift = bottomPadding(in: size) - resting
+        let lift = bottomPadding(in: size, held: held) - resting
         return Double(min(max(lift / rect.height * 100, 0), 100))
     }
 
