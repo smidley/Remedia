@@ -10,7 +10,8 @@ the App Store is one of those builds, and holds that build's entry and every ent
 <!-- When a build is sent to the App Store, add its row here, newest first, and a GitHub release named for the version, tagged v<version> on the build's commit. -->
 | Version on the App Store | Is build | Sent to Apple | New since the version before |
 | --- | --- | --- | --- |
-| [1.0.7](https://github.com/smidley/Remedia/releases/tag/v1.0.7) | 53 | not yet | [Build 53](#build-53-2026-12-13) |
+| [1.0.8](https://github.com/smidley/Remedia/releases/tag/v1.0.8) | 54 | not yet | [Build 54](#build-54-2026-12-15) |
+| [1.0.7](https://github.com/smidley/Remedia/releases/tag/v1.0.7) | 53 | 2026-12-13 | [Build 53](#build-53-2026-12-13) |
 | [1.0.6](https://github.com/smidley/Remedia/releases/tag/v1.0.6) | 52 | 2026-12-12 | [Build 52](#build-52-2026-12-12) |
 | [1.0.5](https://github.com/smidley/Remedia/releases/tag/v1.0.5) | 51 | 2026-12-09 | [Build 51](#build-51-2026-12-09) |
 | [1.0.4](https://github.com/smidley/Remedia/releases/tag/v1.0.4) | 50 | 2026-12-08 | [Build 50](#build-50-2026-12-08) |
@@ -22,9 +23,9 @@ the App Store is one of those builds, and holds that build's entry and every ent
 
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
-is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5, and version 1.0.5 is build 51. Build 52 is numbered 1.0.6, and version 1.0.6 is build 52. Build 53 is numbered 1.0.7.
+is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5, and version 1.0.5 is build 51. Build 52 is numbered 1.0.6, and version 1.0.6 is build 52. Build 53 is numbered 1.0.7, and version 1.0.7 is build 53. Build 54 is numbered 1.0.8.
 
-## Next build
+## Build 54 (2026-12-15)
 
 - Fixed: when you dismissed the Up Next card (or You May Also Like) during the credits, it came back at the end of the title and could start the next episode. A card you dismiss now stays away, and the player closes when the title ends. A card that folded away by itself after a short while still comes back at the end.
 
