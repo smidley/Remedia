@@ -266,8 +266,8 @@ final class RemediaAlsoLikeTests: XCTestCase {
         XCTAssertEqual(last.nextEpisode?.ratingKey, "pilot")
         XCTAssertEqual(last.remediaAlsoLike?.title.ref.itemID, "new show")
         XCTAssertEqual(last.countdownSeconds, 0)
-        // Folded away, the card comes back at the episode's end, and still does not count down.
-        last.closePostVideo()
+        // Folded away by the glance, the card comes back at the episode's end, and still does not count down.
+        last.closePostVideo(byViewer: false)
         XCTAssertTrue(last.upNextCollapsed)
         await last.finishPlayback()
         XCTAssertEqual(last.postVideoState, .showingEpisodeSummary, "the episode ended and the card stayed folded")
@@ -292,8 +292,8 @@ final class RemediaAlsoLikeTests: XCTestCase {
         XCTAssertEqual(player.postVideoState, .showingEpisodeSummary)
         XCTAssertEqual(player.nextEpisode?.ratingKey, "pick")
 
-        player.closePostVideo()
-        await player.finishPlayback()   // the film's end, with the card folded
+        player.closePostVideo(byViewer: false)
+        await player.finishPlayback()   // the film's end, with the card folded by the glance
         XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the film ended and the card stayed folded")
         XCTAssertFalse(player.shouldDismiss)
         XCTAssertEqual(player.countdownSeconds, 0)

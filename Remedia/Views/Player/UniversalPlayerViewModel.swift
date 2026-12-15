@@ -188,6 +188,9 @@ final class UniversalPlayerViewModel: ObservableObject {
     @Published private(set) var upNextCollapsed = false {
         didSet { if upNextCollapsed != oldValue { skipPillDismissed = false } }
     }
+    /// Remedia: the viewer folded Up Next away (Dismiss or Menu), as opposed to the glance folding it by itself
+    /// (`RemediaUpNextWait`). A card the viewer dismissed does not come back at the title's end.
+    private(set) var remediaUpNextDismissedByViewer = false
 
     // MARK: - Auto-Skip Countdown State
     /// Current countdown value (5...4...3...2...1), 0 means no countdown active.
@@ -4804,6 +4807,10 @@ final class UniversalPlayerViewModel: ObservableObject {
     /// player when nothing followed it. Do not fold this into
     /// `handlePlaybackEnded()`: its other caller runs mid-credits and must not exit.
     func finishPlayback() async {
+        // Remedia: Up Next that the viewer dismissed stays dismissed: the title is over, nothing is offered, the next
+        // title does not start, and the player closes, as it does when nothing follows. The card the glance folded by
+        // itself still comes back below.
+        if upNextCollapsed, remediaUpNextDismissedByViewer { dismissPostVideo(); shouldDismiss = true; return }
         await handlePlaybackEnded()
         // Remedia: a title that is finished while the server is asked what he may also like waits for the answer,
         // which closes the player when nothing comes (`remediaOfferAlsoLike`).
@@ -5436,7 +5443,7 @@ final class UniversalPlayerViewModel: ObservableObject {
 
     /// Back or Dismiss on Up Next. With a next episode the page folds into the pill and the
     /// credits play on; the next episode and its preload stay. Otherwise it closes.
-    func closePostVideo() {
+    func closePostVideo(byViewer: Bool = true) {
         // Remedia: Up Next is dismissed over a title that is over: the player closes, where its button stood on the
         // last frame with nothing to come. A hand-over to the next title that is under way stops (`playNextEpisode`).
         // Over is also a title paused within a second of its end (`remediaIsOver`).
@@ -5451,6 +5458,7 @@ final class UniversalPlayerViewModel: ObservableObject {
         isCountdownPaused = false
         cancelSkipCountdownTimer()
         // Before the state: the container reads it when the page leaves.
+        remediaUpNextDismissedByViewer = byViewer   // Remedia
         upNextCollapsed = true
         postVideoState = .hidden
     }

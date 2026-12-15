@@ -4,6 +4,10 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+- Play an episode with a next episode to its credits so the Up Next card appears, then press Dismiss (or Back) and let the credits play to the end. The card should not come back, the next episode should not start, and the player should close at the end. Do the same at the end of a film that offers a next film or You May Also Like. If you leave the card alone for about 15 seconds instead, it folds into its small button and should still come back at the end.
+
 ## Build 53 (2026-12-13)
 
 - Home's top picture: each title's logo should read about as large as the others, wide and stacked logos alike. Over a bright part of the picture, pale lettering gets a soft dark shade behind it; over a dark picture nothing changes.

@@ -92,7 +92,7 @@ final class RemediaUpNextWait {
             self.wait = nil
             guard let player = self.player, player.remediaUpNextWaits else { return }
             // The title ended as the glance did: its end has the longer wait.
-            if player.remediaIsOver != over { self.look() } else { player.closePostVideo() }
+            if player.remediaIsOver != over { self.look() } else { player.closePostVideo(byViewer: false) }
         }
     }
 

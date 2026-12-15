@@ -7719,7 +7719,7 @@ final class RemediaScopeTests: XCTestCase {
         let start = Task { @MainActor in await player.startPlayback() }
         try await upNextOpens()   // at its credits
 
-        player.closePostVideo()
+        player.closePostVideo(byViewer: false)   // folded as the glance folds it: the card comes back at the end (a viewer's Dismiss does not)
         XCTAssertEqual(player.postVideoState, .hidden)
         XCTAssertFalse(player.shouldDismiss, "Dismiss during the credits closed a film that was still playing")
         XCTAssertNotNil(player.nextEpisode, "folded away, with the next film kept")
@@ -7764,7 +7764,7 @@ final class RemediaScopeTests: XCTestCase {
         let start = Task { @MainActor in await player.startPlayback() }
         try await upNextOpens()   // at its credits, counting down
 
-        player.closePostVideo()
+        player.closePostVideo(byViewer: false)   // folded as the glance folds it: the card comes back at the end (a viewer's Dismiss does not)
         XCTAssertFalse(player.shouldDismiss, "Dismiss during the credits closed a title that was still playing")
         XCTAssertTrue(player.upNextCollapsed, "during the credits Up Next folds into its button, as it did")
 
@@ -7937,8 +7937,9 @@ final class RemediaScopeTests: XCTestCase {
     /// here, as a new install has it for a list the user chose. A skip that lands short of that
     /// second finishes nothing, as before. No engine plays here, so this shows neither that the
     /// short skip is made nor that the skip onto the end is not: the engine's log of a run with
-    /// the remote showed the second (no seek, 2026-11-17).
-    func test_withUpNextDismissed_aSkipOntoTheTitlesEnd_bringsUpNextBack_andOneThatLandsShortOfItFinishesNothing() async throws {
+    /// the remote showed the second (no seek, 2026-11-17). Since then a card the viewer dismissed stays
+    /// dismissed at the title's end, so the skip onto the end closes the player instead of bringing it back.
+    func test_withUpNextDismissed_aSkipOntoTheTitlesEnd_closesThePlayer_andOneThatLandsShortOfItFinishesNothing() async throws {
         let player = try await playerWithUpNextDismissed()
 
         await player.seekRelative(by: 23.5)   // lands a second and a half short of the end
@@ -7947,10 +7948,12 @@ final class RemediaScopeTests: XCTestCase {
 
         await player.seekRelative(by: 30)   // Right, with less than thirty seconds left
 
-        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "a skip onto the end left the Up Next button on the last frame")
+        // Dismissed by the viewer, Up Next stays dismissed: the title is finished and the player closes
+        // (no button on the last frame, and no next title started that the viewer said no to).
+        XCTAssertEqual(player.postVideoState, .hidden, "a skip onto the end left Up Next on the last frame, or brought the dismissed card back")
         XCTAssertFalse(player.upNextCollapsed, "the Up Next button is still there")
-        XCTAssertEqual(player.countdownSeconds, 5, "Up Next came back with no countdown, so the next title does not start")
-        XCTAssertFalse(player.shouldDismiss, "the skip closed the player, with a next title to play")
+        XCTAssertNil(player.nextEpisode, "the dismissed Up Next left a next title to start")
+        XCTAssertTrue(player.shouldDismiss, "the skip finished the title and the player stayed open")
     }
 
     /// The same for a scrub that is committed on the title's end (Select or Play/Pause on the
@@ -7959,7 +7962,7 @@ final class RemediaScopeTests: XCTestCase {
     /// away, and Up Next comes back. One committed short of that is left to the seek, as it was.
     /// No engine plays here, so that seek moves nothing: what this pins is that it finishes no
     /// title.
-    func test_withUpNextDismissed_aScrubCommittedOnTheTitlesEnd_bringsUpNextBack_andOneCommittedShortOfItFinishesNothing() async throws {
+    func test_withUpNextDismissed_aScrubCommittedOnTheTitlesEnd_closesThePlayer_andOneCommittedShortOfItFinishesNothing() async throws {
         let player = try await playerWithUpNextDismissed()
 
         player.scrubRelative(by: 23.5)   // a second and a half short of the end
@@ -7969,8 +7972,8 @@ final class RemediaScopeTests: XCTestCase {
 
         player.scrubRelative(by: 24.4)   // the bar at its end, or all but
         await player.commitScrub()
-        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "a scrub committed on the end left the Up Next button on the last frame")
-        XCTAssertEqual(player.countdownSeconds, 5, "Up Next came back with no countdown, so the next title does not start")
+        XCTAssertEqual(player.postVideoState, .hidden, "a scrub committed on the end left Up Next on the last frame, or brought the dismissed card back")
+        XCTAssertTrue(player.shouldDismiss, "the scrub finished the title and the player stayed open")
         XCTAssertFalse(player.isScrubbing, "the scrub was not put away")
     }
 
@@ -7990,6 +7993,39 @@ final class RemediaScopeTests: XCTestCase {
 
         XCTAssertEqual(player.postVideoState, .hidden, "the content filter's skip to a title's end was not made: it finished the title")
         XCTAssertTrue(player.upNextCollapsed, "the content filter's skip took the Up Next button away")
+    }
+
+    /// Up Next dismissed by the viewer (Dismiss, or Menu) stays dismissed at the end of the title:
+    /// the card does not come back for the credits' end, the next title does not start, and the
+    /// player closes, as it does for a title nothing follows. Up Next folded by the glance on its
+    /// own (`RemediaUpNextWait`) is not a dismissal: its card comes back at the end, as it did.
+    func test_upNextDismissedByTheViewer_doesNotComeBackAtTheEnd_andThePlayerCloses() async throws {
+        let player = try await playerWithUpNextDismissed()
+
+        await player.finishPlayback()   // the title reaches its end, with the card folded
+
+        XCTAssertEqual(player.postVideoState, .hidden, "the card the viewer dismissed came back at the end")
+        XCTAssertNil(player.nextEpisode, "the dismissed card left a next title to start")
+        XCTAssertEqual(player.countdownSeconds, 0, "a countdown to the next title began after Up Next was dismissed")
+        XCTAssertTrue(player.shouldDismiss, "the title ended with its Up Next dismissed and the player stayed open")
+    }
+
+    func test_upNextFoldedByTheGlance_stillComesBackAtTheEnd() async throws {
+        autoplayAsANewInstallHasIt()
+        let films = collectionMembers()
+        let server = serverOfCollections([(boxSet("set-a", "The Long Orbit Collection"), films)], holding: films[2])
+        let list = try XCTUnwrap(PlayQueue(entries: films.map { PlaylistEntry(entryID: $0.ref.itemID, item: $0) }, startingAt: 2))
+        let player = playerOfAFilm(films, at: 2, queue: list, server: server, seconds: 25)
+        addTeardownBlock { @MainActor in player.cancelCountdown() }
+        player.reportPlaybackState(.playing)
+        await player.handlePlaybackEnded()
+        player.closePostVideo(byViewer: false)   // as the glance folds it
+        XCTAssertTrue(player.upNextCollapsed, "premise: the glance folded Up Next")
+
+        await player.finishPlayback()
+
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the card folded by the glance did not come back at the end")
+        XCTAssertFalse(player.shouldDismiss)
     }
 
     /// With no Up Next dismissed the rule does not apply: a skip or a scrub onto a title's end
