@@ -4,6 +4,12 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+- Play a few titles of different kinds (a film, an episode, one with several audio tracks, one with styled subtitles) and check that each starts, pauses, resumes and seeks as before. Right after a title starts, the picture should not freeze for a few seconds.
+- On an Apple TV connected to a Dolby Atmos receiver or soundbar: pause a title, then press Play/Pause on the remote within the first minute. It should resume.
+- Settings, Playback, Upscale SD and 720p on: play a 720p or standard-definition title. The picture should look sharp and play smoothly.
+
 ## Build 54 (2026-12-15)
 
 - Play an episode with a next episode to its credits so the Up Next card appears, then press Dismiss (or Back) and let the credits play to the end. The card should not come back, the next episode should not start, and the player should close at the end. Do the same at the end of a film that offers a next film or You May Also Like. If you leave the card alone for about 15 seconds instead, it folds into its small button and should still come back at the end.

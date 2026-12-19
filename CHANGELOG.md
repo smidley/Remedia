@@ -25,6 +25,10 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5, and version 1.0.5 is build 51. Build 52 is numbered 1.0.6, and version 1.0.6 is build 52. Build 53 is numbered 1.0.7, and version 1.0.7 is build 53. Build 54 is numbered 1.0.8.
 
+## Next build
+
+- The playback engine is AetherEngine 7.84.0 (7.82.0 before). Its notes say that Play/Pause resumes during the Atmos pause grace instead of only Select doing so, that the player no longer freezes for 2 to 5 s right after a title starts while the audio route comes up, that remote Matroska files could start and resume sooner on slow links, that sound no longer runs ahead for AAC and AC-3 titles and re-encoded TrueHD, and that a zero-length ASS subtitle event no longer shows for 5 s. With Upscale SD and 720p on, the picture is finished with a Lanczos filter, and H.264 and HEVC could use less processor time under the upscaler.
+
 ## Build 54 (2026-12-15)
 
 - Fixed: when you dismissed the Up Next card (or You May Also Like) during the credits, it came back at the end of the title and could start the next episode. A card you dismiss now stays away, and the player closes when the title ends. A card that folded away by itself after a short while still comes back at the end.
