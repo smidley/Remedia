@@ -4,8 +4,9 @@
 //  RemediaShortlist.swift
 //  RemediaCore
 //
-//  Titles a viewer sets aside to choose between, each profile's own. A film or a show stays on the
-//  shortlist until it has been watched, and then leaves by itself.
+//  Titles a viewer sets aside to choose between, each profile's own. A title stays on the shortlist
+//  until it is watched after it was set aside, and then leaves by itself. One that was watched already
+//  when it was set aside can be added too: it leaves the next time it is watched.
 //
 //  What is kept is the title as the server listed it (`MediaItem`, which is `Codable`: its
 //  pictures are addresses, never copies), as one record in the settings under a key of the user's
@@ -17,6 +18,10 @@
 //  Whether a title was watched is the server's word, asked again whenever the servers' rows are
 //  read (`RemediaLinks.serversChanged`) and when the page opens (`refresh`). A title the server does
 //  not list for whoever is watching leaves too: a profile with limits sees only what the server lists.
+//
+//  What each title was like when it was set aside is kept beside the list (`Marker`, under `markersKey`):
+//  whether it was watched, and the server's last watch of it then. A list saved with no marks reads as
+//  it did, and its titles leave when watched.
 //
 
 import Foundation
@@ -40,10 +45,25 @@ nonisolated enum RemediaShortlist {
         (item.kind == .movie || item.kind == .show) && !item.isMetadataOnly
     }
 
-    /// A title the server calls watched already would leave at the next read: it is not set aside until it is
-    /// watched no more. One that is on the list is still offered (to take off).
-    @MainActor
-    static func canAdd(_ item: MediaItem) -> Bool { offers(item) && !item.isWatched }
+    /// What a title was like when it was set aside: whether the server called it watched, and the server's last watch
+    /// of it (its own clock, so the Apple TV's is no part of the comparison) or, where it has none, the moment it was
+    /// set aside. A show has no last watch of its own: it is the newest of its episodes' (`remediaLastWatch`).
+    struct Marker: Codable, Equatable {
+        var watched: Bool
+        var since: Date
+    }
+
+    static func marker(for item: MediaItem) -> Marker {
+        Marker(watched: item.isWatched, since: item.userState.lastViewedAt ?? Date())
+    }
+
+    /// Whether the title has been watched since it was set aside. One that was watched then leaves only once the server
+    /// has a later watch of it, so its old watched flag changes nothing; any other leaves when the server calls it
+    /// watched. With no mark (a list saved before marks) a watched title leaves.
+    static func leaves(_ fresh: MediaItem, marker: Marker?) -> Bool {
+        guard let marker, marker.watched else { return fresh.isWatched }
+        return (fresh.userState.lastViewedAt ?? .distantPast) > marker.since
+    }
 
     /// The show an episode or a season is of, where a search result for one is set aside as its show: an episode's
     /// own show, a season's parent. nil for anything else, and for one that does not say.
@@ -83,12 +103,12 @@ nonisolated enum RemediaShortlist {
         list.filter { !same($0, item) }
     }
 
-    /// The list after the server's answer for its titles: what was watched leaves, and so does what the
-    /// answer does not list. The titles that stay are the server's current copies, in their own order.
-    static func reconciled(_ list: [MediaItem], with answer: [MediaItem]) -> [MediaItem] {
+    /// The list after the server's answer for its titles: what was watched since it was set aside leaves (`leaves`),
+    /// and so does what the answer does not list. The titles that stay are the server's current copies, in their own order.
+    static func reconciled(_ list: [MediaItem], with answer: [MediaItem], markers: [String: Marker] = [:]) -> [MediaItem] {
         let current = Dictionary(answer.map { ($0.ref, $0) }, uniquingKeysWith: { first, _ in first })
         return list.compactMap { entry in
-            guard let fresh = current[entry.ref], !fresh.isWatched else { return nil }
+            guard let fresh = current[entry.ref], !leaves(fresh, marker: markers[entry.ref.itemID]) else { return nil }
             return fresh
         }
     }
@@ -125,7 +145,25 @@ extension RemediaShortlist {
 
     static func save(_ list: [MediaItem]) { save(list, key: keptKey) }
 
-    private static func save(_ list: [MediaItem], key: String) {
+    /// Where the marks of the list kept under `key` are.
+    static var markersKey: String { markers(for: keptKey) }
+    private static func markers(for key: String) -> String { key + ".since" }
+
+    /// The marks of whoever is watching's list, by title id.
+    static func markers() -> [String: Marker] { markers(in: defaults, key: keptKey) }
+
+    private static func markers(in defaults: UserDefaults, key: String) -> [String: Marker] {
+        guard let data = defaults.data(forKey: markers(for: key)) else { return [:] }
+        return (try? JSONDecoder().decode([String: Marker].self, from: data)) ?? [:]
+    }
+
+    /// Writes the list, with the marks of the titles just set aside (`marking`). A mark whose title is no longer on the
+    /// list goes with it.
+    private static func save(_ list: [MediaItem], key: String, marking new: [String: Marker] = [:]) {
+        let marks = markers(in: defaults, key: key).merging(new) { _, fresh in fresh }
+            .filter { id, _ in list.contains { $0.ref.itemID == id } }
+        if marks.isEmpty { defaults.removeObject(forKey: markers(for: key)) }
+        else { defaults.set((try? JSONEncoder().encode(marks)) ?? Data(), forKey: markers(for: key)) }
         if list.isEmpty { defaults.removeObject(forKey: key) }
         else { defaults.set((try? JSONEncoder().encode(list)) ?? Data(), forKey: key) }
         // Home has a bar for the shortlist while it holds a title: it is drawn again.
@@ -139,15 +177,20 @@ extension RemediaShortlist {
 
     static func remove(show ref: MediaItemRef) { save(titles().filter { $0.ref != ref }) }
 
-    /// Sets a show aside from an episode or a season of it: the server is asked for the show itself, and it is
-    /// added only when it is an unwatched show (`canAdd`) and the sign-in is still the one that asked.
+    /// Sets a show aside from an episode or a season of it: the server is asked for the show itself, with the date of
+    /// its last watch, and it is added when it is a show and the sign-in is still the one that asked.
     static func setAside(show ref: MediaItemRef, from server: JellyfinProvider) async {
-        let found = try? await server.remediaItems(ids: [ref.itemID]).first { $0.ref == ref }
-        guard RemediaGenreStore.signedIn === server, let show = found, canAdd(show) else {
-            note("Shortlist: a show was not set aside from an episode or a season (\(found == nil ? "the server did not give it" : "it is watched or not a show"))")
+        let found = try? await server.remediaItems(ids: [ref.itemID], datingShows: [ref.itemID]).first { $0.ref == ref }
+        guard RemediaGenreStore.signedIn === server, let show = found, offers(show) else {
+            note("Shortlist: a show was not set aside from an episode or a season (\(found == nil ? "the server did not give it" : "it is not a show"))")
             return
         }
-        save(adding(show, to: titles()))
+        add(show)
+    }
+
+    /// Sets the title aside at the end of the list, with its mark (`marker(for:)`).
+    private static func add(_ item: MediaItem) {
+        save(adding(item, to: titles()), key: keptKey, marking: [item.ref.itemID: marker(for: item)])
     }
 
     /// Sets the title aside, or takes it off when it is on the list. Returns whether it is on it now.
@@ -158,7 +201,7 @@ extension RemediaShortlist {
             save(removing(item, from: list))
             return false
         }
-        save(adding(item, to: list))
+        add(item)
         return true
     }
 
@@ -178,11 +221,11 @@ extension RemediaShortlist {
         guard stillTheSameSignIn(), !Task.isCancelled else { return }
         // Read again: a title may have been set aside while the server was answering.
         let now = titles(in: defaults, key: key)
-        let kept = reconciled(now.filter { entry in asked.contains { $0.ref == entry.ref } }, with: answer)
+        let kept = reconciled(now.filter { entry in asked.contains { $0.ref == entry.ref } }, with: answer,
+                              markers: markers(in: defaults, key: key))
             + now.filter { entry in !asked.contains { $0.ref == entry.ref } }
         guard kept != now else { return }
-        let watched = answer.filter(\.isWatched).count
-        note("Shortlist: the server's answer left \(kept.count) of \(now.count) titles (it listed \(answer.count) of \(asked.count) asked, \(watched) of them watched)")
+        note("Shortlist: the server's answer left \(kept.count) of \(now.count) titles (it listed \(answer.count) of \(asked.count) asked)")
         save(kept, key: key)
     }
 
@@ -195,7 +238,9 @@ extension RemediaShortlist {
     /// `refresh`, asked of this server for the sign-in it is.
     static func refresh(from server: JellyfinProvider) async {
         await refresh(stillTheSameSignIn: { RemediaGenreStore.signedIn === server }) { ids in
-            try await server.remediaItems(ids: ids)
+            // A show has no watch date of its own: the ones set aside watched are dated from their episodes.
+            let watchedWhenAdded = Set(markers().filter(\.value.watched).keys)
+            return try await server.remediaItems(ids: ids, datingShows: watchedWhenAdded)
         }
     }
 
@@ -210,11 +255,18 @@ extension RemediaShortlist {
 
 extension JellyfinProvider {
     /// The server's copies of these titles, with whoever is signed in's watch state: one request. A title the
-    /// server does not list for that user is not in the answer.
-    func remediaItems(ids: [String]) async throws -> [MediaItem] {
+    /// server does not list for that user is not in the answer. A show in `datingShows` is given the date of its
+    /// newest played episode, one small request for each: a series carries none of its own.
+    // ponytail: one request after another, as many as the list holds shows set aside watched (thirty at most).
+    func remediaItems(ids: [String], datingShows: Set<String> = []) async throws -> [MediaItem] {
         let result: JFQueryResult = try await client.get("Items", [
             URLQueryItem(name: "ids", value: ids.joined(separator: ",")), Self.listFields
         ])
-        return await map(result.items)
+        var items = await map(result.items)
+        for index in items.indices where items[index].kind == .show && datingShows.contains(items[index].ref.itemID)
+            && items[index].userState.lastViewedAt == nil {
+            items[index].userState.lastViewedAt = await remediaLastWatch(ofShow: items[index].ref.itemID)
+        }
+        return items
     }
 }

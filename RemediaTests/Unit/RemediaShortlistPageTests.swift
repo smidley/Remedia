@@ -251,16 +251,48 @@ final class RemediaShortlistPageTests: XCTestCase {
         }
     }
 
-    func test_anEpisodeWhoseShowIsWatched_orUnknown_addsNothing() async throws {
+    /// A show that is watched is set aside too, with the date of its last watch (a show has none of its own: the server
+    /// is asked for its newest played episode), so it leaves only when an episode is watched after that.
+    func test_anEpisodeWhoseShowIsWatched_setsTheShowAside_markedWithItsLastWatch() async throws {
         let fake = FakeJellyfinServer()
+        fake.respond("Items", query: ["parentId": "s1"], body: #"{"Items":[{"Id":"e1","Name":"E","Type":"Episode","UserData":{"Played":true,"LastPlayedDate":"2026-01-02T00:00:00Z"}}],"TotalRecordCount":1}"#)
         fake.respond("Items", body: showAnswer(played: true))
         let server = stage(fake)
         let result = episode(of: "s1", in: server)
         RemediaShortlistMenu.action(for: result, provider: server)?.handler()
-        try? await Task.sleep(for: .milliseconds(500))
-        XCTAssertTrue(RemediaShortlist.titles().isEmpty, "a watched show would leave at the next read")
+        await eventually { RemediaShortlist.titles().count == 1 }
+        XCTAssertEqual(RemediaShortlist.titles().map(\.ref.itemID), ["s1"])
+        let mark = RemediaShortlist.markers()["s1"]
+        XCTAssertEqual(mark?.watched, true)
+        XCTAssertEqual(mark?.since, ISO8601DateFormatter().date(from: "2026-01-02T00:00:00Z"))
         XCTAssertNil(RemediaShortlistMenu.action(for: episode(of: "s1", in: server, hasShow: false), provider: server),
                      "an episode that does not say its show has no row")
+    }
+
+    func test_aServerThatDoesNotAnswer_setsNoShowAside() async throws {
+        let server = stage(FakeJellyfinServer())
+        RemediaShortlistMenu.action(for: episode(of: "s1", in: server), provider: server)?.handler()
+        try? await Task.sleep(for: .milliseconds(500))
+        XCTAssertTrue(RemediaShortlist.titles().isEmpty)
+    }
+
+    /// A watched show on the list is dated from its episodes when the page reads the server, so a show watched
+    /// again leaves and one that is not stays.
+    func test_aWatchedShowOnTheList_isDatedFromItsEpisodes_whenTheServerIsRead() async throws {
+        let fake = FakeJellyfinServer()
+        let day = ISO8601DateFormatter().date(from: "2026-01-02T00:00:00Z")!
+        fake.respond("Items", query: ["parentId": "s1"], body: #"{"Items":[{"Id":"e1","Name":"E","Type":"Episode","UserData":{"Played":true,"LastPlayedDate":"2026-03-04T00:00:00Z"}}],"TotalRecordCount":1}"#)
+        fake.respond("Items", body: showAnswer(played: true))
+        let server = stage(fake)
+        let show = MediaItem(ref: .init(providerID: server.id, itemID: "s1"), kind: .show, title: "The Show", sortTitle: nil, overview: nil,
+                             year: 2001, runtime: nil, parentRef: nil, grandparentRef: nil, episodeNumber: nil, seasonNumber: nil,
+                             childProgress: nil, userState: .init(isPlayed: true, viewOffset: 0, isFavorite: false, lastViewedAt: day),
+                             artwork: .init(poster: nil, backdrop: nil, thumbnail: nil, logo: nil), parentArtwork: nil, grandparentArtwork: nil)
+        RemediaShortlist.toggle(show)
+        XCTAssertEqual(RemediaShortlist.markers()["s1"]?.since, day)
+        await RemediaShortlist.refresh(from: server)
+        XCTAssertTrue(RemediaShortlist.titles().isEmpty, "an episode was watched in March, after the show was set aside in January")
+        XCTAssertTrue(fake.requests.contains { $0.url!.query?.contains("parentId=s1") == true })
     }
 
     func test_theLongPressMenu_ofAnEpisodeResult_hasTheRow() {

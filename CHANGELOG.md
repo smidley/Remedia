@@ -31,7 +31,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 - You May Also Like: the card now counts down 30 seconds in a ring and then goes away for good, without starting anything. Dismiss, or Back, puts it away at once. Either way it leaves no button behind and does not come back for the rest of the title, and the player closes when the title ends.
 
-- Shortlist: an episode or a season in Search results can now be added to the Shortlist, as its show. Hold Select on it and choose Add to Shortlist (Remove from Shortlist once added). A watched show is still not offered.
+- Shortlist: an episode or a season in Search results can now be added to the Shortlist, as its show (hold Select on it and choose Add to Shortlist). A film or a show you have already watched can be added too. A title now leaves the Shortlist the next time you watch it after you added it, not because it was already watched.
 
 ## Build 54 (2026-12-15)
 

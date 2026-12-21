@@ -13,7 +13,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 - Play a film (or a show's last episode) to its credits until You May Also Like appears. A ring on the card should count down from 30 and the card should then disappear, with no small button left behind, without starting the suggested title. It should not come back when the title ends, and the player should close at the end. Try it again and press Dismiss (or Back) during the countdown: the card should go at once and not return. Play on the card should still start the suggested title. An episode's Up Next card and a collection's next film should behave as before.
 
-- Search for a show with a few episodes so some appear under Episodes & Seasons. Hold Select on an episode of a show you have not finished: Add to Shortlist should be in the menu. Choose it, then open the menu on that episode, or on another episode of the same show: it should say Remove from Shortlist. On Home, the Shortlist bar should now list the show. Try the same on an episode of a show you have watched: no Add to Shortlist.
+- Search for a show with a few episodes so some appear under Episodes & Seasons. Hold Select on an episode: Add to Shortlist should be in the menu. Choose it, then open the menu on that episode, or on another episode of the same show: it should say Remove from Shortlist, and Home's Shortlist bar should list the show. Then hold Select on a film or show you have already watched, in Search and in a library, and add it too: it should stay on the Shortlist. Watch that film again to the end (or mark it unwatched and then watched): it should leave the list at the next read. A film you add unwatched should leave once it is watched, as before.
 
 ## Build 54 (2026-12-15)
 

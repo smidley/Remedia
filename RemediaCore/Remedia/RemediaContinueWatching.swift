@@ -112,7 +112,7 @@ extension JellyfinProvider {
     }
 
     /// When an episode of the show was last watched to its end, as the server says it.
-    private func remediaLastWatch(ofShow id: String) async -> Date? {
+    func remediaLastWatch(ofShow id: String) async -> Date? {
         let result: JFQueryResult? = try? await client.get("Items", [
             URLQueryItem(name: "parentId", value: id),
             URLQueryItem(name: "recursive", value: "true"),

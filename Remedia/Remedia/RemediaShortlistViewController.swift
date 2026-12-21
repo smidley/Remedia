@@ -9,7 +9,7 @@
 //  is there only while the list holds a title (`RemediaFunnelEntry`).
 //
 //  Select plays a title, as it does on the Find something to watch picks, and holding Select offers
-//  More Info and Remove, as it does on any tile. A title watched elsewhere leaves by itself
+//  More Info and Remove, as it does on any tile. A title watched after it was set aside leaves by itself
 //  (`RemediaShortlist.refresh`), and the page, which hears the list change, draws the rest again.
 //  The finish times count from now, so they are written again every half minute.
 //
@@ -285,7 +285,6 @@ enum RemediaShortlistMenu {
         }
         guard RemediaShortlist.offers(item) else { return nil }
         let on = RemediaShortlist.contains(item)
-        guard on || RemediaShortlist.canAdd(item) else { return nil }
         return TileMenuAction(title: on ? "Remove from Shortlist" : "Add to Shortlist",
                               systemImage: on ? "bookmark.slash" : "bookmark") {
             RemediaShortlist.toggle(item)
@@ -295,7 +294,7 @@ enum RemediaShortlistMenu {
     /// A title's page gains a round button, which `RemediaDetailRow` lists behind More as Add to Shortlist or Remove
     /// from Shortlist by the glyph it shows. `make` is the page's own maker of a round button.
     static func addButton(to row: UIStackView, for item: MediaItem, make: (String) -> FocusableActionButton) {
-        guard RemediaShortlist.offers(item), RemediaShortlist.contains(item) || RemediaShortlist.canAdd(item) else { return }
+        guard RemediaShortlist.offers(item) else { return }
         let button = make(glyph(on: RemediaShortlist.contains(item)))
         button.accessibilityLabel = label(on: RemediaShortlist.contains(item))
         button.onPrimaryAction = { [weak button] in

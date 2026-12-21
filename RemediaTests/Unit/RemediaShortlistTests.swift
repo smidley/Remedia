@@ -63,17 +63,79 @@ final class RemediaShortlistTests: XCTestCase {
         XCTAssertTrue(RemediaShortlist.offers(seerr), "a flag of Seerr's is no reason to leave a film out")
     }
 
-    /// A title the server already calls watched would leave at the page's first read: it is not set aside, but one
-    /// that is on the list already can still be taken off.
-    func test_aTitleAlreadyWatched_isNotOffered_toAdd() {
-        XCTAssertFalse(RemediaShortlist.canAdd(media("w", kind: .movie, played: true)))
-        XCTAssertFalse(RemediaShortlist.canAdd(media("w", kind: .show, played: true)))
-        XCTAssertTrue(RemediaShortlist.canAdd(media("p", kind: .movie, offset: 1_800)), "started, not watched")
-        XCTAssertTrue(RemediaShortlist.canAdd(media("u", kind: .movie)))
-        XCTAssertNil(RemediaShortlistMenu.action(for: media("w", kind: .movie, played: true)), "no row to add a watched title")
-        RemediaShortlist.save([media("w", kind: .movie)])
-        XCTAssertEqual(RemediaShortlistMenu.action(for: media("w", kind: .movie, played: true))?.title, "Remove from Shortlist",
-                       "on the list already: still offered, to take off")
+    /// A title the server calls watched can be set aside too, and is offered whether it is on the list or not.
+    func test_aTitleAlreadyWatched_isOffered_toAdd() {
+        let film = media("w", kind: .movie, played: true)
+        XCTAssertEqual(RemediaShortlistMenu.action(for: film)?.title, "Add to Shortlist")
+        XCTAssertEqual(RemediaShortlistMenu.action(for: media("w", kind: .show, played: true))?.title, "Add to Shortlist")
+        RemediaShortlistMenu.action(for: film)?.handler()
+        XCTAssertTrue(RemediaShortlist.contains(film))
+        XCTAssertEqual(RemediaShortlistMenu.action(for: film)?.title, "Remove from Shortlist")
+    }
+
+    private let added = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// A title that was watched when it was set aside stays until it is watched again: its last watch on the
+    /// server is later than the one it had then. The server's old watched flag alone changes nothing.
+    func test_aTitleWatchedWhenAdded_staysUntilItIsWatchedAgain() {
+        let was = media("a", played: true, viewed: added)
+        let marks = ["a": RemediaShortlist.marker(for: was)]
+        XCTAssertEqual(marks["a"]?.watched, true)
+        XCTAssertEqual(marks["a"]?.since, added)
+        let list = [was]
+        XCTAssertEqual(RemediaShortlist.reconciled(list, with: [media("a", played: true, viewed: added)], markers: marks).count, 1,
+                       "still watched, not watched since")
+        XCTAssertEqual(RemediaShortlist.reconciled(list, with: [media("a", played: false, viewed: nil)], markers: marks).count, 1,
+                       "marked unwatched: it stays")
+        XCTAssertTrue(RemediaShortlist.reconciled(list, with: [media("a", played: true, viewed: added.addingTimeInterval(60))], markers: marks).isEmpty,
+                      "watched again")
+        XCTAssertTrue(RemediaShortlist.reconciled(list, with: [media("a", played: false, viewed: added.addingTimeInterval(60))], markers: marks).isEmpty,
+                      "started again also counts as watched after it was added")
+    }
+
+    func test_aTitleNotWatchedWhenAdded_leavesWhenItIsWatched() {
+        let was = media("a", offset: 600, viewed: added)
+        let marks = ["a": RemediaShortlist.marker(for: was)]
+        XCTAssertEqual(marks["a"]?.watched, false)
+        XCTAssertEqual(RemediaShortlist.reconciled([was], with: [media("a", offset: 1_200, viewed: added.addingTimeInterval(60))], markers: marks).count, 1,
+                       "started more, not finished")
+        XCTAssertTrue(RemediaShortlist.reconciled([was], with: [media("a", played: true, viewed: added.addingTimeInterval(60))], markers: marks).isEmpty)
+    }
+
+    /// A list saved by an earlier build has no marks: a watched title leaves as it always did.
+    func test_aTitleWithNoMark_leavesWhenWatched() {
+        XCTAssertTrue(RemediaShortlist.reconciled([media("a")], with: [media("a", played: true)], markers: [:]).isEmpty)
+        XCTAssertEqual(RemediaShortlist.reconciled([media("a")], with: [media("a")], markers: [:]).count, 1)
+    }
+
+    func test_whenATitleIsSetAside_itsMarkIsKept_andGoesWhenItIsTakenOff() {
+        let film = media("a", played: true, viewed: added)
+        RemediaShortlist.toggle(film)
+        XCTAssertEqual(RemediaShortlist.markers()["a"], RemediaShortlist.Marker(watched: true, since: added))
+        RemediaShortlist.toggle(film)
+        XCTAssertTrue(RemediaShortlist.markers().isEmpty)
+        XCTAssertNil(suite.data(forKey: RemediaShortlist.markersKey), "nothing is kept for an empty list")
+    }
+
+    /// A list saved by the build before this one, with no marks at all, still reads.
+    func test_aListSavedWithNoMarks_stillReads() throws {
+        suite.set(try JSONEncoder().encode([media("a"), media("b")]), forKey: RemediaShortlist.key)
+        XCTAssertEqual(RemediaShortlist.titles().map(\.ref.itemID), ["a", "b"])
+        XCTAssertTrue(RemediaShortlist.markers().isEmpty)
+    }
+
+    func test_refresh_keepsAWatchedTitleThatWasSetAsideWatched_untilItIsWatchedAgain() async {
+        RemediaShortlist.toggle(media("a", played: true, viewed: added))
+        RemediaShortlist.toggle(media("b"))
+        await RemediaShortlist.refresh(stillTheSameSignIn: { true }) { _ in
+            [self.media("a", played: true, viewed: self.added), self.media("b", played: true, viewed: self.added)]
+        }
+        XCTAssertEqual(RemediaShortlist.titles().map(\.ref.itemID), ["a"], "b was unwatched when added and is watched now")
+        await RemediaShortlist.refresh(stillTheSameSignIn: { true }) { _ in
+            [self.media("a", played: true, viewed: self.added.addingTimeInterval(5))]
+        }
+        XCTAssertTrue(RemediaShortlist.titles().isEmpty)
+        XCTAssertTrue(RemediaShortlist.markers().isEmpty, "a title that left takes its mark with it")
     }
 
     func test_aWatchedTitleLeavesByItself_theOthersStay_inTheirOrder() {
@@ -238,12 +300,12 @@ final class RemediaShortlistTests: XCTestCase {
     // MARK: - Helpers
 
     private func media(_ id: String, title: String? = nil, kind: MediaKind = .movie, runtime: TimeInterval? = 5_400,
-                       played: Bool = false, offset: TimeInterval = 0,
+                       played: Bool = false, offset: TimeInterval = 0, viewed: Date? = nil,
                        externalIDs: [String: String]? = nil) -> MediaItem {
         MediaItem(ref: .init(providerID: "jellyfin:test", itemID: id), kind: kind,
                   title: title ?? id, sortTitle: nil, overview: nil, year: 2001, runtime: runtime,
                   parentRef: nil, grandparentRef: nil, episodeNumber: nil, seasonNumber: nil,
-                  childProgress: nil, userState: .init(isPlayed: played, viewOffset: offset, isFavorite: false, lastViewedAt: nil),
+                  childProgress: nil, userState: .init(isPlayed: played, viewOffset: offset, isFavorite: false, lastViewedAt: viewed),
                   artwork: .init(poster: nil, backdrop: nil, thumbnail: nil, logo: nil),
                   parentArtwork: nil, grandparentArtwork: nil, externalIDs: externalIDs)
     }
