@@ -4,7 +4,7 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 55 (2026-12-21)
 
 - Play a few titles of different kinds (a film, an episode, one with several audio tracks, one with styled subtitles) and check that each starts, pauses, resumes and seeks as before. Right after a title starts, the picture should not freeze for a few seconds.
 - On an Apple TV connected to a Dolby Atmos receiver or soundbar: pause a title, then press Play/Pause on the remote within the first minute. It should resume.

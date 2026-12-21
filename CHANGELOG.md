@@ -10,7 +10,7 @@ the App Store is one of those builds, and holds that build's entry and every ent
 <!-- When a build is sent to the App Store, add its row here, newest first, and a GitHub release named for the version, tagged v<version> on the build's commit. -->
 | Version on the App Store | Is build | Sent to Apple | New since the version before |
 | --- | --- | --- | --- |
-| [1.0.8](https://github.com/smidley/Remedia/releases/tag/v1.0.8) | 54 | not yet | [Build 54](#build-54-2026-12-15) |
+| [1.0.8](https://github.com/smidley/Remedia/releases/tag/v1.0.8) | 55 | not yet | [Builds 54 and 55](#build-55-2026-12-21) |
 | [1.0.7](https://github.com/smidley/Remedia/releases/tag/v1.0.7) | 53 | 2026-12-13 | [Build 53](#build-53-2026-12-13) |
 | [1.0.6](https://github.com/smidley/Remedia/releases/tag/v1.0.6) | 52 | 2026-12-12 | [Build 52](#build-52-2026-12-12) |
 | [1.0.5](https://github.com/smidley/Remedia/releases/tag/v1.0.5) | 51 | 2026-12-09 | [Build 51](#build-51-2026-12-09) |
@@ -23,9 +23,9 @@ the App Store is one of those builds, and holds that build's entry and every ent
 
 A version is on the App Store once Apple has approved it. Builds 36 to 38 went to TestFlight numbered 0.1.0 and
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
-is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5, and version 1.0.5 is build 51. Build 52 is numbered 1.0.6, and version 1.0.6 is build 52. Build 53 is numbered 1.0.7, and version 1.0.7 is build 53. Build 54 is numbered 1.0.8.
+is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5, and version 1.0.5 is build 51. Build 52 is numbered 1.0.6, and version 1.0.6 is build 52. Build 53 is numbered 1.0.7, and version 1.0.7 is build 53. Builds 54 and 55 are numbered 1.0.8.
 
-## Next build
+## Build 55 (2026-12-21)
 
 - The playback engine is AetherEngine 7.85.0 (7.82.0 before). Its notes say that Play/Pause resumes during the Atmos pause grace instead of only Select doing so, that the player no longer freezes for 2 to 5 s right after a title starts while the audio route comes up, that remote Matroska files could start and resume sooner on slow links, that sound no longer runs ahead for AAC and AC-3 titles and re-encoded TrueHD, and that a zero-length ASS subtitle event no longer shows for 5 s. A Dolby Vision title whose stream carries no Dolby Vision data now plays its HDR10 picture instead of a black one, SDR on the software route is no longer drawn darker than on the native route, and 7.1 sound on the software route plays its side and back pairs from the right speakers. With Upscale SD and 720p on, the picture is finished with a Lanczos filter, and H.264 and HEVC could use less processor time under the upscaler. Interlaced pictures that are deinterlaced on the GPU cost less.
 
