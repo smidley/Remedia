@@ -291,6 +291,9 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
     private let nameLabel = UILabel()
     private let lineLabel = UILabel()
     private let overviewLabel = UILabel()
+    /// Remedia: the tick a watched title wears, as a show's card in a library does (`RemediaShowCardCell`).
+    private let tick = RemediaEpisodeCardCell.mark("checkmark.circle", size: 34, symbol: 26)
+    private(set) var watchedTickShown = false
     private var logoWidth: NSLayoutConstraint!
     private var logoHeight: NSLayoutConstraint!
     // The large card's width, which is the page's: 1800 pt with its focus growth on a page as wide as the screen, less on one that is
@@ -348,7 +351,7 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
         overviewLabel.numberOfLines = 2
         overviewLabel.isHidden = !look.isLarge
         side.isHidden = !look.isLarge
-        for view in [picture, foot, side, logo, nameLabel, lineLabel, overviewLabel] as [UIView] {
+        for view in [picture, foot, side, logo, nameLabel, lineLabel, overviewLabel, tick] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             content.addSubview(view)
         }
@@ -392,6 +395,8 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
             logo.leadingAnchor.constraint(equalTo: lineLabel.leadingAnchor),
             logo.bottomAnchor.constraint(equalTo: lineLabel.topAnchor, constant: -look.logoGap),
             logoWidth, logoHeight,
+            tick.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
+            tick.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -10),
             nameLabel.leadingAnchor.constraint(equalTo: lineLabel.leadingAnchor),
             nameLabel.bottomAnchor.constraint(equalTo: lineLabel.topAnchor, constant: -look.nameGap),
             nameLabel.widthAnchor.constraint(lessThanOrEqualToConstant: Self.wordsWidth),
@@ -449,6 +454,9 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
     func configure(item: MediaItem) {
         configure(name: RemediaSeasonRow.name(of: item), line: RemediaSeasonRow.line(of: item), overview: item.overview,
                   picture: item.artwork.backdrop, logo: item.artwork.logo)
+        // Remedia: a watched title says so, as a show's card does.
+        watchedTickShown = RemediaLibraryList.watching(item) == .watched
+        tick.isHidden = !watchedTickShown
     }
 
     /// A wide picture, under a logo or a name and a line, and on the large card a description:
@@ -480,6 +488,8 @@ class RemediaFeaturedCardCell: UICollectionViewCell {
         nameLabel.text = nil
         lineLabel.text = nil
         overviewLabel.text = nil
+        watchedTickShown = false
+        tick.isHidden = true
     }
 
     private func setLogo(_ image: UIImage?) {
