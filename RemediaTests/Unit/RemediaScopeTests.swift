@@ -14978,12 +14978,12 @@ final class RemediaScopeTests: XCTestCase {
                           "the engine is \(version), older than \(oldest)")
     }
 
-    /// The engine is 7.84.0 (7.82.0 before).
+    /// The engine is 7.85.0 (7.84.0 before).
     /// A pin below it loses an Atmos track that falls back to its core when the system's decoder plays
     /// it silent, 720p scaled with Lanczos, and a short network dropout that no longer costs a title,
     /// and fails here. At the next bump this version moves with the pin.
     func test_theEngine_isNoOlderThanTheOnePinnedLast() {
-        let oldest = "7.84.0"
+        let oldest = "7.85.0"
         let version = AetherPlayer.remediaEngineBuild["version"] as? String ?? ""
 
         XCTAssertNotEqual(version.compare(oldest, options: .numeric), .orderedAscending,

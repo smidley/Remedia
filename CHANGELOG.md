@@ -27,7 +27,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 ## Next build
 
-- The playback engine is AetherEngine 7.84.0 (7.82.0 before). Its notes say that Play/Pause resumes during the Atmos pause grace instead of only Select doing so, that the player no longer freezes for 2 to 5 s right after a title starts while the audio route comes up, that remote Matroska files could start and resume sooner on slow links, that sound no longer runs ahead for AAC and AC-3 titles and re-encoded TrueHD, and that a zero-length ASS subtitle event no longer shows for 5 s. With Upscale SD and 720p on, the picture is finished with a Lanczos filter, and H.264 and HEVC could use less processor time under the upscaler.
+- The playback engine is AetherEngine 7.85.0 (7.82.0 before). Its notes say that Play/Pause resumes during the Atmos pause grace instead of only Select doing so, that the player no longer freezes for 2 to 5 s right after a title starts while the audio route comes up, that remote Matroska files could start and resume sooner on slow links, that sound no longer runs ahead for AAC and AC-3 titles and re-encoded TrueHD, and that a zero-length ASS subtitle event no longer shows for 5 s. A Dolby Vision title whose stream carries no Dolby Vision data now plays its HDR10 picture instead of a black one, SDR on the software route is no longer drawn darker than on the native route, and 7.1 sound on the software route plays its side and back pairs from the right speakers. With Upscale SD and 720p on, the picture is finished with a Lanczos filter, and H.264 and HEVC could use less processor time under the upscaler. Interlaced pictures that are deinterlaced on the GPU cost less.
 
 ## Build 54 (2026-12-15)
 
