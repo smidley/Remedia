@@ -31,6 +31,8 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 - You May Also Like: the card now counts down 30 seconds in a ring and then goes away for good, without starting anything. Dismiss, or Back, puts it away at once. Either way it leaves no button behind and does not come back for the rest of the title, and the player closes when the title ends.
 
+- Shortlist: an episode or a season in Search results can now be added to the Shortlist, as its show. Hold Select on it and choose Add to Shortlist (Remove from Shortlist once added). A watched show is still not offered.
+
 ## Build 54 (2026-12-15)
 
 - Fixed: when you dismissed the Up Next card (or You May Also Like) during the credits, it came back at the end of the title and could start the next episode. A card you dismiss now stays away, and the player closes when the title ends. A card that folded away by itself after a short while still comes back at the end.

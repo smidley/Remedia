@@ -45,6 +45,18 @@ nonisolated enum RemediaShortlist {
     @MainActor
     static func canAdd(_ item: MediaItem) -> Bool { offers(item) && !item.isWatched }
 
+    /// The show an episode or a season is of, where a search result for one is set aside as its show: an episode's
+    /// own show, a season's parent. nil for anything else, and for one that does not say.
+    static func showRef(of item: MediaItem) -> MediaItemRef? {
+        let ref: MediaItemRef? = switch item.kind {
+        case .episode: item.grandparentRef
+        case .season: item.parentRef
+        default: nil
+        }
+        guard let ref, !ref.itemID.isEmpty else { return nil }
+        return ref
+    }
+
     /// What a title is known by in every library it sits in: its kind with each TMDB, IMDb or TVDB id.
     private static func marks(_ item: MediaItem) -> Set<String> {
         Set(["tmdb", "imdb", "tvdb"].compactMap { source in
@@ -121,6 +133,22 @@ extension RemediaShortlist {
     }
 
     static func contains(_ item: MediaItem) -> Bool { contains(item, in: titles()) }
+
+    /// Whether the show with this id is on the list: what an episode or a season of it says.
+    static func contains(show ref: MediaItemRef) -> Bool { titles().contains { $0.ref == ref } }
+
+    static func remove(show ref: MediaItemRef) { save(titles().filter { $0.ref != ref }) }
+
+    /// Sets a show aside from an episode or a season of it: the server is asked for the show itself, and it is
+    /// added only when it is an unwatched show (`canAdd`) and the sign-in is still the one that asked.
+    static func setAside(show ref: MediaItemRef, from server: JellyfinProvider) async {
+        let found = try? await server.remediaItems(ids: [ref.itemID]).first { $0.ref == ref }
+        guard RemediaGenreStore.signedIn === server, let show = found, canAdd(show) else {
+            note("Shortlist: a show was not set aside from an episode or a season (\(found == nil ? "the server did not give it" : "it is watched or not a show"))")
+            return
+        }
+        save(adding(show, to: titles()))
+    }
 
     /// Sets the title aside, or takes it off when it is on the list. Returns whether it is on it now.
     @discardableResult

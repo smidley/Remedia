@@ -5031,8 +5031,8 @@ extension HomeViewController: UICollectionViewDelegate {
             first.append(TileMenuAction(title: "Add to Playlist", systemImage: "text.badge.plus",
                                         handler: onAddToPlaylist))
         }
-        // Remedia: a film or a show can be set aside on the Shortlist.
-        if let shortlist = RemediaShortlistMenu.action(for: item) { first.append(shortlist) }
+        // Remedia: a film or a show can be set aside on the Shortlist, and an episode or a season as its show.
+        if let shortlist = RemediaShortlistMenu.action(for: item, provider: provider) { first.append(shortlist) }
         let ref = item.ref
         var middle: [TileMenuAction] = []
         if !item.isWatched || item.watchProgress != nil {

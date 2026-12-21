@@ -217,6 +217,59 @@ final class RemediaShortlistPageTests: XCTestCase {
         XCTAssertEqual(RemediaShortlist.titles().count, 2)
     }
 
+    // MARK: - An episode or a season in a result is set aside as its show
+
+    private func episode(of showID: String, in server: JellyfinProvider, kind: MediaKind = .episode, hasShow: Bool = true) -> MediaItem {
+        let show = hasShow ? MediaItemRef(providerID: server.id, itemID: showID) : nil
+        return MediaItem(ref: .init(providerID: server.id, itemID: "ep-\(showID)"), kind: kind, title: "Episode", sortTitle: nil, overview: nil,
+                         year: 2001, runtime: 2_700, parentRef: kind == .season ? show : nil,
+                         grandparentRef: kind == .episode ? show : nil, episodeNumber: 1, seasonNumber: 1,
+                         childProgress: nil, userState: .init(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+                         artwork: .init(poster: nil, backdrop: nil, thumbnail: nil, logo: nil), parentArtwork: nil, grandparentArtwork: nil)
+    }
+
+    private func showAnswer(played: Bool = false) -> String {
+        #"{"Items":[{"Id":"s1","Name":"The Show","Type":"Series","RunTimeTicks":27000000000,"UserData":{"Played":\#(played)}}],"TotalRecordCount":1}"#
+    }
+
+    func test_anEpisodeOrSeason_isSetAside_asItsShow_andTakenOffAgain() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items", body: showAnswer())
+        let server = stage(fake)
+        for kind in [MediaKind.episode, .season] {
+            let result = episode(of: "s1", in: server, kind: kind)
+            let add = RemediaShortlistMenu.action(for: result, provider: server)
+            XCTAssertEqual(add?.title, "Add to Shortlist", "\(kind) result offers the row")
+            add?.handler()
+            await eventually { RemediaShortlist.titles().count == 1 }
+            XCTAssertEqual(RemediaShortlist.titles().map(\.ref.itemID), ["s1"], "the show is on the list, not the \(kind)")
+            XCTAssertEqual(RemediaShortlist.titles().first?.kind, .show)
+            let remove = RemediaShortlistMenu.action(for: result, provider: server)
+            XCTAssertEqual(remove?.title, "Remove from Shortlist", "and the \(kind) says so once its show is on it")
+            remove?.handler()
+            XCTAssertTrue(RemediaShortlist.titles().isEmpty)
+        }
+    }
+
+    func test_anEpisodeWhoseShowIsWatched_orUnknown_addsNothing() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items", body: showAnswer(played: true))
+        let server = stage(fake)
+        let result = episode(of: "s1", in: server)
+        RemediaShortlistMenu.action(for: result, provider: server)?.handler()
+        try? await Task.sleep(for: .milliseconds(500))
+        XCTAssertTrue(RemediaShortlist.titles().isEmpty, "a watched show would leave at the next read")
+        XCTAssertNil(RemediaShortlistMenu.action(for: episode(of: "s1", in: server, hasShow: false), provider: server),
+                     "an episode that does not say its show has no row")
+    }
+
+    func test_theLongPressMenu_ofAnEpisodeResult_hasTheRow() {
+        let server = stage(FakeJellyfinServer())
+        let sections = HomeViewController.providerTileMenuSections(
+            for: episode(of: "s1", in: server), provider: server, isContinueWatching: false, onWatchFromBeginning: {}, onMoreInfo: {})
+        XCTAssertTrue(sections.flatMap { $0 }.contains { $0.title == "Add to Shortlist" })
+    }
+
     func test_theBarOnHome_isThereOnlyWhileTheShortlistHoldsATitle_andItsCountIsInItsIdentity() {
         let fake = FakeJellyfinServer()
         let server = stage(fake)

@@ -269,9 +269,20 @@ final class RemediaShortlistViewController: UIViewController, MenuBackHandling {
 
 @MainActor
 enum RemediaShortlistMenu {
-    /// "Add to Shortlist", or "Remove from Shortlist" for a title that is on it. nil for anything but a film or a
-    /// show. The long-press menu and the More list of a title's page offer it, and both say what a press will do.
-    static func action(for item: MediaItem) -> TileMenuAction? {
+    /// "Add to Shortlist", or "Remove from Shortlist" for a title that is on it. A film or a show is set aside as it
+    /// is; an episode or a season in a result is set aside as its show (`provider` is the server it is of, which is asked
+    /// for the show). nil for anything else. The long-press menu and the More list of a title's page offer it, and both
+    /// say what a press will do.
+    static func action(for item: MediaItem, provider: (any MediaProvider)? = nil) -> TileMenuAction? {
+        if let show = RemediaShortlist.showRef(of: item) {
+            guard let server = provider as? JellyfinProvider else { return nil }
+            let on = RemediaShortlist.contains(show: show)
+            return TileMenuAction(title: on ? "Remove from Shortlist" : "Add to Shortlist",
+                                  systemImage: on ? "bookmark.slash" : "bookmark") {
+                if on { RemediaShortlist.remove(show: show) }
+                else { Task { @MainActor in await RemediaShortlist.setAside(show: show, from: server) } }
+            }
+        }
         guard RemediaShortlist.offers(item) else { return nil }
         let on = RemediaShortlist.contains(item)
         guard on || RemediaShortlist.canAdd(item) else { return nil }
