@@ -193,11 +193,15 @@ final class RemediaAlsoLikeTests: XCTestCase {
         XCTAssertEqual(player.nextEpisode?.ratingKey, "pick")
         XCTAssertEqual(player.remediaAlsoLike?.title.ref.itemID, "pick")
         XCTAssertEqual(player.nextEpisode.flatMap(player.providerThumbnailURL(for:)), wide, "a film's card shows its wide picture")
-        XCTAssertEqual(player.countdownSeconds, 0, "the card counts down to a title nobody chose")
+        // The card counts down to its own end, never to the pick: `RemediaUpNextWait.alsoLikeCountdown` seconds.
+        XCTAssertEqual(player.countdownSeconds, RemediaUpNextWait.alsoLikeCountdown)
+        XCTAssertEqual(player.countdownTotalSeconds, RemediaUpNextWait.alsoLikeCountdown)
+        XCTAssertFalse(player.isCountdownPaused)
         XCTAssertEqual(server.markedPlayed, [film.ref])
         await player.finishPlayback()   // the film's end, under the card
         XCTAssertFalse(player.shouldDismiss, "the player closed under the card")
-        XCTAssertEqual(player.countdownSeconds, 0)
+        XCTAssertEqual(player.metadata.ratingKey, "film", "the pick was started by itself")
+        player.cancelCountdown()
     }
 
     /// With no pick a film ends as it always did: no card, and the player closes.
@@ -265,39 +269,141 @@ final class RemediaAlsoLikeTests: XCTestCase {
         XCTAssertEqual(last.postVideoState, .showingEpisodeSummary)
         XCTAssertEqual(last.nextEpisode?.ratingKey, "pilot")
         XCTAssertEqual(last.remediaAlsoLike?.title.ref.itemID, "new show")
-        XCTAssertEqual(last.countdownSeconds, 0)
-        // Folded away by the glance, the card comes back at the episode's end, and still does not count down.
+        XCTAssertEqual(last.countdownSeconds, RemediaUpNextWait.alsoLikeCountdown, "the card counts down to its own end")
+        // Put away, the card is gone for good: no pill, and the episode's end closes the player.
         last.closePostVideo(byViewer: false)
-        XCTAssertTrue(last.upNextCollapsed)
+        XCTAssertFalse(last.upNextCollapsed, "a put-away card left a pill")
+        XCTAssertEqual(last.postVideoState, .hidden)
+        XCTAssertEqual(last.countdownSeconds, 0)
         await last.finishPlayback()
-        XCTAssertEqual(last.postVideoState, .showingEpisodeSummary, "the episode ended and the card stayed folded")
-        XCTAssertEqual(last.nextEpisode?.ratingKey, "pilot")
-        XCTAssertEqual(last.countdownSeconds, 0, "the card that came back counts down to a title nobody chose")
-        XCTAssertFalse(last.shouldDismiss)
+        XCTAssertEqual(last.postVideoState, .hidden, "the card came back at the episode's end")
+        XCTAssertTrue(last.shouldDismiss)
     }
 
-    /// The card folded away while the film plays leaves the pill, which says what the card says
-    /// and brings it back. The film's end brings it back too. The server was asked once.
-    func test_dismissedWhileTheFilmPlays_thePillSaysYouMayAlsoLike_andTheCardComesBack_withNoSecondLookup() async {
+    /// Dismiss, or Back, on the card while the film plays puts it away for good: no pill, no second lookup, no
+    /// card at the film's end, and the player closes there as it does for a title nothing follows.
+    func test_dismissedWhileTheFilmPlays_theCardIsGoneForGood_noPill_noSecondLookup_andTheEndClosesThePlayer() async {
         autoplayAsANewInstallHasIt()
         let server = server(similar: [(title("pick"), byDirector)])
         server.detailResult = detail(title("pick"))
         let player = player(of: title("film"), on: server)
         await player.handlePlaybackEnded()
-
-        player.closePostVideo()
-        XCTAssertTrue(player.upNextCollapsed)
-        XCTAssertEqual(player.skipButtonLabel, RemediaAlsoLike.heading)
-        player.reopenUpNext()
         XCTAssertEqual(player.postVideoState, .showingEpisodeSummary)
-        XCTAssertEqual(player.nextEpisode?.ratingKey, "pick")
 
-        player.closePostVideo(byViewer: false)
-        await player.finishPlayback()   // the film's end, with the card folded by the glance
-        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the film ended and the card stayed folded")
-        XCTAssertFalse(player.shouldDismiss)
-        XCTAssertEqual(player.countdownSeconds, 0)
+        player.closePostVideo()   // Dismiss or Back
+
+        XCTAssertFalse(player.upNextCollapsed, "a dismissed card left a pill")
+        XCTAssertFalse(player.showsSkipPill)
+        XCTAssertEqual(player.postVideoState, .hidden)
+        XCTAssertNil(player.nextEpisode)
+        XCTAssertEqual(player.countdownSeconds, 0, "the countdown went on after the card was put away")
+        XCTAssertFalse(player.shouldDismiss, "the film closed while it still plays")
+        // Back at the credits (a seek back, then forward) and at the end: nothing comes back.
+        await player.handlePlaybackEnded()
+        XCTAssertEqual(player.postVideoState, .hidden, "the card came back at the credits")
+        await player.finishPlayback()   // the film's end
+        XCTAssertEqual(player.postVideoState, .hidden, "the card came back at the film's end")
+        XCTAssertTrue(player.shouldDismiss, "the film ended with its card gone and the player stayed open")
         XCTAssertEqual(server.relatedKinds, [.movie], "the server was asked more than once for one film")
+    }
+
+    /// The card counts down and goes away by itself, starting nothing, and does not return for the rest of the
+    /// item. Over a film that is still playing the player stays open.
+    func test_theCardCountsDown_thenGoesAway_startingNothing_andDoesNotReturn() async {
+        autoplayAsANewInstallHasIt()
+        RemediaUpNextWait.alsoLikeCountdown = 2
+        addTeardownBlock { RemediaUpNextWait.alsoLikeCountdown = 30 }
+        let server = server(similar: [(title("pick"), byDirector)])
+        server.detailResult = detail(title("pick"))
+        let player = player(of: title("film"), on: server)
+        addTeardownBlock { @MainActor in player.cancelCountdown() }
+        await player.handlePlaybackEnded()
+        XCTAssertEqual(player.countdownSeconds, 2)
+
+        await eventually { player.postVideoState == .hidden }
+        for _ in 0..<150 where player.postVideoState != .hidden { try? await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertEqual(player.postVideoState, .hidden, "the card never went away")
+        XCTAssertFalse(player.upNextCollapsed, "the card folded into a pill instead of going")
+        XCTAssertNil(player.nextEpisode)
+        XCTAssertEqual(player.metadata.ratingKey, "film", "the card's end started the pick")
+        XCTAssertFalse(player.shouldDismiss, "the film closed while it still plays")
+
+        await player.handlePlaybackEnded()
+        XCTAssertEqual(player.postVideoState, .hidden, "the card returned for the rest of the item")
+        await player.finishPlayback()
+        XCTAssertTrue(player.shouldDismiss)
+        XCTAssertEqual(server.relatedKinds, [.movie])
+    }
+
+    /// A title that ends under the counting card: the countdown goes on, and when it ends the card goes and the
+    /// player closes, since the title is over.
+    func test_aTitleThatEndsUnderTheCountingCard_closesThePlayerWhenTheCountdownEnds() async throws {
+        autoplayAsANewInstallHasIt()
+        RemediaUpNextWait.alsoLikeCountdown = 8
+        addTeardownBlock { RemediaUpNextWait.alsoLikeCountdown = 30 }
+        let bundle = Bundle(for: RemediaAlsoLikeTests.self)
+        let clip = try XCTUnwrap(bundle.url(forResource: "muted-subtitles", withExtension: "mkv")
+            ?? bundle.url(forResource: "muted-subtitles", withExtension: "mkv", subdirectory: "Fixtures"))
+        let server = server(similar: [(title("pick"), byDirector)])
+        server.detailResult = detail(title("pick"))
+        let player = player(of: title("film"), on: server, clip: clip, seconds: 40, credits: 2)
+        addTeardownBlock { @MainActor in player.stopPlayback() }
+        let start = Task { @MainActor in await player.startPlayback() }
+        for _ in 0..<600 where player.postVideoState != .showingEpisodeSummary { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the credits brought no card")
+
+        await player.seek(to: 38, revealsControls: false, exact: true)
+        for _ in 0..<600 where player.playbackState != .ended { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(player.playbackState, .ended, "the film did not reach its end")
+        XCTAssertEqual(player.postVideoState, .showingEpisodeSummary, "the card went when the film ended")
+        XCTAssertFalse(player.shouldDismiss, "the player closed under the counting card")
+
+        for _ in 0..<400 where !player.shouldDismiss { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertTrue(player.shouldDismiss, "the countdown ended over a finished film and the player stayed open")
+        XCTAssertEqual(player.postVideoState, .hidden)
+        XCTAssertEqual(player.metadata.ratingKey, "film", "the card's end started the pick")
+        _ = start
+    }
+
+    /// The card's countdown is not the Up Next wait: the glance and the one-minute wait leave it alone, and a
+    /// move between its buttons does not stop its countdown.
+    func test_theCountingCard_isNotTheUpNextWaitsToAct_andAFocusMoveDoesNotStopIt() async {
+        autoplayAsANewInstallHasIt()
+        let server = server(similar: [(title("pick"), byDirector)])
+        server.detailResult = detail(title("pick"))
+        let player = player(of: title("film"), on: server)
+        addTeardownBlock { @MainActor in player.cancelCountdown() }
+        await player.handlePlaybackEnded()
+        XCTAssertFalse(player.remediaUpNextWaits, "the wait for a card that asks acts on the card that counts down")
+
+        let page = PlayerPresenter.makeViewController(viewModel: player)
+        page.loadViewIfNeeded()
+        func cards(_ view: UIView) -> [PostVideoOverlayView] {
+            (view as? PostVideoOverlayView).map { [$0] } ?? view.subviews.flatMap(cards)
+        }
+        let card = cards(page.view).first
+        card?.onUserFocusMove?()
+        XCTAssertFalse(player.isCountdownPaused, "a focus move stopped the card's countdown")
+        XCTAssertGreaterThan(player.countdownSeconds, 0)
+        player.cancelCountdown()   // with no countdown running, the wait would act on an Up Next card that asks
+        XCTAssertFalse(player.remediaUpNextWaits, "the glance acts on the card of a title he may also like")
+    }
+
+    /// An episode's Up Next is as it was: it counts down and plays the next episode, and Dismiss mid-countdown
+    /// stops the countdown, with the card still up.
+    func test_aNextEpisodesCard_stillCountsDown_asItDid() async {
+        autoplayAsANewInstallHasIt()
+        let (seventh, eighth) = (title("e7", kind: .episode, season: 1, number: 7), title("e8", kind: .episode, season: 1, number: 8))
+        let server = server(similar: [])
+        server.childrenByParent["show-s1"] = [seventh, eighth]
+        let (detailOfSeventh, detailOfEighth) = (detail(seventh), detail(eighth))
+        server.detailResultFor = { ref in ref.itemID == "e8" ? detailOfEighth : detailOfSeventh }
+        let player = player(of: seventh, on: server)
+        addTeardownBlock { @MainActor in player.cancelCountdown() }
+        await player.handlePlaybackEnded()
+        XCTAssertEqual(player.nextEpisode?.ratingKey, "e8")
+        XCTAssertEqual(player.countdownSeconds, 5)
+        XCTAssertNil(player.remediaAlsoLikeUp)
     }
 
     /// Play on the card starts the pick as a title of its own: no list, and no pick of the film before.
@@ -434,6 +540,7 @@ final class RemediaAlsoLikeTests: XCTestCase {
         card.configure(nextEpisode: next)
         card.remediaAlsoLike(why)
         card.setCountdown(remaining: 0, total: 0, isPaused: false)
+        card.frame = CGRect(x: 0, y: 0, width: 480, height: 700)   // at the card's own width, with the ring beside the heading
         card.layoutIfNeeded()
         var shown = texts(of: card)
         XCTAssertTrue(shown.contains(RemediaAlsoLike.heading), "\(shown)")
@@ -442,6 +549,15 @@ final class RemediaAlsoLikeTests: XCTestCase {
         XCTAssertFalse(shown.contains(String(localized: "Up Next")), "\(shown)")
         let heading = labels(in: card).first { $0.text == RemediaAlsoLike.heading }
         XCTAssertGreaterThan(heading?.bounds.width ?? 0, 100, "the heading is not drawn")
+
+        // Counting down to its own end, the card shows the ring's count, and still says Play (not Play Now).
+        card.configure(nextEpisode: next)
+        card.remediaAlsoLike(why)
+        card.setCountdown(remaining: 30, total: 30, isPaused: false)
+        shown = texts(of: card)
+        XCTAssertTrue(shown.contains("30"), "the card shows no count: \(shown)")
+        XCTAssertTrue(shown.contains(RemediaAlsoLike.play), "\(shown)")
+        XCTAssertFalse(shown.contains(String(localized: "Play Now")), "\(shown)")
 
         card.configure(nextEpisode: next)
         card.remediaAlsoLike(nil)
@@ -487,7 +603,8 @@ final class RemediaAlsoLikeTests: XCTestCase {
         for language in Bundle.main.localizations where language != "Base" {
             let words = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)), language)
             let heading = words.localizedString(forKey: "You May Also Like", value: "You May Also Like", table: nil)
-            let room = RemediaUpNextCard.width(atMost: 640, padding: 40, gap: 24, words: words) - 80
+            // The ring that counts the card down stands beside the heading: 72 pt.
+            let room = RemediaUpNextCard.width(atMost: 640, padding: 40, gap: 24, words: words) - 80 - 72
             let height = (heading as NSString).boundingRect(
                 with: CGSize(width: room, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin],
                 attributes: [.font: font], context: nil).height

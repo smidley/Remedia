@@ -11,6 +11,8 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 - Settings, Playback, Upscale SD and 720p on: play a 720p or standard-definition title. The picture should look sharp and play smoothly.
 - Play a Dolby Vision title, an SDR title and, if you have one, a 7.1 sound title: each should look and sound as before or better, with no black picture and no dark SDR picture.
 
+- Play a film (or a show's last episode) to its credits until You May Also Like appears. A ring on the card should count down from 30 and the card should then disappear, with no small button left behind, without starting the suggested title. It should not come back when the title ends, and the player should close at the end. Try it again and press Dismiss (or Back) during the countdown: the card should go at once and not return. Play on the card should still start the suggested title. An episode's Up Next card and a collection's next film should behave as before.
+
 ## Build 54 (2026-12-15)
 
 - Play an episode with a next episode to its credits so the Up Next card appears, then press Dismiss (or Back) and let the credits play to the end. The card should not come back, the next episode should not start, and the player should close at the end. Do the same at the end of a film that offers a next film or You May Also Like. If you leave the card alone for about 15 seconds instead, it folds into its small button and should still come back at the end.

@@ -121,7 +121,7 @@ final class PostVideoOverlayView: UIView {
     /// `thumbnailURL` is the next episode's own image URL, when it has one.
     func configure(nextEpisode: TitleMetadata?, thumbnailURL: URL? = nil, errorMessage: String? = nil) {
         // Remedia: an Up Next card again, until it is told that it holds a title he may also like.
-        (remediaIsAPick, headerLabel.numberOfLines, ring.isHidden) = (false, 1, false)
+        (remediaIsAPick, headerLabel.numberOfLines) = (false, 1)
         hasNextEpisode = nextEpisode != nil
         headerLabel.text = hasNextEpisode ? String(localized: "Up Next") : String(localized: "End of Series")
         headerSubtitleLabel.text = errorMessage ?? String(localized: "You've watched all available episodes")
@@ -134,15 +134,14 @@ final class PostVideoOverlayView: UIView {
     }
 
     // Remedia: the card offers a title he may also like, where nothing follows the one that played
-    // (`RemediaAlsoLike`). Its heading says so, on two lines where a language needs them, in the room
-    // of the countdown's ring, which such a card never shows; `why` stands under it, unless an error
+    // (`RemediaAlsoLike`). Its heading says so, on two lines where a language needs them, beside the
+    // countdown's ring, which counts down to the card's own end; `why` stands under it, unless an error
     // does; and its first button says Play. Called after `configure`, each time the card is filled.
     private var remediaIsAPick = false
     func remediaAlsoLike(_ why: String?) {
         remediaIsAPick = true
         headerLabel.text = RemediaAlsoLike.heading
         headerLabel.numberOfLines = 2
-        ring.isHidden = true
         if headerSubtitleLabel.isHidden, let why {
             headerSubtitleLabel.text = why
             headerSubtitleLabel.isHidden = false
@@ -224,7 +223,8 @@ final class PostVideoOverlayView: UIView {
         // With a countdown running, Dismiss means "stop the countdown"; with
         // none, it means "close the card".
         dismissButton.configure(
-            title: String(localized: "Dismiss"), systemImage: countdownActive ? nil : "xmark")
+            // Remedia: on the card of a title he may also like Dismiss always puts the card away: it keeps its glyph.
+            title: String(localized: "Dismiss"), systemImage: countdownActive && !remediaIsAPick ? nil : "xmark")
         dismissButton.setPrimaryLook(!hasNextEpisode)
     }
 

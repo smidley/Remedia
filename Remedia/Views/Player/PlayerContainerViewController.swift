@@ -2033,7 +2033,8 @@ class PlayerContainerViewController: UIViewController {
             guard let vm = self?.viewModel else { return }
             // Mid-countdown the button stops the countdown and leaves the page
             // up; with no countdown it folds into the Up Next pill.
-            if vm.countdownSeconds > 0 && !vm.isCountdownPaused {
+            // Remedia: on the card of a title he may also like the countdown ends in the card going away, so Dismiss puts the card away.
+            if vm.remediaAlsoLikeUp == nil, vm.countdownSeconds > 0 && !vm.isCountdownPaused {
                 vm.cancelCountdown()
             } else {
                 vm.closePostVideo()
@@ -2041,7 +2042,7 @@ class PlayerContainerViewController: UIViewController {
         }
         overlay.onUserFocusMove = { [weak self] in
             guard let vm = self?.viewModel else { return }
-            if vm.countdownSeconds > 0 && !vm.isCountdownPaused { vm.cancelCountdown() }
+            if vm.remediaAlsoLikeUp == nil, vm.countdownSeconds > 0 && !vm.isCountdownPaused { vm.cancelCountdown() }   // Remedia: the pick's countdown is not stopped by a focus move
             vm.remediaUpNextWait.startOver()   // Remedia: somebody is there, so the card's wait begins again
         }
         postVideoOverlay = overlay

@@ -226,6 +226,9 @@ final class UniversalPlayerViewModel: ObservableObject {
         remediaAlsoLike.flatMap { $0.plays.ref.itemID == nextEpisode?.ratingKey ? $0 : nil }
     }
     private var remediaAlsoLikeSeen: Set<MediaItemRef> = []
+    // Remedia: the card has been shown and has counted down or been put away: for the rest of this item it is gone for good
+    // (no pill, no return at the title's end, no second lookup). Reset when a new item starts.
+    private(set) var remediaAlsoLikeSpent = false
     var remediaAlsoLikePatience = RemediaAlsoLike.patience
     /// Set once the next episode has been RESOLVED EARLY for the current episode
     /// (driven by Aether's first non-nil currentAVPlayer). Guards the fetch so
@@ -4759,7 +4762,7 @@ final class UniversalPlayerViewModel: ObservableObject {
     /// went back before the credits) comes back with no second lookup. A film's lookup shows nothing: an item
     /// with no card never publishes `.loading`, for which the page would mount one.
     private func remediaOfferAlsoLike(_ generation: Int) async -> Bool {
-        guard playQueue == nil, case .provider(let playback) = source,
+        guard !remediaAlsoLikeSpent, playQueue == nil, case .provider(let playback) = source,
               let ended = RemediaAlsoLike.ended(playback.item) else { return false }
         if remediaAlsoLike == nil {
             guard !remediaAlsoLikeAsked else { return false }
@@ -4797,9 +4800,35 @@ final class UniversalPlayerViewModel: ObservableObject {
         nextEpisode = ProviderPlaybackMetadata.listing(item: pick.plays)
         upNextCollapsed = false
         postVideoState = .showingEpisodeSummary
+        remediaStartAlsoLikeCountdown()
         // Made ready now, so a failure shows before Play is pressed.
         Task { if let next = nextEpisode { await preparedNextProviderPlayback(for: next) } }
         return true
+    }
+
+    /// Remedia: the card counts down `RemediaUpNextWait.alsoLikeCountdown` seconds, in the ring Up Next's countdown uses,
+    /// and then goes away for good (`remediaSpendAlsoLike`). The count never starts the pick: that is Play's.
+    private func remediaStartAlsoLikeCountdown() {
+        countdownSeconds = RemediaUpNextWait.alsoLikeCountdown
+        countdownTotalSeconds = countdownSeconds
+        isCountdownPaused = false
+        countdownTimer?.invalidate()
+        countdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.remediaAlsoLikeUp != nil else { return }
+                self.countdownSeconds -= 1
+                if self.countdownSeconds <= 0 { self.remediaSpendAlsoLike() }
+            }
+        }
+    }
+
+    /// Remedia: the card is put away, by its countdown or by Dismiss or Back, and stays away for this item. A title that is
+    /// over closes the player, as for a title nothing follows; one that still plays plays on, with no pill left behind.
+    private func remediaSpendAlsoLike() {
+        remediaAlsoLikeSpent = true
+        let over = remediaIsOver
+        dismissPostVideo()
+        if over { shouldDismiss = true }
     }
 
     /// Playback is over for good: the stream reached its end, or a credits skip
@@ -4811,6 +4840,8 @@ final class UniversalPlayerViewModel: ObservableObject {
         // title does not start, and the player closes, as it does when nothing follows. The card the glance folded by
         // itself still comes back below.
         if upNextCollapsed, remediaUpNextDismissedByViewer { dismissPostVideo(); shouldDismiss = true; return }
+        // Remedia: the card that counted down or was put away is gone for this item: the title is over, and the player closes.
+        if remediaAlsoLikeSpent { dismissPostVideo(); shouldDismiss = true; return }
         await handlePlaybackEnded()
         // Remedia: a title that is finished while the server is asked what he may also like waits for the answer,
         // which closes the player when nothing comes (`remediaOfferAlsoLike`).
@@ -4830,6 +4861,8 @@ final class UniversalPlayerViewModel: ObservableObject {
 
         // Don't re-enter if already showing post-video
         guard postVideoState == .hidden else { return }
+        // Remedia: a card that counted down or was put away does not come back, not at the credits of a rewatch either.
+        guard !remediaAlsoLikeSpent else { return }
 
         // Movies: no Up Next, just mark watched. A playlist's next entry follows any type.
         guard playQueue != nil || isEpisode else {
@@ -5234,7 +5267,7 @@ final class UniversalPlayerViewModel: ObservableObject {
     private func showNextEpisodeError() {
         let message = playQueue == nil ? String(localized: "Couldn't load the next episode.") : String(localized: "Couldn't load the next item.")
         nextEpisodeError = message
-        cancelCountdown()
+        if remediaAlsoLikeUp == nil { cancelCountdown() }   // Remedia: the card of a title he may also like counts down to its own end, whatever
         if postVideoState == .hidden { showCompatibilityNotice(message) }
     }
 
@@ -5387,7 +5420,7 @@ final class UniversalPlayerViewModel: ObservableObject {
         nextEpisode = nil
         // Remedia: the pick was the outgoing title's. The title that starts is asked for its own.
         remediaAlsoLike = nil
-        (remediaAlsoLikeAsked, remediaAlsoLikeLooking, remediaAlsoLikeFinished) = (false, false, false)
+        (remediaAlsoLikeAsked, remediaAlsoLikeLooking, remediaAlsoLikeFinished, remediaAlsoLikeSpent) = (false, false, false, false)
         chapterThumbnails = [:]
 
         // New episode: allow the early next-episode resolve to run again.
@@ -5447,6 +5480,8 @@ final class UniversalPlayerViewModel: ObservableObject {
         // Remedia: Up Next is dismissed over a title that is over: the player closes, where its button stood on the
         // last frame with nothing to come. A hand-over to the next title that is under way stops (`playNextEpisode`).
         // Over is also a title paused within a second of its end (`remediaIsOver`).
+        // Remedia: the card of a title he may also like is put away for good, however it was put away: no pill.
+        if remediaAlsoLikeUp != nil { remediaSpendAlsoLike(); return }
         if remediaIsOver { dismissPostVideo(); shouldDismiss = true; return }
         guard postVideoState == .showingEpisodeSummary, nextEpisode != nil else {
             dismissPostVideo()

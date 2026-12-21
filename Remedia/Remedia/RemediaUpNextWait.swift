@@ -21,6 +21,9 @@
 //  title's end the card is back, and the wait above runs. A title paused in its credits keeps its
 //  card: the glance begins again when it plays.
 //
+//  The "You May Also Like" card is no part of this: it counts down `alsoLikeCountdown` seconds and then
+//  goes away for good (`UniversalPlayerViewModel.remediaSpendAlsoLike`).
+//
 //  A move between the card's buttons begins the wait again (`startOver`). A next title that is
 //  being made ready is left alone: the wait begins again for as long as that hand-over runs.
 //
@@ -39,6 +42,10 @@ final class RemediaUpNextWait {
     /// How long an Up Next that asks stands over credits that still play, with nothing pressed,
     /// before it folds into its button. A `var`, so a test can shorten it.
     static var glance: Duration = .seconds(15)
+
+    /// How many seconds the "You May Also Like" card counts down before it goes away for good. A
+    /// `var`, so a test can shorten it.
+    static var alsoLikeCountdown = 30
 
     /// Whether a wait runs: the card is up and no countdown is running.
     static func runs(card: PostVideoState, counting: Bool) -> Bool {
@@ -114,7 +121,9 @@ extension UniversalPlayerViewModel {
     var remediaUpNextWaits: Bool {
         // The glance is for credits that play under a card with a button to fold into: a title
         // the viewer paused keeps its card, and so does a card with no next title.
-        (remediaIsOver || (playbackState != .paused && nextEpisode != nil))
+        // The card of a title he may also like has a countdown of its own, and goes away for good with it.
+        remediaAlsoLikeUp == nil
+            && (remediaIsOver || (playbackState != .paused && nextEpisode != nil))
             && RemediaUpNextWait.runs(card: postVideoState, counting: countdownSeconds > 0 && !isCountdownPaused)
     }
 }
