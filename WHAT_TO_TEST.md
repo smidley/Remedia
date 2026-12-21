@@ -4,7 +4,7 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
-## Next build
+## Build 56 (2026-12-21)
 
 - Christmas (or another holiday) section: a film you have watched should show a small tick in the top-right corner of its card, on the large card and the row cards. Unwatched films should show none.
 
