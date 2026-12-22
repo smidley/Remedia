@@ -6,7 +6,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
-- With Seerr connected, open a film from Seerr's Upcoming Movies row on the Search page: under its name its page should say when it comes out, such as "In theaters Jan 15, 2027 · Digital Feb 20, 2027", with only the dates still to come. Open an upcoming series: it should say "Premieres" and its first air date. A title already out should show its year as before.
+- With Seerr connected, open a film from Seerr's Upcoming Movies row on the Search page: under its name its page should say when it comes out, such as "In theaters Jan 15, 2027 · Digital Feb 20, 2027". A film that is in theaters already should say "In theaters" with its date, plus its digital date if one is known. Open an upcoming series: it should say "Premieres" and its first air date. A film already out at home should show its year as before.
 
 ## Build 56 (2026-12-21)
 

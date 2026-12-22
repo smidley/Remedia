@@ -53,9 +53,38 @@ final class RemediaSeerrReleaseDatesTests: XCTestCase {
         XCTAssertEqual(says(details), "Digital Feb 20, 2027", "a physical release is left out")
     }
 
-    func test_aFilmAlreadyInTheaters_saysOnlyWhatIsStillToCome() throws {
+    func test_aFilmAlreadyInTheaters_withNoDigitalDate_saysWhenItCameOut() throws {
+        // A film whose theatrical date passed three days ago, and no digital date known.
+        let details = try film([("US", [(3, "2026-12-18T00:00:00.000Z")])], date: "2026-12-18")
+        XCTAssertEqual(says(details), "In theaters Dec 18, 2026")
+    }
+
+    func test_aFilmAlreadyInTheaters_withADigitalDateToCome_saysBoth() throws {
         let details = try film([("US", [(3, "2026-11-20T00:00:00.000Z"), (4, "2027-02-20T00:00:00.000Z")])])
-        XCTAssertEqual(says(details), "Digital Feb 20, 2027")
+        XCTAssertEqual(says(details), "In theaters Nov 20, 2026 · Digital Feb 20, 2027")
+    }
+
+    func test_aFilmWhoseDigitalDateHasPassed_isOutAtHome_whateverItsTheatricalDate() throws {
+        XCTAssertNil(says(try film([("US", [(3, "2026-11-20T00:00:00.000Z"), (4, "2026-12-20T00:00:00.000Z")])])))
+        XCTAssertNil(says(try film([("US", [(3, "2027-01-15T00:00:00.000Z"), (4, "2026-12-01T00:00:00.000Z")])])),
+                      "digital before theaters: out at home all the same")
+    }
+
+    func test_aPastTheatricalDate_isTheLatestPastOne_aWideReleaseBeforeALimitedOne() throws {
+        let details = try film([("US", [(3, "2026-06-01T00:00:00.000Z"), (3, "2026-12-18T00:00:00.000Z"), (2, "2026-12-19T00:00:00.000Z")])])
+        XCTAssertEqual(says(details), "In theaters Dec 18, 2026", "the limited release (2) stands in only when there is no wide one")
+        let limited = try film([("US", [(2, "2026-12-19T00:00:00.000Z"), (2, "2026-10-19T00:00:00.000Z")])])
+        XCTAssertEqual(says(limited), "In theaters Dec 19, 2026")
+    }
+
+    func test_aFutureTheatricalDate_winsOverAPastOne() throws {
+        let details = try film([("US", [(3, "2026-06-01T00:00:00.000Z"), (3, "2027-03-05T00:00:00.000Z")])])
+        XCTAssertEqual(says(details), "In theaters Mar 5, 2027")
+    }
+
+    func test_aDigitalDateOfToday_hasNotPassed_soThePastTheatricalDateStillStands() throws {
+        let details = try film([("US", [(3, "2026-12-01T00:00:00.000Z"), (4, "2026-12-21T00:00:00.000Z")])])
+        XCTAssertEqual(says(details), "In theaters Dec 1, 2026 · Digital Dec 21, 2026")
     }
 
     func test_aFilmWhoseDatesHavePassed_orWithNone_sayNothing() throws {
@@ -119,7 +148,7 @@ final class RemediaSeerrReleaseDatesTests: XCTestCase {
         let ref = MediaItemRef(providerID: "tmdb", itemID: "movie:9")
         let detail = await coming.detail(of: ref, isFilm: true, picture: { _, _ in nil })
         XCTAssertNotNil(detail.comingOut, "a date far in the future is always still to come")
-        let out = try film([("US", [(3, "2001-01-15T00:00:00.000Z")])])
+        let out = try film([("US", [(3, "2001-01-15T00:00:00.000Z"), (4, "2001-06-15T00:00:00.000Z")])])
         let released = await out.detail(of: ref, isFilm: true, picture: { _, _ in nil })
         XCTAssertNil(released.comingOut)
     }

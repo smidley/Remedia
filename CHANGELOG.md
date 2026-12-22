@@ -27,7 +27,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 ## Next build
 
-- A title from Seerr that is not out yet now says when it comes out on its page, in the year's place: a film's theatrical and digital dates ("In theaters Jan 15, 2027 · Digital Feb 20, 2027"), a series' first air date ("Premieres Jan 15, 2027"). A title already out keeps its year.
+- A title from Seerr that is not out at home yet now says when it comes out on its page, in the year's place: a film's theatrical date, including one that has already passed, and its digital date while it is still to come ("In theaters Dec 18, 2026 · Digital Jan 20, 2027"), a series' first air date ("Premieres Jan 15, 2027"). A film whose digital date has passed, and a title with no full date, keep the year.
 
 ## Build 56 (2026-12-21)
 

@@ -141,10 +141,11 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
     // MARK: - When it comes out
 
     /// What the facts line says in the year's place while the title is still to come: a film's
-    /// theatrical and digital dates ("In theaters Jan 15, 2027 · Digital Feb 20, 2027"), each only
-    /// when it has not passed, or a series' first air date ("Premieres Jan 15, 2027"). nil: nothing
-    /// is still to come, or Seerr gave no full date, and the page keeps the year. A day counts as
-    /// passed the day after it.
+    /// theatrical and digital dates ("In theaters Jan 15, 2027 · Digital Feb 20, 2027"), or a series'
+    /// first air date ("Premieres Jan 15, 2027"). A film's digital date is said only while it is
+    /// still to come; its theatrical date is said while it is still to come, or, until a digital
+    /// date has passed, as the date it came out. nil: the film is out at home, or Seerr gave no full
+    /// date, and the page keeps the year. A day counts as passed the day after it.
     func comingOut(isFilm: Bool, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String? {
         let today = calendar.startOfDay(for: now)
         let formatter = DateFormatter()
@@ -159,16 +160,24 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
         }
         let dated = releases.compactMap { release in Self.day(release.date, in: calendar).map { (release, $0) } }
         // The United States' dates when it has any of this kind, else the first country that has.
-        // The earliest one still to come, a wide release before a limited one.
-        func next(_ types: [Int]) -> Date? {
+        func chosen(_ types: [Int]) -> [(type: Int, day: Date)] {
             let ofKind = dated.filter { types.contains($0.0.type) }
-            guard let country = ofKind.contains(where: { $0.0.country == "US" }) ? "US" : ofKind.first?.0.country else { return nil }
-            return types.lazy.compactMap { type in
-                ofKind.filter { $0.0.country == country && $0.0.type == type && $0.1 >= today }.map(\.1).min()
+            guard let country = ofKind.contains(where: { $0.0.country == "US" }) ? "US" : ofKind.first?.0.country else { return [] }
+            return ofKind.filter { $0.0.country == country }.map { ($0.0.type, $0.1) }
+        }
+        // A wide release before a limited one; the earliest day still to come, or the latest one passed.
+        func pick(_ list: [(type: Int, day: Date)], _ types: [Int], past: Bool) -> Date? {
+            types.lazy.compactMap { type in
+                let days = list.filter { $0.type == type }.map(\.day)
+                return past ? days.filter { $0 < today }.max() : days.filter { $0 >= today }.min()
             }.first
         }
-        let parts = [next([3, 2]).map { String(localized: "In theaters \(text($0))") },
-                     next([4]).map { String(localized: "Digital \(text($0))") }].compactMap { $0 }
+        let theatrical = chosen([3, 2]), digital = chosen([4])
+        // Out at home: the film has nothing still to come, whatever its theatrical date.
+        if digital.contains(where: { $0.day < today }) { return nil }
+        let inTheaters = pick(theatrical, [3, 2], past: false) ?? pick(theatrical, [3, 2], past: true)
+        let parts = [inTheaters.map { String(localized: "In theaters \(text($0))") },
+                     pick(digital, [4], past: false).map { String(localized: "Digital \(text($0))") }].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
