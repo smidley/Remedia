@@ -22,6 +22,12 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
         let picturePath: String?
     }
 
+    struct Release: Sendable, Equatable {
+        let country: String
+        let type: Int
+        let date: String
+    }
+
     /// The most people read from Seerr's list: a long-running series lists hundreds.
     static let mostPeople = 20
 
@@ -54,6 +60,10 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
     /// A film's.
     let directors: [Person]
     let imdb: String?
+    /// A film's releases, one for each country and kind, as Seerr lists them. `type` is TMDB's: 2 a
+    /// limited theatrical release, 3 a theatrical one, 4 a digital one. `date` is read as written,
+    /// "2027-01-15T00:00:00.000Z" or less.
+    let releases: [Release]
     /// Seerr's own word: 2 requested, 3 being fetched, 4 partly there, 5 there. nil: not known to it.
     var status: Int?
 
@@ -120,6 +130,55 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
         directors = people((page.credits?.crew ?? []).filter { $0.job == "Director" }) { $0.job }
         imdb = (page.imdbId ?? page.externalIds?.imdbId).flatMap { $0.isEmpty ? nil : $0 }
         status = page.mediaInfo?.status
+        releases = (page.releases?.results ?? []).flatMap { country in
+            (country.release_dates ?? []).compactMap { release in
+                guard let code = country.iso_3166_1, let type = release.type, let date = release.release_date else { return nil }
+                return Release(country: code, type: type, date: date)
+            }
+        }
+    }
+
+    // MARK: - When it comes out
+
+    /// What the facts line says in the year's place while the title is still to come: a film's
+    /// theatrical and digital dates ("In theaters Jan 15, 2027 · Digital Feb 20, 2027"), each only
+    /// when it has not passed, or a series' first air date ("Premieres Jan 15, 2027"). nil: nothing
+    /// is still to come, or Seerr gave no full date, and the page keeps the year. A day counts as
+    /// passed the day after it.
+    func comingOut(isFilm: Bool, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String? {
+        let today = calendar.startOfDay(for: now)
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        let text = { (day: Date) in formatter.string(from: day) }
+        guard isFilm else {
+            return Self.day(released, in: calendar).flatMap { $0 >= today ? String(localized: "Premieres \(text($0))") : nil }
+        }
+        let dated = releases.compactMap { release in Self.day(release.date, in: calendar).map { (release, $0) } }
+        // The United States' dates when it has any of this kind, else the first country that has.
+        // The earliest one still to come, a wide release before a limited one.
+        func next(_ types: [Int]) -> Date? {
+            let ofKind = dated.filter { types.contains($0.0.type) }
+            guard let country = ofKind.contains(where: { $0.0.country == "US" }) ? "US" : ofKind.first?.0.country else { return nil }
+            return types.lazy.compactMap { type in
+                ofKind.filter { $0.0.country == country && $0.0.type == type && $0.1 >= today }.map(\.1).min()
+            }.first
+        }
+        let parts = [next([3, 2]).map { String(localized: "In theaters \(text($0))") },
+                     next([4]).map { String(localized: "Digital \(text($0))") }].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// A day written "2027-01-15" or "2027-01-15T00:00:00.000Z", as a day of the calendar. A year
+    /// alone, or a year and a month, is no day.
+    private static func day(_ raw: String?, in calendar: Calendar) -> Date? {
+        guard let raw else { return nil }
+        let parts = raw.prefix(10).split(separator: "-").map { Int($0) }
+        guard parts.count == 3, let year = parts[0], let month = parts[1], let day = parts[2] else { return nil }
+        return calendar.date(from: DateComponents(year: year, month: month, day: day))
     }
 
     /// Seerr's own shape, of which the page reads a part.
@@ -138,7 +197,12 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
         }
         /// A country's rating of a series, or its releases of a film with their certificates.
         struct Rated: Decodable {
-            struct Release: Decodable { let certification: String? }
+            struct Release: Decodable {
+                let certification: String?
+                let type: Int?
+                // swiftlint:disable:next identifier_name
+                let release_date: String?
+            }
             // swiftlint:disable:next identifier_name
             let iso_3166_1: String?
             let rating: String?
@@ -202,7 +266,8 @@ extension RemediaSeerrDetails {
 
     /// The page's detail. `picture` gives a TMDB picture's address from its file name and a width.
     @MainActor
-    func detail(of ref: MediaItemRef, isFilm: Bool, picture: (_ path: String, _ size: String) -> URL?) -> MediaItemDetail {
+    func detail(of ref: MediaItemRef, isFilm: Bool, now: Date = Date(),
+                picture: (_ path: String, _ size: String) -> URL?) -> MediaItemDetail {
         let poster = posterPath.flatMap { picture($0, "w500") }
         var ids = imdb.map { ["imdb": $0] } ?? [:]
         if let tmdb = TMDBMediaMapper.decodeItemID(ref.itemID)?.tmdbId { ids["tmdb"] = String(tmdb) }
@@ -220,6 +285,6 @@ extension RemediaSeerrDetails {
             cast: Self.people(cast, picture: picture), directors: Self.people(directors, picture: picture), writers: [],
             chapters: [], mediaSources: [], trailerURL: nil, contentRating: ageRating,
             ratings: MediaRating.ordered([MediaRating(rating, source: .tmdb)]), nextEpisode: nil, collections: [],
-            externalIDs: ids)
+            externalIDs: ids, comingOut: comingOut(isFilm: isFilm, now: now))
     }
 }

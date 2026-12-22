@@ -21653,6 +21653,24 @@ extension RemediaScopeTests {
         XCTAssertTrue(shown.contains("TV-MA"), "\(shown)")
     }
 
+    /// Pins the branch marked "Remedia:" in `MediaDetailChromeView.rebuildQualityRow`: a title Seerr
+    /// says is still to come shows when, where the year was.
+    func test_aFilmHeDoesNotHave_thatIsNotOutYet_saysWhenItComesOut_inTheYearsPlace() async throws {
+        let servers = try await seerrDescribingTitles()
+        servers.on("GET", "movie/700", .init(body: #"{"id":700,"title":"Future Boats","releaseDate":"2999-01-15","runtime":90,"#
+            + #""releases":{"results":[{"iso_3166_1":"US","release_dates":[{"certification":"","type":3,"release_date":"2999-01-15T00:00:00.000Z"},"#
+            + #"{"certification":"","type":4,"release_date":"2999-02-20T00:00:00.000Z"}]}]}}"#))
+        let item = RemediaSeerrRows.item(seerrTitle(700, "Future Boats", film: true), picture: { _, _ in nil })
+        let page = MediaDetailChromeView()
+        page.item = item
+        await eventually { self.words(in: page).contains { $0.contains("Not in your library") } }
+        let shown = words(in: page)
+        let facts = try XCTUnwrap(shown.first { $0.contains("Not in your library") }, "\(shown)")
+        XCTAssertTrue(facts.hasPrefix("In theaters"), facts)
+        XCTAssertTrue(facts.contains(" · Digital "), facts)
+        XCTAssertFalse(facts.hasPrefix("2999"), "the dates stand where the year was: \(facts)")
+    }
+
     /// Pins the line marked "Remedia:" in `BelowFoldContentLoader.load`: without it the loader
     /// returns no rows for a title no server answers for.
     func test_aTitleHeDoesNotHave_hasACastRow_fromSeerr() async throws {

@@ -25,6 +25,10 @@ A version is on the App Store once Apple has approved it. Builds 36 to 38 went t
 are not in version 0.1.0 on the App Store: they are new in 1.0.0. Build 40 went to TestFlight numbered 1.0.0 and
 is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is numbered 1.0.1. Build 42 is numbered 1.0.2. Builds 43 to 48 are numbered 1.0.3, and version 1.0.3 is build 48. Build 49 is the Apple Vision Pro app, numbered 1.0. Build 50 is numbered 1.0.4, and version 1.0.4 is build 50. Build 51 is numbered 1.0.5, and version 1.0.5 is build 51. Build 52 is numbered 1.0.6, and version 1.0.6 is build 52. Build 53 is numbered 1.0.7, and version 1.0.7 is build 53. Builds 54, 55 and 56 are numbered 1.0.8, and version 1.0.8 is build 56.
 
+## Next build
+
+- A title from Seerr that is not out yet now says when it comes out on its page, in the year's place: a film's theatrical and digital dates ("In theaters Jan 15, 2027 · Digital Feb 20, 2027"), a series' first air date ("Premieres Jan 15, 2027"). A title already out keeps its year.
+
 ## Build 56 (2026-12-21)
 
 - Fixed: a film you have watched now shows a tick on its card in the holiday section, as a watched show does in a library.

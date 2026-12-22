@@ -1995,6 +1995,10 @@
   "en": "Diagnostics Sent",
   "es": "Diagnósticos enviados"
  },
+ "Digital %@": {
+  "en": "Digital %@",
+  "es": "Digital %@"
+ },
  "Dimensions": {
   "en": "Dimensions",
   "es": "Dimensiones"
@@ -2966,6 +2970,10 @@
  "In the order they were made": {
   "en": "In the order they were made",
   "es": "En el orden en que se hicieron"
+ },
+ "In theaters %@": {
+  "en": "In theaters %@",
+  "es": "En cines %@"
  },
  "In your library": {
   "en": "In your library",
@@ -4150,6 +4158,10 @@
  "Posters": {
   "en": "Cards",
   "es": "Tarjetas"
+ },
+ "Premieres %@": {
+  "en": "Premieres %@",
+  "es": "Estreno %@"
  },
  "Press Back to close this screen.": {
   "en": "Press Back to close this screen.",

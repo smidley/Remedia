@@ -49,6 +49,11 @@ nonisolated struct MediaItemDetail: Sendable {
     /// External ids keyed lowercase: "tmdb", "imdb", "tvdb".
     var externalIDs: [String: String] = [:]
 
+    /// When a title the library lacks comes out, as the facts line says it in the year's place
+    /// ("In theaters Jan 15, 2027 · Digital Feb 20, 2027"). Only a title from Seerr has one, and only
+    /// while it is still to come.
+    var comingOut: String? = nil
+
     /// The YouTube trailer the Trailers & Extras row offers, only when the title has no trailer of its own.
     var youTubeTrailerID: String? {
         guard !extras.contains(where: \.isTrailer) else { return nil }

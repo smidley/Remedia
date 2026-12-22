@@ -1995,6 +1995,10 @@
   "en": "Diagnostics Sent",
   "nl": "Diagnose verstuurd"
  },
+ "Digital %@": {
+  "en": "Digital %@",
+  "nl": "Digitaal %@"
+ },
  "Dimensions": {
   "en": "Dimensions",
   "nl": "Afmetingen"
@@ -2966,6 +2970,10 @@
  "In the order they were made": {
   "en": "In the order they were made",
   "nl": "In de volgorde waarin ze zijn gemaakt"
+ },
+ "In theaters %@": {
+  "en": "In theaters %@",
+  "nl": "In de bioscoop %@"
  },
  "In your library": {
   "en": "In your library",
@@ -4150,6 +4158,10 @@
  "Posters": {
   "en": "Cards",
   "nl": "Kaarten"
+ },
+ "Premieres %@": {
+  "en": "Premieres %@",
+  "nl": "Première %@"
  },
  "Press Back to close this screen.": {
   "en": "Press Back to close this screen.",

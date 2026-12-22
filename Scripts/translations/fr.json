@@ -623,6 +623,10 @@
   "en": "Details…",
   "fr": "Détails…"
  },
+ "Digital %@": {
+  "en": "Digital %@",
+  "fr": "En numérique %@"
+ },
  "Directed by %@": {
   "en": "Directed by %@",
   "fr": "Réalisation : %@"
@@ -922,6 +926,10 @@
  "In the order they were made": {
   "en": "In the order they were made",
   "fr": "Dans l’ordre de tournage"
+ },
+ "In theaters %@": {
+  "en": "In theaters %@",
+  "fr": "Au cinéma %@"
  },
  "In your library": {
   "en": "In your library",
@@ -1394,6 +1402,10 @@
  "Poster View": {
   "en": "Poster View",
   "fr": "Vue en affiches"
+ },
+ "Premieres %@": {
+  "en": "Premieres %@",
+  "fr": "Première %@"
  },
  "Press Select to try again, or browse to another title.": {
   "en": "Press Select to try again, or browse to another title.",

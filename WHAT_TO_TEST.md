@@ -4,6 +4,10 @@ What to try in each TestFlight build of the Apple TV app and the Apple Vision Pr
 A build's list is also the text TestFlight shows for it. What changed in a build is in
 [CHANGELOG.md](CHANGELOG.md). The lists start at build 34.
 
+## Next build
+
+- With Seerr connected, open a film from Seerr's Upcoming Movies row on the Search page: under its name its page should say when it comes out, such as "In theaters Jan 15, 2027 · Digital Feb 20, 2027", with only the dates still to come. Open an upcoming series: it should say "Premieres" and its first air date. A title already out should show its year as before.
+
 ## Build 56 (2026-12-21)
 
 - Christmas (or another holiday) section: a film you have watched should show a small tick in the top-right corner of its card, on the large card and the row cards. Unwatched films should show none.

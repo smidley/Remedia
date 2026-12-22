@@ -909,6 +909,9 @@ final class MediaDetailChromeView: UIView {
            let raw = item.releaseDate,
            let formatted = Self.formattedAirDate(raw) {
             parts.append(formatted)
+        } else if let coming = detail?.comingOut {
+            // Remedia: a title from Seerr that is still to come says when, in the year's place.
+            parts.append(coming)
         } else if let year = item.year {
             parts.append(String(year))
         }

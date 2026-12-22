@@ -769,6 +769,10 @@
   "en": "Details…",
   "el": "Λεπτομέρειες…"
  },
+ "Digital %@": {
+  "en": "Digital %@",
+  "el": "Ψηφιακά %@"
+ },
  "Directed by %@": {
   "en": "Directed by %@",
   "el": "Σκηνοθεσία: %@"
@@ -1136,6 +1140,10 @@
  "In the order they were made": {
   "en": "In the order they were made",
   "el": "Με τη σειρά που γυρίστηκαν"
+ },
+ "In theaters %@": {
+  "en": "In theaters %@",
+  "el": "Στους κινηματογράφους %@"
  },
  "In your library": {
   "en": "In your library",
@@ -1700,6 +1708,10 @@
  "Poster View": {
   "en": "Poster View",
   "el": "Προβολή αφισών"
+ },
+ "Premieres %@": {
+  "en": "Premieres %@",
+  "el": "Πρεμιέρα %@"
  },
  "Press Select to try again, or browse to another title.": {
   "en": "Press Select to try again, or browse to another title.",
