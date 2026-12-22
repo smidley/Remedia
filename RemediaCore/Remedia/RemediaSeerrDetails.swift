@@ -28,6 +28,10 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
         let date: String
     }
 
+    /// How long after a film's theatrical date the page still says it: a film still in its theatrical
+    /// window. An older date with no digital date behind it says nothing, and the page keeps the year.
+    static let theatricalWindowDays = 90
+
     /// The most people read from Seerr's list: a long-running series lists hundreds.
     static let mostPeople = 20
 
@@ -144,7 +148,7 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
     /// theatrical and digital dates ("In theaters Jan 15, 2027 · Digital Feb 20, 2027"), or a series'
     /// first air date ("Premieres Jan 15, 2027"). A film's digital date is said only while it is
     /// still to come; its theatrical date is said while it is still to come, or, until a digital
-    /// date has passed, as the date it came out. nil: the film is out at home, or Seerr gave no full
+    /// date has passed, as the date it came out if that was within `theatricalWindowDays`. nil: the film is out at home, or Seerr gave no full
     /// date, and the page keeps the year. A day counts as passed the day after it.
     func comingOut(isFilm: Bool, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String? {
         let today = calendar.startOfDay(for: now)
@@ -166,10 +170,11 @@ nonisolated struct RemediaSeerrDetails: Sendable, Equatable, Decodable {
             return ofKind.filter { $0.0.country == country }.map { ($0.0.type, $0.1) }
         }
         // A wide release before a limited one; the earliest day still to come, or the latest one passed.
+        let recent = calendar.date(byAdding: .day, value: -Self.theatricalWindowDays, to: today) ?? today
         func pick(_ list: [(type: Int, day: Date)], _ types: [Int], past: Bool) -> Date? {
             types.lazy.compactMap { type in
                 let days = list.filter { $0.type == type }.map(\.day)
-                return past ? days.filter { $0 < today }.max() : days.filter { $0 >= today }.min()
+                return past ? days.filter { $0 < today && $0 >= recent }.max() : days.filter { $0 >= today }.min()
             }.first
         }
         let theatrical = chosen([3, 2]), digital = chosen([4])

@@ -77,6 +77,18 @@ final class RemediaSeerrReleaseDatesTests: XCTestCase {
         XCTAssertEqual(says(limited), "In theaters Dec 19, 2026")
     }
 
+    func test_aPastTheatricalDate_countsOnlyWithinTheLast90Days() throws {
+        XCTAssertEqual(says(try film([("US", [(3, "2026-09-23T00:00:00.000Z")])])), "In theaters Sep 23, 2026", "89 days ago")
+        XCTAssertEqual(says(try film([("US", [(3, "2026-09-22T00:00:00.000Z")])])), "In theaters Sep 22, 2026", "90 days ago")
+        XCTAssertNil(says(try film([("US", [(3, "2026-09-21T00:00:00.000Z")])])), "91 days ago: the film keeps its year")
+        XCTAssertNil(says(try film([("US", [(3, "1999-03-31T00:00:00.000Z")])])), "an old film with no digital date keeps its year")
+    }
+
+    func test_anOldTheatricalDate_doesNotHideADigitalDateToCome() throws {
+        let details = try film([("US", [(3, "2026-01-10T00:00:00.000Z"), (4, "2027-02-20T00:00:00.000Z")])])
+        XCTAssertEqual(says(details), "Digital Feb 20, 2027")
+    }
+
     func test_aFutureTheatricalDate_winsOverAPastOne() throws {
         let details = try film([("US", [(3, "2026-06-01T00:00:00.000Z"), (3, "2027-03-05T00:00:00.000Z")])])
         XCTAssertEqual(says(details), "In theaters Mar 5, 2027")
