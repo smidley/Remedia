@@ -66,6 +66,10 @@ It is free to use, read, fork and build on for personal, educational, research, 
 - [FFmpeg](https://ffmpeg.org/), [libdovi](https://github.com/quietvoid/dovi_tool), [libass](https://github.com/libass/libass)
 - [Jellyfin](https://jellyfin.org/): the open source media server
 
+## Support
+
+Remedia is free and stays free. If you'd like to say thanks, an optional tip on [Ko-fi](https://ko-fi.com/remediatv) is welcome, and it gets you nothing extra.
+
 ---
 
 <div align="center">
