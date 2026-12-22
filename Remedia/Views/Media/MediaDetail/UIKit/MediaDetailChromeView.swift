@@ -184,6 +184,16 @@ final class MediaDetailChromeView: UIView {
         return s
     }()
 
+    /// Remedia: when a title from Seerr that is still to come comes out ("In theaters Jan 15, 2027 · Digital
+    /// Feb 20, 2027"), on a line of its own right above the facts line. Hidden, so it takes no room and no gap, when
+    /// there is nothing to say. It wraps rather than cuts.
+    private let releaseDatesLabel: UILabel = {
+        let l = MediaDetailChromeView.makeCaptionLabel("", alpha: MediaDetailChromeView.qualityRowAlpha)
+        l.numberOfLines = 0
+        l.isHidden = true
+        return l
+    }()
+
     /// Action buttons left, cast label right. A plain view, since a stack view flashes
     /// the buttons stretched wide on the first layout pass.
     private let actionAndCastRow: UIView = {
@@ -243,6 +253,7 @@ final class MediaDetailChromeView: UIView {
         metadataBlock.addArrangedSubview(logoSlotView)
         metadataBlock.addArrangedSubview(genreRow)
         metadataBlock.addArrangedSubview(descriptionLabel)
+        metadataBlock.addArrangedSubview(releaseDatesLabel) // Remedia: above the facts line.
         metadataBlock.addArrangedSubview(qualityRow)
         chromeStack.addArrangedSubview(metadataBlock)
 
@@ -383,6 +394,8 @@ final class MediaDetailChromeView: UIView {
         descriptionLabel.text = nil
         genreRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        releaseDatesLabel.text = nil // Remedia:
+        releaseDatesLabel.isHidden = true
         actionButtonsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         playButton = nil
         castLabel.text = nil
@@ -461,6 +474,8 @@ final class MediaDetailChromeView: UIView {
         resolvedGenres = []
         genreRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        releaseDatesLabel.text = nil // Remedia:
+        releaseDatesLabel.isHidden = true
 
         guard let item = item else { return }
 
@@ -903,15 +918,15 @@ final class MediaDetailChromeView: UIView {
 
     private func rebuildQualityRow(item: MediaItem, detail: MediaItemDetail?) {
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        // Remedia: a title from Seerr that is still to come says when, on a line above this one.
+        releaseDatesLabel.text = detail?.comingOut
+        releaseDatesLabel.isHidden = detail?.comingOut == nil
 
         var parts: [String] = []
         if item.kind == .episode,
            let raw = item.releaseDate,
            let formatted = Self.formattedAirDate(raw) {
             parts.append(formatted)
-        } else if let coming = detail?.comingOut {
-            // Remedia: a title from Seerr that is still to come says when, in the year's place.
-            parts.append(coming)
         } else if let year = item.year {
             parts.append(String(year))
         }

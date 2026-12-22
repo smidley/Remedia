@@ -21653,9 +21653,9 @@ extension RemediaScopeTests {
         XCTAssertTrue(shown.contains("TV-MA"), "\(shown)")
     }
 
-    /// Pins the branch marked "Remedia:" in `MediaDetailChromeView.rebuildQualityRow`: a title Seerr
-    /// says is still to come shows when, where the year was.
-    func test_aFilmHeDoesNotHave_thatIsNotOutYet_saysWhenItComesOut_inTheYearsPlace() async throws {
+    /// Pins the label marked "Remedia:" in `MediaDetailChromeView`: a title Seerr says is still to come
+    /// shows when on a line of its own, right above the facts line, which keeps its year.
+    func test_aFilmHeDoesNotHave_thatIsNotOutYet_saysWhenItComesOut_onALineOfItsOwn_aboveTheFactsLine() async throws {
         let servers = try await seerrDescribingTitles()
         servers.on("GET", "movie/700", .init(body: #"{"id":700,"title":"Future Boats","releaseDate":"2999-01-15","runtime":90,"#
             + #""releases":{"results":[{"iso_3166_1":"US","release_dates":[{"certification":"","type":3,"release_date":"2999-01-15T00:00:00.000Z"},"#
@@ -21663,12 +21663,35 @@ extension RemediaScopeTests {
         let item = RemediaSeerrRows.item(seerrTitle(700, "Future Boats", film: true), picture: { _, _ in nil })
         let page = MediaDetailChromeView()
         page.item = item
+        await eventually { self.words(in: page).contains { $0.contains("In theaters") } }
+        let labels = views(UILabel.self, in: page)
+        let dates = try XCTUnwrap(labels.first { $0.text?.hasPrefix("In theaters") == true }, "\(words(in: page))")
+        XCTAssertTrue(dates.text?.contains(" · Digital ") == true, dates.text ?? "")
+        XCTAssertFalse(dates.isHidden)
+        let facts = try XCTUnwrap(labels.first { $0.text?.contains("Not in your library") == true }, "\(words(in: page))")
+        XCTAssertFalse(facts.text?.contains("In theaters") == true || facts.text?.contains("Digital") == true,
+                       "the dates are not on the facts line: \(facts.text ?? "")")
+        XCTAssertTrue(facts.text?.hasPrefix("2019") == true, "the facts line keeps the year: \(facts.text ?? "")")
+        // Directly above it, in the same leading-aligned stack.
+        let block = try XCTUnwrap(dates.superview as? UIStackView)
+        let factsRow = try XCTUnwrap(facts.superview)
+        XCTAssertTrue(factsRow.superview === block)
+        XCTAssertEqual(block.arrangedSubviews.firstIndex(of: dates).map { $0 + 1 }, block.arrangedSubviews.firstIndex(of: factsRow),
+                       "directly above the facts line")
+        XCTAssertEqual(block.alignment, .leading)
+        XCTAssertEqual(dates.font, facts.font)
+        XCTAssertEqual(dates.textColor, facts.textColor)
+    }
+
+    func test_aTitleWithNoDatesToSay_hasNoLineForThem() async throws {
+        _ = try await seerrDescribingTitles()
+        let item = RemediaSeerrRows.item(seerrTitle(1399, "The Greenhouse"), picture: { _, _ in nil })
+        let page = MediaDetailChromeView()
+        page.item = item
         await eventually { self.words(in: page).contains { $0.contains("Not in your library") } }
         let shown = words(in: page)
-        let facts = try XCTUnwrap(shown.first { $0.contains("Not in your library") }, "\(shown)")
-        XCTAssertTrue(facts.hasPrefix("In theaters"), facts)
-        XCTAssertTrue(facts.contains(" · Digital "), facts)
-        XCTAssertFalse(facts.hasPrefix("2999"), "the dates stand where the year was: \(facts)")
+        XCTAssertFalse(shown.contains { $0.hasPrefix("In theaters") || $0.hasPrefix("Premieres") || $0.hasPrefix("Digital") }, "\(shown)")
+        XCTAssertTrue(views(UILabel.self, in: page).filter { ($0.text ?? "").hasPrefix("In theaters") }.isEmpty)
     }
 
     /// Pins the line marked "Remedia:" in `BelowFoldContentLoader.load`: without it the loader
