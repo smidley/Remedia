@@ -1,7 +1,6 @@
 // The speech model as an Apple-hosted asset pack (SpeechModelStore.assetPackID).
-// Run from the folder holding a checked copy (Caches/SpeechModels/checked-<revision>):
-//   xcrun ba-package package <this file> -o SpeechModel.aar
-// then upload SpeechModel.aar to App Store Connect.
+// `python3 Scripts/speech-model-pack.py` fetches and checks the files and packages them with this
+// manifest into build/speech-model-pack/SpeechModel.aar, which is then uploaded to App Store Connect.
 {
 	"assetPackID": "SpeechModel",
 	"downloadPolicy": {
