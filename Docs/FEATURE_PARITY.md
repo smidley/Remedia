@@ -230,7 +230,7 @@ Each app has one player. Remedia's is AetherEngine, the same engine Moonfin uses
 | Pick audio and subtitles before pressing Play | ❌ | ✅ | ❔ | ❔ | ❔ |
 | Remembers your audio and subtitle choices | 🟡 | ❔ | ✅ | ✅ | ✅ |
 | Mutes language and skips scenes on the device | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Trivia and cast while playing | 💤 | ❌ | ❌ | ❌ | 🟡 |
+| Trivia and cast while playing | 🟡 | ❌ | ❌ | ❌ | 🟡 |
 
 - **Speed.** Remedia: 0.5x, 1x, 1.25x, 1.5x, 2x. Zuno's documentation only mentions faster speeds. Neptune has none.
 - **Skip length.** Remedia: 5, 10, 15, 30 or 60 seconds, set separately for forward and back; holding the button shuttles from 8x up. Zuno: 3 to 30 seconds. Infuse lets an edge click skip by time, chapter or video; a settable length is not described.
@@ -243,7 +243,7 @@ Each app has one player. Remedia's is AetherEngine, the same engine Moonfin uses
 - **Clock time.** Remedia: a tap switches the bar between elapsed and remaining, and the clock time now and at the end. Moonfin has six configurable slots.
 - **Remembered choices.** Remedia keeps one last choice for everything plus language settings; nothing per series, and the choice is not written to Jellyfin. Infuse remembers per file. Neptune has rules by language, original or dubbed, forced and SDH; learning per series is paid. Zuno remembers per series.
 - **Audio and subtitle lists.** In Remedia's player a track's row says its language, under it only what tells it from another track of that language (Commentary, Forced, SDH, what its own name adds), and its format in small badges: [Dolby Digital+] [5.1], [DTS-HD MA] [5.1] or [Dolby Atmos] [7.1] for sound, [SRT], [PGS] or [ASS] for subtitles. The badges are words, not the makers' logos. What the other four show in theirs was not looked up.
-- **Trivia.** The old app's Insights pane came from its own servers, so it is off in Remedia. Zuno shows facts on its pause screen.
+- **Trivia.** The old app's Insights pane came from its own servers, so it is off in Remedia. Zuno shows facts on its pause screen. With the Jellyfin X-Ray plugin on the server, Remedia's paused screen names the actors in the current scene, and each opens to a biography and films; there is no trivia. Tried with made-up actors in a simulator, and on one real server for the row alone.
 
 ### 1.7 Skipping and what plays next
 
