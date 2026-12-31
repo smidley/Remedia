@@ -33,6 +33,8 @@ class PlayerContainerViewController: UIViewController {
     private var captionOverlay: CaptionOverlayView?
     /// The pause screen (10 s and 2 min paused). Written only by `applyPauseScreen`.
     private var pauseScreen: PauseScreenView?
+    // Remedia: "In This Scene" over the paused picture. Written only by `applySceneCast`.
+    private var sceneCastView: RemediaSceneCastView?
     /// Insights raised over the pause screen from its hint.
     private var pauseInsights: PauseInsightsView?
     private var cancellables = Set<AnyCancellable>()
@@ -317,6 +319,12 @@ class PlayerContainerViewController: UIViewController {
             pause.progress = { [weak vm] in (vm?.currentTime ?? 0, vm?.duration ?? 0) }
             view.insertSubview(pause, belowSubview: contentAnchor ?? railView)
             pauseScreen = pause
+
+            // Remedia: who is on screen, above the pause screen and below the anchor, as that screen is.
+            let scene = RemediaSceneCastView(frame: view.bounds)
+            scene.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.insertSubview(scene, aboveSubview: pause)
+            sceneCastView = scene
 
             rail = railView
             progressBar = bar
@@ -1260,6 +1268,12 @@ class PlayerContainerViewController: UIViewController {
             .sink { [weak self] _ in self?.captionOverlay?.style = CaptionAppearance.current() }
             .store(in: &cancellables)
 
+        // Remedia: a scene cast that lands while the title is already paused.
+        vm.$sceneCast
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.applySceneCast() }
+            .store(in: &cancellables)
+
         // The pause screen: the whole chrome yields to it.
         vm.$pausePresentation
             .receive(on: DispatchQueue.main)
@@ -1418,6 +1432,8 @@ class PlayerContainerViewController: UIViewController {
                     Task { await vm?.loadInsightsTrivia() }
                 }
                 Task { await vm?.refreshSubtitleSearchAvailability() }
+                // Remedia: the scene cast is the new title's, or nobody's.
+                Task { await vm?.loadSceneCast() }
             }
             .store(in: &cancellables)
 
@@ -2074,6 +2090,7 @@ class PlayerContainerViewController: UIViewController {
     /// over one view. Runs on every clock tick; the change guards keep that free.
     private func applyChromeVisibility() {
         guard let vm = viewModel else { return }
+        applySceneCast()   // Remedia: it follows the same states as the chrome, clock ticks included.
         let ambient = vm.pausePresentation != .frame
         let ambientChanged = ambient != lastAmbient
         lastAmbient = ambient
@@ -2195,6 +2212,18 @@ class PlayerContainerViewController: UIViewController {
             setNeedsFocusUpdate()
             updateFocusIfNeeded()
         }
+    }
+
+    // MARK: - Scene cast
+
+    // Remedia: shown while the title is paused, with the controls or the pause screen; never over Up Next,
+    // a scrub, an open pane or the pause screen's dimmed tier, which guards an OLED panel.
+    private func applySceneCast() {
+        guard let vm = viewModel, let sceneCastView else { return }
+        let paused = vm.playbackState == .paused && hasPlayedSinceLoad && !vm.isScrubbing
+            && vm.postVideoState == .hidden && vm.pausePresentation != .dimmed
+            && activeRailPanel == nil && pauseInsights == nil
+        sceneCastView.show(paused ? vm.sceneCast?.people(at: vm.currentTime) ?? [] : [])
     }
 
     // MARK: - Pause screen

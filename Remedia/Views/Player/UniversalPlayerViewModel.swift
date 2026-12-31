@@ -116,6 +116,18 @@ final class UniversalPlayerViewModel: ObservableObject {
     }
     @Published private(set) var pausePresentation: PausePresentation = .frame
 
+    // Remedia: who is on screen, scene by scene, where the server can say.
+    @Published private(set) var sceneCast: SceneCast?
+
+    func loadSceneCast() async {
+        sceneCast = nil
+        guard case .provider(let playback) = source else { return }
+        let generation = itemGeneration
+        let cast = await playback.provider.sceneCast(sourceID: playback.stream.source.id)
+        guard generation == itemGeneration else { return }
+        sceneCast = cast
+    }
+
     /// True in any pause-screen tier.
     var showPausedPoster: Bool { pausePresentation != .frame }
 

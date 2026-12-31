@@ -169,6 +169,9 @@ protocol MediaProvider: Sendable, Identifiable {
 
     // MARK: - Subtitle search
 
+    /// Who is on screen, scene by scene, for one version of a title; nil where the server can't say.
+    func sceneCast(sourceID: String) async -> SceneCast?
+
     /// Whether this account may search the server's subtitle providers. Default: no, which hides the menu row.
     func canSearchSubtitles() async -> Bool
     /// Subtitles the server's providers offer for the item; `language` is ISO 639-1.
@@ -315,6 +318,7 @@ extension MediaProvider {
     func downloadSource(for itemRef: MediaItemRef, sourceID: String?) async throws -> DownloadSource {
         throw MediaProviderError.backendSpecific(underlying: "downloads not supported")
     }
+    func sceneCast(sourceID: String) async -> SceneCast? { nil }
     func canSearchSubtitles() async -> Bool { false }
     func searchSubtitles(for ref: MediaItemRef, language: String) async throws -> [SubtitleSearchResult] { [] }
     func downloadSubtitle(_ result: SubtitleSearchResult, for ref: MediaItemRef) async throws {
