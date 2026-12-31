@@ -128,6 +128,26 @@ final class UniversalPlayerViewModel: ObservableObject {
         sceneCast = cast
     }
 
+    /// An opened person of the scene holds the pause screen where it is, so it does not change under the reader.
+    private(set) var holdsPauseScreen = false
+
+    func holdPauseScreen(_ hold: Bool) {
+        guard hold != holdsPauseScreen else { return }
+        holdsPauseScreen = hold
+        if hold {
+            pausedPosterTimers.forEach { $0.invalidate() }
+            pausedPosterTimers = []
+        } else if playbackState == .paused {
+            startPausedPosterTimer()
+        }
+    }
+
+    /// The server a scene's people are looked up on.
+    var sceneCastProviderID: String? {
+        if case .provider(let playback) = source { return playback.provider.id }
+        return nil
+    }
+
     /// True in any pause-screen tier.
     var showPausedPoster: Bool { pausePresentation != .frame }
 
@@ -4257,7 +4277,7 @@ final class UniversalPlayerViewModel: ObservableObject {
     /// panel is open (`isRailPanelOpen`): the pause screen is full-screen and
     /// would show through/around the panel.
     private func startPausedPosterTimer() {
-        guard !isRailPanelOpen else { return }
+        guard !isRailPanelOpen, !holdsPauseScreen else { return }
         pausedPosterTimers.forEach { $0.invalidate() }
         pausedPosterTimers = Self.pauseScreenSchedule.map { step in
             Timer.scheduledTimer(withTimeInterval: step.delay, repeats: false) { [weak self] _ in

@@ -43,4 +43,48 @@ final class RemediaSceneCastTests: XCTestCase {
         view.show([])
         XCTAssertTrue(view.shownNames.isEmpty)
     }
+
+    func test_selectingAFace_handsBackThatPerson() throws {
+        let view = RemediaSceneCastView()
+        var selected: [String] = []
+        view.onSelect = { selected.append($0.name) }
+        view.show(try cast().people(at: 10))
+        let faces = view.faces
+        XCTAssertEqual(faces.map(\.canBecomeFocused), [true, false], "only a person the server can look up")
+        faces.first?.select()
+        XCTAssertEqual(selected, ["Ada"])
+    }
+
+    func test_thePersonOpened_belongsToTheServerThatNamedThem() throws {
+        let person = try XCTUnwrap(cast().people(at: 10).first?.mediaPerson(providerID: "srv"))
+        XCTAssertEqual(person.id, "a1")
+        XCTAssertEqual(person.providerID, "srv")
+        XCTAssertEqual(person.role, "Clara")
+        XCTAssertNil(try cast().people(at: 20).first?.mediaPerson(providerID: "srv"))
+    }
+
+    func test_theRow_givesWayToTheBackdrop() {
+        XCTAssertTrue(RemediaSceneCastView.shows(under: .frame))
+        XCTAssertTrue(RemediaSceneCastView.shows(under: .info))
+        XCTAssertFalse(RemediaSceneCastView.shows(under: .art))
+        XCTAssertFalse(RemediaSceneCastView.shows(under: .dimmed))
+    }
+
+    func test_theRowFadesAway_takingNoFocusOnTheWayOut() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let view = RemediaSceneCastView(frame: CGRect(x: 0, y: 0, width: 1920, height: 340))
+        window.addSubview(view)
+        view.show(try cast().people(at: 10))
+        view.show([])
+        XCTAssertFalse(view.isHidden, "gone at once, with nothing to fade")
+        XCTAssertFalse(view.isUserInteractionEnabled)
+        XCTAssertFalse(view.isShowing)
+        let deadline = Date().addingTimeInterval(3)
+        while !view.isHidden, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        XCTAssertTrue(view.isHidden)
+        XCTAssertTrue(view.faces.isEmpty)
+    }
 }

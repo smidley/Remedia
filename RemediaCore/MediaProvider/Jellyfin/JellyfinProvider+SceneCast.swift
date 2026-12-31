@@ -32,6 +32,7 @@ nonisolated struct JFSceneCast: Decodable, Sendable {
         SceneCast(
             people: people.map { person in
                 SceneCast.Person(
+                    id: person.id,
                     name: person.name ?? "",
                     role: person.role.flatMap { $0.isEmpty ? nil : $0 },
                     imageURL: person.id.map {

@@ -35,6 +35,10 @@ class PlayerContainerViewController: UIViewController {
     private var pauseScreen: PauseScreenView?
     // Remedia: "In This Scene" over the paused picture. Written only by `applySceneCast`.
     private var sceneCastView: RemediaSceneCastView?
+    /// The opened person, over the paused picture.
+    private var sceneCastBox: InsightsPanelContainerView?
+    /// Crosses the empty middle of the screen: Up from the rail to the faces, Down from them to the bar.
+    private let sceneCastGuide = UIFocusGuide()
     /// Insights raised over the pause screen from its hint.
     private var pauseInsights: PauseInsightsView?
     private var cancellables = Set<AnyCancellable>()
@@ -320,11 +324,21 @@ class PlayerContainerViewController: UIViewController {
             view.insertSubview(pause, belowSubview: contentAnchor ?? railView)
             pauseScreen = pause
 
-            // Remedia: who is on screen, above the pause screen and below the anchor, as that screen is.
-            let scene = RemediaSceneCastView(frame: view.bounds)
-            scene.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            view.insertSubview(scene, aboveSubview: pause)
+            // Remedia: who is on screen. Above the anchor, which would otherwise keep its faces from focus,
+            // and only as tall as they are.
+            let scene = RemediaSceneCastView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: RemediaSceneCastView.height))
+            scene.autoresizingMask = [.flexibleWidth]
+            view.insertSubview(scene, aboveSubview: contentAnchor ?? pause)
+            scene.onSelect = { [weak self] in self?.openSceneCastPerson($0) }
             sceneCastView = scene
+            view.addLayoutGuide(sceneCastGuide)
+            NSLayoutConstraint.activate([
+                sceneCastGuide.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                sceneCastGuide.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                sceneCastGuide.topAnchor.constraint(equalTo: scene.bottomAnchor),
+                sceneCastGuide.heightAnchor.constraint(equalToConstant: 200),
+            ])
+            sceneCastGuide.isEnabled = false
 
             rail = railView
             progressBar = bar
@@ -396,6 +410,9 @@ class PlayerContainerViewController: UIViewController {
         // it owns focus and a single Select jumps forward. (Ownership is false
         // whenever the rail/panel is up, so this never fights the checks above.)
         if let pauseInsights { return [pauseInsights] }
+        // Remedia: the opened person, else the faces while the viewer is among them.
+        if let sceneCastBox { return [sceneCastBox] }
+        if wantsSceneCastFocus, let sceneCastView, sceneCastView.isShowing { return [sceneCastView] }
         if viewModel?.skipPillOwnsFocus == true, let skipPill {
             return [skipPill]
         }
@@ -801,6 +818,11 @@ class PlayerContainerViewController: UIViewController {
     /// (Insights over the pause screen, from its hint).
     private func handleContentVertical(up: Bool) {
         guard let vm = viewModel else { return }
+        // Remedia: with faces on screen, Up goes to them.
+        if up, !vm.isScrubbing, let sceneCastView, sceneCastView.isShowing, sceneCastView.faces.contains(where: \.canBecomeFocused) {
+            enterSceneCast()
+            return
+        }
         if !up, pauseScreen?.showsInsightsHint == true, !vm.isScrubbing {
             openPauseInsights()
             return
@@ -937,6 +959,18 @@ class PlayerContainerViewController: UIViewController {
         // Menu on the floating pill hides it for this marker; the controls still offer it.
         if vm.skipPillOwnsFocus {
             vm.dismissSkipPill()
+            blockDismissTemporarily()
+            return
+        }
+
+        // Remedia: the opened person closes first, then focus leaves the faces.
+        if sceneCastBox != nil {
+            closeSceneCastBox()
+            blockDismissTemporarily()
+            return
+        }
+        if sceneCastHasFocus {
+            leaveSceneCast()
             blockDismissTemporarily()
             return
         }
@@ -2221,9 +2255,76 @@ class PlayerContainerViewController: UIViewController {
     private func applySceneCast() {
         guard let vm = viewModel, let sceneCastView else { return }
         let paused = vm.playbackState == .paused && hasPlayedSinceLoad && !vm.isScrubbing
-            && vm.postVideoState == .hidden && vm.pausePresentation != .dimmed
+            && vm.postVideoState == .hidden && RemediaSceneCastView.shows(under: vm.pausePresentation)
             && activeRailPanel == nil && pauseInsights == nil
         sceneCastView.show(paused ? vm.sceneCast?.people(at: vm.currentTime) ?? [] : [])
+        aimSceneCastGuide()
+        if !sceneCastView.isShowing, wantsSceneCastFocus || sceneCastBox != nil {
+            closeSceneCastBox()
+            leaveSceneCast()
+        }
+    }
+
+    private var wantsSceneCastFocus = false
+
+    /// On a face the guide leads down to the bar (not past it into a pane); anywhere in the rail, up to the faces.
+    private func aimSceneCastGuide() {
+        guard let vm = viewModel, let sceneCastView else { return }
+        let onFaces = UIFocusSystem.focusSystem(for: view)?.focusedItem is RemediaSceneFace
+        sceneCastGuide.isEnabled = sceneCastView.isShowing && sceneCastBox == nil && (onFaces || vm.controlsFocusActive)
+        sceneCastGuide.preferredFocusEnvironments = [onFaces ? scrubberProxy : sceneCastView].compactMap { $0 }
+    }
+
+    private var sceneCastHasFocus: Bool {
+        guard let focused = UIFocusSystem.focusSystem(for: view)?.focusedItem as? UIView else { return false }
+        return focused is RemediaSceneFace || sceneCastBox.map(focused.isDescendant(of:)) == true
+    }
+
+    private func enterSceneCast() {
+        wantsSceneCastFocus = true
+        viewModel?.hidePausedPoster()
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+    }
+
+    private func leaveSceneCast() {
+        wantsSceneCastFocus = false
+        // Next turn: a request made from inside a focus update is ignored.
+        DispatchQueue.main.async { [weak self] in
+            self?.setNeedsFocusUpdate()
+            self?.updateFocusIfNeeded()
+        }
+    }
+
+    private func openSceneCastPerson(_ person: SceneCast.Person) {
+        guard sceneCastBox == nil, let providerID = viewModel?.sceneCastProviderID,
+              let mediaPerson = person.mediaPerson(providerID: providerID), let sceneCastView else { return }
+        let box = InsightsPanelContainerView(cast: [mediaPerson])
+        box.onReadBio = { [weak self] in self?.presentDescription($0) }
+        box.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(box)
+        NSLayoutConstraint.activate([
+            box.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: PlayerRailView.sideInset),
+            box.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -PlayerRailView.sideInset),
+            box.topAnchor.constraint(equalTo: sceneCastView.bottomAnchor, constant: 20),
+        ])
+        view.layoutIfNeeded()
+        sceneCastBox = box
+        viewModel?.hidePausedPoster()
+        viewModel?.holdPauseScreen(true)
+        box.crossfadeToActor(mediaPerson)
+        applyChromeVisibility()
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+    }
+
+    private func closeSceneCastBox() {
+        guard let box = sceneCastBox else { return }
+        sceneCastBox = nil
+        box.removeFromSuperview()
+        viewModel?.holdPauseScreen(false)
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
     }
 
     // MARK: - Pause screen
@@ -2376,6 +2477,11 @@ class PlayerContainerViewController: UIViewController {
             let inPauseInsights = [context.previouslyFocusedView, context.nextFocusedView]
                 .contains { view in pauseInsights.map { view?.isDescendant(of: $0) == true } ?? false }
             if !context.focusHeading.isEmpty && !inPauseInsights { vm.hidePausedPoster() }
+            // Remedia: faces reached from the rail count as entered, and leaving them by any road ends it.
+            if sceneCastBox == nil, descriptionOverlay == nil {
+                wantsSceneCastFocus = context.nextFocusedView is RemediaSceneFace
+            }
+            aimSceneCastGuide()
         }
         restartPaneIdleTimer()
     }

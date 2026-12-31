@@ -7,6 +7,8 @@ import Foundation
 
 nonisolated struct SceneCast: Sendable, Equatable {
     struct Person: Sendable, Equatable {
+        /// The server's id for them; nil where it has none, and then there is nothing to open.
+        let id: String?
         let name: String
         let role: String?
         let imageURL: URL?
@@ -27,5 +29,11 @@ nonisolated struct SceneCast: Sendable, Equatable {
     func people(at time: TimeInterval) -> [Person] {
         guard let scene = scenes.first(where: { $0.start <= time && time < $0.end }) else { return [] }
         return scene.people.compactMap { people.indices.contains($0) ? people[$0] : nil }
+    }
+}
+
+nonisolated extension SceneCast.Person {
+    func mediaPerson(providerID: String) -> MediaPerson? {
+        id.map { MediaPerson(id: $0, name: name, role: role, imageURL: imageURL, providerID: providerID) }
     }
 }
