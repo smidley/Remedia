@@ -1050,6 +1050,7 @@ class PlayerContainerViewController: UIViewController {
             && vm.postVideoState == .hidden
             && descriptionOverlay == nil
             && !focusIsOnTransportButton
+            && !sceneCastHasFocus   // Remedia: a swipe moves between faces and posters, not the film
     }
 
     /// Focus is parked on a transport button rather than the scrubber. While
@@ -2177,6 +2178,7 @@ class PlayerContainerViewController: UIViewController {
             contentAnchor?.isFocusEnabled = anchorEnabled
             contentAnchor?.isHidden = false
         }
+        aimSceneCastGuide()   // Remedia: again, now that the bar and the anchor are settled
         if vm.postVideoState != .hidden || failed {
             // Drop a press in flight. Keyed on these states, not `anchorEnabled`,
             // because the skip pill takes content presses while the anchor is off.
@@ -2272,7 +2274,9 @@ class PlayerContainerViewController: UIViewController {
         guard let vm = viewModel, let sceneCastView else { return }
         let onFaces = UIFocusSystem.focusSystem(for: view)?.focusedItem is RemediaSceneFace
         sceneCastGuide.isEnabled = sceneCastView.isShowing && sceneCastBox == nil && (onFaces || vm.controlsFocusActive)
-        sceneCastGuide.preferredFocusEnvironments = [onFaces ? scrubberProxy : sceneCastView].compactMap { $0 }
+        // With the controls hidden the bar takes no focus, and the anchor is what lies below.
+        let below: UIView? = scrubberProxy?.isFocusEnabled == true ? scrubberProxy : contentAnchor
+        sceneCastGuide.preferredFocusEnvironments = [onFaces ? below : sceneCastView].compactMap { $0 }
     }
 
     private var sceneCastHasFocus: Bool {
