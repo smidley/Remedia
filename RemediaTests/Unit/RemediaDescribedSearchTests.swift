@@ -168,4 +168,21 @@ final class RemediaFindLineTests: XCTestCase {
         XCTAssertNotNil(RemediaFindLine.list(.noSubtitles, play: { _ in }, again: {}).note)
         XCTAssertNotNil(RemediaFindLine.list(.failed, play: { _ in }, again: {}).note)
     }
+
+    // tvOS has one keyboard: a text entry over Search takes it from the Search keys.
+    func test_aTextEntryThatCloses_givesTheKeyboardBack_toItsWindow() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let given = XCTNSNotificationExpectation(name: RemediaProfileGate.gaveTheKeyboardBack, object: window)
+        let entry = TextEntryViewController(title: "Find a Line", initialText: "", onCommit: { _ in })
+        await withCheckedContinuation { done in
+            window.rootViewController?.present(entry, animated: false) { done.resume() }
+        }
+        // From the screen under it: the system keyboard may be presented over the entry.
+        window.rootViewController?.dismiss(animated: false)
+        await fulfillment(of: [given], timeout: 3)
+    }
 }

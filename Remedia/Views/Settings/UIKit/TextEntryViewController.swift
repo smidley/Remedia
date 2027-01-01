@@ -189,12 +189,23 @@ final class TextEntryViewController: UIViewController {
     }
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        remediaWindow = view.window // Remedia
         if opensKeyboard, !textField.isFirstResponder, !committed {
             textField.becomeFirstResponder()
             return
         }
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
+    }
+
+    // Remedia: tvOS has one keyboard. This screen takes it from whatever keys are under it (the
+    // Search page's), which are told to take it back (`RemediaSearchPages.keyboardBack`).
+    private weak var remediaWindow: UIWindow?
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isBeingDismissed, let remediaWindow else { return }
+        NotificationCenter.default.post(name: RemediaProfileGate.gaveTheKeyboardBack, object: remediaWindow)
     }
 
     private var canCommit: Bool {

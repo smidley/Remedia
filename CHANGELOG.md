@@ -27,6 +27,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 ## Next build
 
+- Fixed: the search keys could be gone after typing a name or words on a screen opened from Search.
 - Search understands more than names. From three words it adds Matches by Description, and naming a show adds that show's episodes that match the rest.
 - Find a Line: hold a film or an episode, say words you remember, and play from that line.
 - With the Jellyfin X-Ray plugin on your server, pausing a title it has scanned shows In This Scene: the actors on screen and who they play. Press Up to reach them and Select for one's biography and films; selecting a film closes the player, your place kept, and opens its page. The row fades away when the backdrop comes in.
