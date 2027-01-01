@@ -609,7 +609,9 @@ enum EpisodeMenu {
                 onAddToPlaylist: { [weak host] in
                     guard let host else { return }
                     PlaylistMenus.presentAddToPlaylist(for: episode, from: host, sourceFrame: sourceFrame)
-                })
+                },
+                // Remedia: a hidden episode's lines would give it away.
+                onFindLine: concealed ? nil : { [weak host] in host.map { RemediaFindLine.offer(for: episode, from: $0, sourceFrame: sourceFrame) } })
             sections = await HomeViewController.addingServerEntries(to: sections, for: episode,
                                                                         provider: provider, from: host)
             guard host.presentedViewController == nil else { return }

@@ -4990,7 +4990,9 @@ extension HomeViewController: UICollectionViewDelegate {
             onAddToPlaylist: { [weak self] in
                 guard let self else { return }
                 PlaylistMenus.presentAddToPlaylist(for: item, from: self, sourceFrame: tileFrame)
-            })
+            },
+            // Remedia
+            onFindLine: { [weak self] in self.map { RemediaFindLine.offer(for: item, from: $0, sourceFrame: tileFrame) } })
     }
 
     /// "Play Version" for a movie or episode with more than one file.
@@ -5027,7 +5029,8 @@ extension HomeViewController: UICollectionViewDelegate {
         onGoToEpisode: (() -> Void)? = nil,
         onGoToShow: (() -> Void)? = nil,
         onPlayVersion: (() -> Void)? = nil,
-        onAddToPlaylist: (() -> Void)? = nil
+        onAddToPlaylist: (() -> Void)? = nil,
+        onFindLine: (() -> Void)? = nil   // Remedia
     ) -> [[TileMenuAction]] {
         var first = [
             TileMenuAction(title: "Watch from Beginning", systemImage: "arrow.counterclockwise",
@@ -5047,6 +5050,10 @@ extension HomeViewController: UICollectionViewDelegate {
         }
         // Remedia: a film or a show can be set aside on the Shortlist, and an episode or a season as its show.
         if let shortlist = RemediaShortlistMenu.action(for: item, provider: provider) { first.append(shortlist) }
+        // Remedia: a film's or an episode's line, found by words the viewer remembers.
+        if let onFindLine, item.kind == .movie || item.kind == .episode {
+            first.append(TileMenuAction(title: "Find a Line", systemImage: "quote.bubble", handler: onFindLine))
+        }
         let ref = item.ref
         var middle: [TileMenuAction] = []
         if !item.isWatched || item.watchProgress != nil {

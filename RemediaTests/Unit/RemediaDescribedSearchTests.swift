@@ -114,3 +114,45 @@ final class RemediaDescribedRowsTests: XCTestCase {
         XCTAssertFalse(RemediaDescribedRows.waiting("the depot party", failed: true).pending)
     }
 }
+
+@MainActor
+final class RemediaFindLineTests: XCTestCase {
+    private func server(_ fake: FakeJellyfinServer) -> JellyfinProvider {
+        JellyfinProvider(serverID: "find-line", displayName: "NAS", userID: "viewer",
+                         client: JellyfinClient(baseURL: JellyfinFixtures.baseURL, token: "fixture", transport: fake.transport))
+    }
+
+    func test_theLinesOfATitle_comeFromItsTextSubtitles() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items/f1", body: #"{"Id":"f1","MediaSources":[{"Id":"src","MediaStreams":[{"Index":0,"Type":"Video"},{"Index":2,"Type":"Subtitle","Codec":"pgssub","Language":"eng","IsTextSubtitleStream":false},{"Index":3,"Type":"Subtitle","Codec":"subrip","Language":"eng","IsTextSubtitleStream":true,"IsForced":true},{"Index":4,"Type":"Subtitle","Codec":"subrip","Language":"eng","IsTextSubtitleStream":true}]}]}"#)
+        fake.respond("Videos/f1/src/Subtitles/4/Stream.srt", body: "1\n00:12:04,000 --> 00:12:06,000\nNo! God!\n")
+        let found = try await server(fake).remediaSubtitleLines(of: .init(providerID: "find-line", itemID: "f1"), preferred: ["en-US"])
+        XCTAssertEqual(found?.sourceID, "src")
+        XCTAssertEqual(found?.cues.map(\.text), ["No! God!"])
+    }
+
+    func test_aTitleWithPictureSubtitlesAlone_hasNoLines() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items/f2", body: #"{"Id":"f2","MediaSources":[{"Id":"src","MediaStreams":[{"Index":2,"Type":"Subtitle","Codec":"pgssub","IsTextSubtitleStream":false}]}]}"#)
+        let found = try await server(fake).remediaSubtitleLines(of: .init(providerID: "find-line", itemID: "f2"))
+        XCTAssertNil(found)
+    }
+
+    func test_theList_saysWhenEachLineIs_andWhatIsWrong() {
+        var played: [TimeInterval] = []
+        var again = 0
+        let found = RemediaFindLine.list(.lines([.init(time: 724, text: String(repeating: "word ", count: 30))]),
+                                         play: { played.append($0) }, again: { again += 1 })
+        XCTAssertNil(found.note)
+        XCTAssertEqual(found.rows.first?.first?.detail, "12:04")
+        XCTAssertLessThan(found.rows.first?.first?.title.count ?? 100, 50)
+        found.rows.first?.first?.handler()
+        XCTAssertEqual(played, [724])
+        let none = RemediaFindLine.list(.lines([]), play: { _ in }, again: { again += 1 })
+        XCTAssertNotNil(none.note)
+        none.rows.first?.first?.handler()
+        XCTAssertEqual(again, 1)
+        XCTAssertNotNil(RemediaFindLine.list(.noSubtitles, play: { _ in }, again: {}).note)
+        XCTAssertNotNil(RemediaFindLine.list(.failed, play: { _ in }, again: {}).note)
+    }
+}
