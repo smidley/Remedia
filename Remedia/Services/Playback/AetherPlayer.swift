@@ -159,11 +159,7 @@ final class AetherPlayer: PlayerProtocol {
     }
 
     init() {
-        do {
-            self.engine = try AetherEngine()
-        } catch {
-            fatalError("AetherEngine init failed: \(error)")
-        }
+        self.engine = AetherEngine()
         // Remedia: the engine writes a stream's whole address to the system log, so it is told each Live TV login the app knows.
         RemediaLogSecrets.shared.tell { EngineLog.registerSecret($0) }
         // Image subtitles are kept only as far as the delay stepper reaches.

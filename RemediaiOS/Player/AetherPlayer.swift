@@ -190,11 +190,7 @@ final class AetherPlayer: ObservableObject {
     }
 
     init() {
-        do {
-            engine = try AetherEngine()
-        } catch {
-            fatalError("Unable to create AetherEngine: \(error)")
-        }
+        engine = AetherEngine()
         // No subtitle delay control here, so image subtitles keep the engine's minimum window.
         engine.maximumSubtitleOffsetSeconds = 0
         // The app owns the session on iOS, so the engine releases it off-main

@@ -35,7 +35,7 @@ enum OpenSourceLicenses {
     /// Where the corresponding FFmpeg source and the scripts/configure flags used to build the
     /// bundled frameworks can be obtained — required to satisfy the LGPL. FFmpegBuild hosts the
     /// build script (build.sh) with the exact flags and the pinned upstream source revisions
-    /// (FFmpeg n9.1, dav1d 1.5.5).
+    /// (FFmpeg n9.1, dav1d 1.6.0).
     static let ffmpegSourceURL = "https://github.com/superuser404notfound/FFmpegBuild"
 
     /// Where the corresponding AetherEngine source for the version linked by this app can be
@@ -67,7 +67,7 @@ enum OpenSourceLicenses {
         [
             Entry(
                 name: "AetherEngine",
-                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. The complete corresponding source for the exact version linked by this app (tag 7.85.0, commit 7e0235f) is available at \(aetherSourceURL).",
+                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. The complete corresponding source for the exact version linked by this app (tag 8.0.0, commit ce54e63) is available at \(aetherSourceURL).",
                 licenseText: aetherLGPLv3
             ),
             Entry(
@@ -82,7 +82,7 @@ enum OpenSourceLicenses {
             ),
             Entry(
                 name: "dav1d",
-                summary: "AV1 video decoder bundled with the FFmpeg build (dav1d 1.5.5). Used under the BSD 2-Clause License. Copyright © 2018-2019, VideoLAN and dav1d authors. Source: https://code.videolan.org/videolan/dav1d (tag 1.5.5).",
+                summary: "AV1 video decoder bundled with the FFmpeg build (dav1d 1.6.0). Used under the BSD 2-Clause License. Copyright © 2018-2019, VideoLAN and dav1d authors. Source: https://code.videolan.org/videolan/dav1d (tag 1.6.0).",
                 licenseText: dav1dBSD2
             ),
             Entry(
@@ -92,7 +92,7 @@ enum OpenSourceLicenses {
             ),
             Entry(
                 name: "libzvbi",
-                summary: "DVB teletext and VBI decoding for Live TV, bundled with the FFmpeg build (libzvbi 0.2.46). The library is dynamically linked and used under the GNU Lesser General Public License, version 2.1 or later, whose full text is reproduced in the FFmpeg entry above. Copyright © the libzvbi authors. Two files in it, src/ure.c and src/ure.h, carry their own MIT license, reproduced here. Source: https://github.com/zapping-vbi/zvbi (tag v0.2.46).",
+                summary: "DVB teletext and VBI decoding for Live TV, bundled with the FFmpeg build (libzvbi 0.2.47). The library is dynamically linked and used under the GNU Lesser General Public License, version 2.1 or later, whose full text is reproduced in the FFmpeg entry above. Copyright © the libzvbi authors. Two files in it, src/ure.c and src/ure.h, carry their own MIT license, reproduced here. Source: https://github.com/zapping-vbi/zvbi (tag v0.2.47).",
                 licenseText: libzvbiUreMIT
             ),
             Entry(

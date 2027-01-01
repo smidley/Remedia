@@ -29,13 +29,7 @@ final class MusicEngineTrack {
     /// Starts the track. `onFailure` runs when the engine cannot open it.
     func load(url: URL, headers: [String: String], onFailure: @escaping () -> Void) {
         stop()
-        let engine: AetherEngine
-        do {
-            engine = try self.engine ?? AetherEngine()
-        } catch {
-            print("[MusicEngineTrack] engine init failed: \(error)")
-            return onFailure()
-        }
+        let engine = self.engine ?? AetherEngine()
         self.engine = engine
 
         engine.$state
