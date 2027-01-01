@@ -11,6 +11,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 - The playback engine is updated to AetherEngine 8.0.0. Play a few titles of different kinds (HDR, Dolby Vision, styled subtitles, TrueHD or Atmos sound): each should start, pause, resume, skip and seek as before, with picture and sound together.
 - Live TV: watch several channels for a while and change between them. None should stall, fall silent or drift out of sync. Closed captions should still show, though the text can differ a little on a channel that sends both kinds. If you last chose subtitles in a language a channel offers, they should come on by themselves each time you tune the channel, and Off should turn them off until you change channel.
 - If you have a film stored as 1080i in an MKV file (some Blu-ray rips are), play it: it may take a moment longer to start, the TV may switch to a film frame rate, and motion should be even.
+- If you have an H.266 (VVC) video, play it. It is decoded in software, so see whether it plays smoothly.
 
 ## Build 56 (2026-12-21)
 
