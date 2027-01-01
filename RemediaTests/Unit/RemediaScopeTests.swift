@@ -31142,6 +31142,31 @@ extension RemediaScopeTests {
         XCTAssertEqual(opened.page.focusedSectionForHandoff, 2, "and is still the row in focus")
     }
 
+    func test_theSearchPage_theNamesLandingAboveADescribedRowInFocus_leaveItWhereItIs() async throws {
+        let slow = Gate()
+        addTeardownBlock { slow.open() }
+        let query = "heist with tiny cars"
+        listsTheHeistFilm()
+        let (_, opened) = try await searchPage(finds: [query: [foundOnTheServer("paper-boats", "Paper Boats", tmdb: 603)]],
+                                               seerr: false, hold: { request in
+            if request.url?.query?.contains("searchTerm") == true { await slow.passed() }
+        })
+        opened.page.updateSearchQuery(query)
+        await eventually { self.sections(of: opened.list) == ["group:described"] }
+        XCTAssertTrue(opened.page.focusRow(0))
+        await eventually { opened.page.focusedSectionForHandoff == 0 }
+        try await Task.sleep(for: .milliseconds(700))   // the page has come to rest on that row
+        let before = onScreen(try XCTUnwrap(opened.list.cellForItem(at: IndexPath(item: 0, section: 0)))).minY
+
+        slow.open()
+        await eventually { self.sections(of: opened.list) == ["group:titles", "group:described"] }
+        XCTAssertEqual(sections(of: opened.list), ["group:titles", "group:described"], "the names have come in above it")
+        opened.list.layoutIfNeeded()
+        let after = onScreen(try XCTUnwrap(opened.list.cellForItem(at: IndexPath(item: 0, section: 1))))
+        XCTAssertEqual(after.minY, before, accuracy: 1, "the row in focus has not moved")
+        XCTAssertEqual(opened.page.focusedSectionForHandoff, 1, "and is still the row in focus")
+    }
+
     /// With nothing on the server, the page said "Searching" for as long as
     /// Seerr took, thirty seconds for one that never answers. Seerr has two seconds of that, and
     /// its row still comes when it answers: the user does not wait for Seerr.
