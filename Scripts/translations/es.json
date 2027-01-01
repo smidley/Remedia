@@ -1831,6 +1831,10 @@
   "en": "Couldn't reach your Jellyfin server.",
   "es": "No se pudo conectar con tu servidor Jellyfin."
  },
+ "Couldn't read the subtitles.": {
+  "en": "Couldn't read the subtitles.",
+  "es": "No se pudieron leer los subtítulos."
+ },
  "Couldn't search your network.": {
   "en": "Couldn't search your network.",
   "es": "No se pudo buscar en tu red."
@@ -2383,6 +2387,10 @@
   "en": "Episodes & Seasons",
   "es": "Episodios y temporadas"
  },
+ "Episodes of %@": {
+  "en": "Episodes of %@",
+  "es": "Episodios de %@"
+ },
  "Erase": {
   "en": "Erase",
   "es": "Borrar"
@@ -2538,6 +2546,10 @@
  "Find Something to Watch": {
   "en": "Find Something to Watch",
   "es": "Encuentra algo para ver"
+ },
+ "Find a Line": {
+  "en": "Find a Line",
+  "es": "Buscar una frase"
  },
  "Find movies, TV shows, episodes, people, collections, and genres.": {
   "en": "Find movies, TV shows, episodes, people, collections, and genres.",
@@ -3307,6 +3319,10 @@
   "en": "Marker",
   "es": "Marcador"
  },
+ "Matches by Description": {
+  "en": "Matches by Description",
+  "es": "Coincidencias por descripción"
+ },
  "Media": {
   "en": "Media",
   "es": "Contenido"
@@ -3650,6 +3666,10 @@
  "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
   "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
   "es": "Aún no hay viajes. Un viaje necesita cuatro películas de un mismo tema, según sus etiquetas en el servidor."
+ },
+ "No line holds those words.": {
+  "en": "No line holds those words.",
+  "es": "Ninguna línea contiene esas palabras."
  },
  "No local servers found. Check that Jellyfin is running on the same network.": {
   "en": "No local servers found. Check that Jellyfin is running on the same network.",
@@ -4812,6 +4832,10 @@
  "Save": {
   "en": "Save",
   "es": "Guardar"
+ },
+ "Say or type words you remember, then select Search.": {
+  "en": "Say or type words you remember, then select Search.",
+  "es": "Di o escribe las palabras que recuerdes y selecciona Buscar."
  },
  "Scene": {
   "en": "Scene",
@@ -6101,6 +6125,10 @@
   "en": "This source is still being saved. Try again in a moment.",
   "es": "Esta fuente aún se está guardando. Vuelve a intentarlo en un momento."
  },
+ "This title has no text subtitles.": {
+  "en": "This title has no text subtitles.",
+  "es": "Este título no tiene subtítulos de texto."
+ },
  "This trailer plays in the YouTube app.": {
   "en": "This trailer plays in the YouTube app.",
   "es": "Este tráiler se reproduce en la app YouTube."
@@ -6656,6 +6684,10 @@
  "Word or Phrase": {
   "en": "Word or Phrase",
   "es": "Palabra o frase"
+ },
+ "Words": {
+  "en": "Words",
+  "es": "Palabras"
  },
  "Writer": {
   "en": "Writer",

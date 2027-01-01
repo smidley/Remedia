@@ -697,6 +697,10 @@
   "en": "Couldn't reach your Jellyfin server.",
   "el": "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή Jellyfin."
  },
+ "Couldn't read the subtitles.": {
+  "en": "Couldn't read the subtitles.",
+  "el": "Δεν ήταν δυνατή η ανάγνωση των υποτίτλων."
+ },
  "Couldn't search your network.": {
   "en": "Couldn't search your network.",
   "el": "Δεν ήταν δυνατή η αναζήτηση στο δίκτυό σου."
@@ -909,6 +913,10 @@
   "en": "Episode %1$lld · %2$@",
   "el": "Επεισόδιο %1$lld · %2$@"
  },
+ "Episodes of %@": {
+  "en": "Episodes of %@",
+  "el": "Επεισόδια: %@"
+ },
  "Every row from your servers comes back in the original order. Favorites and playlists are turned off.": {
   "en": "Every row from your servers comes back in the original order. Favorites and playlists are turned off.",
   "el": "Όλες οι σειρές των διακομιστών σου επιστρέφουν στην αρχική τους σειρά. Τα αγαπημένα και οι λίστες αναπαραγωγής απενεργοποιούνται."
@@ -984,6 +992,10 @@
  "Find Something to Watch": {
   "en": "Find Something to Watch",
   "el": "Βρείτε κάτι να δείτε"
+ },
+ "Find a Line": {
+  "en": "Find a Line",
+  "el": "Εύρεση ατάκας"
  },
  "Find movies, TV shows, episodes, people, collections, and genres.": {
   "en": "Find movies, TV shows, episodes, people, collections, and genres.",
@@ -1289,6 +1301,10 @@
   "en": "Map",
   "el": "Χάρτης"
  },
+ "Matches by Description": {
+  "en": "Matches by Description",
+  "el": "Ταιριάσματα με βάση την περιγραφή"
+ },
  "Mind-Bending": {
   "en": "Mind-Bending",
   "el": "Παιχνίδια του μυαλού"
@@ -1448,6 +1464,10 @@
  "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
   "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
   "el": "Δεν υπάρχουν ταξίδια ακόμη. Ένα ταξίδι θέλει τέσσερις ταινίες ενός θέματος, που φαίνεται από τις ετικέτες τους στον διακομιστή."
+ },
+ "No line holds those words.": {
+  "en": "No line holds those words.",
+  "el": "Καμία γραμμή δεν περιέχει αυτές τις λέξεις."
  },
  "No local servers found. Check that Jellyfin is running on the same network.": {
   "en": "No local servers found. Check that Jellyfin is running on the same network.",
@@ -1994,6 +2014,10 @@
  "Save": {
   "en": "Save",
   "el": "Αποθήκευση"
+ },
+ "Say or type words you remember, then select Search.": {
+  "en": "Say or type words you remember, then select Search.",
+  "el": "Πείτε ή πληκτρολογήστε λέξεις που θυμάστε και επιλέξτε Αναζήτηση."
  },
  "Scheduled": {
   "en": "Scheduled",
@@ -2659,6 +2683,10 @@
   "en": "This source is still being saved. Try again in a moment.",
   "el": "Αυτή η πηγή αποθηκεύεται ακόμη. Δοκίμασε ξανά σε λίγο."
  },
+ "This title has no text subtitles.": {
+  "en": "This title has no text subtitles.",
+  "el": "Αυτός ο τίτλος δεν έχει υπότιτλους κειμένου."
+ },
  "This trailer plays in the YouTube app.": {
   "en": "This trailer plays in the YouTube app.",
   "el": "Αυτό το τρέιλερ παίζει στην εφαρμογή YouTube."
@@ -2922,6 +2950,10 @@
  "With %@": {
   "en": "With %@",
   "el": "Με %@"
+ },
+ "Words": {
+  "en": "Words",
+  "el": "Λέξεις"
  },
  "Writer": {
   "en": "Writer",

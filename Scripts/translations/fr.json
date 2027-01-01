@@ -567,6 +567,10 @@
   "en": "Couldn't reach your Jellyfin server.",
   "fr": "Votre serveur Jellyfin est injoignable."
  },
+ "Couldn't read the subtitles.": {
+  "en": "Couldn't read the subtitles.",
+  "fr": "Impossible de lire les sous-titres."
+ },
  "Couldn't search your network.": {
   "en": "Couldn't search your network.",
   "fr": "Impossible de rechercher sur votre réseau."
@@ -743,6 +747,10 @@
   "en": "Episode %1$lld · %2$@",
   "fr": "Épisode %1$lld · %2$@"
  },
+ "Episodes of %@": {
+  "en": "Episodes of %@",
+  "fr": "Épisodes de %@"
+ },
  "Every user is signed out on this Apple TV: %@.": {
   "en": "Every user is signed out on this Apple TV: %@.",
   "fr": "Tous les utilisateurs sont déconnectés de cette Apple TV : %@."
@@ -806,6 +814,10 @@
  "Find Something to Watch": {
   "en": "Find Something to Watch",
   "fr": "Trouvez quoi regarder"
+ },
+ "Find a Line": {
+  "en": "Find a Line",
+  "fr": "Trouver une réplique"
  },
  "Find movies, TV shows, episodes, people, collections, and genres.": {
   "en": "Find movies, TV shows, episodes, people, collections, and genres.",
@@ -1059,6 +1071,10 @@
   "en": "Manual shows a skip button, Automatic skips on its own, and Off shows nothing.",
   "fr": "« Manuel » affiche un bouton Passer, « Automatique » passe de lui-même et « Désactivé » n’affiche rien."
  },
+ "Matches by Description": {
+  "en": "Matches by Description",
+  "fr": "Correspondances dans la description"
+ },
  "Mind-Bending": {
   "en": "Mind-Bending",
   "fr": "Déroutant"
@@ -1198,6 +1214,10 @@
  "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
   "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
   "fr": "Pas encore de voyage. Un voyage demande quatre films d’un même thème, reconnus à leurs tags sur le serveur."
+ },
+ "No line holds those words.": {
+  "en": "No line holds those words.",
+  "fr": "Aucune réplique ne contient ces mots."
  },
  "No local servers found. Check that Jellyfin is running on the same network.": {
   "en": "No local servers found. Check that Jellyfin is running on the same network.",
@@ -1624,6 +1644,10 @@
  "Save": {
   "en": "Save",
   "fr": "Enregistrer"
+ },
+ "Say or type words you remember, then select Search.": {
+  "en": "Say or type words you remember, then select Search.",
+  "fr": "Dites ou saisissez les mots dont vous vous souvenez, puis sélectionnez Rechercher."
  },
  "Scheduled": {
   "en": "Scheduled",
@@ -2137,6 +2161,10 @@
   "en": "This source is still being saved. Try again in a moment.",
   "fr": "Les modifications de cette source sont encore en cours d’enregistrement. Réessayez dans un instant."
  },
+ "This title has no text subtitles.": {
+  "en": "This title has no text subtitles.",
+  "fr": "Ce titre n’a pas de sous-titres texte."
+ },
  "This video couldn't be played. Check your connection and try again.": {
   "en": "This video couldn't be played. Check your connection and try again.",
   "fr": "Impossible de lire cette vidéo. Vérifiez votre connexion et réessayez."
@@ -2356,6 +2384,10 @@
  "With %@": {
   "en": "With %@",
   "fr": "Avec %@"
+ },
+ "Words": {
+  "en": "Words",
+  "fr": "Mots"
  },
  "Writer": {
   "en": "Writer",

@@ -1831,6 +1831,10 @@
   "en": "Couldn't reach your Jellyfin server.",
   "nl": "Kon je Jellyfin-server niet bereiken."
  },
+ "Couldn't read the subtitles.": {
+  "en": "Couldn't read the subtitles.",
+  "nl": "De ondertitels konden niet worden gelezen."
+ },
  "Couldn't search your network.": {
   "en": "Couldn't search your network.",
   "nl": "Kon je netwerk niet doorzoeken."
@@ -2383,6 +2387,10 @@
   "en": "Episodes & Seasons",
   "nl": "Afleveringen en seizoenen"
  },
+ "Episodes of %@": {
+  "en": "Episodes of %@",
+  "nl": "Afleveringen van %@"
+ },
  "Erase": {
   "en": "Erase",
   "nl": "Wis"
@@ -2538,6 +2546,10 @@
  "Find Something to Watch": {
   "en": "Find Something to Watch",
   "nl": "Vind iets om te kijken"
+ },
+ "Find a Line": {
+  "en": "Find a Line",
+  "nl": "Zoek een zin"
  },
  "Find movies, TV shows, episodes, people, collections, and genres.": {
   "en": "Find movies, TV shows, episodes, people, collections, and genres.",
@@ -3307,6 +3319,10 @@
   "en": "Marker",
   "nl": "Markering"
  },
+ "Matches by Description": {
+  "en": "Matches by Description",
+  "nl": "Gevonden in de beschrijving"
+ },
  "Media": {
   "en": "Media",
   "nl": "Media"
@@ -3650,6 +3666,10 @@
  "No journeys yet. A journey needs four films of one theme, told by their tags on the server.": {
   "en": "No journeys yet. A journey needs four films of one theme, told by their tags on the server.",
   "nl": "Nog geen reizen. Een reis heeft vier films over één thema nodig, herkend aan hun tags op de server."
+ },
+ "No line holds those words.": {
+  "en": "No line holds those words.",
+  "nl": "Geen regel bevat die woorden."
  },
  "No local servers found. Check that Jellyfin is running on the same network.": {
   "en": "No local servers found. Check that Jellyfin is running on the same network.",
@@ -4812,6 +4832,10 @@
  "Save": {
   "en": "Save",
   "nl": "Bewaar"
+ },
+ "Say or type words you remember, then select Search.": {
+  "en": "Say or type words you remember, then select Search.",
+  "nl": "Zeg of typ woorden die je je herinnert en selecteer dan Zoek."
  },
  "Scene": {
   "en": "Scene",
@@ -6101,6 +6125,10 @@
   "en": "This source is still being saved. Try again in a moment.",
   "nl": "De wijzigingen aan deze bron worden nog bewaard. Probeer het zo opnieuw."
  },
+ "This title has no text subtitles.": {
+  "en": "This title has no text subtitles.",
+  "nl": "Deze titel heeft geen tekstondertitels."
+ },
  "This trailer plays in the YouTube app.": {
   "en": "This trailer plays in the YouTube app.",
   "nl": "Deze trailer speelt af in de YouTube-app."
@@ -6656,6 +6684,10 @@
  "Word or Phrase": {
   "en": "Word or Phrase",
   "nl": "Woord of zin"
+ },
+ "Words": {
+  "en": "Words",
+  "nl": "Woorden"
  },
  "Writer": {
   "en": "Writer",
