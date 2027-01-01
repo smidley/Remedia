@@ -622,6 +622,7 @@ final class HomeViewController: UIViewController {
     /// The servers' hits for the current query.
     private var otherServersSearchHits = SearchHits()
     private var remediaSearch = RemediaSearch.Found()   // Remedia: Seerr's part of the current query's results
+    private var remediaDescribed = RemediaDescribedRows.Found()   // Remedia: what a sentence describes
     private var isSearchLoading = false
     private var searchError: String?
     private var lastSubmittedQuery = ""
@@ -772,8 +773,19 @@ final class HomeViewController: UIViewController {
         if case .failure(let error) = othersResult { searchError = error.localizedDescription }
         remediaSearch = seerrs.before(failed: searchError != nil, after: remediaSearch)   // Remedia: the servers' results are drawn now
         lastSubmittedQuery = query
+        remediaDescribed = RemediaDescribedRows.waiting(query, failed: searchError != nil)   // Remedia
         applySnapshot(animated: false)
         reconfigureVisibleSearchCells()
+        // Remedia: the rows a sentence adds join when they are worked out, while this is still the query on screen.
+        if remediaDescribed.pending {
+            Task { [weak self] in
+                let found = await RemediaDescribedRows.found(query)
+                guard let self, token == self.searchToken else { return }
+                self.remediaDescribed = found
+                self.applySnapshotKeepingFocusedRowStill()
+                self.reconfigureVisibleSearchCells()
+            }
+        }
         // Remedia: Seerr's part joins them when it comes, while this is still the query on screen.
         guard remediaSearch.pending else { return }
         for await part in seerrs.parts(after: remediaSearch, beside: otherServersSearchHits.titles) {
@@ -852,7 +864,7 @@ final class HomeViewController: UIViewController {
 
     private var currentSearchState: SearchStateCell.State {
         if let searchError { return .error(message: searchError) }
-        if isAwaitingSearchResults || remediaSearch.pending { return .searching }   // Remedia: Seerr may still have a match
+        if isAwaitingSearchResults || remediaSearch.pending || remediaDescribed.pending { return .searching }   // Remedia: more may still match
         return .noResults
     }
 
@@ -914,7 +926,7 @@ final class HomeViewController: UIViewController {
     /// a row inserted above pushes the focused tile down.
     private func applySnapshotKeepingFocusedRowStill() {
         func lateRows() -> [HomeSectionID] {
-            sectionsSnapshot.map(\.id).filter { $0 == .libraryCollections || RemediaSearch.comesLate($0) || RemediaSeasonRow.comesLate($0) || RemediaNetworkRow.comesLate($0) }   // Remedia: and the rows Seerr's part of a search puts in, the holiday's section, and the Search page's rows of cards
+            sectionsSnapshot.map(\.id).filter { $0 == .libraryCollections || RemediaDescribedRows.comesLate($0) || RemediaSearch.comesLate($0) || RemediaSeasonRow.comesLate($0) || RemediaNetworkRow.comesLate($0) }   // Remedia: and the rows Seerr's part of a search puts in, the holiday's section, and the Search page's rows of cards
         }
         let lateRowsBefore = lateRows()
         let focusedID = focusedSectionForHandoff.flatMap { sectionsSnapshot[safe: $0]?.id }
@@ -3385,8 +3397,10 @@ final class HomeViewController: UIViewController {
         }
         if case .search = mode {
             // Remedia: what Seerr can ask for, after what the server has.
-            return RemediaSearch.sections(computeSearchSections(), with: remediaSearch, for: lastSubmittedQuery,
-                                          failed: searchError != nil)
+            return RemediaDescribedRows.sections(
+                RemediaSearch.sections(computeSearchSections(), with: remediaSearch, for: lastSubmittedQuery,
+                                       failed: searchError != nil),
+                with: remediaDescribed, for: lastSubmittedQuery, failed: searchError != nil)
         }
 
         var sections: [HomeSectionData] = []
