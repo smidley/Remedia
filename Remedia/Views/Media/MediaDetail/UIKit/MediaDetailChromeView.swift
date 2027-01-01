@@ -924,16 +924,24 @@ final class MediaDetailChromeView: UIView {
 
     /// Remedia: when the title was last watched (`RemediaLastWatched`).
     private var lastWatched: Date? { didSet { updateDateLine() } }
+    private var lastWatchedAsk: UInt64 = 0
+
+    /// Remedia: a show's date comes from its episodes, which change while the show itself stays as it was.
+    func refreshLastWatched() {
+        if let item { showLastWatched(item) }
+    }
 
     private func showLastWatched(_ item: MediaItem) {
         guard item.kind == .show || item.kind == .season else {
             lastWatched = RemediaLastWatched.date(of: item)
             return
         }
-        let token = loadToken
+        lastWatchedAsk &+= 1
+        let token = loadToken, ask = lastWatchedAsk
         Task { @MainActor [weak self] in
             let date = await RemediaLastWatched.ofEpisodes(item)
-            guard let self, self.loadToken == token else { return }
+            // A slow earlier answer does not replace a later one.
+            guard let self, self.loadToken == token, self.lastWatchedAsk == ask else { return }
             self.lastWatched = date
         }
     }

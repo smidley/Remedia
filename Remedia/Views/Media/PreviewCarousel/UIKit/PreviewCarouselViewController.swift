@@ -901,7 +901,12 @@ final class PreviewCarouselViewController: UIViewController {
                       self.items[index].ref == detail.item.ref
                 else { return }
                 let refreshed = detail.item
-                guard refreshed != self.items[index] else { return }
+                guard refreshed != self.items[index] else {
+                    // Remedia: a show rewatched is the same item with a newer last-watched date.
+                    (self.collectionView.cellForItem(at: IndexPath(item: index, section: 0)) as? PreviewCardView)?
+                        .refreshLastWatched()
+                    return
+                }
                 self.items[index] = refreshed
                 self.expandedDetail.updateItemInPlace(refreshed)
                 let path = IndexPath(item: index, section: 0)

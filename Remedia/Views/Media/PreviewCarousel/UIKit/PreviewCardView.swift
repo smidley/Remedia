@@ -277,6 +277,9 @@ final class PreviewCardView: UICollectionViewCell {
         chromeView.refreshWatchState(from: refreshed)
     }
 
+    /// Remedia:
+    func refreshLastWatched() { chromeView.refreshLastWatched() }
+
     /// Set while `refreshWatchState` swaps the re-fetched item in, so the
     /// `item` `didSet` skips the backdrop/chrome rebuild.
     private var isRefreshingWatchState = false
