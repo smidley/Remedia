@@ -6,6 +6,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
+- Open a film you have watched: a line above the year should say "Last watched" and the date. An episode and a film you are part way through should too, and a show should give the date you last finished one of its episodes. A title you have not watched shows no such line. Mark a watched film unwatched: the line should go.
 - If you have a title spelled with a symbol for a letter, such as ¢ or $, search for it with the letters: it should be listed under Movies & TV.
 - On Search, describe a film in a sentence instead of naming it: "Matches by Description" should list films whose descriptions hold your words. Name a show in the sentence, with something that happens in one episode: a row of that show's episodes should appear. When the server is slow to answer, Matches by Description can come first, and the name matches then join above it without moving the row you are on.
 - Hold a film or an episode and choose Find a Line, then say a few words somebody says in it: the matching lines should be listed with their times, and selecting one should play from just before it. A title with only picture subtitles should say it has no text subtitles.

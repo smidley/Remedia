@@ -27,6 +27,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 ## Next build
 
+- A film, show or episode you have watched says when you last watched it, on a line on its page.
 - Search finds a title spelled with a symbol for a letter, such as ¢ or $, when you type the letter.
 - Fixed: the search keys could be gone after typing a name or words on a screen opened from Search.
 - Search understands more than names. From three words it adds Matches by Description, and naming a show adds that show's episodes that match the rest. These rows don't wait for the server's name search, and stay when it fails.

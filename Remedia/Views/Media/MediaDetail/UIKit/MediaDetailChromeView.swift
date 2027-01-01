@@ -396,6 +396,7 @@ final class MediaDetailChromeView: UIView {
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         releaseDatesLabel.text = nil // Remedia:
         releaseDatesLabel.isHidden = true
+        lastWatched = nil // Remedia:
         actionButtonsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         playButton = nil
         castLabel.text = nil
@@ -427,6 +428,7 @@ final class MediaDetailChromeView: UIView {
 
         heroWatched = refreshed.isWatched
         updateWatchedIcon()
+        showLastWatched(refreshed) // Remedia:
         setPlayTarget(refreshed)
         // Shows/seasons: the pill moves to the next unwatched episode.
         resolvePlayTarget(for: refreshed, token: loadToken)
@@ -476,8 +478,10 @@ final class MediaDetailChromeView: UIView {
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         releaseDatesLabel.text = nil // Remedia:
         releaseDatesLabel.isHidden = true
+        lastWatched = nil // Remedia:
 
         guard let item = item else { return }
+        showLastWatched(item) // Remedia:
 
         descriptionMaxWidth?.constant = item.kind == .episode
             ? Self.episodeDescriptionMaxWidth : Self.descriptionMaxWidth
@@ -634,6 +638,8 @@ final class MediaDetailChromeView: UIView {
     /// detail fields. Called only when the fetch lands and the load
     /// token still matches.
     private func applyDetail(item: MediaItem, detail: MediaItemDetail) {
+        // Remedia: the item the page opened with can be stale; a show's date is not in its details.
+        if detail.item.kind == .movie || detail.item.kind == .episode { showLastWatched(detail.item) }
         rebuildGenreRow(item: item, detail: detail)
         rebuildQualityRow(item: item, detail: detail)
         renderDescription(item: item, detail: detail)
@@ -916,11 +922,33 @@ final class MediaDetailChromeView: UIView {
     /// Apple dims the whole metadata row, text and badges alike.
     private static let qualityRowAlpha: CGFloat = 0.75
 
+    /// Remedia: when the title was last watched (`RemediaLastWatched`).
+    private var lastWatched: Date? { didSet { updateDateLine() } }
+
+    private func showLastWatched(_ item: MediaItem) {
+        guard item.kind == .show || item.kind == .season else {
+            lastWatched = RemediaLastWatched.date(of: item)
+            return
+        }
+        let token = loadToken
+        Task { @MainActor [weak self] in
+            let date = await RemediaLastWatched.ofEpisodes(item)
+            guard let self, self.loadToken == token else { return }
+            self.lastWatched = date
+        }
+    }
+
+    /// Remedia: the line above the facts line: a title from Seerr that is still to come says when it comes out,
+    /// and one of the library when it was last watched.
+    private func updateDateLine() {
+        let line = detail?.comingOut ?? lastWatched.map(RemediaLastWatched.line)
+        releaseDatesLabel.text = line
+        releaseDatesLabel.isHidden = line == nil
+    }
+
     private func rebuildQualityRow(item: MediaItem, detail: MediaItemDetail?) {
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        // Remedia: a title from Seerr that is still to come says when, on a line above this one.
-        releaseDatesLabel.text = detail?.comingOut
-        releaseDatesLabel.isHidden = detail?.comingOut == nil
+        updateDateLine() // Remedia:
 
         var parts: [String] = []
         if item.kind == .episode,

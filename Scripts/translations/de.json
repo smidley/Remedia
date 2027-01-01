@@ -1015,6 +1015,10 @@
   "en": "Keeps your settings, Seerr and Live TV sources the same on your other devices. Sign-ins are stored encrypted in iCloud.",
   "de": "Hält deine Einstellungen, Seerr und Live-TV-Quellen auf deinen anderen Geräten gleich. Anmeldungen werden verschlüsselt in iCloud gespeichert."
  },
+ "Last watched %@": {
+  "en": "Last watched %@",
+  "de": "Zuletzt gesehen: %@"
+ },
  "Laugh Out Loud": {
   "en": "Laugh Out Loud",
   "de": "Zum Totlachen"

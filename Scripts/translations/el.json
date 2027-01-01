@@ -1237,6 +1237,10 @@
   "en": "Keeps your settings, Seerr and Live TV sources the same on your Apple TVs that have this on, and your Jellyfin sign-in encrypted in iCloud for a new Apple TV. Users you add stay where you add them.",
   "el": "Ίδιες ρυθμίσεις, Seerr και πηγές τηλεόρασης στα Apple TV σου με αυτό ενεργό. Σύνδεση Jellyfin κρυπτογραφημένη στο iCloud για νέο Apple TV. Οι άλλοι χρήστες μένουν στο Apple TV τους."
  },
+ "Last watched %@": {
+  "en": "Last watched %@",
+  "el": "Τελευταία προβολή: %@"
+ },
  "Laugh Out Loud": {
   "en": "Laugh Out Loud",
   "el": "Ξεκαρδιστικά"

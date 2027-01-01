@@ -284,6 +284,11 @@ final class MediaItemDetailPageViewController: UIViewController {
         synopsisLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 860).isActive = true
         textColumn.addArrangedSubview(synopsisLabel)
 
+        // Remedia: when the episode was last watched, above its date and runtime.
+        style(lastWatchedLabel, size: 25, weight: .medium, alpha: 0.75)
+        showLastWatched()
+        textColumn.addArrangedSubview(lastWatchedLabel)
+
         // 5. Date · runtime + capability badges.
         dateRow.axis = .horizontal
         dateRow.alignment = .center
@@ -562,6 +567,16 @@ final class MediaItemDetailPageViewController: UIViewController {
         resumeOffset = refreshed.userState.viewOffset
         watchedButton?.setIcon(isWatched ? "checkmark.circle.fill" : "checkmark")
         playTitleLabel?.text = playPillTitle
+        showLastWatched() // Remedia:
+    }
+
+    /// Remedia:
+    private let lastWatchedLabel = UILabel()
+
+    private func showLastWatched() {
+        let line = RemediaLastWatched.date(of: item).map(RemediaLastWatched.line)
+        lastWatchedLabel.text = line
+        lastWatchedLabel.isHidden = line == nil
     }
 
     private var watchRefreshToken: UInt64 = 0

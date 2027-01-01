@@ -3167,6 +3167,10 @@
   "en": "Last Synced",
   "nl": "Laatst gesynchroniseerd"
  },
+ "Last watched %@": {
+  "en": "Last watched %@",
+  "nl": "Laatst bekeken: %@"
+ },
  "Laugh Out Loud": {
   "en": "Laugh Out Loud",
   "nl": "Hardop lachen"

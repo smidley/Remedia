@@ -3167,6 +3167,10 @@
   "en": "Last Synced",
   "es": "Última sincronización"
  },
+ "Last watched %@": {
+  "en": "Last watched %@",
+  "es": "Visto por última vez: %@"
+ },
  "Laugh Out Loud": {
   "en": "Laugh Out Loud",
   "es": "Para reír a carcajadas"
