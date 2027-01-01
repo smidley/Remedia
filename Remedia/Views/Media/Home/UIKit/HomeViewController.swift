@@ -773,7 +773,7 @@ final class HomeViewController: UIViewController {
         if case .failure(let error) = othersResult { searchError = error.localizedDescription }
         remediaSearch = seerrs.before(failed: searchError != nil, after: remediaSearch)   // Remedia: the servers' results are drawn now
         lastSubmittedQuery = query
-        remediaDescribed = RemediaDescribedRows.waiting(query, failed: searchError != nil)   // Remedia
+        remediaDescribed = RemediaDescribedRows.waiting(query, after: remediaDescribed, failed: searchError != nil)   // Remedia
         applySnapshot(animated: false)
         reconfigureVisibleSearchCells()
         // Remedia: the rows a sentence adds join when they are worked out, while this is still the query on screen.

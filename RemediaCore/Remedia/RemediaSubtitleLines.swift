@@ -9,12 +9,20 @@ extension JellyfinProvider {
     func remediaSubtitleLines(of ref: MediaItemRef,
                               preferred: [String] = Locale.preferredLanguages) async throws -> (sourceID: String, cues: [SubtitleCue])? {
         let item: JFItem = try await client.get("Items/\(ref.itemID)")
-        guard let source = item.mediaSources?.first, let sourceID = source.id,
-              let index = Self.remediaTextSubtitle(source.mediaStreams ?? [], preferred: preferred) else { return nil }
+        // The first version that has words: a film's other files may hold pictures alone.
+        guard let (sourceID, index) = (item.mediaSources ?? []).lazy.compactMap({ source in
+            source.id.flatMap { id in Self.remediaTextSubtitle(source.mediaStreams ?? [], preferred: preferred).map { (id, $0) } }
+        }).first else { return nil }
         guard let data = await client.bytes("Videos/\(ref.itemID)/\(sourceID)/Subtitles/\(index)/Stream.srt") else {
             throw MediaProviderError.unreachable
         }
-        return (sourceID, (try? SRTParser().parse(String(decoding: data, as: UTF8.self)))?.cues ?? [])
+        return (sourceID, await Self.remediaCues(data))
+    }
+
+    /// Off the main actor: a long film has a couple of thousand lines.
+    @concurrent
+    private nonisolated static func remediaCues(_ data: Data) async -> [SubtitleCue] {
+        (try? SRTParser().parse(String(decoding: data, as: UTF8.self)))?.cues ?? []
     }
 
     /// The viewer's language, then English, then any; full subtitles over forced ones and those for the

@@ -112,6 +112,11 @@ final class RemediaDescribedRowsTests: XCTestCase {
         XCTAssertFalse(RemediaDescribedRows.waiting("the depot", failed: false).pending)
         XCTAssertTrue(RemediaDescribedRows.waiting("the depot party", failed: false).pending)
         XCTAssertFalse(RemediaDescribedRows.waiting("the depot party", failed: true).pending)
+        // The same sentence asked again keeps its rows while it is worked out anew.
+        var held = RemediaDescribedRows.Found(query: "the depot party")
+        held.described = [item("f1", .movie, "The Harbour Job", "")]
+        XCTAssertEqual(RemediaDescribedRows.waiting("the depot party", after: held, failed: false).described.count, 1)
+        XCTAssertEqual(RemediaDescribedRows.waiting("another long sentence", after: held, failed: false).described.count, 0)
     }
 }
 
@@ -136,6 +141,14 @@ final class RemediaFindLineTests: XCTestCase {
         fake.respond("Items/f2", body: #"{"Id":"f2","MediaSources":[{"Id":"src","MediaStreams":[{"Index":2,"Type":"Subtitle","Codec":"pgssub","IsTextSubtitleStream":false}]}]}"#)
         let found = try await server(fake).remediaSubtitleLines(of: .init(providerID: "find-line", itemID: "f2"))
         XCTAssertNil(found)
+    }
+
+    func test_aVersionWithTextSubtitles_isReadWhenTheFirstHasNone() async throws {
+        let fake = FakeJellyfinServer()
+        fake.respond("Items/f3", body: #"{"Id":"f3","MediaSources":[{"Id":"pictures","MediaStreams":[{"Index":2,"Type":"Subtitle","IsTextSubtitleStream":false}]},{"Id":"words","MediaStreams":[{"Index":1,"Type":"Subtitle","IsTextSubtitleStream":true}]}]}"#)
+        fake.respond("Videos/f3/words/Subtitles/1/Stream.srt", body: "1\n00:00:01,000 --> 00:00:02,000\nHello\n")
+        let found = try await server(fake).remediaSubtitleLines(of: .init(providerID: "find-line", itemID: "f3"))
+        XCTAssertEqual(found?.sourceID, "words")
     }
 
     func test_theList_saysWhenEachLineIs_andWhatIsWrong() {

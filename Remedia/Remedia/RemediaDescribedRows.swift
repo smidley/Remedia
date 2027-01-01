@@ -18,8 +18,12 @@ enum RemediaDescribedRows {
 
     private nonisolated static let limit = 12
 
-    static func waiting(_ query: String, failed: Bool) -> Found {
-        Found(query: query, pending: !failed && RemediaDescribedSearch.isDescription(query))
+    /// What the page holds while a query is worked out. `last`'s rows stay while the same query is asked
+    /// again, as a space typed after it does.
+    static func waiting(_ query: String, after last: Found = Found(), failed: Bool) -> Found {
+        var found = last.query == query && !failed ? last : Found(query: query)
+        found.pending = !failed && RemediaDescribedSearch.isDescription(query)
+        return found
     }
 
     /// From the signed-in server: the listing of the film and TV libraries the sidebar shows (the one the

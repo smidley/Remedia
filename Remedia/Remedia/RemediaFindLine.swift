@@ -19,14 +19,21 @@ enum RemediaFindLine {
 
     private typealias Read = Task<(sourceID: String, cues: [SubtitleCue])?, Error>
 
+    /// Whether the read is over, so a finished one is not waited for on a screen of its own.
+    private final class Progress { var read = false }
+
     static func offer(for item: MediaItem, from host: UIViewController, sourceFrame: CGRect?) {
         guard let server = MediaProviderRegistry.shared.provider(for: item.ref.providerID) as? JellyfinProvider else { return }
         // Read while the words are being typed.
-        let reading: Read = Task { try await server.remediaSubtitleLines(of: item.ref) }
-        ask(item, server, reading, from: host, sourceFrame: sourceFrame)
+        let progress = Progress()
+        let reading: Read = Task {
+            defer { progress.read = true }
+            return try await server.remediaSubtitleLines(of: item.ref)
+        }
+        ask(item, server, reading, progress, from: host, sourceFrame: sourceFrame)
     }
 
-    private static func ask(_ item: MediaItem, _ server: JellyfinProvider, _ reading: Read,
+    private static func ask(_ item: MediaItem, _ server: JellyfinProvider, _ reading: Read, _ progress: Progress,
                             from host: UIViewController, sourceFrame: CGRect?) {
         guard host.presentedViewController == nil else { return reading.cancel() }
         host.present(TextEntryViewController(
@@ -35,17 +42,20 @@ enum RemediaFindLine {
             fieldName: String(localized: "Words"), initialText: "", submitTitle: String(localized: "Search"), allowsEmpty: false,
             onCommit: { [weak host] words in
                 guard let host else { return reading.cancel() }
-                Task { await show(words, item, server, reading, on: host, sourceFrame: sourceFrame) }
+                Task { await show(words, item, server, reading, progress, on: host, sourceFrame: sourceFrame) }
             },
             onCancel: { reading.cancel() }), animated: true)
     }
 
     private static func show(_ words: String, _ item: MediaItem, _ server: JellyfinProvider, _ reading: Read,
-                             on host: UIViewController, sourceFrame: CGRect?) async {
-        let spinner = UIActivityIndicatorView(style: .large)
-        spinner.center = CGPoint(x: host.view.bounds.midX, y: host.view.bounds.midY)
-        host.view.addSubview(spinner)
-        spinner.startAnimating()
+                             _ progress: Progress, on host: UIViewController, sourceFrame: CGRect?) async {
+        // A read still going gets a screen of its own: the page under it takes no press, and Menu gives up.
+        var waiting: Waiting?
+        if !progress.read, host.presentedViewController == nil {
+            let screen = Waiting { reading.cancel() }
+            waiting = screen
+            host.present(screen, animated: true)
+        }
         var source: String?
         let outcome: Outcome
         do {
@@ -59,7 +69,10 @@ enum RemediaFindLine {
         } catch {
             outcome = .failed
         }
-        spinner.removeFromSuperview()
+        if let waiting {
+            guard !waiting.gaveUp else { return }
+            await withCheckedContinuation { done in waiting.dismiss(animated: false) { done.resume() } }
+        }
         // The page may have gone, have something over it, or be another user's by now.
         guard host.view.window != nil, host.presentedViewController == nil,
               (MediaProviderRegistry.shared.provider(for: item.ref.providerID) as? JellyfinProvider) === server else { return }
@@ -70,7 +83,7 @@ enum RemediaFindLine {
         }, again: { [weak host] in
             guard let host else { return }
             if case .failed = outcome { return offer(for: item, from: host, sourceFrame: sourceFrame) }
-            ask(item, server, reading, from: host, sourceFrame: sourceFrame)
+            ask(item, server, reading, progress, from: host, sourceFrame: sourceFrame)
         })
         host.present(TileMenuPopupViewController(sections: list.rows, sourceFrame: sourceFrame,
                                                  header: TileMenuHeader(title: item.title, detail: list.note)), animated: false)
@@ -95,5 +108,41 @@ enum RemediaFindLine {
                 return row
             }])
         }
+    }
+}
+
+/// The wait for a title's subtitles: a spinner over the page. Menu leaves it.
+private final class Waiting: UIViewController {
+    private(set) var gaveUp = false
+    private let stop: () -> Void
+
+    init(stop: @escaping () -> Void) {
+        self.stop = stop
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .overFullScreen
+        modalTransitionStyle = .crossDissolve
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.5)
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.color = .white
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(spinner)
+        NSLayoutConstraint.activate([spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                                     spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor)])
+        spinner.startAnimating()
+        let menu = UITapGestureRecognizer(target: self, action: #selector(leave))
+        menu.allowedPressTypes = [NSNumber(value: UIPress.PressType.menu.rawValue)]
+        view.addGestureRecognizer(menu)
+    }
+
+    @objc private func leave() {
+        gaveUp = true
+        stop()
+        dismiss(animated: true)
     }
 }
