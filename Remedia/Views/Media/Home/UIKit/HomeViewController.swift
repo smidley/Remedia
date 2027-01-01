@@ -772,6 +772,11 @@ final class HomeViewController: UIViewController {
             let found = await RemediaDescribedRows.found(query)
             guard let self, token == self.searchToken else { return }
             self.remediaDescribed = found
+            // Another query's names are not kept beside this one's rows while its own names are out.
+            if !found.isEmpty, self.lastSubmittedQuery != query {
+                self.otherServersSearchHits = SearchHits()
+                self.remediaSearch = RemediaSearch.Found()
+            }
             self.applySnapshotKeepingFocusedRowStill()
             self.reconfigureVisibleSearchCells()
         }

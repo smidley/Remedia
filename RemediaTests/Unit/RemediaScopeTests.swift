@@ -31167,6 +31167,56 @@ extension RemediaScopeTests {
         XCTAssertEqual(opened.page.focusedSectionForHandoff, 1, "and is still the row in focus")
     }
 
+    /// The title on the poster in focus.
+    private func posterInFocus(of opened: HomeWithNetworks) -> String? {
+        var view = UIFocusSystem.focusSystem(for: opened.window)?.focusedItem as? UIView
+        while let above = view, !(above is PosterCell) { view = above.superview }
+        return (view as? PosterCell)?.contentView.subviews.compactMap { ($0 as? TVPosterView)?.accessibilityLabel }.first
+    }
+
+    func test_theSearchPage_theNamesLandingInTheRowInFocus_leaveFocusOnItsTitle() async throws {
+        let slow = Gate()
+        addTeardownBlock { slow.open() }
+        RemediaLibraryListing.shared.forget()
+        networkServer.respond("/Items", query: ["includeItemTypes": "Movie,Series"],
+                              body: itemsAnswer([#"{"Id":"harvest","Name":"Ri¢h Harvest","Type":"Movie","UserData":{}}"#]))
+        let (_, opened) = try await searchPage(finds: ["rich": [foundOnTheServer("rich-soil", "Rich Soil", tmdb: 603)]],
+                                               seerr: false, hold: { request in
+            if request.url?.query?.contains("searchTerm") == true { await slow.passed() }
+        })
+        opened.page.updateSearchQuery("rich")
+        await eventually { self.sections(of: opened.list) == ["group:titles"] }
+        XCTAssertTrue(opened.page.focusRow(0))
+        await eventually { self.posterInFocus(of: opened) == "Ri¢h Harvest" }
+        XCTAssertEqual(posterInFocus(of: opened), "Ri¢h Harvest", "the spelled title, before the server has answered")
+
+        // Read from the row itself: `tiles(inRow:)` would aim focus at the row again.
+        func cards() -> Int {
+            (opened.list.cellForItem(at: IndexPath(item: 0, section: 0)) as? ShelfRowCell)?.rowCollectionView.numberOfItems(inSection: 0) ?? 0
+        }
+        slow.open()
+        await eventually { cards() == 2 }
+        XCTAssertEqual(cards(), 2, "the server's name has joined the row")
+        try await Task.sleep(for: .milliseconds(700))   // focus has come to rest
+        XCTAssertEqual(posterInFocus(of: opened), "Ri¢h Harvest", "a name came in before it, and focus went with it")
+    }
+
+    func test_theSearchPage_describedRowsOfANewQuery_standBesideNoneOfTheOldNames() async throws {
+        let slow = Gate()
+        addTeardownBlock { slow.open() }
+        let query = "heist with tiny cars"
+        listsTheHeistFilm()
+        let (_, opened) = try await searchPage(finds: ["boats": [foundOnTheServer("paper-boats", "Paper Boats", tmdb: 603)]],
+                                               seerr: false, hold: { request in
+            if request.url?.query?.contains("searchTerm=heist") == true { await slow.passed() }
+        })
+        opened.page.updateSearchQuery("boats")
+        await eventually { self.rowNames(of: opened) == ["Movies & TV"] }
+        opened.page.updateSearchQuery(query)
+        await eventually { self.rowNames(of: opened).contains("Matches by Description") }
+        XCTAssertEqual(rowNames(of: opened), ["Matches by Description"], "the boats are not what this sentence matched")
+    }
+
     /// With nothing on the server, the page said "Searching" for as long as
     /// Seerr took, thirty seconds for one that never answers. Seerr has two seconds of that, and
     /// its row still comes when it answers: the user does not wait for Seerr.
