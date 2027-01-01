@@ -1645,10 +1645,6 @@
   "en": "Save",
   "fr": "Enregistrer"
  },
- "Say or type words you remember, then select Search.": {
-  "en": "Say or type words you remember, then select Search.",
-  "fr": "Dites ou saisissez les mots dont vous vous souvenez, puis sélectionnez Rechercher."
- },
  "Scheduled": {
   "en": "Scheduled",
   "fr": "Programmé"
@@ -2385,9 +2381,9 @@
   "en": "With %@",
   "fr": "Avec %@"
  },
- "Words": {
-  "en": "Words",
-  "fr": "Mots"
+ "Words You Remember": {
+  "en": "Words You Remember",
+  "fr": "Mots dont vous vous souvenez"
  },
  "Writer": {
   "en": "Writer",

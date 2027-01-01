@@ -44413,52 +44413,6 @@
         }
       }
     },
-    "Say or type words you remember, then select Search." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sage oder tippe Wörter, an die du dich erinnerst, und wähle dann Suchen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Πείτε ή πληκτρολογήστε λέξεις που θυμάστε και επιλέξτε Αναζήτηση."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di o escribe las palabras que recuerdes y selecciona Buscar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dites ou saisissez les mots dont vous vous souvenez, puis sélectionnez Rechercher."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronuncia o digita le parole che ricordi, poi seleziona Cerca."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeg of typ woorden die je je herinnert en selecteer dan Zoek."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diga ou digite as palavras que você lembra e selecione Buscar."
-          }
-        }
-      }
-    },
     "Scene" : {
       "localizations" : {
         "de" : {
@@ -63119,48 +63073,48 @@
         }
       }
     },
-    "Words" : {
+    "Words You Remember" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wörter"
+            "value" : "Wörter, an die du dich erinnerst"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Λέξεις"
+            "value" : "Λέξεις που θυμάστε"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palabras"
+            "value" : "Palabras que recuerdas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mots"
+            "value" : "Mots dont vous vous souvenez"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parole"
+            "value" : "Parole che ricordi"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Woorden"
+            "value" : "Woorden die je je herinnert"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palavras"
+            "value" : "Palavras de que você lembra"
           }
         }
       }

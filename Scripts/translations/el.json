@@ -2015,10 +2015,6 @@
   "en": "Save",
   "el": "Αποθήκευση"
  },
- "Say or type words you remember, then select Search.": {
-  "en": "Say or type words you remember, then select Search.",
-  "el": "Πείτε ή πληκτρολογήστε λέξεις που θυμάστε και επιλέξτε Αναζήτηση."
- },
  "Scheduled": {
   "en": "Scheduled",
   "el": "Προγραμματισμένη"
@@ -2951,9 +2947,9 @@
   "en": "With %@",
   "el": "Με %@"
  },
- "Words": {
-  "en": "Words",
-  "el": "Λέξεις"
+ "Words You Remember": {
+  "en": "Words You Remember",
+  "el": "Λέξεις που θυμάστε"
  },
  "Writer": {
   "en": "Writer",

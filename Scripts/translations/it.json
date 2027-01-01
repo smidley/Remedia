@@ -4833,10 +4833,6 @@
   "en": "Save",
   "it": "Salva"
  },
- "Say or type words you remember, then select Search.": {
-  "en": "Say or type words you remember, then select Search.",
-  "it": "Pronuncia o digita le parole che ricordi, poi seleziona Cerca."
- },
  "Scene": {
   "en": "Scene",
   "it": "Scena"
@@ -6685,9 +6681,9 @@
   "en": "Word or Phrase",
   "it": "Parola o frase"
  },
- "Words": {
-  "en": "Words",
-  "it": "Parole"
+ "Words You Remember": {
+  "en": "Words You Remember",
+  "it": "Parole che ricordi"
  },
  "Writer": {
   "en": "Writer",

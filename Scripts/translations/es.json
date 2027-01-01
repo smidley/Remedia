@@ -4833,10 +4833,6 @@
   "en": "Save",
   "es": "Guardar"
  },
- "Say or type words you remember, then select Search.": {
-  "en": "Say or type words you remember, then select Search.",
-  "es": "Di o escribe las palabras que recuerdes y selecciona Buscar."
- },
  "Scene": {
   "en": "Scene",
   "es": "Escena"
@@ -6685,9 +6681,9 @@
   "en": "Word or Phrase",
   "es": "Palabra o frase"
  },
- "Words": {
-  "en": "Words",
-  "es": "Palabras"
+ "Words You Remember": {
+  "en": "Words You Remember",
+  "es": "Palabras que recuerdas"
  },
  "Writer": {
   "en": "Writer",

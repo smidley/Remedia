@@ -38,8 +38,8 @@ enum RemediaFindLine {
         guard host.presentedViewController == nil else { return reading.cancel() }
         host.present(TextEntryViewController(
             title: String(localized: "Find a Line"),
-            message: String(localized: "Say or type words you remember, then select Search."),
-            fieldName: String(localized: "Words"), initialText: "", submitTitle: String(localized: "Search"), allowsEmpty: false,
+            // The keyboard shows the field's name and nothing else.
+            fieldName: String(localized: "Words You Remember"), initialText: "", allowsEmpty: false,
             onCommit: { [weak host] words in
                 guard let host else { return reading.cancel() }
                 Task { await show(words, item, server, reading, progress, on: host, sourceFrame: sourceFrame) }

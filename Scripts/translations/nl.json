@@ -4833,10 +4833,6 @@
   "en": "Save",
   "nl": "Bewaar"
  },
- "Say or type words you remember, then select Search.": {
-  "en": "Say or type words you remember, then select Search.",
-  "nl": "Zeg of typ woorden die je je herinnert en selecteer dan Zoek."
- },
  "Scene": {
   "en": "Scene",
   "nl": "Scène"
@@ -6685,9 +6681,9 @@
   "en": "Word or Phrase",
   "nl": "Woord of zin"
  },
- "Words": {
-  "en": "Words",
-  "nl": "Woorden"
+ "Words You Remember": {
+  "en": "Words You Remember",
+  "nl": "Woorden die je je herinnert"
  },
  "Writer": {
   "en": "Writer",
