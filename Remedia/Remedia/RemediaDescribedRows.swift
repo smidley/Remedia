@@ -21,9 +21,9 @@ enum RemediaDescribedRows {
 
     /// What the page holds while a query is worked out. `last`'s rows stay while the same query is asked
     /// again, as a space typed after it does.
-    static func waiting(_ query: String, after last: Found = Found(), failed: Bool) -> Found {
-        var found = last.query == query && !failed ? last : Found(query: query)
-        found.pending = !failed
+    static func waiting(_ query: String, after last: Found = Found()) -> Found {
+        var found = last.query == query ? last : Found(query: query)
+        found.pending = true
         return found
     }
 
@@ -78,12 +78,12 @@ enum RemediaDescribedRows {
     private static let episodesRow = HomeSectionID.searchGroup("episodesOf")
     private static let describedRow = HomeSectionID.searchGroup("described")
 
-    static func comesLate(_ id: HomeSectionID) -> Bool { id == episodesRow || id == describedRow }
+    static func comesLate(_ id: HomeSectionID) -> Bool { id == episodesRow || id == describedRow || id == .searchGroup("titles") }
 
     /// The page's search sections with these rows put in after the name matches. A film the names already
     /// found is not listed twice.
-    static func sections(_ sections: [HomeSectionData], with found: Found, for query: String, failed: Bool) -> [HomeSectionData] {
-        guard !failed, !found.isEmpty, found.query == query else { return sections }
+    static func sections(_ sections: [HomeSectionData], with found: Found) -> [HomeSectionData] {
+        guard !found.isEmpty else { return sections }
         var sections = sections.filter { $0.kind != .searchState }
         // A title spelled with a symbol is a name match, so it joins the names the server found.
         let shown = Set(sections.flatMap(\.items).map(\.ref))

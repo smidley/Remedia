@@ -29,7 +29,7 @@ is not in version 1.0.0 on the App Store: it is new in 1.0.1. Build 41 is number
 
 - Search finds a title spelled with a symbol for a letter, such as ¢ or $, when you type the letter.
 - Fixed: the search keys could be gone after typing a name or words on a screen opened from Search.
-- Search understands more than names. From three words it adds Matches by Description, and naming a show adds that show's episodes that match the rest.
+- Search understands more than names. From three words it adds Matches by Description, and naming a show adds that show's episodes that match the rest. These rows don't wait for the server's name search, and stay when it fails.
 - Find a Line: hold a film or an episode, say words you remember, and play from that line.
 - With the Jellyfin X-Ray plugin on your server, pausing a title it has scanned shows In This Scene: the actors on screen and who they play. Press Up to reach them and Select for one's biography and films; selecting a film closes the player, your place kept, and opens its page. The row fades away when the backdrop comes in.
 - A title from Seerr that is not out at home yet now says when it comes out on its page, on a line of its own above the facts line: a film's theatrical date, including one from the last 90 days, and its digital date while it is still to come ("In theaters Dec 18, 2026 · Digital Jan 20, 2027"), a series' first air date ("Premieres Jan 15, 2027"). A film whose digital date has passed or whose theatrical release was longer ago, and a title with no full date, keep the year.

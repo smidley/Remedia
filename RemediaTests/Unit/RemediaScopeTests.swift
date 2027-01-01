@@ -30975,6 +30975,37 @@ extension RemediaScopeTests {
         XCTAssertTrue(servers.asked.isEmpty, "with no Seerr connected nothing is sent to one")
     }
 
+    // A description's rows are worked out here, from the library's own list. Said before the page: the
+    // fake server takes the first route that fits, and signing in ends with one that fits everything.
+    private func listsTheHeistFilm() {
+        RemediaLibraryListing.shared.forget()
+        networkServer.respond("/Items", query: ["includeItemTypes": "Movie,Series"],
+                              body: itemsAnswer([#"{"Id":"harbour","Name":"The Harbour Job","Type":"Movie","Overview":"A heist with tiny cars.","UserData":{}}"#]))
+    }
+
+    func test_theSearchPage_whenTheNameSearchFails_stillListsWhatTheDescriptionMatches() async throws {
+        let query = "heist with tiny cars"
+        listsTheHeistFilm()
+        let (_, opened) = try await searchPage(failing: [query], seerr: false)
+
+        opened.page.updateSearchQuery(query)
+        await eventually { self.rowNames(of: opened) == ["Matches by Description"] }
+
+        XCTAssertEqual(rowNames(of: opened), ["Matches by Description"], "not \"Search Not Available\": the rows need no name search")
+    }
+
+    func test_theSearchPage_whileTheNameSearchIsSlow_listsWhatTheDescriptionMatches() async throws {
+        listsTheHeistFilm()
+        let (_, opened) = try await searchPage(seerr: false, hold: { request in
+            if request.url?.query?.contains("searchTerm") == true { try await Task.sleep(for: .seconds(8)) }
+        })
+
+        opened.page.updateSearchQuery("heist with tiny cars")
+        await eventually { self.rowNames(of: opened) == ["Matches by Description"] }
+
+        XCTAssertEqual(rowNames(of: opened), ["Matches by Description"], "before the server has answered")
+    }
+
     /// Typing sends a query for every pause. One that is overtaken while Seerr is still asked is
     /// not drawn over the newer results, and its being dropped is no failure of Seerr's.
     func test_theSearchPage_aQueryOvertakenByTheNext_drawsTheNewerResults_andSeerrIsNotLeftOut() async throws {

@@ -694,6 +694,7 @@ final class HomeViewController: UIViewController {
             isSearchLoading = false
             searchError = nil
             otherServersSearchHits = SearchHits()
+            remediaDescribed = RemediaDescribedRows.Found()   // Remedia
             lastSubmittedQuery = ""
             applySnapshot(animated: false)
             return
@@ -764,6 +765,16 @@ final class HomeViewController: UIViewController {
         searchError = nil
 
         let seerrs = RemediaSearch.asked(query)   // Remedia: Seerr is asked beside the servers
+        // Remedia: the rows worked out from the library's own list wait for no server, nor does a
+        // name search that fails take them away.
+        remediaDescribed = RemediaDescribedRows.waiting(query, after: remediaDescribed)
+        Task { [weak self] in
+            let found = await RemediaDescribedRows.found(query)
+            guard let self, token == self.searchToken else { return }
+            self.remediaDescribed = found
+            self.applySnapshotKeepingFocusedRowStill()
+            self.reconfigureVisibleSearchCells()
+        }
         let othersResult = await otherServersSearch(query)
         guard token == searchToken else { return }
 
@@ -773,19 +784,8 @@ final class HomeViewController: UIViewController {
         if case .failure(let error) = othersResult { searchError = error.localizedDescription }
         remediaSearch = seerrs.before(failed: searchError != nil, after: remediaSearch)   // Remedia: the servers' results are drawn now
         lastSubmittedQuery = query
-        remediaDescribed = RemediaDescribedRows.waiting(query, after: remediaDescribed, failed: searchError != nil)   // Remedia
-        applySnapshot(animated: false)
+        applySnapshotKeepingFocusedRowStill()   // Remedia: the names may land above a row already drawn
         reconfigureVisibleSearchCells()
-        // Remedia: the rows a sentence adds join when they are worked out, while this is still the query on screen.
-        if remediaDescribed.pending {
-            Task { [weak self] in
-                let found = await RemediaDescribedRows.found(query)
-                guard let self, token == self.searchToken else { return }
-                self.remediaDescribed = found
-                self.applySnapshotKeepingFocusedRowStill()
-                self.reconfigureVisibleSearchCells()
-            }
-        }
         // Remedia: Seerr's part joins them when it comes, while this is still the query on screen.
         guard remediaSearch.pending else { return }
         for await part in seerrs.parts(after: remediaSearch, beside: otherServersSearchHits.titles) {
@@ -863,8 +863,9 @@ final class HomeViewController: UIViewController {
     }
 
     private var currentSearchState: SearchStateCell.State {
+        if remediaDescribed.pending { return .searching }   // Remedia: the library's own list may still match
         if let searchError { return .error(message: searchError) }
-        if isAwaitingSearchResults || remediaSearch.pending || remediaDescribed.pending { return .searching }   // Remedia: more may still match
+        if isAwaitingSearchResults || remediaSearch.pending { return .searching }   // Remedia: more may still match
         return .noResults
     }
 
@@ -3400,7 +3401,7 @@ final class HomeViewController: UIViewController {
             return RemediaDescribedRows.sections(
                 RemediaSearch.sections(computeSearchSections(), with: remediaSearch, for: lastSubmittedQuery,
                                        failed: searchError != nil),
-                with: remediaDescribed, for: lastSubmittedQuery, failed: searchError != nil)
+                with: remediaDescribed)
         }
 
         var sections: [HomeSectionData] = []

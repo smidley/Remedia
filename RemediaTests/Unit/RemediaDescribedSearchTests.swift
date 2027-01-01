@@ -95,17 +95,16 @@ final class RemediaDescribedRowsTests: XCTestCase {
     }
 
     func test_theRows_followTheNameMatches_andReplaceNoResults() {
-        var found = RemediaDescribedRows.Found(query: "q")
+        var found = RemediaDescribedRows.Found()
         found.described = [item("f1", .movie, "The Harbour Job", ""), item("f2", .movie, "Quiet Orchard", "")]
         found.showName = "The Depot"
         found.episodes = [item("e1", .episode, "The Plan", "")]
-        let alone = RemediaDescribedRows.sections([.searchState()], with: found, for: "q", failed: false)
+        let alone = RemediaDescribedRows.sections([.searchState()], with: found)
         XCTAssertEqual(alone.map(\.title), ["Episodes of The Depot", "Matches by Description"])
         let named = HomeSectionData.searchGrid(id: .searchGroup("titles"), title: "Movies & TV", items: [found.described[0]])
-        let after = RemediaDescribedRows.sections([named], with: found, for: "q", failed: false)
+        let after = RemediaDescribedRows.sections([named], with: found)
         XCTAssertEqual(after.map(\.title), ["Movies & TV", "Episodes of The Depot", "Matches by Description"])
         XCTAssertEqual(after.last?.items.map(\.title), ["Quiet Orchard"])
-        XCTAssertEqual(RemediaDescribedRows.sections([named], with: found, for: "another", failed: false).count, 1)
     }
 
     func test_aTitleSpelledWithSymbols_isFoundByItsLetters() async {
@@ -122,25 +121,24 @@ final class RemediaDescribedRowsTests: XCTestCase {
     }
 
     func test_aSpelledTitle_joinsTheNameMatches_once() {
-        var found = RemediaDescribedRows.Found(query: "q")
+        var found = RemediaDescribedRows.Found()
         found.spelled = [item("f1", .movie, "Ri¢h Harvest", "")]
-        XCTAssertEqual(RemediaDescribedRows.sections([.searchState()], with: found, for: "q", failed: false).map(\.title), ["Movies & TV"])
+        XCTAssertEqual(RemediaDescribedRows.sections([.searchState()], with: found).map(\.title), ["Movies & TV"])
         let named = HomeSectionData.searchGrid(id: .searchGroup("titles"), title: "Movies & TV",
                                                items: [item("f3", .movie, "Rich Soil", "")])
-        let joined = RemediaDescribedRows.sections([named], with: found, for: "q", failed: false)
+        let joined = RemediaDescribedRows.sections([named], with: found)
         XCTAssertEqual(joined.map { $0.items.map(\.title) }, [["Rich Soil", "Ri¢h Harvest"]])
-        let already = RemediaDescribedRows.sections(joined, with: found, for: "q", failed: false)
+        let already = RemediaDescribedRows.sections(joined, with: found)
         XCTAssertEqual(already.map { $0.items.count }, [2])
     }
 
     func test_theLibraryIsRead_forANameToo_andASentencesRowsAreKept() {
-        XCTAssertTrue(RemediaDescribedRows.waiting("rich", failed: false).pending)
-        XCTAssertFalse(RemediaDescribedRows.waiting("the depot party", failed: true).pending)
+        XCTAssertTrue(RemediaDescribedRows.waiting("rich").pending)
         // The same sentence asked again keeps its rows while it is worked out anew.
         var held = RemediaDescribedRows.Found(query: "the depot party")
         held.described = [item("f1", .movie, "The Harbour Job", "")]
-        XCTAssertEqual(RemediaDescribedRows.waiting("the depot party", after: held, failed: false).described.count, 1)
-        XCTAssertEqual(RemediaDescribedRows.waiting("another long sentence", after: held, failed: false).described.count, 0)
+        XCTAssertEqual(RemediaDescribedRows.waiting("the depot party", after: held).described.count, 1)
+        XCTAssertEqual(RemediaDescribedRows.waiting("another long sentence", after: held).described.count, 0)
     }
 }
 
