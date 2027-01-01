@@ -102,6 +102,16 @@ final class InsightsActorView: UIView {
 
     deinit { portraitTask?.cancel() }
 
+    // Remedia: Select on a poster opens that title; with no handler the posters stay as they were.
+    var onSelectItem: ((MediaItem) -> Void)?
+    var posterCards: [InsightsPosterCardView] { posterStack.arrangedSubviews.compactMap { $0 as? InsightsPosterCardView } }
+
+    private func card(for item: MediaItem) -> InsightsPosterCardView {
+        let card = InsightsPosterCardView(item: item)
+        card.onSelect = { [weak self] in self?.onSelectItem?(item) }
+        return card
+    }
+
     func populate(_ detail: PersonDetail) {
         self.detail = detail
         let text = detail.biography?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -109,7 +119,7 @@ final class InsightsActorView: UIView {
         bio.setText(text.isEmpty ? String(localized: "No biography available.") : text)
         if let url = detail.portraitURL, url != person.imageURL { loadPortrait(url) }
         for entry in detail.movies + detail.shows {
-            posterStack.addArrangedSubview(InsightsPosterCardView(item: entry.item))
+            posterStack.addArrangedSubview(card(for: entry.item))   // Remedia: it opens
         }
     }
 
@@ -128,7 +138,7 @@ final class InsightsActorView: UIView {
             posterStack.addArrangedSubview(divider)
         }
         for title in titles {
-            posterStack.addArrangedSubview(InsightsPosterCardView(item: title.item))
+            posterStack.addArrangedSubview(card(for: title.item))   // Remedia: it opens
         }
     }
 
@@ -151,7 +161,11 @@ final class InsightsActorView: UIView {
 }
 
 /// One filmography title: a poster. Focusable so focus scrolls the row.
-private final class InsightsPosterCardView: UIView {
+final class InsightsPosterCardView: UIView {
+
+    // Remedia: Select on the poster.
+    var onSelect: (() -> Void)?
+    func select() { onSelect?() }
 
     private static let size = CGSize(width: 136, height: 204)
     private let imageView = UIImageView()
@@ -193,6 +207,17 @@ private final class InsightsPosterCardView: UIView {
     deinit { imageTask?.cancel() }
 
     override var canBecomeFocused: Bool { true }
+
+    // Remedia: Select is this poster's own; every other press goes on to the player.
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if onSelect != nil, presses.contains(where: { $0.type == .select }) { return }
+        super.pressesBegan(presses, with: event)
+    }
+
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if onSelect != nil, presses.contains(where: { $0.type == .select }) { return select() }
+        super.pressesEnded(presses, with: event)
+    }
 
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)

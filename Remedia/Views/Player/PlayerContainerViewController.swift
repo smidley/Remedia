@@ -1138,13 +1138,14 @@ class PlayerContainerViewController: UIViewController {
         }
     }
 
-    private func dismissPlayer() {
+    private func dismissPlayer(then: (() -> Void)? = nil) {   // Remedia: `then`, once the player has gone
         // This is the decided exit: the override's "is there a panel to close
         // first" checks have already been made by the caller, so route straight
         // to the fade, which ends in super.dismiss and bypasses them.
         guard !isFadingOut else { return }
         fadeOutThenDismiss(animated: true) { [weak self] in
             self?.onDismiss?()
+            then?()   // Remedia
         }
     }
 
@@ -2305,6 +2306,7 @@ class PlayerContainerViewController: UIViewController {
               let mediaPerson = person.mediaPerson(providerID: providerID), let sceneCastView else { return }
         let box = InsightsPanelContainerView(cast: [mediaPerson])
         box.onReadBio = { [weak self] in self?.presentDescription($0) }
+        box.onSelectItem = { [weak self] in self?.openSceneCastTitle($0) }
         box.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(box)
         NSLayoutConstraint.activate([
@@ -2320,6 +2322,15 @@ class PlayerContainerViewController: UIViewController {
         applyChromeVisibility()
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
+    }
+
+    /// The film ends as it does on Back, its place kept, and the chosen title's page opens over the page it
+    /// was played from. Never a page over the player: Play there would start a second one on top.
+    private func openSceneCastTitle(_ item: MediaItem) {
+        guard let presenter = presentingViewController else { return }
+        let page = PreviewCarouselViewController(items: [item], selectedIndex: 0, sourceFrame: .zero, sourceTarget: nil,
+                                                 standaloneDetail: true, onDismiss: { _ in })
+        dismissPlayer { presenter.present(page, animated: true) }
     }
 
     private func closeSceneCastBox() {

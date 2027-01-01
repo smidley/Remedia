@@ -39,6 +39,8 @@ final class InsightsPanelContainerView: UIView, RailPanelMenuHandling {
     private var state: State = .list
     /// Select on an actor's bio, with its whole text.
     var onReadBio: ((String) -> Void)?
+    // Remedia: a title chosen in an actor's filmography.
+    var onSelectItem: ((MediaItem) -> Void)?
 
     init(
         cast: [MediaPerson],
@@ -95,6 +97,7 @@ final class InsightsPanelContainerView: UIView, RailPanelMenuHandling {
 
         let actor = InsightsActorView(person: person)
         actor.onReadBio = { [weak self] in self?.onReadBio?($0) }
+        actor.onSelectItem = { [weak self] in self?.onSelectItem?($0) }   // Remedia
         actor.translatesAutoresizingMaskIntoConstraints = false
         actor.alpha = 0
         addSubview(actor)

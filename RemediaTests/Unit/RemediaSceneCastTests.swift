@@ -87,4 +87,22 @@ final class RemediaSceneCastTests: XCTestCase {
         XCTAssertTrue(view.isHidden)
         XCTAssertTrue(view.faces.isEmpty)
     }
+
+    func test_selectingAFilmOfTheActor_handsItBack() {
+        let view = InsightsActorView(person: MediaPerson(id: "a1", name: "Ada", role: nil, imageURL: nil, providerID: "srv"))
+        var opened: [String] = []
+        view.onSelectItem = { opened.append($0.title) }
+        let film = MediaItem(
+            ref: MediaItemRef(providerID: "srv", itemID: "f1"), kind: .movie, title: "The Long Crossing",
+            sortTitle: nil, overview: nil, year: 2020, runtime: 5400, parentRef: nil, grandparentRef: nil,
+            episodeNumber: nil, seasonNumber: nil, childProgress: nil,
+            userState: MediaUserState(isPlayed: false, viewOffset: 0, isFavorite: false, lastViewedAt: nil),
+            artwork: MediaArtwork(poster: nil, backdrop: nil, thumbnail: nil, logo: nil), parentArtwork: nil,
+            grandparentArtwork: nil)
+        view.populate(PersonDetail(id: "a1", name: "Ada", biography: nil, portraitURL: nil,
+                                   movies: [FilmographyEntry(item: film, isOnServer: true)], shows: []))
+        XCTAssertEqual(view.posterCards.count, 1)
+        view.posterCards.first?.select()
+        XCTAssertEqual(opened, ["The Long Crossing"])
+    }
 }
