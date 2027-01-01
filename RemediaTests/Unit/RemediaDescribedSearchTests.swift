@@ -108,9 +108,33 @@ final class RemediaDescribedRowsTests: XCTestCase {
         XCTAssertEqual(RemediaDescribedRows.sections([named], with: found, for: "another", failed: false).count, 1)
     }
 
-    func test_aName_asksNothing() {
-        XCTAssertFalse(RemediaDescribedRows.waiting("the depot", failed: false).pending)
-        XCTAssertTrue(RemediaDescribedRows.waiting("the depot party", failed: false).pending)
+    func test_aTitleSpelledWithSymbols_isFoundByItsLetters() async {
+        let films = [title(item("f1", .movie, "Ri¢h Harvest", "")),
+                     title(item("f2", .movie, "Ca$h for the Harvest", "")),
+                     title(item("f3", .movie, "Rich Soil", "A rich harvest, richly told."))]
+        func spelled(_ query: String) async -> [String] {
+            await RemediaDescribedRows.found(query, titles: { films }, episodes: { _ in [] }).spelled.map(\.title)
+        }
+        let whole = await spelled("rich harvest"), started = await spelled("ric"), cash = await spelled("cash")
+        XCTAssertEqual(whole, ["Ri¢h Harvest"])
+        XCTAssertEqual(started, ["Ri¢h Harvest"])   // a title with no symbol is the server's to find
+        XCTAssertEqual(cash, ["Ca$h for the Harvest"])
+    }
+
+    func test_aSpelledTitle_joinsTheNameMatches_once() {
+        var found = RemediaDescribedRows.Found(query: "q")
+        found.spelled = [item("f1", .movie, "Ri¢h Harvest", "")]
+        XCTAssertEqual(RemediaDescribedRows.sections([.searchState()], with: found, for: "q", failed: false).map(\.title), ["Movies & TV"])
+        let named = HomeSectionData.searchGrid(id: .searchGroup("titles"), title: "Movies & TV",
+                                               items: [item("f3", .movie, "Rich Soil", "")])
+        let joined = RemediaDescribedRows.sections([named], with: found, for: "q", failed: false)
+        XCTAssertEqual(joined.map { $0.items.map(\.title) }, [["Rich Soil", "Ri¢h Harvest"]])
+        let already = RemediaDescribedRows.sections(joined, with: found, for: "q", failed: false)
+        XCTAssertEqual(already.map { $0.items.count }, [2])
+    }
+
+    func test_theLibraryIsRead_forANameToo_andASentencesRowsAreKept() {
+        XCTAssertTrue(RemediaDescribedRows.waiting("rich", failed: false).pending)
         XCTAssertFalse(RemediaDescribedRows.waiting("the depot party", failed: true).pending)
         // The same sentence asked again keeps its rows while it is worked out anew.
         var held = RemediaDescribedRows.Found(query: "the depot party")

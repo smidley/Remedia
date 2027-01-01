@@ -7,6 +7,15 @@ import Foundation
 // ponytail: word matching with English endings, no synonyms ("comes back" does not find "returns").
 // A model on the user's server is the next step if this falls short.
 nonisolated enum RemediaDescribedSearch {
+    /// Symbols a title may stand in for a letter: a server matches the name as it is spelled.
+    private static let lookAlikes: [Character: Character] = ["¢": "c", "$": "s", "@": "a", "€": "e"]
+
+    /// Whether a title spelled with such a symbol reads as the typed words ("Ri¢h" for "rich").
+    static func spelled(_ title: String, matches query: String) -> Bool {
+        guard title.contains(where: { lookAlikes[$0] != nil }) else { return false }
+        return SearchRank.of(String(title.map { lookAlikes[$0] ?? $0 }), query: query) >= .wordPrefix
+    }
+
     struct Entry: Sendable {
         let title: String
         let body: String

@@ -2,9 +2,9 @@
 
 import Foundation
 
-/// The rows a search of three words or more adds: the films and shows whose descriptions hold its words,
-/// and, when it names a show, that show's episodes. Both join once they are worked out; the name search
-/// does not wait for them.
+/// What a search adds from the library's own list: the films and shows whose titles stand a symbol in for a
+/// letter, and, from three words, those whose descriptions hold its words and a named show's episodes. All
+/// join once they are worked out; the name search does not wait for them.
 enum RemediaDescribedRows {
     struct Found {
         var query = ""
@@ -12,8 +12,9 @@ enum RemediaDescribedRows {
         var showName: String?
         var episodes: [MediaItem] = []
         var described: [MediaItem] = []
+        var spelled: [MediaItem] = []
 
-        var isEmpty: Bool { episodes.isEmpty && described.isEmpty }
+        var isEmpty: Bool { episodes.isEmpty && described.isEmpty && spelled.isEmpty }
     }
 
     private nonisolated static let limit = 12
@@ -22,7 +23,7 @@ enum RemediaDescribedRows {
     /// again, as a space typed after it does.
     static func waiting(_ query: String, after last: Found = Found(), failed: Bool) -> Found {
         var found = last.query == query && !failed ? last : Found(query: query)
-        found.pending = !failed && RemediaDescribedSearch.isDescription(query)
+        found.pending = !failed
         return found
     }
 
@@ -42,7 +43,8 @@ enum RemediaDescribedRows {
                       episodes: (MediaItem) async throws -> [MediaItem]) async -> Found {
         var found = Found(query: query)
         guard let all = try? await titles() else { return found }
-        let (described, show) = await matched(query, in: all)
+        let (spelled, described, show) = await matched(query, in: all)
+        found.spelled = spelled
         found.described = described
         guard let show, let theirs = try? await episodes(show) else { return found }
         found.episodes = await matched(query, episodes: theirs, of: show.title)
@@ -52,7 +54,10 @@ enum RemediaDescribedRows {
 
     /// Off the main actor: a listing runs to thousands of descriptions.
     @concurrent
-    private nonisolated static func matched(_ query: String, in titles: [RemediaNetworkTitle]) async -> ([MediaItem], MediaItem?) {
+    private nonisolated static func matched(_ query: String, in titles: [RemediaNetworkTitle]) async
+        -> (spelled: [MediaItem], described: [MediaItem], named: MediaItem?) {
+        let spelled = Array(titles.lazy.map(\.item).filter { RemediaDescribedSearch.spelled($0.title, matches: query) }.prefix(limit))
+        guard RemediaDescribedSearch.isDescription(query) else { return (spelled, [], nil) }
         let entries = titles.map { title in
             RemediaDescribedSearch.Entry(title: title.item.title,
                                          body: ([title.item.overview ?? ""] + title.tags + (title.item.genres ?? [])).joined(separator: " "))
@@ -60,7 +65,7 @@ enum RemediaDescribedRows {
         let described = RemediaDescribedSearch.ranked(RemediaDescribedSearch.words(query), in: entries, minimum: 2, limit: limit)
         let shows = titles.map(\.item).filter { $0.kind == .show }
         let named = RemediaDescribedSearch.show(in: query, among: shows.map(\.title))
-        return (described.map { titles[$0].item }, named.map { shows[$0] })
+        return (spelled, described.map { titles[$0].item }, named.map { shows[$0] })
     }
 
     @concurrent
@@ -80,6 +85,16 @@ enum RemediaDescribedRows {
     static func sections(_ sections: [HomeSectionData], with found: Found, for query: String, failed: Bool) -> [HomeSectionData] {
         guard !failed, !found.isEmpty, found.query == query else { return sections }
         var sections = sections.filter { $0.kind != .searchState }
+        // A title spelled with a symbol is a name match, so it joins the names the server found.
+        let shown = Set(sections.flatMap(\.items).map(\.ref))
+        let spelled = found.spelled.filter { !shown.contains($0.ref) }
+        if !spelled.isEmpty {
+            let titles = HomeSectionID.searchGroup("titles")
+            let at = sections.firstIndex { $0.id == titles }
+            let row = HomeSectionData.searchGrid(id: titles, title: String(localized: "Movies & TV"),
+                                                 items: (at.map { sections[$0].items } ?? []) + spelled)
+            if let at { sections[at] = row } else { sections.insert(row, at: 0) }
+        }
         let top = [HomeSectionID.searchGroup("titles"), .searchGroup("request")]
         var after = (sections.lastIndex { top.contains($0.id) }).map { $0 + 1 } ?? 0
         if let name = found.showName, !found.episodes.isEmpty {

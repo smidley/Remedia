@@ -6,6 +6,7 @@ A build's list is also the text TestFlight shows for it. What changed in a build
 
 ## Next build
 
+- If you have a title spelled with a symbol for a letter, such as ¢ or $, search for it with the letters: it should be listed under Movies & TV, a moment after the other results.
 - On Search, describe a film in a sentence instead of naming it: "Matches by Description" should list films whose descriptions hold your words. Name a show in the sentence, with something that happens in one episode: a row of that show's episodes should appear.
 - Hold a film or an episode and choose Find a Line, then say a few words somebody says in it: the matching lines should be listed with their times, and selecting one should play from just before it. A title with only picture subtitles should say it has no text subtitles.
 - With the Jellyfin X-Ray plugin on your server, play a film it has scanned and pause: "In This Scene" should name the actors on screen. Press Up, then Left or Right, then Select on one: a box should show their biography and films, and Back should close it and leave you on their face. Down from a face should go to the progress bar. Select one of the films in the box: the player should close and that film's page should open, and the title you were watching should resume where you left it. Leave the title paused for 30 seconds: the row should fade as the backdrop comes in. A film the plugin has not scanned should show no row.
