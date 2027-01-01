@@ -108,7 +108,7 @@ final class InsightsActorView: UIView {
 
     private func card(for item: MediaItem) -> InsightsPosterCardView {
         let card = InsightsPosterCardView(item: item)
-        card.onSelect = { [weak self] in self?.onSelectItem?(item) }
+        if onSelectItem != nil { card.onSelect = { [weak self] in self?.onSelectItem?(item) } }
         return card
     }
 

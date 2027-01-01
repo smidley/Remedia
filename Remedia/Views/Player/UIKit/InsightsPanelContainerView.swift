@@ -97,7 +97,7 @@ final class InsightsPanelContainerView: UIView, RailPanelMenuHandling {
 
         let actor = InsightsActorView(person: person)
         actor.onReadBio = { [weak self] in self?.onReadBio?($0) }
-        actor.onSelectItem = { [weak self] in self?.onSelectItem?($0) }   // Remedia
+        actor.onSelectItem = onSelectItem   // Remedia
         actor.translatesAutoresizingMaskIntoConstraints = false
         actor.alpha = 0
         addSubview(actor)

@@ -104,5 +104,10 @@ final class RemediaSceneCastTests: XCTestCase {
         XCTAssertEqual(view.posterCards.count, 1)
         view.posterCards.first?.select()
         XCTAssertEqual(opened, ["The Long Crossing"])
+        // With nothing listening a poster leaves Select alone.
+        let silent = InsightsActorView(person: MediaPerson(id: "a1", name: "Ada", role: nil, imageURL: nil, providerID: "srv"))
+        silent.populate(PersonDetail(id: "a1", name: "Ada", biography: nil, portraitURL: nil,
+                                     movies: [FilmographyEntry(item: film, isOnServer: true)], shows: []))
+        XCTAssertNil(silent.posterCards.first?.onSelect)
     }
 }
